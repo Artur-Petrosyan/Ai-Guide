@@ -884,13 +884,13 @@ Requirements:
 5. No secrets in code or in .mcp.json: environment variable references only.
 6. No roots, sampling, protocol logging or the HTTP+SSE transport.
 7. A test that runs the server in memory and calls every tool, including
-   one call with a wrong argument.
+   one call with a wrong argument, and a test that starts the real entry
+   point (stdio or HTTP) and calls every tool through it once.
 8. A tool that changes data and needs my approval on every call gets
    _meta["anthropic/requiresUserInteraction"]: true in tools/list
    (Claude Code then asks on every call).
 
-When done: run the test and start the server once (over stdio, or on
-127.0.0.1 for HTTP) and show the output; if you can't install or run
+When done: run the tests and show the output; if you can't install or run
 something, list the commands I must run. Then list the tools with their
 descriptions as the model will see them, walk through the requirements
 (met or not), and give the claude mcp add command for this project.

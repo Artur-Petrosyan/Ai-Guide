@@ -459,6 +459,8 @@ Requirements:
    (maxRetries: 0 in JavaScript/TypeScript; the SDK retries twice by default); a failed call stops the run with a
    message. A reply with stop_reason refusal or max_tokens is a failed
    step too: its output may not match the schema.
+5. A reply the code writes itself (a gate) promises nothing that the ticket
+   or our docs don't say: no deadlines or outcomes of its own.
 
 Show me the step list and the schemas, then stop and wait for my OK before
 you write any code.

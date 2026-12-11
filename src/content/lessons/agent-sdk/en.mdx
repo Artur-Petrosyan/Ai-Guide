@@ -484,6 +484,9 @@ Requirements:
    Agent, WebFetch, WebSearch if not needed).
 4. Custom tools: an in-process MCP server (@tool, create_sdk_mcp_server),
    each with a clear description; add mcp__<server>__<tool> to allowed_tools.
+   With tool search on (the default) these tools load through ToolSearch, so
+   either pass ENABLE_TOOL_SEARCH=auto in the agent's environment (a few tools
+   then load upfront) or let ToolSearch through a hook that denies the unknown.
 5. Hard rules in a PreToolUse hook function, not in the prompt; the hook
    returns {} for no decision and a deny with a reason otherwise.
    Register it with on_failure="block" (Python Agent SDK 0.2.177+):
