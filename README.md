@@ -89,44 +89,51 @@ server/                     the AI Guide server: API for signing in, users and c
   images.js                 images in lessons: the type by the bytes, size limits, metadata removed
   test/                     node --test: sign-in, CSRF, roles, drafts and publishing, limits, path traversal, images
 data/                       the server database (created on first run, not in git)
-src/
-  main.jsx                  router, antd theme and locale
-  app/settings.jsx          reader settings: EN/RU, Python/JS, light/dark (saved in localStorage)
-  theme/                    Indigo Study tokens for antd and CSS variables for lessons and figures
-  layout/                   header, lesson menu, drawer on small screens; search (searchTerms.js: how words match;
-                            searchSections.js: how a lesson is cut into sections, for the index and for lessons by
-                            authors)
-  pages/                    home, lesson, examples (/examples/…), not found
-  pages/account/            sign in, account, studio and editor, admin, community lessons (loaded on demand)
-  app/auth.jsx, app/api.js  who is signed in; calls to /api
-  components/community/     MarkdownView: community lessons as sanitized Markdown (never MDX)
-  i18n/ui.js                interface strings (lesson text lives in the lesson files)
-  content/
-    tracks.js               tracks and lessons, their status and where each comes from
-    lessons.js              loads lesson files on demand
-    lessons/<slug>/en.mdx   a lesson in English
-    lessons/<slug>/ru.mdx   the same lesson in Russian
-    lessons/<slug>/blocks.json  players, drawings and other markup trees the lesson uses (both languages)
-  components/
-    mdx/mdxComponents.jsx   what a lesson can use without importing: Markdown elements and the blocks below
-    blocks/                 Markup (markup trees), Player, Figure, Html, Intro, OnlyCode, LessonMap, Callout, Note,
-                            DoDont, Steps, Pill, Cite, SourceList, Recipe, RecipeIndex and SourceIndex (the pages
-                            All recipes and All sources); blocks.css — styles ported from both handbooks
-    code/                   CodeTabs and CodeBlock: shiki highlighting, Python/JS tabs, copy
-    widgets/                ImageCalc, CacheCalc, AttentionWidget
-  content/sources.js        every cited source: title, address, publisher, date checked
-  generated/                search index and examples index (built automatically, not in git)
+src/                        the site, in MVC layers (rules: CLAUDE.md; check: npm run check:layers)
+  main.jsx                  mounts the app; site-wide styles (after the components: the order matters)
+  features/<feature>/       one folder per part of the site, each with the same three layers:
+    model/                    hooks/ (state, effects, loading: useXxx.js), utils/ (plain functions), data/;
+                              no JSX, imports no ui/ or controller/
+    ui/                       views: draw only from their props (XxxView.jsx), and logic-free components used
+                              as they are (Callout, Note…); import no model/ or controller/
+    controller/               const Xxx = () => { const props = useXxx(); return <XxxView {...props} />; }
+  features/app/             the router (lazy account pages), the root with antd's theme and locale
+  features/settings/        EN/RU, Python/JS, light/dark (localStorage); useTexts — interface strings by language
+  features/auth/            who is signed in (AuthProvider, useAuth); without the server, available is false
+  features/layout/          header, lesson menu, drawer on small screens, footer
+  features/lessons/         home, lesson page, 404; model/data: tracks.js (tracks and lessons, their status),
+                            sources.js (every cited source; sources-lessons.js is generated), lessonFiles.js
+  features/blocks/          the lesson blocks: Player, Figure/Html (markup trees), Cite, SourceList, Do/Dont,
+                            InShort, LessonMap, Recipe, Callout, Note, Steps, Pill, Intro, OnlyCode;
+                            controller/mdxComponents.jsx — what a lesson can use without importing; ui/blocks.css
+  features/code/            CodeBlock, CodeTabs, MarkdownPre: shiki highlighting, Python/JS tabs, copy
+  features/widgets/         ImageCalc, CacheCalc, AttentionWidget (formulas in model/utils)
+  features/reference/       RecipeIndex and SourceIndex (the pages All recipes and All sources)
+  features/search/          the header search; model/utils: searchTerms.js (how words match), searchSections.js
+                            (how a lesson is cut into sections, for the index and for lessons by authors)
+  features/examples/        /examples/… — the runnable examples' folders and files
+  features/account/         sign in, account page, account menu, RequireUser (pages for signed-in users)
+  features/studio/          My lessons, the editor with preview, the images of a lesson
+  features/admin/           users and all lessons
+  features/community/       lessons by authors: list, lesson page, MarkdownView (sanitized Markdown, never MDX)
+  shared/                   what several features use: model/utils (apiClient.js, formatNumber, formatDate),
+                            model/data (uiText.js, accountText.js — interface strings), ui (StatusDotView,
+                            StatusTagView, PageSpinView, PageAlertView, theme/: antd tokens and global.css)
+  content/lessons/<slug>/   en.mdx and ru.mdx — a lesson; blocks.json — its players and drawings (both languages)
+  generated/                search index, examples index, recipes, source usage (built automatically, not in git)
 scripts/
   mdx-plugins.js            `## Title [#id]` → stable section ids; code-fence meta (file=…)
   build-search-index.mjs    full-text search index, rebuilt by Vite when lessons change
   build-recipes-index.mjs, build-source-usage.mjs  the recipes of every lesson and which lessons use each source
                             (for /learn/recipes and /learn/sources), rebuilt with the search index
   examples-plugin.js        serves examples/ to the /examples pages in dev and copies it into the build
-  build-source-registry.mjs collects the Sources section of every lesson into content/sources-lessons.js
+  build-source-registry.mjs collects the Sources section of every lesson into sources-lessons.js
   cite-map.txt, place-cites.mjs  which official page backs which section; places <Cite> markers in older lessons
   lessons/                  generators of new lessons' animations: <lesson>-blocks.mjs → lessons/<lesson>/blocks.json
   qa/                       checks to rerun after editing lessons: browser-checks.js (phone width, contrast,
-                            language and code switches, animation fingerprints), links.sh, search-check.mjs
+                            language and code switches, animation fingerprints), links.sh, search-check.mjs;
+                            layers-check.mjs (npm run check:layers), page-snapshot.mjs (npm run check:pages: a
+                            fingerprint of every page in a headless browser, to compare before and after a change)
   convert/                  the one-time move from the earlier handbooks: html-tree.mjs (HTML → markup trees),
                             convert-handbooks.mjs (pages → lessons), inventory.mjs (writes INVENTORY.md),
                             sources.mjs (where each old chapter went). Don't rerun the converter: lessons are
@@ -137,7 +144,7 @@ Every block is shown live, with its source, in the lesson **How lessons are buil
 
 ## Add a lesson
 
-1. Add it to `src/content/tracks.js` with `status: "ready"`.
+1. Add it to `src/features/lessons/model/data/tracks.js` with `status: "ready"`.
 2. Write `src/content/lessons/<slug>/en.mdx` (and `ru.mdx`). Start with `##` headings: the page shows the title.
 3. `npm run build` must pass.
 
