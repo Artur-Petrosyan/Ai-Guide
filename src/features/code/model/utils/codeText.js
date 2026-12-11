@@ -12,7 +12,7 @@ export function fenceBlock(children) {
   const { className = "", children: raw, "data-meta": meta = "" } = codeEl.props;
   const syntax = (className.match(/language-([\w-]+)/) || [])[1];
   const m = String(meta).match(/file=(?:"([^"]+)"|(\S+))/);
-  const forced = String(meta).match(/code=(py|js)/);
+  const forced = String(meta).match(/\bcode=(py|js)\b/);
   const variant = forced ? forced[1] : syntax === "python" || syntax === "py" ? "py" : syntax === "javascript" || syntax === "js" ? "js" : undefined;
   return {
     text: Children.toArray(raw).join(""),
