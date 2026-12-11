@@ -354,6 +354,79 @@ Don't change anything until I approve the table.
 
 </Note>
 
+## Рецепт: настроить новый проект за один проход [#setup]
+
+Рецепты в уроках про [CLAUDE.md](/learn/memory#recipe), [skills](/learn/skills#recipe) и [subagents](/learn/subagents#recipe) делают по одному файлу. Этот настраивает весь репозиторий за одну сессию: `AGENTS.md` с тем, что нужно любому агенту для кода, `CLAUDE.md` — только если есть строки для одного Claude Code, правила для частей кода, skills и subagents. После плана Claude останавливается, так что список файлов вы одобряете до того, как появится первый. <Cite id="cc-memory" /> <Cite id="cc-skills" /> <Cite id="cc-sub-agents" />
+
+<Steps>
+
+1. <b>Заполните скобки</b> своими словами. «нет» — нормальный ответ: тогда Claude пропустит эту часть, а не выдумает skill или агента.
+2. <b>Запустите в Claude Code в папке проекта</b> и прочитайте таблицу плана, прежде чем одобрить: здесь вы убираете ненужный skill или переносите строку в правильный файл.
+3. **Проверьте в новой сессии:** `/context` покажет, что теперь грузится каждый раз, а тестовые промпты — вызываются ли skills и subagents тогда, когда должны.
+4. <b>Для следующего проекта</b>, если skills и агенты повторяются, [соберите их в плагин](/learn/plugins#recipe), а не копируйте файлы.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: настроить проект для агентов" notab
+Настрой этот репозиторий для Claude Code и других агентов для кода.
+
+О проекте:
+- Поправки, которые я повторяю: [команда, соглашение, подводный камень]
+- Процедуры, которые повторяются: [например, «релиз», «новый endpoint»,
+  или «нет»]
+- Задачи для помощника со своим контекстом: [например, «ревью диффа»,
+  «прогнать тесты и сообщить только об ошибках», или «нет»]
+- Части кода со своими правилами: [папки, или «нет»]
+- Что должно происходить всегда: [проверка перед коммитом, запрещённая
+  команда, или «нет»]
+
+Шаг 1, только план. Прочитай README, файлы сборки и CI, а также
+CLAUDE.md, AGENTS.md и .claude/, если они есть. Покажи таблицу:
+что | файл | зачем. Если файлы уже есть, скажи, что куда переедет.
+Ничего не пиши и жди моего одобрения.
+
+После одобрения:
+2. AGENTS.md: то, что любому агенту нужно в каждой сессии: команды
+   сборки и тестов, соглашения, которые отличаются от умолчаний
+   инструментов, подводные камни. До 200 строк, каждая строка такая,
+   что её можно проверить; без схем папок и списков зависимостей,
+   которые и так видны из кода.
+3. CLAUDE.md — только для строк, которые касаются одного Claude Code,
+   и первой строкой в нём @AGENTS.md. Если таких строк нет, CLAUDE.md
+   не нужен: Claude Code читает AGENTS.md сам.
+4. Правила для одной части кода: .claude/rules/<имя>.md с paths.
+5. Каждая повторяющаяся процедура: .claude/skills/<имя>/SKILL.md
+   (имя папки становится /командой). description: что делает и когда
+   его звать — теми словами, с которыми я приду. Шаги — чек-листом;
+   SKILL.md до 500 строк, подробности — в отдельных файлах. Процедуре
+   с побочными эффектами (деплой, коммит, отправка) —
+   disable-model-invocation: true.
+6. Каждая задача для помощника: .claude/agents/<имя>.md. Короткое
+   description: когда его звать. В теле всё, что ему нужно: нашего
+   разговора он не видит. Только нужные инструменты (без Edit и Write,
+   если он только читает; Bash тоже может менять файлы). Короткий
+   формат отчёта.
+7. Что должно происходить всегда: предложи hook или правило
+   permissions.deny в .claude/settings.json; пиши его только после
+   моего согласия.
+8. Каждая строка — в одном месте; ничто не противоречит другому файлу.
+
+В конце: покажи дерево файлов и сколько строк грузится в каждую сессию.
+Дай тестовые промпты: для каждого skill два, которые должны его
+вызвать, и один, который не должен; для каждого subagent одну задачу,
+которую стоит ему отдать, и одну, которую не стоит.
+```
+
+</Recipe>
+
+<Note>
+
+Без CLAUDE.md Claude Code читает AGENTS.md, только пока нет и CLAUDE.local.md. Если позже добавите CLAUDE.local.md для личных строк, добавьте и CLAUDE.md с `@AGENTS.md`, иначе Claude перестанет читать AGENTS.md: таблица в разделе [AGENTS.md](/learn/memory#agents-md). <Cite id="cc-memory" />
+
+</Note>
+
 ## Как надо и как не надо [#dodont]
 
 <DoDont>
@@ -412,6 +485,8 @@ Don't change anything until I approve the table.
 - [Extend Claude Code](https://code.claude.com/docs/en/features-overview) — что делает каждая возможность, признаки, сравнения, стоимость в контексте, приоритеты, сочетания
 - [Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents](https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more) — стоимость в контексте против обязательности, где инструкции оказываются не на месте
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — принуждать правила без исключений
-- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`; AGENTS.md: когда CLAUDE.md всё ещё нужен, случай с CLAUDE.local.md; до 200 строк на файл; правила с `paths`
+- [Extend Claude with skills](https://code.claude.com/docs/en/skills) — имя папки становится командой, `description`, SKILL.md до 500 строк, `disable-model-invocation` для побочных эффектов
+- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — `.claude/agents/`, по description решается делегирование, истории разговора нет, без `tools` наследуются все инструменты
 - [Output styles](https://code.claude.com/docs/en/output-styles) — встроенные стили, `/output-style`
 - [Hooks reference](https://code.claude.com/docs/en/hooks) — exec form на Windows

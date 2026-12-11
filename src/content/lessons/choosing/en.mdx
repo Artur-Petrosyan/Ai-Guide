@@ -354,6 +354,72 @@ For a ready-made check of outdated or conflicting instruction files, Claude Code
 
 </Note>
 
+## Recipe: set up a new project in one pass [#setup]
+
+The recipes in the lessons on [CLAUDE.md](/learn/memory#recipe), [skills](/learn/skills#recipe) and [subagents](/learn/subagents#recipe) make one file each. This one sets up a whole repository in one session: `AGENTS.md` with what every coding agent needs, a `CLAUDE.md` only if some lines are for Claude Code alone, rules for parts of the code, skills and subagents. Claude stops after the plan, so you approve the list of files before any is written. <Cite id="cc-memory" /> <Cite id="cc-skills" /> <Cite id="cc-sub-agents" />
+
+<Steps>
+
+1. <b>Fill in the brackets</b> in your own words. “none” is a fine answer: Claude then skips that part instead of inventing a skill or an agent.
+2. <b>Run it in Claude Code in the project folder</b> and read the plan table before you approve it: that is where you drop a skill nobody needs or move a line to the right file.
+3. **Check in a fresh session:** `/context` shows what now loads every time, and the test prompts show whether each skill and subagent is picked when it should be.
+4. <b>For the next project</b>, if the same skills and agents repeat, [pack them into a plugin](/learn/plugins#recipe) instead of copying files.
+
+</Steps>
+
+<Recipe>
+
+```text file="prompt: set up this project for coding agents" notab
+Set up this repository for Claude Code and other coding agents.
+
+About the project:
+- Corrections I keep repeating: [a command, a convention, a pitfall]
+- Procedures we repeat: [e.g. "release", "add an endpoint", or "none"]
+- Jobs to hand to a helper with its own context: [e.g. "review a diff",
+  "run the tests and report only failures", or "none"]
+- Parts of the code with their own rules: [folders, or "none"]
+- Must always happen: [a check before commit, a banned command, or "none"]
+
+Step 1, plan only. Read the README, the build and CI files, and any
+existing CLAUDE.md, AGENTS.md and .claude/. Show a table:
+what | file | why. If files exist, say what moves where.
+Write nothing and wait for my approval.
+
+After I approve:
+2. AGENTS.md: what every agent needs in every session: build and test
+   commands, conventions that differ from tool defaults, pitfalls.
+   Under 200 lines, each line concrete enough to check; no directory
+   layouts or dependency lists the code already shows.
+3. CLAUDE.md only for lines that concern Claude Code alone, with
+   @AGENTS.md as its first line. With no such lines, no CLAUDE.md:
+   Claude Code reads AGENTS.md on its own.
+4. Rules for one part of the code: .claude/rules/<name>.md with paths.
+5. Each repeated procedure: .claude/skills/<name>/SKILL.md (the folder
+   name becomes the /command). description: what it does and when to
+   use it, in the words I'll use. Steps as a checklist; SKILL.md under
+   500 lines, details in separate files. A procedure with side effects
+   (deploy, commit, send) gets disable-model-invocation: true.
+6. Each job to hand off: .claude/agents/<name>.md. A short description
+   of when to call it. The body holds everything it needs: it won't see
+   our conversation. List only the tools it needs (no Edit or Write if
+   it only reads; Bash can change files too). A short report format.
+7. What must always happen: propose a hook or a permissions.deny rule
+   for .claude/settings.json; write it only after I agree.
+8. Each line in one place only; nothing contradicts another file.
+
+When done: show the file tree and how many lines load in every session.
+Give test prompts: for each skill two that should trigger it and one
+that shouldn't; for each subagent one task to give it and one to keep.
+```
+
+</Recipe>
+
+<Note>
+
+Without a CLAUDE.md, Claude Code reads AGENTS.md only while there is no CLAUDE.local.md either. If you later add a CLAUDE.local.md for personal lines, add a CLAUDE.md with `@AGENTS.md` too, or Claude stops reading AGENTS.md: the table in [AGENTS.md](/learn/memory#agents-md). <Cite id="cc-memory" />
+
+</Note>
+
 ## Do and don’t [#dodont]
 
 <DoDont>
@@ -412,6 +478,8 @@ All opened and checked on 2026-12-11.
 - [Extend Claude Code](https://code.claude.com/docs/en/features-overview) — what each feature does, the triggers, the comparisons, context costs, precedence, combinations
 - [Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents](https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more) — context cost against authority, where instructions are misplaced
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — enforce the rules that can’t have exceptions
-- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`; AGENTS.md: when a CLAUDE.md is still needed, the CLAUDE.local.md case; under 200 lines per file; rules with `paths`
+- [Extend Claude with skills](https://code.claude.com/docs/en/skills) — the folder name becomes the command, `description`, SKILL.md under 500 lines, `disable-model-invocation` for side effects
+- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — `.claude/agents/`, the description decides delegation, no conversation history, `tools` inherits everything when omitted
 - [Output styles](https://code.claude.com/docs/en/output-styles) — the built-in styles, `/output-style`
 - [Hooks reference](https://code.claude.com/docs/en/hooks) — exec form on Windows

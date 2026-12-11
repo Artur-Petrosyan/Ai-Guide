@@ -451,6 +451,7 @@ Use plan mode for changes under `src/billing/`.
 - **One file for every agent** — import `@AGENTS.md` from a CLAUDE.md and put the Claude-specific lines below. On Windows use the import, not a symlink: a symlink needs administrator rights or Developer Mode, and git without `core.symlinks` checks it out as a one-line text file.
 - **Differences** for an AGENTS.md read this way: `InstructionsLoaded` hooks don’t fire for it; it doesn’t load from `--add-dir` folders; external imports in it work only if already approved.
 - <b>Moving from other agents:</b> `/init` brings over Cursor rules (`.cursor/rules/`, `.cursorrules`) and Copilot’s (`.github/copilot-instructions.md`), and with `CLAUDE_CODE_NEW_INIT=1` also AGENTS.md and Devin, Windsurf and Cline rules; `/import` appends a one-time copy of another agent’s instructions to CLAUDE.md and carries over its MCP servers, commands, subagents and skills.
+- <b>A new project from scratch:</b> the recipe [set up a new project in one pass](/learn/choosing#setup) writes AGENTS.md, a CLAUDE.md where one is needed, rules, skills and subagents in one session.
 
 ## Auto memory: what Claude writes itself <Pill kind="cc">Claude Code</Pill> [#auto-memory]
 

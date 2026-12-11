@@ -21,7 +21,7 @@ dated journal (**Журнал**): read it before larger work, and add an entry t
 | One test file | `node --test server/test/images.test.js` | |
 | One test by name | `node --test --test-name-pattern="images" server/test/` | |
 | Search tests | `npm run test:search` | `node --test scripts/qa/`: the search's section ids match the page's heading ids |
-| Search quality | `node scripts/qa/search-check.mjs` | 34 sample queries against `src/generated/search-index.json` |
+| Search quality | `node scripts/qa/search-check.mjs` | 36 sample queries against `src/generated/search-index.json` |
 | Layer rules | `npm run check:layers` | every file of `src/` in its MVC layer, no import against the rules |
 | Page fingerprints | `npm run check:pages -- --out before.json`, then `--compare before.json` after a change | see below |
 | External links | `scripts/qa/links.sh` | |

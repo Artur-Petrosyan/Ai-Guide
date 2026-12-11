@@ -24,6 +24,7 @@ const QUERIES = [
   ["en", "system reminder", "glossary"], ["en", "prefill", "my-questions"], ["ru", "паттерны", "patterns"], ["ru", "глоссарий", "glossary"],
   ["en", "all recipes", "recipes"], ["en", "runnable examples", "examples"], ["en", "all sources", "sources"],
   ["ru", "рецепты", "recipes"], ["ru", "источники", "sources"],
+  ["en", "set up a new project", "choosing"], ["ru", "настроить новый проект", "choosing"],
 ];
 let bad = 0;
 for (const [lang, q, want] of QUERIES) {
