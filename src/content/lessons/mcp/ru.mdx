@@ -326,7 +326,7 @@ const handler = createMcpHandler(createServer);
 
 <Note>
 
-И `serveStdio`, и `createMcpHandler` вызывают фабрику с контекстом запроса, поэтому её первый параметр никогда не ваш: `createServer(kb = loadKb())` получит контекст вместо `kb`. Тест, который сам вызывает `createServer()`, этого не заметит: в лаборатории рецептов такой сервер прошёл тесты в памяти и упал в Claude Code с `sections.map is not a function`. Загружайте данные внутри фабрики или над ней и один раз проверьте через настоящий вход stdio или HTTP. <Cite id="modelcontextprotocol-v2-factory" />
+И `serveStdio`, и `createMcpHandler` вызывают фабрику с контекстом запроса, поэтому её первый параметр никогда не ваш: `createServer(kb = loadKb())` получит контекст вместо `kb`. Тест, который сам вызывает `createServer()`, этого не заметит: в лаборатории рецептов такой сервер прошёл тесты в памяти и упал в Claude Code с `sections.map is not a function`. Фабрика вызывается на каждое подключение (и ещё раз для отброшенного запроса `server/discover`), поэтому загружайте данные один раз над ней и замыкайте на них, а потом один раз проверьте через настоящий вход stdio или HTTP. <Cite id="modelcontextprotocol-v2-factory" />
 
 </Note>
 

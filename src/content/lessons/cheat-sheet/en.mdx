@@ -15,7 +15,7 @@ Everything you keep looking up, on one screen.
 
 <Html tree={B["request-parameters:html1"]} />
 
-<Note>Forced `tool_choice` (`any`, `tool`) is refused on Opus 5.5, Sonnet 5.5 and Fable/Mythos 5.1–5.2; ask for JSON through `output_config` there. <Cite id="api-thinking" /></Note>
+<Note>Forced `tool_choice` (`any`, `tool`) is rejected with a 400 on Opus 5.5, Sonnet 5.5 and Fable/Mythos 5.1–5.2; there use `tool_choice: auto` with strict tools, or structured outputs through `output_config`. <Cite id="api-thinking" /></Note>
 
 ### stop\_reason
 

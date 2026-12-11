@@ -15,7 +15,7 @@ import B from "./blocks.json";
 
 <Html tree={B["request-parameters:html1"]} />
 
-<Note>Принудительный `tool_choice` (`any`, `tool`) Opus 5.5, Sonnet 5.5 и Fable/Mythos 5.1–5.2 не принимают; JSON там просите через `output_config`. <Cite id="api-thinking" /></Note>
+<Note>Принудительный `tool_choice` (`any`, `tool`) Opus 5.5, Sonnet 5.5 и Fable/Mythos 5.1–5.2 отклоняют с ошибкой 400; там используйте `tool_choice: auto` со strict-инструментами или structured outputs через `output_config`. <Cite id="api-thinking" /></Note>
 
 ### stop\_reason
 

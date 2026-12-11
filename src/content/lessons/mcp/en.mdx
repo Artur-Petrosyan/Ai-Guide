@@ -326,7 +326,7 @@ const handler = createMcpHandler(createServer);
 
 <Note>
 
-Both `serveStdio` and `createMcpHandler` call the factory with a request context, so its first parameter is never yours: `createServer(kb = loadKb())` gets the context instead of `kb`. A test that calls `createServer()` itself won’t see this; in the recipe lab such a server passed its in-memory tests and failed in Claude Code with `sections.map is not a function`. Load data inside the factory or above it, and test once through the real stdio or HTTP entry. <Cite id="modelcontextprotocol-v2-factory" />
+Both `serveStdio` and `createMcpHandler` call the factory with a request context, so its first parameter is never yours: `createServer(kb = loadKb())` gets the context instead of `kb`. A test that calls `createServer()` itself won’t see this; in the recipe lab such a server passed its in-memory tests and failed in Claude Code with `sections.map is not a function`. The factory runs once per connection (and once more for a discarded `server/discover` probe), so load data once above it and close over it, and test once through the real stdio or HTTP entry. <Cite id="modelcontextprotocol-v2-factory" />
 
 </Note>
 
