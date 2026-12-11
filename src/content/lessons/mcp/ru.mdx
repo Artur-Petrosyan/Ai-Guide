@@ -324,6 +324,12 @@ const handler = createMcpHandler(createServer);
 
 </CodeTabs>
 
+<Note>
+
+И `serveStdio`, и `createMcpHandler` вызывают фабрику с контекстом запроса, поэтому её первый параметр никогда не ваш: `createServer(kb = loadKb())` получит контекст вместо `kb`. Тест, который сам вызывает `createServer()`, этого не заметит: в лаборатории рецептов такой сервер прошёл тесты в памяти и упал в Claude Code с `sections.map is not a function`. Загружайте данные внутри фабрики или над ней и один раз проверьте через настоящий вход stdio или HTTP. <Cite id="modelcontextprotocol-v2-factory" />
+
+</Note>
+
 ## Версия 2026-07-28: что поменялось <Pill kind="gen">MCP</Pill> [#protocol]
 
 Версия протокола — дата вида `ГГГГ-ММ-ДД`: последний день, когда вносили несовместимые изменения. Текущая — **2026-07-28**. Главное: протокол стал без состояния. Курс (и многие статьи) описывают прежнюю схему с рукопожатием и сессией. <Cite id="mcp-changelog" /> <Cite id="mcp-deprecated" />

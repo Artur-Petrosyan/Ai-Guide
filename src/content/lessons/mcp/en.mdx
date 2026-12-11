@@ -324,6 +324,12 @@ const handler = createMcpHandler(createServer);
 
 </CodeTabs>
 
+<Note>
+
+Both `serveStdio` and `createMcpHandler` call the factory with a request context, so its first parameter is never yours: `createServer(kb = loadKb())` gets the context instead of `kb`. A test that calls `createServer()` itself won’t see this; in the recipe lab such a server passed its in-memory tests and failed in Claude Code with `sections.map is not a function`. Load data inside the factory or above it, and test once through the real stdio or HTTP entry. <Cite id="modelcontextprotocol-v2-factory" />
+
+</Note>
+
 ## Revision 2026-07-28: what changed <Pill kind="gen">MCP</Pill> [#protocol]
 
 A protocol revision is a `YYYY-MM-DD` date: the last day backward-incompatible changes were made. The current one is **2026-07-28**. The headline: the protocol became stateless. The course (and many articles) describe the earlier design with a handshake and a session. <Cite id="mcp-changelog" /> <Cite id="mcp-deprecated" />
