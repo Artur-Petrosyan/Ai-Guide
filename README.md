@@ -117,8 +117,8 @@ src/                        the site, in MVC layers (rules: CLAUDE.md; check: np
   features/admin/           users and all lessons
   features/community/       lessons by authors: list, lesson page, MarkdownView (sanitized Markdown, never MDX)
   shared/                   what several features use: model/utils (apiClient.js, formatNumber, formatDate),
-                            model/data (uiText.js, accountText.js — interface strings), ui (StatusDotView,
-                            StatusTagView, PageSpinView, PageAlertView, theme/: antd tokens and global.css)
+                            model/data (uiText.js, accountText.js — interface strings), ui (StatusTagView,
+                            PageSpinView, PageAlertView, theme/: antd tokens and global.css)
   content/lessons/<slug>/   en.mdx and ru.mdx — a lesson; blocks.json — its players and drawings (both languages)
   generated/                search index, examples index, recipes, source usage (built automatically, not in git)
 scripts/

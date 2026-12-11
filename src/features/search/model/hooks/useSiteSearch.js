@@ -48,8 +48,6 @@ export default function useSiteSearch() {
             id: h.id,
             target: `/${community ? "community" : "learn"}/${h.slug}${h.anchor ? `#${h.anchor}` : ""}`,
             community,
-            status: h.status,
-            statusLabel: community ? null : t(h.status),
             lesson: h.lesson,
             section: h.anchor ? h.title : null,
             snippet: h.text ? snippetParts(h.text, h.terms) : null,
@@ -60,7 +58,7 @@ export default function useSiteSearch() {
     return () => {
       live = false;
     };
-  }, [value, lang, withCommunity, t]);
+  }, [value, lang, withCommunity]);
 
   return {
     value,

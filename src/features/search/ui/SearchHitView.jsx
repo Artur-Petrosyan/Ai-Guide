@@ -1,11 +1,11 @@
-import { TeamOutlined } from "@ant-design/icons";
-import StatusDotView from "../../../shared/ui/StatusDotView.jsx";
+import { ReadOutlined, TeamOutlined } from "@ant-design/icons";
 
-// One search result: where it is (lesson › section; lessons by authors marked), and the text around the match.
-const SearchHitView = ({ community, status, statusLabel, lesson, section, snippet, communityLabel }) => (
+// One search result: where it is (lesson › section; a book for the guide's lessons, people for lessons by
+// authors, which are also labelled), and the text around the match.
+const SearchHitView = ({ community, lesson, section, snippet, communityLabel }) => (
   <div className="ag-hit">
     <div className="ag-hit-where">
-      {community ? <TeamOutlined className="ag-hit-icon" /> : <StatusDotView status={status} label={statusLabel} />} {lesson}
+      {community ? <TeamOutlined className="ag-hit-icon" /> : <ReadOutlined className="ag-hit-icon" />} {lesson}
       {section ? ` › ${section}` : ""}
       {community && <span className="ag-hit-kind">{communityLabel}</span>}
     </div>

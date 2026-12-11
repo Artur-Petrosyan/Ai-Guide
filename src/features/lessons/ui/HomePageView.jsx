@@ -1,24 +1,18 @@
 import { Link } from "react-router";
-import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Row, Tag, Typography } from "antd";
 import { ArrowRightOutlined } from "@ant-design/icons";
-import StatusDotView from "../../../shared/ui/StatusDotView.jsx";
 
-// The home page: the title, "Start here", lesson counts by status, and a card per track.
-const HomePageView = ({ t, counts, tracks }) => (
+// The home page: the title, "Start here", and a card per track (numbered from 1) with its lessons.
+const HomePageView = ({ t, tracks }) => (
   <div className="ag-home">
     <section className="ag-hero">
       <Typography.Title level={1} style={{ marginBottom: 8 }}>AI Guide</Typography.Title>
       <Typography.Paragraph className="ag-lead">{t("tagline")}</Typography.Paragraph>
-      <Space wrap>
-        <Link to="/learn/how-to-use">
-          <Button type="primary" size="large" icon={<ArrowRightOutlined />} iconPlacement="end">
-            {t("startHere")}
-          </Button>
-        </Link>
-        {counts.map(({ status, label, count }) => (
-          <Tag key={status}><StatusDotView status={status} label={label} /> {label}: {count}</Tag>
-        ))}
-      </Space>
+      <Link to="/learn/how-to-use">
+        <Button type="primary" size="large" icon={<ArrowRightOutlined />} iconPlacement="end">
+          {t("startHere")}
+        </Button>
+      </Link>
     </section>
 
     <Row gutter={[16, 16]}>
@@ -32,7 +26,6 @@ const HomePageView = ({ t, counts, tracks }) => (
             <ul className="ag-track-list">
               {track.lessons.map((l) => (
                 <li key={l.slug}>
-                  <StatusDotView status={l.status} label={l.statusLabel} />
                   <Link to={`/learn/${l.slug}`}>{l.title}</Link>
                 </li>
               ))}
