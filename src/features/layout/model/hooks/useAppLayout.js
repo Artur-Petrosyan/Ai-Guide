@@ -19,7 +19,7 @@ export default function useAppLayout() {
   const groups = TRACKS.map((track) => ({
     key: track.id,
     label: track.title[lang],
-    items: track.lessons.map((l) => ({ key: `/learn/${l.slug}`, label: l.title[lang], status: l.status, statusLabel: t(l.status) })),
+    items: track.lessons.map((l) => ({ key: `/learn/${l.slug}`, label: l.title[lang] })),
   })).concat({
     key: "more",
     label: t("examples"),

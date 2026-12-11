@@ -28,6 +28,7 @@
   top: 60px;
   height: calc(100vh - 60px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-right: 1px solid var(--ag-border);
   padding: 8px 6px 24px;
 }
@@ -44,13 +45,32 @@
 .ag-drawer-settings { padding: 4px 8px 12px; border-bottom: 1px solid var(--ag-border); margin-bottom: 8px; }
 
 /* ---------- content ---------- */
-.ag-content { padding: 28px 32px 8px; min-width: 0; }
+/* the padding shrinks with the screen: 16px on a phone, up to 44px on a wide monitor */
+.ag-content { padding: clamp(18px, 2.2vw, 32px) clamp(16px, 2.6vw, 44px) 8px; min-width: 0; }
 .ag-footer { text-align: center; color: var(--ag-muted); font-size: 14px; background: transparent; }
 
-.ag-lesson-grid { display: grid; grid-template-columns: minmax(0, 860px) 240px; gap: 40px; justify-content: center; }
+/* A lesson takes all the width between the side menu and "On this page"; "On this page" sits at the right edge
+   and grows with the screen (250px to 330px). */
+.ag-lesson-grid {
+  --ag-toc-width: clamp(250px, 19vw, 330px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ag-toc-width);
+  gap: clamp(28px, 3.2vw, 56px);
+}
 .ag-crumbs { margin-bottom: 12px; }
-.ag-toc { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 110px); overflow-y: auto; font-size: 14px; }
+.ag-toc {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 14.5px;
+  padding-inline-end: 6px;
+}
 .ag-toc-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ag-muted); margin: 0 0 8px 16px; }
+/* long section names wrap instead of ending in "…" */
+.ag-toc .ant-anchor .ant-anchor-link .ant-anchor-link-title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
 .ag-prevnext { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 48px 0 8px; padding-top: 20px; border-top: 1px solid var(--ag-border); }
 
 /* ---------- home ---------- */
@@ -77,11 +97,10 @@
 .ag-track-list a:hover { color: var(--ag-primary); }
 
 @media (max-width: 1199px) {
-  .ag-lesson-grid { grid-template-columns: minmax(0, 860px); }
+  .ag-lesson-grid { grid-template-columns: minmax(0, 1fr); }
   .ag-toc { display: none; }
 }
 @media (max-width: 767px) {
-  .ag-content { padding: 18px 16px 8px; }
   .ag-hero { padding: 24px 18px; }
   .ag-header { gap: 8px; }
 }

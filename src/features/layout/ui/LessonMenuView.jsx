@@ -1,10 +1,9 @@
 import { Menu } from "antd";
 import { CodeOutlined, TeamOutlined } from "@ant-design/icons";
-import StatusDotView from "../../../shared/ui/StatusDotView.jsx";
 
 const ICONS = { code: <CodeOutlined />, team: <TeamOutlined /> };
 
-// The menu of tracks and lessons (each with its status dot), then examples and community lessons.
+// The menu of tracks and lessons, then examples and community lessons (these two with an icon).
 const LessonMenuView = ({ groups, selectedKey, onMenuClick }) => (
   <Menu
     mode="inline"
@@ -16,7 +15,7 @@ const LessonMenuView = ({ groups, selectedKey, onMenuClick }) => (
         key: item.key,
         label: (
           <span className="ag-menu-item">
-            {item.icon ? ICONS[item.icon] : <StatusDotView status={item.status} label={item.statusLabel} />}
+            {item.icon && ICONS[item.icon]}
             <span>{item.label}</span>
           </span>
         ),
