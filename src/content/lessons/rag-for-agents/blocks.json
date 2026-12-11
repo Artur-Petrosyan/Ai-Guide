@@ -1,0 +1,857 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "An agent searches, step by step",
+   "ru": "Агент ищет, по шагам"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tu"
+        },
+        "c": [
+         "tool_use"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " поиск Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " Claude’s search"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tr"
+        },
+        "c": [
+         "search_result"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " что возвращает ваш инструмент"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " what your tool returns"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk th"
+        },
+        "c": [
+         "citation"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " цитата в ответе"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " a citation in the answer"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Кружка пришла разбитой. Нужно ли её отправлять обратно и когда вернут деньги?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "My mug arrived broken. Do I have to send it back, and when do I get my money?"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "справочного центра в промпте нет"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the help center isn’t in the prompt"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "search_docs {query: \"refund\"}"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "сначала коротко и широко"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "short and broad first"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "search_result #0 · Refunds › Damaged items · 3 paragraphs"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "search_result #1 · Refunds › Other returns · 2 paragraphs"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "BM25 по разделам; не больше 3"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "BM25 over sections; at most 3"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "search_docs {query: \"damaged item return\"}"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "потом уже"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "then narrower"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "search_result #2 · Refunds › Damaged items"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "search_result #3 · Refunds › Other returns"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "индексы считают все search_result в запросе"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "indices count every search_result in the request"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk"
+          },
+          "c": [
+           "“A refund for a damaged item needs no return…”"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "search_result_location · index 0 · blocks 0–1"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk"
+          },
+          "c": [
+           "“The money goes back … within 5–10 business days…”"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "search_result_location · index 0 · blocks 2–3"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "каждое утверждение указывает на один абзац"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "each claim points to one paragraph"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "script"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk"
+          },
+          "c": [
+           "[1] Refunds › Damaged items (kb/refunds.md#damaged-items) · [2] …"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "сноски из цитат"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "footnotes from the citations"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Вопрос"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The question"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Базы знаний в промпте нет. У агента есть инструмент ",
+      {
+       "t": "code",
+       "c": [
+        "search_docs"
+       ]
+      },
+      " и system prompt: искать перед ответом, сначала широко, потом уже."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The knowledge base isn’t in the prompt. The agent has a ",
+      {
+       "t": "code",
+       "c": [
+        "search_docs"
+       ]
+      },
+      " tool and a system prompt that says: search before answering, start broad, then narrow."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Широкий поиск"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. A broad search"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude начинает с одного слова. Ваш инструмент ранжирует разделы справочного центра по BM25 — каждый раздел индексируется вместе со строкой «Документ › Раздел» — и возвращает не больше трёх блоками ",
+      {
+       "t": "code",
+       "c": [
+        "search_result"
+       ]
+      },
+      ": источник, заголовок и по текстовому блоку на абзац, цитаты включены."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude starts with one word. Your tool ranks the help center’s sections with BM25 — each section indexed together with its “Document › Section” line — and returns at most three as ",
+      {
+       "t": "code",
+       "c": [
+        "search_result"
+       ]
+      },
+      " blocks: a source, a title and one text block per paragraph, citations on."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Поиск поуже"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. A narrower search"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Увидев, что вообще есть, Claude ищет словами самого справочного центра: «damaged item return». Маленькие точные поиски держат каждый результат коротким."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Having seen what exists, Claude searches with the words of the help center: “damaged item return”. Small, targeted searches keep each result short."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Ответ с цитатами"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. An answer with citations"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Каждое утверждение — отдельный текстовый блок с цитатой ",
+      {
+       "t": "code",
+       "c": [
+        "search_result_location"
+       ]
+      },
+      ": какой результат поиска (счёт по всему запросу), какие абзацы, источник, заголовок и цитируемый текст."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Each claim is its own text block with a ",
+      {
+       "t": "code",
+       "c": [
+        "search_result_location"
+       ]
+      },
+      " citation: which search result (counted across the whole request), which paragraphs, the source, the title and the cited text."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Сноски"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Footnotes"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Скрипт превращает цитаты в сноски с точным абзацем и его источником, чтобы человек мог проверить каждое предложение."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The script turns the citations into footnotes with the exact paragraph and its source, so a person can check every sentence."
+     ]
+    }
+   ]
+  ]
+ }
+}

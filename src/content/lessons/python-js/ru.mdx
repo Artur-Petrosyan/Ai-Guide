@@ -1,0 +1,20 @@
+---
+title: "Python ↔ JS: подводные камни"
+source: "Claude AI System Guide/source/g09_pyjs.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Python ↔ JS: подводные камни"}>
+
+Перенести вызовы SDK легко. Трудно добиться, чтобы JS отправлял в API те же байты, что и Python. Вот что пришлось учесть.
+
+</Intro>
+
+## Что отличается [#what-differs]
+
+Каждая строка — реальное расхождение, найденное тестами. Решения лежат в папке `lib/` JS-проекта.
+
+<Figure tree={B["what-differs:figure1"]} />
+
+<Html tree={B["what-differs:html1"]} />

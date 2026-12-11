@@ -1,0 +1,2422 @@
+{
+ "request-parameters:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Параметр"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Parameter"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Значение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Value"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Заметка"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Note"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "model"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "\"claude-haiku-4-5\"…"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "required"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "max_tokens"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "число"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "integer"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательно; потолок, не цель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "required; a ceiling, not a target"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "messages"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "[{role, content}]"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательно; user / assistant по очереди"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "required; user / assistant alternate"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "system"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "строка"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "string"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "роль и правила; не передавать None"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "role and rules; never pass None"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "temperature"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "0…1"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "0 — стабильно, 1 — разнообразно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "0 stable, 1 varied"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "stop_sequences"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "[\"```\"]"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в паре с prefill"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "paired with prefill"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "stream"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "true"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "или помощник ",
+              {
+               "t": "code",
+               "c": [
+                ".stream()"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "or the ",
+              {
+               "t": "code",
+               "c": [
+                ".stream()"
+               ]
+              },
+              " helper"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tools"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "[{name, description, input_schema}]"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "или ",
+              {
+               "t": "code",
+               "c": [
+                "{type, name}"
+               ]
+              },
+              " для встроенных"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "or ",
+              {
+               "t": "code",
+               "c": [
+                "{type, name}"
+               ]
+              },
+              " for built-ins"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tool_choice"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "auto · any · tool · none"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "заставить или запретить"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "force or forbid"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "output_config"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "{format: {type: \"json_schema\", schema}}"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "structured outputs"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "structured outputs"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "betas"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "[\"…\"]"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "только ",
+              {
+               "t": "code",
+               "c": [
+                "client.beta.messages"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                "client.beta.messages"
+               ]
+              },
+              " only"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "request-parameters:html2": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Значение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Value"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что значит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Meaning"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что делать"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What to do"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "end_turn"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Claude закончил"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Claude is done"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "показать ответ"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "show the reply"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tool_use"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нужен инструмент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a tool is needed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выполнить, вернуть tool_result"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "run it, return tool_result"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "max_tokens"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "упёрся в лимит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "hit the limit"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ответ обрезан: поднять лимит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reply is cut: raise the limit"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "stop_sequence"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "встретил стоп-строку"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "met a stop string"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ожидаемо при prefill"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "expected with prefill"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "pause_turn"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "серверный инструмент прервался"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a server tool paused"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "отправить ответ обратно, продолжить"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "send the reply back to continue"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "refusal"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "отказ по политике"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "policy refusal"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "не повторять тот же запрос"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "don’t resend as is"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "request-parameters:html3": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            "type"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Откуда"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "From"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Главные поля"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Key fields"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "text"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tool_use"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "id, name, input"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tool_result"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "вы (в user)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "you (in user)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "tool_use_id, content, is_error"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "server_tool_use"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "name: \"web_search\", input.query"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "web_search_tool_result"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Anthropic"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "найденные страницы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "pages found"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "python-sdk:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Код"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Code"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "клиент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "client"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "client = Anthropic()"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "запрос"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "request"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "client.messages.create(model=…, max_tokens=…, messages=[…])"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "текст ответа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reply text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "message.content[0].text"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "стрим текста"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "stream text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "with client.messages.stream(…) as s:"
+             ]
+            },
+            {
+             "t": "br"
+            },
+            {
+             "t": "code",
+             "c": [
+              "for t in s.text_stream: …"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сообщение из стрима"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "message from a stream"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "s.get_final_message()"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "beta-функции"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "beta features"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "client.beta.messages.stream(…, betas=[…])"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "вызовы инструментов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "tool calls"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "[b for b in message.content if b.type == \"tool_use\"]"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "эмбеддинги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "embeddings"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "voyageai.Client().embed(texts, model=…, input_type=…)"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "python-sdk:html2": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Код"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Code"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "клиент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "client"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "const client = new Anthropic()"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "запрос"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "request"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "await client.messages.create({ model, max_tokens, messages })"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "текст ответа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reply text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "message.content[0].text"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "стрим текста"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "stream text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "const s = client.messages.stream({…})"
+             ]
+            },
+            {
+             "t": "br"
+            },
+            {
+             "t": "code",
+             "c": [
+              "s.on(\"text\", (t) => …)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сообщение из стрима"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "message from a stream"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "await s.finalMessage()"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "beta-функции"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "beta features"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "client.beta.messages.stream({ …, betas: […] })"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "вызовы инструментов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "tool calls"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "message.content.filter((b) => b.type === \"tool_use\")"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "эмбеддинги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "embeddings"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "new VoyageAIClient().embed({ input, model, inputType })"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "python-sdk:html3": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Где"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Where"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Model"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_1"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "claude-sonnet-4-6"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_2 – part_4"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "claude-haiku-4-5"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "новые проекты, декабрь 2026"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "new projects, December 2026"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "claude-opus-5-5"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "claude-sonnet-5-5"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "claude-haiku-5-5"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_5 ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "эмбеддинги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "embeddings"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Voyage ",
+            {
+             "t": "code",
+             "c": [
+              "voyage-4-large"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

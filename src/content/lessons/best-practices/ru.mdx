@@ -1,0 +1,219 @@
+---
+title: "Лучшие и плохие практики"
+source: "Claude AI System Guide/source/g08_practices.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Best и bad practices"}>
+
+Сводка по всем частям: десять принципов и ошибки, которые нашлись в самом коде курса при переносе на JS.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** эта страница — чек-лист гайда: десять принципов, которые верны в каждом уроке, и ошибки, найденные в самом коде курса, — каждая в виде пары, которую можно скопировать.
+
+**Нужна** перед тем, как выпускать что-то, сделанное по гайду: пройдите по списку. **Не заменяет** уроки — у каждого принципа есть свой урок с примерами и источниками ([evals](/learn/prompt-evals#examples), [tool use](/learn/tool-use#examples), [цикл агента](/learn/agent-loop#examples)).
+
+**Самая маленькая проверка:** три вопроса перед выпуском.
+
+```text file="перед выпуском" notab
+Is there an eval that gives a number?
+Does every loop have a cap?
+Is every model output treated as untrusted?
+```
+
+</InShort>
+
+
+## Десять принципов [#ten-principles]
+
+Если запомнить только одну страницу — эту.
+
+<Html tree={B["ten-principles:html1"]} />
+
+## Ошибки в коде курса [#mistakes-in-the-course-code]
+
+<OnlyCode code="py">
+
+Найдены при переносе курса на JS и проверке тестами. В ноутбуках они остались как есть: исправьте их, если берёте код в работу.
+
+</OnlyCode>
+
+<OnlyCode code="js">
+
+Найдены при переносе и проверке. В JS-версии большинство сохранено ради точного совпадения с Python и помечено в коде; исправлены только кодировка и проверка пути.
+
+</OnlyCode>
+
+<Note>
+
+Учитесь на них: каждая — типичная ошибка в реальных проектах.
+
+</Note>
+
+<Html tree={B["mistakes-in-the-course-code:html1"]} />
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок из кода курса — парами. Каждая — типичная ошибка в реальных проектах.
+
+### 1. Шаблон должен падать на пустом месте [#ex-placeholders]
+
+<DoDont>
+<Dont title={"Плейсхолдер, который молча остаётся"}>
+
+```python
+prompt = template.replace("{prompt_inputs}", spec)   # the template says {prompt_inputs_spec}
+```
+
+Ошибка курса: Claude получал буквальное `{prompt_inputs_spec}` вместо описания входов, и ничто не жаловалось.
+
+</Dont>
+<Do title={"Проверить, что заполнено каждое место"}>
+
+```python
+missing = set(re.findall(r"{(\w+)}", template)) - values.keys()
+if missing:
+    raise ValueError(f"unfilled placeholders: {missing}")
+```
+
+Громкая ошибка при сборке вместо тихо ухудшенного промпта в каждом запросе.
+
+</Do>
+</DoDont>
+
+### 2. Вывод модели в HTML — недоверенный [#ex-escape]
+
+<DoDont>
+<Dont title={"Вставить ответ как есть"}>
+
+```python
+html += f"<pre>{output}</pre>"
+```
+
+Если в ответе есть `<script>`, он выполнится в браузере читателя, — а ответ может повторять текст из документов или от пользователей.
+
+</Dont>
+<Do title={"Экранировать"}>
+
+```python
+import html as h
+report += f"<pre>{h.escape(output)}</pre>"
+```
+
+Принцип 6: вывод модели — недоверенные данные: экранируйте в HTML, проверяйте пути и аргументы.
+
+</Do>
+</DoDont>
+
+### 3. Проверка пути, которую не обмануть [#ex-paths]
+
+<DoDont>
+<Dont title={"startswith по строке"}>
+
+```python
+if abs_path.startswith(base_dir):   # base_dir = "/srv/app"
+    return open(abs_path).read()
+```
+
+`/srv/app-old/secrets.txt` тоже начинается с `/srv/app`: инструмент-редактор из курса мог читать соседнюю папку.
+
+</Dont>
+<Do title={"resolve, потом is_relative_to"}>
+
+```python
+p = (BASE / requested).resolve()
+if not p.is_relative_to(BASE.resolve()):
+    raise PermissionError(requested)
+```
+
+Совет документации для путей инструментов: приводите к каноническому виду и проверяйте, что путь остаётся внутри папки (`resolve()` и `relative_to()` в Python). <Cite id="api-tool-use-memory-tool" />
+
+</Do>
+</DoDont>
+
+### 4. У каждого цикла есть предел [#ex-loop-cap]
+
+<DoDont>
+<Dont title={"while True"}>
+
+```python
+while True:
+    response = chat(messages)
+    if response.stop_reason != "tool_use": break
+```
+
+`run_conversation` из курса: один инструмент, который раз за разом падает, — и бесконечные платные запросы.
+
+</Dont>
+<Do title={"Максимум шагов"}>
+
+```python
+for step in range(MAX_STEPS):
+    response = chat(messages)
+    if response.stop_reason != "tool_use": break
+```
+
+Anthropic: обычно добавляют условия остановки, например максимум итераций, чтобы сохранить контроль. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 5. Перекрытие меньше куска [#ex-overlap]
+
+<DoDont>
+<Dont title={"Без проверки параметров"}>
+
+```python
+def chunk(text, size, overlap):
+    start = 0
+    while start < len(text):
+        yield text[start:start + size]
+        start += size - overlap          # overlap >= size → never advances
+```
+
+При `overlap >= size` начало не сдвигается вперёд: бесконечный цикл.
+
+</Dont>
+<Do title={"Сначала проверить"}>
+
+```python
+assert 0 <= overlap < size, "overlap must be smaller than size"
+```
+
+Одна строка превращает зависание в понятную ошибку.
+
+</Do>
+</DoDont>
+
+### 6. Файлы читают с явной кодировкой [#ex-encoding]
+
+<DoDont>
+<Dont title={"open() без encoding"}>
+
+```python
+text = open("report.md").read()
+```
+
+Без `encoding` результат зависит от UTF-8 Mode в Python: если он выключен, берётся кодировка локали — на типичной Windows это cp1252, — и `±` превращается в `Â±`. <Cite id="python-library-functions-html" />
+
+</Dont>
+<Do title={"encoding=\"utf-8\""}>
+
+```python
+text = open("report.md", encoding="utf-8").read()
+```
+
+Одни и те же байты дают один и тот же текст на любой машине и в любой версии Python.
+
+</Do>
+</DoDont>
+
+## Источники [#sources]
+
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — защита от обхода путей: resolve и проверка, что путь внутри папки
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — условия остановки, например максимум итераций
+- [Python: built-in functions, open()](https://docs.python.org/3/library/functions.html) — кодировка по умолчанию и UTF-8 Mode

@@ -1,0 +1,1138 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "An Agent SDK query, step by step",
+   "ru": "Запрос Agent SDK по шагам"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk sy"
+        },
+        "c": [
+         "you"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " ваша программа и её функции"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " your program and its functions"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk th"
+        },
+        "c": [
+         "claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " подпроцесс Claude Code"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the Claude Code subprocess"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tu"
+        },
+        "c": [
+         "model"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " вызовы Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " Claude’s calls"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tr"
+        },
+        "c": [
+         "tool"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " инструмент на вашей машине"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " a tool run on your machine"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "you"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "query(prompt, options)  cwd, allowed_tools, hooks, mcp_servers, setting_sources=[]"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "claude subprocess, stdio"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "tools: Glob Grep Read Edit Write ToolSearch …  no Bash, no web"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "один запрос — один подпроцесс"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "one query, one subprocess"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "model"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "ToolSearch select:mcp__team__get_checklist"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "mcp__team__get_checklist {}"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "поиск инструментов включён: MCP-инструмент подгружается по запросу"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "tool search is on: the MCP tool is loaded on demand"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "you"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "get_checklist() → чек-лист команды"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "get_checklist() → the team’s checklist"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ваша функция, в вашем процессе"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "your function, in your process"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "model"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Grep float|round\\(|percent"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read shop/cart.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "tool"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "shop/cart.py:5 … shop/prices.py:6"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "cart.py: 13 lines"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ваши файлы, в cwd"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "your files, in cwd"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "model"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Edit shop/cart.py  subtotal = 0.0 → Decimal(0)"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "you"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "hook only_review_md → deny"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "This agent reviews code: it may write only REVIEW.md."
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "файл не изменён"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the file is not changed"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "model"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write REVIEW.md  5 findings"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "tool"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "hook: no decision → allowed_tools: Write → written"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "you"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "ResultMessage success: 7 turns, usage, total_cost_usd ≈ $0.12, session_id"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "--resume session_id продолжает её"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "--resume session_id continues it"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. query() запускает Claude Code"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. query() starts Claude Code"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "query()"
+       ]
+      },
+      " запускает подпроцесс ",
+      {
+       "t": "code",
+       "c": [
+        "claude"
+       ]
+      },
+      " и общается с ним через stdio. Опции становятся его инструментами, разрешениями и hooks. ",
+      {
+       "t": "code",
+       "c": [
+        "disallowed_tools"
+       ]
+      },
+      " с голым именем убирает инструмент из контекста Claude: в запросе нет ни Bash, ни интернета."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "query()"
+       ]
+      },
+      " starts a ",
+      {
+       "t": "code",
+       "c": [
+        "claude"
+       ]
+      },
+      " subprocess and talks to it over stdio. The options become its tools, permissions and hooks. ",
+      {
+       "t": "code",
+       "c": [
+        "disallowed_tools"
+       ]
+      },
+      " with a bare name takes a tool out of Claude’s context: there is no Bash and no web in the request."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Ваш инструмент в вашем процессе"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Your tool, in your process"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Инструмент с чек-листом живёт во встроенном MCP-сервере в вашем процессе. Поиск инструментов включён по умолчанию, поэтому Claude сначала подгружает его через ",
+      {
+       "t": "code",
+       "c": [
+        "ToolSearch"
+       ]
+      },
+      ", потом вызывает, и SDK запускает вашу функцию."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The checklist tool lives in an in-process MCP server. Tool search is on by default, so Claude first loads it with ",
+      {
+       "t": "code",
+       "c": [
+        "ToolSearch"
+       ]
+      },
+      ", then calls it, and the SDK runs your function."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Встроенные инструменты — на ваших файлах"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Built-in tools on your files"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Grep и Read работают на вашей машине, в ",
+      {
+       "t": "code",
+       "c": [
+        "cwd"
+       ]
+      },
+      " — временной копии магазина. Чтение внутри рабочей папки не требует правил; остальное одобряет ",
+      {
+       "t": "code",
+       "c": [
+        "allowed_tools"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Grep and Read run on your machine, in ",
+      {
+       "t": "code",
+       "c": [
+        "cwd"
+       ]
+      },
+      ": the temporary copy of the shop. Reads inside the working directory need no rule; ",
+      {
+       "t": "code",
+       "c": [
+        "allowed_tools"
+       ]
+      },
+      " approves the rest."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Hook говорит «нет»"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. A hook says no"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude пытается исправить код. В проверке разрешений hooks идут первыми: ваша функция на Python запрещает правку, и Claude получает причину. Файл остаётся прежним."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude tries to fix the code. Hooks run first in the permission flow: your Python function denies the edit, and Claude gets the reason. The file stays as it was."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Разрешённая запись"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. The allowed write"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Для REVIEW.md hook не принимает решения, вызов доходит до правил allow, а ",
+      {
+       "t": "code",
+       "c": [
+        "Write"
+       ]
+      },
+      " в списке. Всё остальное было бы запрещено без вопросов: режим — ",
+      {
+       "t": "code",
+       "c": [
+        "dontAsk"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "For REVIEW.md the hook returns no decision, the call reaches the allow rules, and ",
+      {
+       "t": "code",
+       "c": [
+        "Write"
+       ]
+      },
+      " is on the list. Anything else would be denied without asking: the mode is ",
+      {
+       "t": "code",
+       "c": [
+        "dontAsk"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Итог"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. The result"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Последнее сообщение — результат: ходы, токены, ",
+      {
+       "t": "code",
+       "c": [
+        "total_cost_usd"
+       ]
+      },
+      " (оценка на стороне клиента) и ",
+      {
+       "t": "code",
+       "c": [
+        "session_id"
+       ]
+      },
+      ". Если передать его в ",
+      {
+       "t": "code",
+       "c": [
+        "resume"
+       ]
+      },
+      ", сессия продолжится со своей историей; цена тогда считается за всю сессию."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The last message is the result: turns, tokens, ",
+      {
+       "t": "code",
+       "c": [
+        "total_cost_usd"
+       ]
+      },
+      " — a client-side estimate — and ",
+      {
+       "t": "code",
+       "c": [
+        "session_id"
+       ]
+      },
+      ". Passing it as ",
+      {
+       "t": "code",
+       "c": [
+        "resume"
+       ]
+      },
+      " continues the session with its history; the cost then counts the whole session."
+     ]
+    }
+   ]
+  ]
+ }
+}

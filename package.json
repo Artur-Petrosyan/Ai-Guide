@@ -1,0 +1,39 @@
+{
+  "name": "ai-guide",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI Guide: how Claude API, agents, Claude Code, skills, subagents, hooks, MCP and RAG work — step by step",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js",
+    "admin": "node server/cli.js",
+    "test:server": "node --test server/test/",
+    "test:search": "node --test scripts/qa/"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "@mdx-js/react": "3.1.1",
+    "antd": "6.7.3",
+    "minisearch": "7.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "react-router": "8.5.4",
+    "rehype-sanitize": "6.0.0",
+    "shiki": "4.6.1"
+  },
+  "devDependencies": {
+    "@mdx-js/rollup": "3.1.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "github-slugger": "2.0.0",
+    "parse5": "8.1.1",
+    "rehype-slug": "6.0.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-mdx-frontmatter": "6.0.0",
+    "vite": "8.4.2"
+  }
+}

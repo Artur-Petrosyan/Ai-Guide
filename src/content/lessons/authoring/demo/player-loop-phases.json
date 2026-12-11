@@ -1,0 +1,1198 @@
+{
+ "label": "Agent loop phases, step by step",
+ "speed": 2800,
+ "stageClass": "stage",
+ "stage": [
+  {
+   "t": "svg",
+   "a": {
+    "viewBox": "0 0 1000 430",
+    "role": "img",
+    "aria-label": "Three phases of the agent loop with an example list of tool calls"
+   },
+   "c": [
+    {
+     "t": "defs",
+     "c": [
+      {
+       "t": "marker",
+       "a": {
+        "id": "ph-a",
+        "viewBox": "0 0 10 10",
+        "refX": "9",
+        "refY": "5",
+        "markerWidth": "7",
+        "markerHeight": "7",
+        "orient": "auto-start-reverse"
+       },
+       "c": [
+        {
+         "t": "path",
+         "a": {
+          "d": "M0 0L10 5L0 10z",
+          "fill": "currentColor"
+         }
+        }
+       ]
+      },
+      {
+       "t": "marker",
+       "a": {
+        "id": "ph-c",
+        "viewBox": "0 0 10 10",
+        "refX": "9",
+        "refY": "5",
+        "markerWidth": "7",
+        "markerHeight": "7",
+        "orient": "auto-start-reverse"
+       },
+       "c": [
+        {
+         "t": "path",
+         "a": {
+          "d": "M0 0L10 5L0 10z",
+          "class": "cob"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "rect",
+     "a": {
+      "class": "box",
+      "x": "20",
+      "y": "20",
+      "width": "460",
+      "height": "52",
+      "rx": "10"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "36",
+      "y": "52",
+      "lang": "ru"
+     },
+     "c": [
+      "Промпт: «почини падающие тесты»"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "36",
+      "y": "52",
+      "lang": "en"
+     },
+     "c": [
+      "Prompt: “fix the failing tests”"
+     ]
+    },
+    {
+     "t": "path",
+     "a": {
+      "class": "arr",
+      "d": "M88 72V104",
+      "marker-end": "url(#ph-a)"
+     }
+    },
+    {
+     "t": "rect",
+     "a": {
+      "class": "box",
+      "x": "20",
+      "y": "110",
+      "width": "137",
+      "height": "84",
+      "rx": "10",
+      "data-lit": "1-4"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "34",
+      "y": "144",
+      "lang": "ru"
+     },
+     "c": [
+      "Собрать"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "34",
+      "y": "166",
+      "lang": "ru"
+     },
+     "c": [
+      "контекст"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "34",
+      "y": "144",
+      "lang": "en"
+     },
+     "c": [
+      "Gather"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "34",
+      "y": "166",
+      "lang": "en"
+     },
+     "c": [
+      "context"
+     ]
+    },
+    {
+     "t": "path",
+     "a": {
+      "class": "arr c",
+      "d": "M157 152H175",
+      "marker-end": "url(#ph-c)"
+     }
+    },
+    {
+     "t": "rect",
+     "a": {
+      "class": "box",
+      "x": "181",
+      "y": "110",
+      "width": "137",
+      "height": "84",
+      "rx": "10",
+      "data-lit": "5"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "195",
+      "y": "144",
+      "lang": "ru"
+     },
+     "c": [
+      "Действовать"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "195",
+      "y": "166",
+      "lang": "ru"
+     },
+     "c": [
+      "правки, команды"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "195",
+      "y": "144",
+      "lang": "en"
+     },
+     "c": [
+      "Take action"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "195",
+      "y": "166",
+      "lang": "en"
+     },
+     "c": [
+      "edits, commands"
+     ]
+    },
+    {
+     "t": "path",
+     "a": {
+      "class": "arr c",
+      "d": "M318 152H336",
+      "marker-end": "url(#ph-c)"
+     }
+    },
+    {
+     "t": "rect",
+     "a": {
+      "class": "box",
+      "x": "342",
+      "y": "110",
+      "width": "137",
+      "height": "84",
+      "rx": "10",
+      "data-lit": "6"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "356",
+      "y": "144",
+      "lang": "ru"
+     },
+     "c": [
+      "Проверить"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "356",
+      "y": "166",
+      "lang": "ru"
+     },
+     "c": [
+      "результат"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "356",
+      "y": "144",
+      "lang": "en"
+     },
+     "c": [
+      "Verify"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "t",
+      "x": "356",
+      "y": "166",
+      "lang": "en"
+     },
+     "c": [
+      "results"
+     ]
+    },
+    {
+     "t": "path",
+     "a": {
+      "class": "arr c flow",
+      "d": "M410 194V236H88V200",
+      "marker-end": "url(#ph-c)"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "lbl",
+      "x": "250",
+      "y": "256",
+      "text-anchor": "middle",
+      "lang": "ru"
+     },
+     "c": [
+      "повторять, пока задача не решена"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "lbl",
+      "x": "250",
+      "y": "256",
+      "text-anchor": "middle",
+      "lang": "en"
+     },
+     "c": [
+      "repeat until the task is done"
+     ]
+    },
+    {
+     "t": "rect",
+     "a": {
+      "class": "dash",
+      "x": "20",
+      "y": "276",
+      "width": "460",
+      "height": "54",
+      "rx": "10"
+     }
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "36",
+      "y": "300",
+      "lang": "ru"
+     },
+     "c": [
+      "Ты в цикле: Esc — остановить сразу;"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "36",
+      "y": "300",
+      "lang": "en"
+     },
+     "c": [
+      "You’re in the loop: Esc stops at once;"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "36",
+      "y": "320",
+      "lang": "ru"
+     },
+     "c": [
+      "текст + Enter — поправка, Claude прочтёт её на ходу"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "s",
+      "x": "36",
+      "y": "320",
+      "lang": "en"
+     },
+     "c": [
+      "text + Enter queues a correction Claude reads mid-turn"
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "7"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "box",
+        "x": "20",
+        "y": "350",
+        "width": "460",
+        "height": "60",
+        "rx": "10",
+        "data-lit": "7"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "36",
+        "y": "378",
+        "lang": "ru"
+       },
+       "c": [
+        "Вызовов больше нет → ответ"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "36",
+        "y": "378",
+        "lang": "en"
+       },
+       "c": [
+        "No more tool calls → answer"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "36",
+        "y": "398",
+        "lang": "ru"
+       },
+       "c": [
+        "«Тест падал из-за …, исправил, все тесты проходят»"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "36",
+        "y": "398",
+        "lang": "en"
+       },
+       "c": [
+        "“The test failed because …; fixed, all tests pass”"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "part",
+      "x": "520",
+      "y": "40",
+      "lang": "ru"
+     },
+     "c": [
+      "ВЫЗОВЫ ИНСТРУМЕНТОВ · ПРИМЕР"
+     ]
+    },
+    {
+     "t": "text",
+     "a": {
+      "class": "part",
+      "x": "520",
+      "y": "40",
+      "lang": "en"
+     },
+     "c": [
+      "TOOL CALLS · EXAMPLE"
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "1"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "56",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "1"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "81",
+        "lang": "ru"
+       },
+       "c": [
+        "1 · Bash npm test → 2 теста упали"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "81",
+        "lang": "en"
+       },
+       "c": [
+        "1 · Bash npm test → 2 tests failed"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "2"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "104",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "2"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "129",
+        "lang": "ru"
+       },
+       "c": [
+        "2 · читает вывод: ошибка в auth.test.ts"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "129",
+        "lang": "en"
+       },
+       "c": [
+        "2 · reads the output: error in auth.test.ts"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "3"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "152",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "3"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "177",
+        "lang": "ru"
+       },
+       "c": [
+        "3 · Grep refreshToken → 3 файла"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "177",
+        "lang": "en"
+       },
+       "c": [
+        "3 · Grep refreshToken → 3 files"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "4"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "200",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "4"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "225"
+       },
+       "c": [
+        "4 · Read src/auth.ts"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "5"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "248",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "5"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "273"
+       },
+       "c": [
+        "5 · Edit src/auth.ts"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "6"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "296",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "6"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "321",
+        "lang": "ru"
+       },
+       "c": [
+        "6 · Bash npm test → все прошли"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "321",
+        "lang": "en"
+       },
+       "c": [
+        "6 · Bash npm test → all passed"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "g",
+     "a": {
+      "data-from": "7"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "class": "soft",
+        "x": "520",
+        "y": "344",
+        "width": "460",
+        "height": "40",
+        "rx": "8",
+        "data-lit": "7"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "369",
+        "lang": "ru"
+       },
+       "c": [
+        "7 · stop_reason: end_turn"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "536",
+        "y": "369",
+        "lang": "en"
+       },
+       "c": [
+        "7 · stop_reason: end_turn"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "caps": [
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "1. Запустить тесты"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "1. Run the tests"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Модель ещё не знает, что сломано. Первый вызов — ",
+     {
+      "t": "code",
+      "c": [
+       "Bash"
+      ]
+     },
+     " с командой тестов. Это сбор контекста: результат покажет, что именно падает."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "The model doesn’t know yet what’s broken. The first call is ",
+     {
+      "t": "code",
+      "c": [
+       "Bash"
+      ]
+     },
+     " with the test command. This is context gathering: the result shows what fails."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "2. Прочитать вывод ошибки"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "2. Read the error output"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Вывод команды вернулся в контекст как результат инструмента. Модель читает его и решает, где искать причину."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "The command output came back into the context as a tool result. The model reads it and decides where to look for the cause."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "3. Найти нужные файлы"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "3. Find the relevant files"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Поиск по коду. В Windows это инструменты ",
+     {
+      "t": "code",
+      "c": [
+       "Grep"
+      ]
+     },
+     " и ",
+     {
+      "t": "code",
+      "c": [
+       "Glob"
+      ]
+     },
+     ". В macOS, Linux и WSL Claude Code по умолчанию их не даёт: там Claude ищет командами ",
+     {
+      "t": "code",
+      "c": [
+       "grep"
+      ]
+     },
+     " и ",
+     {
+      "t": "code",
+      "c": [
+       "find"
+      ]
+     },
+     " через ",
+     {
+      "t": "code",
+      "c": [
+       "Bash"
+      ]
+     },
+     "."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "A code search. On Windows these are the ",
+     {
+      "t": "code",
+      "c": [
+       "Grep"
+      ]
+     },
+     " and ",
+     {
+      "t": "code",
+      "c": [
+       "Glob"
+      ]
+     },
+     " tools. On macOS, Linux and WSL Claude Code leaves them out by default: there Claude searches with ",
+     {
+      "t": "code",
+      "c": [
+       "grep"
+      ]
+     },
+     " and ",
+     {
+      "t": "code",
+      "c": [
+       "find"
+      ]
+     },
+     " through ",
+     {
+      "t": "code",
+      "c": [
+       "Bash"
+      ]
+     },
+     "."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "4. Прочитать код"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "4. Read the code"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     {
+      "t": "code",
+      "c": [
+       "Read"
+      ]
+     },
+     " кладёт содержимое файла в контекст. Теперь у модели есть всё, чтобы понять причину."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     {
+      "t": "code",
+      "c": [
+       "Read"
+      ]
+     },
+     " puts the file’s contents into the context. Now the model has what it needs to see the cause."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "5. Исправить"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "5. Fix it"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Фаза действия: ",
+     {
+      "t": "code",
+      "c": [
+       "Edit"
+      ]
+     },
+     " меняет файл. В режиме Manual Claude Code сначала спросит разрешение; перед правкой он сохраняет снимок файла для отката."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "The action phase: ",
+     {
+      "t": "code",
+      "c": [
+       "Edit"
+      ]
+     },
+     " changes the file. In Manual mode Claude Code asks first; before the edit it snapshots the file so you can roll back."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "6. Проверить"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "6. Verify"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Те же тесты ещё раз. Если что-то снова упало, цикл возвращается к сбору контекста — модель не знала заранее, сколько будет кругов."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "The same tests again. If something still fails, the loop goes back to gathering context — the model didn’t know in advance how many rounds it would take."
+    ]
+   }
+  ],
+  [
+   {
+    "t": "b",
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "7. Ответ"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "7. The answer"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "ru"
+    },
+    "c": [
+     "Модель отвечает текстом без вызовов инструментов. Для API это ",
+     {
+      "t": "code",
+      "c": [
+       "stop_reason: \"end_turn\""
+      ]
+     },
+     ", и цикл останавливается."
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "lang": "en"
+    },
+    "c": [
+     "The model replies with text and no tool calls. To the API that is ",
+     {
+      "t": "code",
+      "c": [
+       "stop_reason: \"end_turn\""
+      ]
+     },
+     ", and the loop stops."
+    ]
+   }
+  ]
+ ],
+ "source": "agents/source/pages/loop.html#phases"
+}

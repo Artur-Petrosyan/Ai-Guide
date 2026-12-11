@@ -1,0 +1,474 @@
+---
+title: "RAG и поиск для агентов"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"RAG и поиск для агентов: агент ищет сам"}>
+
+В уроке [RAG](/learn/rag) ваш код находит куски и кладёт их в промпт до того, как Claude увидит вопрос. Агент может наоборот: он получает инструмент поиска и сам решает, когда искать, какими словами и хватает ли найденного. В этом уроке — три способа дать агенту знания, как спроектировать для него инструмент поиска, блоки `search_result`, благодаря которым ответ можно проверить по цитатам, стратегия поиска, от чего зависит качество индекса за инструментом (гибридный поиск, Contextual Retrieval, переранжирование), веб и как оценивать поиск. Пример 19 — агент, который ищет по небольшому справочному центру и отвечает со сносками.
+
+<Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** вместо одного поиска до вызова вы даёте агенту инструмент поиска; он ищет по шагам — сначала широко, потом уже, — а ваш инструмент возвращает блоки `search_result`, так что каждое утверждение в ответе ссылается на точный абзац, откуда оно взято. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="api-search-results" />
+
+**Нужно,** когда база знаний не помещается в промпт и вопросы разные, или агент работает много шагов и на каждом ему нужно своё. **Не нужно** для маленькой базы — меньше примерно 200 000 токенов положите целиком в кешированный промпт — и когда хватает одного фиксированного поиска на вопрос. <Cite id="art-contextual-retrieval" />
+
+**Самый маленький инструмент поиска:** на входе запрос, на выходе блоки `search_result`.
+
+```python file="search_tool.py" code=py notab
+def search_docs(query):
+    hits = index.search(query)[:3]                         # at most 3
+    if not hits:
+        return [{"type": "text", "text": "No results found."}]  # not an error
+    return [{"type": "search_result", "source": h.url, "title": h.title,
+             "content": [{"type": "text", "text": p} for p in h.paragraphs],
+             "citations": {"enabled": True}} for h in hits]
+```
+
+```javascript file="search_tool.mjs" code=js notab
+function searchDocs(query) {
+  const hits = index.search(query).slice(0, 3); // at most 3
+  if (!hits.length) return [{ type: "text", text: "No results found." }]; // not an error
+  return hits.map((h) => ({ type: "search_result", source: h.url, title: h.title,
+    content: h.paragraphs.map((p) => ({ type: "text", text: p })), citations: { enabled: true } }));
+}
+```
+
+</InShort>
+
+## Три способа дать агенту знания [#what]
+
+| | Как | Когда |
+| --- | --- | --- |
+| Всё в промпте | вся база знаний в кешированном system prompt | меньше примерно 200 000 токенов (около 500 страниц) <Cite id="art-contextual-retrieval" /> |
+| Поиск до вызова | ваш код ищет один раз и добавляет куски — конвейер [RAG](/learn/rag) | один вопрос — один поиск: вопросы по документам |
+| Агент ищет сам | инструмент поиска, который агент вызывает, когда нужно, сколько нужно | много шагов, на каждом своё, вопросы заранее неизвестны <Cite id="art-effective-context-engineering-for-ai-agents" /> |
+
+Третий способ Anthropic называет контекстом *точно вовремя*: агент держит лёгкие ссылки — пути к файлам, сохранённые запросы, адреса — и подгружает данные, когда они нужны, вместо того чтобы обрабатывать всё заранее. Способы сочетаются: Claude Code кладёт CLAUDE.md в контекст сразу, а файлы находит glob и grep точно вовремя — это обходит проблему устаревших индексов. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь ошибок, из-за которых агент плохо ищет или отвечает без доказательств, — рядом с тем, что советует Anthropic.
+
+### 1. Искать, когда нужно, а не заранее [#ex-just-in-time]
+
+<DoDont>
+<Dont title={"Всё, что может пригодиться, до задачи"}>
+
+```python
+context = "\n".join(retrieve(task, k=50))   # 50 chunks before the agent has read anything
+run_agent(task, context)
+```
+
+Агент платит за всё это на каждом шаге, а того, что понадобится на шаге 5, среди этого может не оказаться.
+
+</Dont>
+<Do title={"Инструмент поиска, который агент вызывает сам"}>
+
+```python
+run_agent(task, tools=[SEARCH_DOCS])        # it searches at the step that needs it
+```
+
+Контекст точно вовремя: держите лёгкие ссылки и подгружайте данные инструментами во время работы. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Do>
+</DoDont>
+
+### 2. Инструмент поиска, а не «прочитать всё» [#ex-search-not-list]
+
+<DoDont>
+<Dont title={"list_docs и read_doc"}>
+
+```python
+tools = [LIST_DOCS, READ_DOC]   # the agent reads whole documents to find one line
+```
+
+Агенту приходится читать страницу за страницей, как адресную книгу с буквы А. <Cite id="art-writing-tools-for-agents" />
+
+</Dont>
+<Do title={"search_docs, который возвращает только нужное"}>
+
+```python
+tools = [SEARCH_DOCS]           # returns the matching sections, at most 3
+```
+
+Совет статьи: стройте инструменты под задачу — `search_logs`, возвращающий только нужные строки, вместо `read_logs`, `search_contacts` вместо `list_contacts`. <Cite id="art-writing-tools-for-agents" />
+
+</Do>
+</DoDont>
+
+### 3. Результаты, на которые можно сослаться [#ex-search-result]
+
+<DoDont>
+<Dont title={"Простой текст без источника"}>
+
+```python
+return {"type": "tool_result", "tool_use_id": id, "content": "\n\n".join(h.text for h in hits)}
+```
+
+Claude может пользоваться текстом, но не может указать, откуда взято каждое предложение.
+
+</Dont>
+<Do title={"Блоки search_result с включёнными цитатами"}>
+
+```python
+{"type": "search_result", "source": "kb/refunds.md#damaged-items", "title": "Refunds › Damaged items",
+ "content": [{"type": "text", "text": p} for p in paragraphs], "citations": {"enabled": True}}
+```
+
+С включёнными цитатами Claude ссылается на ваш контент так же, как на веб-поиск: в каждой цитате ваш источник и заголовок. Текстовый блок — наименьшая единица цитирования, поэтому делите длинный текст на абзацы. <Cite id="api-search-results" />
+
+</Do>
+</DoDont>
+
+### 4. Пустой поиск — это ответ, а не ошибка [#ex-no-results]
+
+<DoDont>
+<Dont title={"Исключение, когда ничего не нашлось"}>
+
+```python
+if not hits:
+    raise LookupError("no documents")
+```
+
+Цикл ломается, или модель получает traceback вместо того, с чем можно что-то сделать.
+
+</Dont>
+<Do title={"Текстовый блок, который так и говорит"}>
+
+```python
+if not hits:
+    return [{"type": "text", "text": "No results found. Try fewer or different keywords."}]
+```
+
+Документация: если поиск не удался или ничего не нашёл, верните простой текстовый блок с описанием; Claude объяснит это, и разговор продолжится. <Cite id="api-search-results" />
+
+</Do>
+</DoDont>
+
+### 5. Сначала широко, потом уже [#ex-broad]
+
+<DoDont>
+<Dont title={"Длинный конкретный первый запрос"}>
+
+```text
+search_docs("refund timeline for ceramic mug damaged during express shipping in December")
+```
+
+Агенты склонны к слишком длинным и конкретным запросам, которые находят мало. <Cite id="art-multi-agent-research-system" />
+
+</Dont>
+<Do title={"Коротко и широко, потом уже"}>
+
+```text
+search_docs("refund")  →  sees the sections  →  search_docs("damaged item return")
+```
+
+Исследовательским агентам Anthropic в промпте велели начинать с коротких широких запросов, смотреть, что есть, и потом сужать — как это делает опытный исследователь. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 6. Предел на то, что возвращается [#ex-limits]
+
+<DoDont>
+<Dont title={"Все совпадения целиком"}>
+
+```python
+return [to_search_result(h) for h in hits]      # 40 sections, 30,000 tokens
+```
+
+Результаты поиска заполняют контекст; документация советует возвращать только самые релевантные. <Cite id="api-search-results" />
+
+</Dont>
+<Do title={"Лучшие результаты, предел и подсказка"}>
+
+```python
+hits = hits[:min(max_results, 3)]
+# description: "Returns at most 3 sections … if the results don't answer the question, search again with other words."
+```
+
+Статья: постраничная выдача, фильтры или обрезка с разумными значениями по умолчанию и указания, которые подталкивают агента к множеству маленьких точных поисков. По словам статьи, Claude Code по умолчанию ограничивал ответы инструментов 25 000 токенами. <Cite id="art-writing-tools-for-agents" />
+
+</Do>
+</DoDont>
+
+### 7. Источники, понятные модели [#ex-ids]
+
+<DoDont>
+<Dont title={"Непрозрачные id"}>
+
+```json
+{"source": "9f1c2e7a-4b1d-4c55-8e2a-77d0c1b3f0aa", "title": "doc 4471"}
+```
+
+Невнятные id делают поиск менее точным, а цитаты — бесполезными для читателя.
+
+</Dont>
+<Do title={"Осмысленные источники и заголовки"}>
+
+```json
+{"source": "kb/refunds.md#damaged-items", "title": "Refunds › Damaged items"}
+```
+
+Замена UUID на осмысленные имена заметно повысила точность Claude в задачах поиска; документация по search results просит ясные постоянные источники и описательные заголовки. <Cite id="art-writing-tools-for-agents" /> <Cite id="api-search-results" />
+
+</Do>
+</DoDont>
+
+## Агент ищет, по шагам [#flow]
+
+Пример 19 с вопросом по умолчанию, на заглушке. Строки — запросы, сокращённо.
+
+<Player spec={B["flow:player1"]} />
+
+## Как спроектировать инструмент поиска [#tool]
+
+Инструмент — это всё, что агент видит в базе знаний, поэтому ему нужно столько же заботы, сколько промпту. Из статьи Anthropic об инструментах для агентов: <Cite id="art-writing-tools-for-agents" />
+
+- <b>Искать, а не перечислять.</b> Один инструмент с релевантными результатами лучше инструментов, заставляющих листать всё подряд.
+- <b>Возвращать главное:</b> то, что агенту нужно для следующего шага, с осмысленными именами вместо непрозрачных id.
+- <b>Держать ответы короткими:</b> постраничная выдача, выбор диапазона, фильтры или обрезка с разумными умолчаниями; если обрезаете — скажите, как получить остальное.
+- <b>Полезные ошибки:</b> что поменять, а не код ошибки или traceback.
+- <b>Описывать как docstring:</b> что ищет, что возвращает, сколько результатов, как формулировать запрос. Пример из статьи про веб-поиск: Claude добавлял к запросам год, пока не исправили описание инструмента.
+
+<Callout>
+
+<b>Необязательный `response_format`.</b> Статья предлагает дать агенту выбор между «concise» и «detailed», если иногда ему нужны только имена, а иногда — id, чтобы вызвать другой инструмент. <Cite id="art-writing-tools-for-agents" />
+
+</Callout>
+
+## Блоки search_result и цитаты [#search-results]
+
+Блок `search_result` позволяет Claude ссылаться на ваш контент: <Cite id="api-search-results" />
+
+| Поле | |
+| --- | --- |
+| `source` | обязательное: URL или любой стабильный id, например `kb://article-1234` |
+| `title` | обязательное: описательный заголовок |
+| `content` | обязательное: только текстовые блоки; каждый блок — наименьшая единица, на которую Claude может сослаться |
+| `citations` | `{"enabled": true}`; по умолчанию выключено, и у всех результатов поиска в одном запросе настройка должна совпадать |
+| `cache_control` | необязательное |
+
+- <b>Два способа передать:</b> внутри `tool_result` (ваш инструмент поиска) или прямо в сообщении пользователя (уже найденные результаты).
+- <b>В ответе</b> у каждого текстового блока с цитатой есть `search_result_location`: `source`, `title`, `cited_text`, `search_result_index` (счёт по всем `search_result` в запросе, по порядку) и `start_block_index` / `end_block_index`.
+- <b>Ограничения:</b> только текст; только в сообщениях пользователя и результатах инструментов; если в том же запросе включён веб-поиск, цитаты должны быть включены у всех результатов поиска.
+
+PDF и документы с цитатами — в уроке [Изображения, PDF, цитаты](/learn/vision-pdf).
+
+## Стратегия поиска [#strategy]
+
+- <b>Сначала широко, потом уже.</b> Начинайте с коротких запросов, посмотрите, что есть, затем сужайте. <Cite id="art-multi-agent-research-system" />
+- <b>Много маленьких поисков</b> лучше одного огромного: каждый результат короткий и по делу. <Cite id="art-writing-tools-for-agents" />
+- <b>Скажите это в system prompt</b> — когда искать, как формулировать, что делать, если ничего не нашлось, — и ограничьте число шагов, как в любом цикле агента ([Агентный цикл](/learn/agent-loop)).
+
+## Индекс за инструментом [#index]
+
+Агент найдёт только то, что индекс умеет ранжировать. Что Anthropic измерили в Contextual Retrieval: <Cite id="art-contextual-retrieval" />
+
+- <b>Гибридный поиск:</b> эмбеддинги для смысла плюс BM25 для точных строк (коды ошибок, id), слитые по рангу. См. [RAG](/learn/rag).
+- <b>Контекст для каждого куска:</b> Claude пишет 50–100 токенов, привязывающих кусок к документу, и их ставят перед куском до эмбеддинга и индекса BM25. С кешированием промптов разовая стоимость в их условиях — $1,02 за миллион токенов документов.
+- <b>Результаты:</b> неудачных поисков в топ-20 стало меньше на 35% с контекстными эмбеддингами, на 49% с контекстными эмбеддингами и контекстным BM25 и на 67% с переранжированием сверху.
+- <b>Переранжирование:</b> найти широко (топ-150), оценить каждый кусок против запроса reranker’ом, оставить лучшие (топ-20).
+- <b>Сколько кусков:</b> из 5, 10 и 20 в их тестах лучше всего сработали 20 — но проверяйте на своих данных.
+
+```text file="промпт для контекста из статьи" notab
+<document>
+{{WHOLE_DOCUMENT}}
+</document>
+Here is the chunk we want to situate within the whole document
+<chunk>
+{{CHUNK_CONTENT}}
+</chunk>
+Please give a short succinct context to situate this chunk within the overall document for the purposes of improving search retrieval of the chunk. Answer only with the succinct context and nothing else.
+```
+
+Эмбеддинги документов и запросов делаются по-разному: `input_type="document"` для того, что индексируете, `"query"` для того, чем ищете. <Cite id="api-embeddings" /> Пример 19 проще — BM25 со строкой «Документ › Раздел» перед каждым куском, дешёвая версия той же идеи.
+
+## Когда знания в вебе [#web]
+
+Для публичных страниц есть серверный инструмент: поиск выполняет Anthropic, а ответ приходит с цитатами на страницы. Его можно ограничить через `max_uses` и `allowed_domains`. <Cite id="api-tool-use-web-search-tool" /> Подробности — в уроке [Tool use](/learn/tool-use). Если сочетать его в одном запросе со своими блоками `search_result`, у всех них должны быть включены цитаты. <Cite id="api-search-results" />
+
+## Оценивайте поиск отдельно [#eval]
+
+Ответ может быть неверным, потому что поиск нашёл не то, или потому что модель неверно использовала то, что нужно. Первое измеряйте отдельно: <Cite id="art-contextual-retrieval" /> <Cite id="api-develop-tests" />
+
+- Набор вопросов, у каждого — источник, который должен найтись (`kb/refunds.md#damaged-items`).
+- Метрика из статьи: доля вопросов, у которых нужного куска нет в топ-20 (1 − recall@20).
+- Для агента проверяйте ещё и цитаты: совпадает ли каждый процитированный `source` с ожидаемым?
+
+## Пример: агент с инструментом поиска <Pill kind="gen">API</Pill> [#code]
+
+[examples/19-agentic-search](/examples/19-agentic-search/search_agent.py) — на Python и JS. Справочный центр в `kb/` (четыре файла, восемь разделов) индексируется BM25; у агента на Claude Opus 5.5 один инструмент, `search_docs`, который возвращает не больше трёх разделов блоками `search_result`. Скрипт печатает каждый поиск и превращает цитаты ответа в сноски. Проверено на заглушке с двумя вопросами: на который справочный центр отвечает и который он не покрывает.
+
+<CodeTabs>
+
+```python file="search_agent.py  …"
+def search_docs(query: str, max_results: int = MAX_RESULTS) -> list[dict]:
+    hits = bm25(query)[:max(1, min(max_results, MAX_RESULTS))]
+    print(f"[search]  \"{query}\" → {', '.join(h['title'] for h in hits) or 'no results'}")
+    if not hits:  # a text block, not an error: the agent can try other words
+        return [{"type": "text", "text": "No results found. Try fewer or different keywords."}]
+    return [{"type": "search_result", "source": h["source"], "title": h["title"],
+             "content": [{"type": "text", "text": p} for p in h["paragraphs"]],  # a paragraph is the citable unit
+             "citations": {"enabled": True}} for h in hits]
+
+for step in range(1, MAX_STEPS + 1):
+    r = client.messages.create(model=MODEL, max_tokens=2000, system=SYSTEM, tools=[SEARCH_DOCS], messages=messages)
+    messages.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        break
+    …
+
+# The answer, with a footnote per citation
+for block in r.content:
+    if block.type != "text":
+        continue
+    answer += block.text
+    for c in getattr(block, "citations", None) or []:
+        if c.type == "search_result_location":
+            notes.append(f"[{len(notes) + 1}] {c.title} ({c.source}): {c.cited_text}")
+            answer += f"[{len(notes)}]"
+
+# python search_agent.py
+# [search]  "refund" → Refunds › Damaged items, Refunds › Other returns
+# [search]  "damaged item return" → Refunds › Damaged items, Refunds › Other returns
+# Answer:
+# Here's what the help center says. A refund for a damaged item needs no return. Keep the item or recycle it.[1] The money goes back to the original payment method within 5–10 business days after the check.[2]
+# [1] Refunds › Damaged items (kb/refunds.md#damaged-items): A refund for a damaged item needs no return. Keep the item or recycle it.
+# [2] Refunds › Damaged items (kb/refunds.md#damaged-items): The money goes back to the original payment method within 5–10 business days after the check.
+# Requests: 3; tokens: 1510 in, 308 out; citations: 2.
+```
+
+```javascript file="search_agent.mjs  …"
+function searchDocs(query, maxResults = MAX_RESULTS) {
+  const hits = bm25(query).slice(0, Math.max(1, Math.min(maxResults, MAX_RESULTS)));
+  if (!hits.length) return [{ type: "text", text: "No results found. Try fewer or different keywords." }]; // not an error
+  return hits.map((h) => ({ type: "search_result", source: h.source, title: h.title,
+    content: h.paragraphs.map((p) => ({ type: "text", text: p })), // a paragraph is the citable unit
+    citations: { enabled: true } }));
+}
+
+// node search_agent.mjs "Can I pay with bitcoin?"
+// [search]  "pay bitcoin" → no results
+// [search]  "payment" → Refunds › Damaged items
+// Answer:
+// The help center doesn't cover this, so I can't answer it from there. A person from support can help.
+```
+
+</CodeTabs>
+
+<Note>
+
+Поиски и ответы заглушки заданы сценарием, чтобы ход был виден без ключа. На API запросы и формулировки Claude выбирает сам; инструмент, блоки и цитаты работают так же.
+
+</Note>
+
+## Рецепт: пусть Claude сделает инструмент поиска для вашего агента [#recipe]
+
+<Steps>
+
+1. <b>Соберите 10–20 настоящих вопросов</b> с источником, который должен на каждый ответить: это ваш eval поиска.
+2. <b>Решите форму результата:</b> что такое один результат (раздел, абзац), его `source` и `title`.
+3. **Начните с BM25**; эмбеддинги, контекст и переранжирование добавляйте, только если eval показывает промахи.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: инструмент поиска для моего агента" notab
+Add a search tool to my agent in [file].
+
+Knowledge base: [folder / database / API], about [N] documents.
+One result is: [a section under a ## heading / a paragraph / a ticket].
+source: [a stable id or URL, e.g. kb/<file>#<section>]; title: ["Document › Section"].
+
+Requirements:
+1. One tool, search_docs(query, max_results): returns at most [3] results
+   as search_result blocks with citations enabled, one text block per paragraph.
+2. Nothing found → a text block "No results found. Try fewer or different
+   keywords." — never an exception.
+3. Ranking: BM25 over the text plus its title line. Keep the index build
+   separate from the tool so I can swap in hybrid search later.
+4. Tool description: what it searches, how many results, "use 1–3 keywords;
+   search again with other words if the results don't answer".
+5. System prompt: search before answering, broad then narrow, say so when the
+   knowledge base doesn't cover the question. At most [6] model calls.
+6. Print every query and the titles it returned; print the answer's
+   citations as footnotes.
+7. A retrieval check: for my questions in [file], is the expected source in
+   the results? Print the hit rate.
+
+Show me the result shape and the tool definition first.
+```
+
+</Recipe>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Маленькую базу знаний класть в кешированный промпт; искать, только когда не помещается.
+- Давать агенту один инструмент поиска, возвращающий только релевантное.
+- Возвращать блоки `search_result` с осмысленными источниками и заголовками, цитаты включены.
+- Делить результаты на абзацы: текстовый блок — единица цитирования.
+- Ограничивать число результатов и писать в описании, как получить больше.
+- Просить сначала широкие запросы, потом более узкие.
+- Возвращать «No results found.» текстом.
+- Отдельно мерить поиск: находится ли нужный источник?
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Доставать 50 кусков до того, как агент понял, что ему нужно.
+- Давать инструменты «список» и «прочитать всё» вместо поиска.
+- Возвращать текст без источников, когда ответ нужно проверять.
+- Смешивать в одном запросе `search_result` с цитатами и без.
+- Бросать исключение на пустой поиск.
+- Использовать UUID как источники и заголовки.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–3 бесплатны (заглушка); шагу 4 нужен ключ API.
+
+<Steps>
+
+1. Запустите пример 19 на заглушке с обоими вопросами. Какие поиски сделал агент и на какие абзацы сослался?
+2. Добавьте файл в `kb/` (например, о подарочных картах) и спросите о нём. Находит ли его BM25 по словам, которыми спросил бы клиент?
+3. Выключите цитаты только у одного результата и запустите снова. Что ответила заглушка и почему?
+4. На API: напишите пять вопросов с ожидаемым источником, прогоните и посчитайте, как часто процитирован нужный источник.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-11. Пример 19 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
+
+</Note>
+
+- [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results) — блок, два способа, цитаты, ограничения, best practices
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — контекст точно вовремя, гибридная стратегия Claude Code
+- [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) — инструменты поиска, экономия токенов, осмысленные id, полезные ошибки, описания
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — сначала широкие запросы, потом уже
+- [Introducing Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval) — контекстные эмбеддинги и BM25, промпт для контекста, цена, переранжирование, оценка
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) — `input_type` для документов и запросов
+- [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)

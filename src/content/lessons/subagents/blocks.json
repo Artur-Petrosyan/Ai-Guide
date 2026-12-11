@@ -1,0 +1,1359 @@
+{
+ "flow:player1": {
+  "label": "Delegation: launch, the Agent call, the subagent's work, the report, the answer",
+  "speed": 3800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx-head"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "Окно основного разговора, ≈ токенов"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "The main conversation’s window, ≈ tokens"
+      ]
+     },
+     {
+      "t": "b",
+      "a": {
+       "data-sum-of": "ctx-main"
+      },
+      "c": [
+       "0"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx",
+     "id": "ctx-main",
+     "data-scale": "3200"
+    },
+    "c": [
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "700",
+       "title": "Agent type listing"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-you",
+       "data-w": "20",
+       "title": "Prompt"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "60",
+       "data-from": "2",
+       "title": "Agent call"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "260",
+       "data-from": "4",
+       "title": "Subagent report in the hand-back frame"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "120",
+       "data-from": "5",
+       "title": "Answer"
+      }
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx-sub",
+     "data-from": "2",
+     "data-dim": "5"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "ctx-head"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "Окно subagent explorer, ≈ токенов"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "The explorer subagent’s window, ≈ tokens"
+        ]
+       },
+       {
+        "t": "b",
+        "a": {
+         "data-sum-of": "ctx-explorer"
+        },
+        "c": [
+         "0"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "ctx",
+       "id": "ctx-explorer",
+       "data-scale": "3200"
+      },
+      "c": [
+       " ",
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins",
+         "data-w": "250",
+         "data-from": "2",
+         "title": "CLAUDE.md and git status"
+        }
+       },
+       " ",
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you",
+         "data-w": "40",
+         "data-from": "2",
+         "title": "Task from the main conversation"
+        }
+       },
+       " ",
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl",
+         "data-w": "60",
+         "data-from": "3",
+         "title": "Grep and Read calls"
+        }
+       },
+       " ",
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file",
+         "data-w": "2300",
+         "data-from": "3",
+         "title": "Files read"
+        }
+       },
+       " ",
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl",
+         "data-w": "150",
+         "data-from": "4",
+         "title": "Final report"
+        }
+       },
+       " "
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "списки и инструкции"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "listings and instructions"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вопрос и задача"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "question and task"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "файлы"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "files"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "отчёт subagent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "subagent report"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "Claude: вызовы и ответы"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude: calls and answers"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main · system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "Available agent types for the Agent tool:"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "- explorer: Finds and reads files… (Tools: Read, Grep, Glob)"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "часть system-сообщения «# Environment»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "part of the “# Environment” system message"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main · user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Проверь, как считаются деньги"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Check how money is computed"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main · assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Agent {\"subagent_type\": \"explorer\", \"prompt\": \"…\"}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "sub · system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "You are a Claude agent… + explorer.md"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "не system prompt Claude Code"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "not Claude Code’s system prompt"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-to": "4",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "sub · user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "CLAUDE.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "gitStatus"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "текст задачи"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "the task text"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "истории основного разговора нет"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "no main-conversation history"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "sub · assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Grep \"price|total|tax\""
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read shop/catalog.py"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read shop/cart.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-to": "4",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "sub · user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "ru"
+          },
+          "c": [
+           "совпадения"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "en"
+          },
+          "c": [
+           "matches"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "ru"
+          },
+          "c": [
+           "catalog.py: 8 300 симв."
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "en"
+          },
+          "c": [
+           "catalog.py: 8,300 chars"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "cart.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "sub · assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "отчёт: где считаются деньги, file:line"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "report: where money is computed, file:line"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main · user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "[Subagent hand-back] … The report follows:"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "ru"
+          },
+          "c": [
+           "отчёт с отступом"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "en"
+          },
+          "c": [
+           "indented report"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "agentId · usage"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main · assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "ответ по отчёту"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "an answer from the report"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "ru"
+      },
+      "c": [
+       "инструкции"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "en"
+      },
+      "c": [
+       "instructions"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "ru"
+      },
+      "c": [
+       "вызов инструмента"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "en"
+      },
+      "c": [
+       "tool call"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "ru"
+      },
+      "c": [
+       "результат"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "en"
+      },
+      "c": [
+       "result"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk sy"
+      },
+      "c": [
+       "system"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запуск"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Launch"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "В запросе основного разговора есть инструмент Agent и список типов агентов: строка «- имя: описание (Tools: …)» на каждого, встроенных и ваших. По описаниям Claude решает, кому что поручить. Сами файлы агентов в контекст не попадают — только эти строки."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The main conversation’s request has the Agent tool and a listing of agent types: one “- name: description (Tools: …)” line each, built-in and yours. Claude decides from the descriptions whom to hand what. The agent files themselves don’t enter the context — only these lines."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Делегирование"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Delegation"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude вызывает Agent с типом и текстом задачи. Claude Code собирает новый запрос: свой system prompt — тело файла агента и служебные заметки вместо system prompt Claude Code, — инструменты из поля ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      ", CLAUDE.md, git status и задачу. Истории основного разговора там нет. Модель — из поля ",
+      {
+       "t": "code",
+       "c": [
+        "model"
+       ]
+      },
+      ": в опыте ",
+      {
+       "t": "code",
+       "c": [
+        "haiku"
+       ]
+      },
+      " стал ",
+      {
+       "t": "code",
+       "c": [
+        "claude-haiku-5-5"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude calls Agent with a type and the task text. Claude Code builds a new request: its own system prompt — the agent file’s body plus housekeeping notes instead of Claude Code’s system prompt — the tools from the ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " field, CLAUDE.md, git status and the task. The main conversation’s history isn’t there. The model comes from the ",
+      {
+       "t": "code",
+       "c": [
+        "model"
+       ]
+      },
+      " field: in the experiment ",
+      {
+       "t": "code",
+       "c": [
+        "haiku"
+       ]
+      },
+      " became ",
+      {
+       "t": "code",
+       "c": [
+        "claude-haiku-5-5"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Работа в своём окне"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Work in its own window"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Subagent ищет и читает файлы — каталог на 8 КБ попадает в его окно, а не в ваше. Основной разговор этих вызовов не видит. Платите вы за них всё равно: у subagent свои запросы и свои токены."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The subagent searches and reads files — the 8 KB catalog lands in its window, not yours. The main conversation never sees these calls. You still pay for them: the subagent has its own requests and its own tokens."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Отчёт"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. The report"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Последний ответ subagent возвращается результатом Agent в рамке: «[Subagent hand-back] … The report follows:», строки отчёта с отступом, ",
+      {
+       "t": "code",
+       "c": [
+        "agentId"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "<usage>"
+       ]
+      },
+      ". Рамка напоминает, что это текст модели, а не слова пользователя. Окно subagent больше не нужно; его стенограмма лежит на диске, и по ",
+      {
+       "t": "code",
+       "c": [
+        "agentId"
+       ]
+      },
+      " работу можно продолжить."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The subagent’s last reply comes back as the Agent result in a frame: “[Subagent hand-back] … The report follows:”, the report lines indented, an ",
+      {
+       "t": "code",
+       "c": [
+        "agentId"
+       ]
+      },
+      " and ",
+      {
+       "t": "code",
+       "c": [
+        "<usage>"
+       ]
+      },
+      ". The frame says this is model text, not the user’s words. The subagent’s window is done with; its transcript stays on disk, and the work can be resumed by ",
+      {
+       "t": "code",
+       "c": [
+        "agentId"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Ответ"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. The answer"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Основной разговор вырос на вызов и отчёт — около 300 токенов вместо 2 300 токенов файлов. Это и есть выгода: ваше окно дольше не заполняется и не требует компактизации. Обратная сторона — Claude отвечает по пересказу, а не по самим файлам."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The main conversation grew by the call and the report — about 300 tokens instead of 2,300 tokens of files. That’s the gain: your window fills more slowly and needs compaction later. The flip side: Claude answers from a summary, not from the files themselves."
+     ]
+    }
+   ]
+  ]
+ }
+}

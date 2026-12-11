@@ -1,0 +1,100 @@
+---
+title: "Официальные гайды и документация"
+---
+
+<Intro title={"Откуда берётся каждый факт на этом сайте"}>
+
+Официальные источники уроков по темам: страницы документации (справочник, всегда актуальный), гайды Anthropic (большие PDF с паттернами и чек-листами) и статьи Anthropic (как строят свои команды Anthropic). Каждая ссылка открыта 10.12.2026. Если гайд и документация расходятся, верна документация: у гайдов своя дата.
+
+</Intro>
+
+## Старт [#start]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Get started with Claude](https://platform.claude.com/docs/en/get-started) | аккаунт, вход, первый запрос на каждом языке | [С чего начать](/learn/getting-started) |
+| [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication) | вход через CLI, Workload Identity Federation, ключи API, какие учётные данные главнее | [С чего начать](/learn/getting-started) |
+| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | курс, по которому построен сайт | [Claude API с высоты](/learn/api-map) |
+
+## Сообщения, промпты, оценка [#messages]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | диалоги, system prompt, основные приёмы | [Messages API](/learn/messages-api) |
+| [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) | события потока и помощники SDK | [Messages API](/learn/messages-api) |
+| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON, который всегда соответствует схеме | [Messages API](/learn/messages-api) |
+| [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) | каждый `stop_reason` и что делать | [Агентный цикл](/learn/agent-loop) |
+| [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | как писать промпты для современных моделей | [Промпт-инжиниринг](/learn/prompt-engineering) |
+| [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) | критерии успеха, наборы тестов, оценщики | [Оценка промптов](/learn/prompt-evals) |
+
+## Инструменты и поиск [#tools]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | схемы, цикл, `tool_result`, ошибки | [Инструменты (tool use)](/learn/tool-use) |
+| [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) | цикл за вас крутит SDK | [Агентный цикл](/learn/agent-loop) |
+| [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool) · [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) | встроенные клиентские и серверные инструменты | [Инструменты (tool use)](/learn/tool-use) |
+| [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) (статья) | как проектировать инструменты, которыми модель пользуется хорошо | [Инструменты (tool use)](/learn/tool-use), [MCP: сервер и клиент](/learn/mcp) |
+| [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) · [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) (статья) | эмбеддинги, гибридный поиск, contextual retrieval | [RAG: поиск по своим документам](/learn/rag) |
+
+## Возможности модели [#capabilities]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) | thinking-блоки, режимы, effort | [Thinking и effort](/learn/thinking) |
+| [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) · [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) | картинки, PDF, ответы со ссылкой на источник | [Изображения, PDF, цитаты](/learn/vision-pdf) |
+| [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | точки кеша, время жизни, цены, диагностика | [Prompt caching](/learn/caching) |
+| [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) · [Files API](https://platform.claude.com/docs/en/build-with-claude/files) | Claude запускает код в песочнице; файлы по ссылке | [Code execution и Files API](/learn/code-execution) |
+
+## Агенты [#agents]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) (статья) | workflows и агенты, базовые паттерны | [Агентный цикл](/learn/agent-loop) |
+| [Building Effective AI Agents: Architecture Patterns](https://claude.com/resources/guides/building-effective-ai-agents) (гайд, PDF) | один агент или несколько, иерархия, параллельность, evaluator-optimizer, как выбрать | [Subagents](/learn/subagents) |
+| [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) (статья) | как держать контекст маленьким и полезным | [Контекстное окно](/learn/context-window) |
+| [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (статья) | оркестратор с параллельными subagents в продакшене | [Subagents](/learn/subagents) |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (статья) | работа на много сессий | [CLAUDE.md и память](/learn/memory) |
+| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (гайд, PDF) | минимум полномочий, права, prompt injection, доступ к инструментам, учётные данные | [Claude Code в работе](/learn/claude-code), [MCP: сервер и клиент](/learn/mcp) |
+
+## Claude Code [#claude-code]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) | как работать с ним каждый день | [Claude Code в работе](/learn/claude-code) |
+| [How Claude remembers your project](https://code.claude.com/docs/en/memory) | CLAUDE.md, правила, auto memory | [CLAUDE.md и память](/learn/memory) |
+| [Settings files and precedence](https://code.claude.com/docs/en/settings) · [Configure permissions](https://code.claude.com/docs/en/permissions) | allow, ask, deny; какие настройки главнее | [Claude Code в работе](/learn/claude-code) |
+| [Hooks reference](https://code.claude.com/docs/en/hooks) | скрипты на событиях цикла | [Hooks](/learn/hooks) |
+| [Plugins overview](https://code.claude.com/docs/en/plugins/overview) | упаковка skills, subagents, хуков и MCP | [Plugins](/learn/plugins) |
+| [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) (гайд, PDF) | внедрение, общий CLAUDE.md, безопасность, управляемые настройки | [CLAUDE.md и память](/learn/memory) |
+
+## Skills [#skills]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Extend Claude with skills](https://code.claude.com/docs/en/skills) | skills в Claude Code: где лежат, frontmatter, вызов | [Skills](/learn/skills) |
+| [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) · [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | уровни загрузки, правила, как писать skills | [Skills](/learn/skills) |
+| [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) | загрузка, версии, `container.skills` | [Skills](/learn/skills) |
+| [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (гайд, PDF, январь 2026) | планирование, тесты, критерии успеха, паттерны, разбор проблем, распространение | [Skills](/learn/skills) |
+| [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) (статья) · [Agent Skills specification](https://agentskills.io/specification) | зачем нужны skills; открытый стандарт | [Skills](/learn/skills) |
+
+## MCP [#mcp]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [MCP architecture](https://modelcontextprotocol.io/docs/learn/architecture) | хосты, клиенты, серверы, примитивы, транспорты | [MCP: сервер и клиент](/learn/mcp) |
+| [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector) | API сам подключается к удалённому серверу | [MCP: сервер и клиент](/learn/mcp) |
+| [Code execution with MCP](https://www.anthropic.com/research/code-execution-with-mcp) (статья) | вызов многих MCP-инструментов из кода ради экономии контекста | [MCP: сервер и клиент](/learn/mcp) |
+
+## Agent SDK и Managed Agents [#sdk]
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (статья) | harness Claude Code как библиотека | [Agent SDK](/learn/agent-sdk) |
+| [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) | готовый harness Anthropic: агент, окружение, сессия | [Managed Agents](/learn/managed-agents) |
+
+<Note>
+
+Гайды — это PDF; страница каждого гайда ссылается на его файл. Уроки ссылаются на гайд только там, где он добавляет то, чего нет в документации, и указывают его дату.
+
+</Note>

@@ -1,0 +1,526 @@
+---
+title: "Thinking and effort"
+source: "Claude AI System Guide/agents/source/pages/thinking.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Thinking: the model reasons before answering, effort sets the depth"}>
+
+With thinking, Claude first works through the problem in its own words: restates the question, tries approaches, checks intermediate results, drops paths that don’t hold up. That reasoning arrives in separate `thinking` blocks before the answer. The course (part 6) called this extended thinking and set it with a `budget_tokens` budget. The budget is now a legacy mode: models 4.7 and later reject it with a 400 error. The current way is adaptive thinking: the model decides whether and how much to think, and you set the `effort` level.
+
+<Pill kind="gen">thinking and effort are Claude API features</Pill> <Pill kind="cc">/effort and ultrathink are Claude Code’s</Pill> <Pill>checked 2026-12-09</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** with thinking, Claude reasons in separate `thinking` blocks before it answers, and `effort` sets how much work it puts into the whole response — reasoning, text and tool calls. <Cite id="api-thinking" /> <Cite id="api-effort" />
+
+**Use it** for multi-step problems: code, math, analysis, agent loops; raise effort where you have measured a gain. **Not** a fixed token budget: on current models `budget_tokens` is rejected, and for speed you lower effort instead. <Cite id="api-thinking" />
+
+**The smallest request:** adaptive thinking, an explicit effort, room in `max_tokens`.
+
+```python file="thinking.py" code=py notab
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,                                     # thinking counts toward it
+    thinking={"type": "adaptive", "display": "summarized"},  # summarized: to read the reasoning
+    output_config={"effort": "high"},
+    messages=[{"role": "user", "content": "Find the bug in this function: …"}],
+)
+```
+
+```javascript file="thinking.mjs" code=js notab
+const response = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 16000, // thinking counts toward it
+  thinking: { type: "adaptive", display: "summarized" }, // summarized: to read the reasoning
+  output_config: { effort: "high" },
+  messages: [{ role: "user", content: "Find the bug in this function: …" }],
+});
+```
+
+</InShort>
+
+## Why a model should think <Pill kind="gen">API</Pill> [#what]
+
+Without thinking, a model answers in a single pass: no scratch work, no checking, no changing approach halfway. For a proof, a tricky bug or a long agentic task, the first approach is often not the best one. Thinking removes that constraint, which is why it helps with math, coding, analysis and long agentic work — wherever the answer’s quality depends on intermediate work. <Cite id="api-thinking" />
+
+The cost: reasoning tokens are billed as output tokens, even when their text isn’t returned, and they count toward `max_tokens` together with the answer.
+
+<Note>
+
+The text in a `thinking` block is never the raw chain of thought but a summary of it (or an empty string, see [display](#display)). The full reasoning is encrypted in the `signature` field.
+
+</Note>
+
+<CodeTabs>
+
+```python file="response.content"
+[
+  {
+    "type": "thinking",
+    "thinking": "Let me split this: first the simple part…",  # a summary or ""
+    "signature": "WaUjzkypQ2mUEVM36O2Txu…"             # the whole reasoning, encrypted
+  },
+  {
+    "type": "text",
+    "text": "Based on the analysis…"
+  }
+]
+```
+
+```javascript file="response.content"
+[
+  {
+    type: "thinking",
+    thinking: "Let me split this: first the simple part…",  // a summary or ""
+    signature: "WaUjzkypQ2mUEVM36O2Txu…",            // the whole reasoning, encrypted
+  },
+  {
+    type: "text",
+    text: "Based on the analysis…",
+  },
+]
+```
+
+</CodeTabs>
+
+## Examples: how to and how not to [#examples]
+
+Five thinking mistakes that cause a 400, a cut-off answer, lost reasoning or a cold cache — each next to what the docs say.
+
+### 1. Depth through effort, not a token budget [#ex-budget]
+
+<DoDont>
+<Dont title={"budget_tokens on a current model"}>
+
+```python
+thinking={"type": "enabled", "budget_tokens": 10000}   # model="claude-opus-5-5"
+```
+
+On Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models, `"enabled"` with `budget_tokens` is a 400 error. <Cite id="api-thinking" />
+
+</Dont>
+<Do title={"Adaptive thinking and an effort level"}>
+
+```python
+thinking={"type": "adaptive"}, output_config={"effort": "medium"}
+```
+
+Adaptive thinking lets Claude decide when and how deeply to think; effort is the main control for depth, latency and cost. <Cite id="api-thinking" /> <Cite id="api-effort" />
+
+</Do>
+</DoDont>
+
+### 2. Room for the reasoning [#ex-max-tokens]
+
+<DoDont>
+<Dont title={"A small max_tokens at high effort"}>
+
+```python
+max_tokens=1024, output_config={"effort": "xhigh"}
+```
+
+Thinking tokens count toward `max_tokens`, so the reasoning can use up the limit and the answer stops with `stop_reason: "max_tokens"`. <Cite id="api-thinking" />
+
+</Dont>
+<Do title={"A large limit, streamed"}>
+
+```python
+with client.messages.stream(max_tokens=64000, output_config={"effort": "xhigh"}, …) as s:
+    message = s.get_final_message()
+```
+
+The docs: size `max_tokens` for the reasoning and the answer; on `max_tokens` stops, raise the cap or lower the effort. Stream large requests so they don’t hit a timeout. <Cite id="api-thinking-steering-and-cost" /> <Cite id="api-errors" />
+
+</Do>
+</DoDont>
+
+### 3. Thinking blocks go back unchanged [#ex-pass-back]
+
+<DoDont>
+<Dont title={"Keeping only the tool call"}>
+
+```python
+assistant = [b for b in response.content if b.type == "tool_use"]   # thinking dropped
+messages.append({"role": "assistant", "content": assistant})
+```
+
+When you return a tool result, the thinking blocks of that assistant message must come back with it; dropping them loses the reasoning, even without an error. <Cite id="api-thinking-tool-workflows" />
+
+</Dont>
+<Do title={"The whole reply, as received"}>
+
+```python
+messages.append({"role": "assistant", "content": response.content})
+messages.append({"role": "user", "content": [tool_result]})
+```
+
+The docs’ rule: echo the assistant message exactly as received — no edits, no reordering. <Cite id="api-thinking-tool-workflows" /> <Cite id="api-preserved-thinking" />
+
+</Do>
+</DoDont>
+
+### 4. Read the reasoning where it lives [#ex-display]
+
+<DoDont>
+<Dont title={"Asking for it in the answer"}>
+
+```text
+Before answering, write out your full chain of thought.
+```
+
+Some models refuse a request for their internal reasoning in the response text, with `stop_details.category: "reasoning_extraction"`. <Cite id="api-thinking" />
+
+</Dont>
+<Do title={"display: summarized"}>
+
+```python
+thinking={"type": "adaptive", "display": "summarized"}
+for block in response.content:
+    if block.type == "thinking": print(block.thinking)
+```
+
+The docs: to see a summary of the reasoning, read the `thinking` blocks with `display: "summarized"`. On Claude 5 models the default is `"omitted"`. <Cite id="api-thinking" />
+
+</Do>
+</DoDont>
+
+### 5. Effort is chosen and held [#ex-effort]
+
+<DoDont>
+<Dont title={"Relying on the default, changing it mid-chat"}>
+
+```python
+# turn 1: effort omitted · turn 2: "low" · turn 3: "max"
+```
+
+The default differs by model (`high` on most, `medium` on Opus 5.5 and Haiku 5.5), and changing the top-level effort between requests can invalidate the prompt cache. <Cite id="api-effort" />
+
+</Dont>
+<Do title={"Explicit, tested, constant per conversation"}>
+
+```python
+EFFORT = "medium"   # measured on our eval; "high" for the hard queue
+output_config={"effort": EFFORT}
+```
+
+The docs’ best practices: set effort explicitly, test it on your own tasks, vary it across workloads rather than within a cached conversation. <Cite id="api-effort" />
+
+</Do>
+</DoDont>
+
+## Thinking in the agent loop, step by step <Pill kind="gen">API</Pill> [#flow]
+
+The docs’ example: a `get_weather` tool and two questions in a row. Dashed blocks are `thinking`. The model is Claude Opus 5.5: adaptive thinking is always on there, and the reasoning text isn’t returned by default.
+
+<Player spec={B["flow:player1"]} />
+
+## Modes by model <Pill kind="gen">API</Pill> [#modes]
+
+The `thinking` parameter takes four values. What each model does with each one, per the docs’ table (current models and the course’s model). “400” means the API rejects the request. <Cite id="api-thinking" />
+
+- `{"type": "adaptive"}` — the model decides whether and how much to think. The current mode.
+- `{"type": "enabled", "budget_tokens": N}` — a manual budget (extended thinking). Legacy.
+- `{"type": "disabled"}` — no thinking, where the model allows it.
+- `{"type": "between_tools"}` — Claude Sonnet 5.5 only: turns off up-front reasoning, keeping short notes between tool calls. <Cite id="api-thinking" />
+
+<Html tree={B["modes:html1"]} />
+
+## Effort: the main lever <Pill kind="gen">API</Pill> [#effort]
+
+`thinking` decides whether the model thinks in thinking blocks. `effort` decides how much work the model puts into the whole response: reasoning, text and tool calls. It’s set at `output_config.effort`, not inside `thinking`. `adaptive` is a thinking mode, not an effort level. <Cite id="api-effort" />
+
+The default is `high`; on Claude Opus 5.5 and Claude Haiku 5.5 it’s `medium`. Passing the default explicitly is the same as passing nothing. No level guarantees a thinking block on every request: in a tool loop the model usually thinks most on the first request after new user input. <Cite id="api-effort" />
+
+Lower effort means fewer, terser tool calls and less preamble. Higher effort means more tool calls, plans before acting and detailed summaries.
+
+| Level | How the model thinks | For |
+| --- | --- | --- |
+| `max` | most readily and deepest, no limit on length | the hardest tasks, cost aside |
+| `xhigh` | more readily and deeper than at high | long agentic and coding work (over 30 minutes) |
+| `high` | thinks on most requests that benefit | complex reasoning, hard coding, agents |
+| `medium` | moderately; may skip simple queries | agentic tasks balancing speed and cost |
+| `low` | as little as possible; simple tasks without it | simple tasks and subagents where speed and cost matter |
+
+<Html tree={B["effort:html1"]} />
+
+## Steering with words <Pill kind="gen">API</Pill> [#steer]
+
+Whether to think on a given turn can be steered with text: in the system prompt (for the whole conversation) or in a user message (for one turn). The order: pick an effort level first, and add words only if the behavior is still off. Wording matters, so check the change on your own requests like any prompt edit. <Cite id="api-thinking-steering-and-cost" />
+
+<Note>
+
+On Claude Sonnet 5.5, Claude Haiku 5.5 and Claude Fable 5.2, asking to “answer directly” didn’t reliably reduce thinking in Anthropic’s testing. Lower effort there. <Cite id="api-thinking-steering-and-cost" />
+
+</Note>
+
+<CodeTabs>
+
+```python file="prompts from the docs"
+# think less (in the system prompt):
+"Extended thinking adds latency and should only be used when it
+will meaningfully improve answer quality, typically for problems
+that require multistep reasoning. When in doubt, respond directly."
+
+# think more (in the system prompt):
+"This task involves multistep reasoning. Think carefully before responding."
+
+# for one turn (at the end of the user message):
+"Please think hard before responding."
+"Answer directly without deliberating."
+```
+
+```javascript file="prompts from the docs"
+// think less (in the system prompt):
+"Extended thinking adds latency and should only be used when it " +
+  "will meaningfully improve answer quality, typically for problems " +
+  "that require multistep reasoning. When in doubt, respond directly."
+
+// think more (in the system prompt):
+"This task involves multistep reasoning. Think carefully before responding."
+
+// for one turn (at the end of the user message):
+"Please think hard before responding."
+"Answer directly without deliberating."
+```
+
+</CodeTabs>
+
+## What you see: display <Pill kind="gen">API</Pill> [#display]
+
+The `display` field in the thinking setting only decides what comes back in the response. The model thinks, and you pay, the same under every value. <Cite id="api-thinking" />
+
+- `"summarized"` — a summary of the reasoning. A different model writes it, and the thinking model never sees it.
+- `"omitted"` — the block is there, the `thinking` field is empty, `signature` is present. The default on Claude 5 models, Opus 4.8 and 4.7. Upside: when streaming, the answer text starts sooner. <Cite id="api-thinking" />
+- `"updates"` (beta, header `thinking-display-updates-2026-08-18`) — reasoning stays hidden, but short progress notes between tool calls come back as text. For an agent UI with a status line.
+
+Sometimes a `redacted_thinking` block arrives: part of the reasoning was safety-redacted, and its `data` field is ciphertext. It goes back unchanged too. Code that picks blocks by `type == "thinking"` will lose `redacted_thinking`.
+
+<Figure tree={B["display:figure1"]} />
+
+<Note>
+
+`usage.output_tokens_details.thinking_tokens` shows how many billed tokens went to reasoning. When streaming, it appears only on the final `message_delta` event.
+
+</Note>
+
+## Thinking with tools: the rules <Pill kind="gen">API</Pill> [#tools]
+
+- **Send thinking blocks back complete and unchanged** with the `tool_use`, including empty ones and `redacted_thinking`. The simplest way is to append `response.content` as is. Every example in this guide does that. <Cite id="api-thinking-tool-workflows" />
+- <b>One thinking setting per turn.</b> A tool loop is one assistant turn. If you toggle thinking mid-turn, the API doesn’t error; it silently turns thinking off for that request.
+- **Interleaved thinking** (reasoning between calls) is on by itself in adaptive mode; no header needed.
+- **Forced tool use** (`tool_choice` `any` or a named tool) is a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and 5.1, Mythos 5.2 and 5.1. Use `auto` and say in the prompt when to call the tool; for exact arguments, strict tool use. <Cite id="api-thinking-tool-workflows" />
+- <b>Progress updates.</b> Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and others can write a short note for a person between calls: what they found and what comes next. It arrives as its own thinking block right before the `tool_use`. <Cite id="api-thinking-tool-workflows" />
+- <b>Switching models.</b> Keep sending the whole history. Blocks the new model can’t read are dropped by the API, unbilled. Don’t strip them.
+
+<Callout>
+
+<b>The course code gets this right.</b> The course notebook’s `add_messages` appends the whole `message.content`. The mistake is rebuilding the assistant message from just `text` and `tool_use`: the thinking blocks get lost.
+
+</Callout>
+
+## Append-only history <Pill kind="gen">API</Pill> [#preserved]
+
+On models with preserved thinking (Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and 5.1, Mythos 5.2 and 5.1), a thinking block is tied to everything before it: `system`, `tools` and every earlier message. The API checks this (the prefix check). If your code changes any of it, every thinking block after the change becomes invalid, and the request can get a 400 error. For your own agent, this is the key new rule. <Cite id="api-preserved-thinking" />
+
+Three habits from the docs:
+
+1. Send each assistant turn back exactly as the API returned it, including empty thinking blocks. <Cite id="api-preserved-thinking" />
+2. Build `system` and `tools` once per conversation and send that copy every time. <Cite id="api-preserved-thinking" />
+3. Put every update in a new message at the end, and leave it there.
+
+<Note>
+
+The docs’ example: an app puts today’s date in its system prompt. At midnight the date changes, and so does the prefix of all earlier reasoning. The fix: keep the system prompt as it was and state the new date in a message at the end. Claude Code, Managed Agents and the Agent SDK (with an unchanged system prompt) keep history this way for you.
+
+</Note>
+
+<Player spec={B["preserved:player1"]} />
+
+## Cost, window and cache <Pill kind="gen">API</Pill> [#cost]
+
+Thinking is billed in three places: <Cite id="api-thinking-steering-and-cost" />
+
+- the current reply’s reasoning — as output tokens (all of it, not the summary);
+- earlier turns’ thinking blocks still in context — as input (recent models keep them all);
+- the ordinary answer text.
+
+When thinking is on, the API adds a specialized system prompt to the request by itself.
+
+<Html tree={B["cost:html1"]} />
+
+## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code sends thinking and effort for you. On Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models thinking can’t be turned off: the model decides per step how much to think, from the effort level. Claude Code’s default effort is `medium` on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, `xhigh` on Opus 4.7 and `high` on the rest. <Cite id="cc-model-config" />
+
+The word `ultrathink` in a prompt asks for deeper reasoning on that turn without changing the session level. Claude Code doesn’t treat “think”, “think hard” or “think more” as keywords: they go to the model as ordinary text.
+
+<Html tree={B["claude-code:html1"]} />
+
+## The course code and today’s API [#course]
+
+The `part_6/001_thinking.ipynb` notebook uses `claude-haiku-4-5` and passes `thinking={"type": "enabled", "budget_tokens": 1024}` and `temperature`. Where that stands now:
+
+- Claude Haiku 4.5 knows only the manual budget: `adaptive` on it is a 400 error. The budget is at least 1,024 tokens and less than `max_tokens`; it’s a target, not a strict cap.
+- With API version `2026-10-21` (SDK Python 2.x, JS 1.x), any `temperature`, `top_p` or `top_k` is a 400 error on every model. Claude 5 models, Opus 4.8 and 4.7 reject non-default values on older API versions too.
+- For models 4.6 and later: drop `budget_tokens`, set `adaptive`, control depth with `output_config.effort`. Behavior changes too: the model may skip thinking on simple requests.
+
+<CodeTabs>
+
+```python file="before → after"
+# before (the course, Claude Haiku 4.5)
+client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=4000,
+    temperature=1.0,                                   # on API 2026-10-21: a 400
+    thinking={"type": "enabled", "budget_tokens": 1024},
+    messages=messages,
+)
+
+# after (Claude Opus 5.5)
+client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,                                  # room for the reasoning
+    thinking={"type": "adaptive", "display": "summarized"},  # display: if you need the text
+    output_config={"effort": "high"},                  # depth instead of a budget
+    messages=messages,
+)
+```
+
+```javascript file="before → after"
+// before (the course, Claude Haiku 4.5)
+await client.messages.create({
+  model: "claude-haiku-4-5",
+  max_tokens: 4000,
+  temperature: 1.0,                                    // on API 2026-10-21: a 400
+  thinking: { type: "enabled", budget_tokens: 1024 },
+  messages,
+});
+
+// after (Claude Opus 5.5)
+await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 16000,                                   // room for the reasoning
+  thinking: { type: "adaptive", display: "summarized" }, // display: if you need the text
+  output_config: { effort: "high" },                   // depth instead of a budget
+  messages,
+});
+```
+
+</CodeTabs>
+
+## Example: one question at different effort levels [#code]
+
+The script asks a question at each effort level in a list and prints: whether there was a thinking block, its summary, the answer, and how many billed tokens went to reasoning. The full version is in [examples/04-thinking](/examples/04-thinking/thinking.py), with JS next to it. Each level is one paid request.
+
+<CodeTabs>
+
+```python file="thinking.py  …"
+for effort in EFFORTS:                                 # for example ["low", "high"]
+    response = client.beta.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=16000,                              # the ceiling: reasoning + answer
+        thinking={"type": "adaptive", "display": "summarized"},
+        output_config={"effort": effort},
+        messages=[{"role": "user", "content": QUESTION}],
+        betas=["server-side-fallback-2026-07-01"],     # a fallback model
+        fallbacks="default",
+    )
+    thinking = [b for b in response.content
+                if b.type in ("thinking", "redacted_thinking")]
+    if not thinking:
+        print("no thinking blocks: the model chose to answer right away")
+
+    details = response.usage.output_tokens_details     # may be missing
+    print("billed:", response.usage.output_tokens,
+          "for reasoning:", details.thinking_tokens if details else "?")
+```
+
+```javascript file="thinking.mjs  …"
+for (const effort of EFFORTS) {                        // for example ["low", "high"]
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,                                 // the ceiling: reasoning + answer
+    thinking: { type: "adaptive", display: "summarized" },
+    output_config: { effort },
+    messages: [{ role: "user", content: QUESTION }],
+    betas: ["server-side-fallback-2026-07-01"],        // a fallback model
+    fallbacks: "default",
+  });
+  const thinking = response.content.filter(
+    (b) => b.type === "thinking" || b.type === "redacted_thinking");
+  if (thinking.length === 0) console.log("no thinking blocks: the model chose to answer right away");
+
+  const details = response.usage.output_tokens_details; // may be missing
+  console.log("billed:", response.usage.output_tokens,
+              "for reasoning:", details?.thinking_tokens ?? "?");
+}
+```
+
+</CodeTabs>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Control depth with effort; re-tune the level on your own tasks for each new model.
+- Leave room in `max_tokens` for reasoning; at high effort make it large and stream.
+- Send `response.content` back whole, empty and `redacted_thinking` blocks included.
+- Keep `system` and `tools` unchanged; put anything new in a message at the end.
+- Pick the thinking setting and effort for the whole conversation to keep the cache.
+- Read the reasoning from thinking blocks with `display: "summarized"`.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Write new code with `budget_tokens`: on models 4.7 and later it’s a 400 error.
+- Ask the model to put its reasoning in the answer text: some models refuse that (`stop_details.category: "reasoning_extraction"`).
+- Expect a thinking block in every reply.
+- Edit, reorder or drop thinking blocks; strip them when switching models.
+- Put the date or anything else that changes mid-conversation in the system prompt.
+- Use `temperature`, `top_p`, `top_k` or a forced `tool_choice` on recent models.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 15 minutes. Steps 1–3 cost money (a few cents). You can first check the code for free on the mock API — see [examples/README.md](/examples/README.md).
+
+<Steps>
+
+1. Run `examples/04-thinking` with a simple question at `low,high`. Was there a thinking block at `low`?
+2. Ask a hard problem (a logic puzzle, say) at `low,medium,high,xhigh`. Compare the “reasoning” line and the answer quality.
+3. Remove `"display": "summarized"` and run again: the block stays, the text goes empty, the bill stays the same.
+4. In Claude Code, type `/effort` and see your model’s levels. Give a task with the word `ultrathink` and open the reasoning with <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+5. Find where your agent builds `system`. Is there a date, a time or anything that changes mid-conversation?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-09.
+
+</Note>
+
+- [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) — modes by model, display, tools, caching, window
+- [Steering thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost) · [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
+- [Thinking in tool and multi-turn workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows) · [Troubleshooting thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting)
+- [Preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) · [Prefix checks on thinking blocks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks)
+- [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) — budget\_tokens and migrating to adaptive
+- [Claude Code: model configuration](https://code.claude.com/docs/en/model-config) — effort, ultrathink, thinking display
+- [Errors](https://platform.claude.com/docs/en/api/errors) — long requests and timeouts: stream them

@@ -1,0 +1,613 @@
+---
+title: "Prompt caching"
+source: "Claude AI System Guide/agents/source/pages/caching.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Prompt caching: не платить дважды за одно и то же начало запроса"}>
+
+Агент на каждом шаге заново отправляет всё: инструменты, system prompt, всю историю. Почти весь запрос совпадает с предыдущим. Prompt caching позволяет API продолжить с уже обработанного начала (префикса): чтение из кеша стоит 10% цены входных токенов (на Claude Opus 5.5 и Sonnet 5.5 — 5%), а ответ начинается быстрее. Запись в кеш дороже обычного ввода на 25%. Кеш срабатывает только при точном совпадении префикса, поэтому главное правило агента — историю только дописывать.
+
+<Pill kind="gen">cache\_control — Claude API</Pill> <Pill kind="cc">Claude Code кеширует сам</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** кеширование промптов сохраняет неизменное начало запроса — `tools`, потом `system`, потом `messages`, — и следующий запрос с тем же началом читает его по цене 0,1× от входных токенов (у большинства моделей), а не обрабатывает заново. <Cite id="api-prompt-caching" />
+
+**Нужно** везде, где запросы повторяют длинное начало: большой system prompt, документы, описания инструментов, растущий разговор. **Не** сработает для промптов короче минимума модели (512 токенов у моделей Claude 5): они обрабатываются без кеша и без ошибки. <Cite id="api-prompt-caching" />
+
+**Самый маленький кеш:** одно поле в начале запроса, потом проверка `usage`.
+
+```python file="cache.py" code=py notab
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    cache_control={"type": "ephemeral"},   # automatic caching
+    system=LONG_INSTRUCTIONS,
+    messages=history,
+)
+print(response.usage.cache_read_input_tokens)   # > 0 from the second request
+```
+
+```javascript file="cache.mjs" code=js notab
+const response = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 1024,
+  cache_control: { type: "ephemeral" }, // automatic caching
+  system: LONG_INSTRUCTIONS,
+  messages: history,
+});
+console.log(response.usage.cache_read_input_tokens); // > 0 from the second request
+```
+
+</InShort>
+
+## Как устроен кеш <Pill kind="gen">API</Pill> [#how]
+
+- <b>Префикс в фиксированном порядке:</b> `tools`, потом `system`, потом `messages`. Кешируется всё от начала до блока с `cache_control` включительно. <Cite id="api-prompt-caching" />
+- <b>Запись — только в точке кеша.</b> Блок с `cache_control` записывает одну запись: хеш всего префикса до него. Изменился любой байт до точки — хеш другой.
+- <b>Чтение ищет назад.</b> Если для точки записи нет, API идёт назад по блокам, до 20 позиций, и ищет запись, которую сделал прошлый запрос. Найденную часть читает из кеша, остальное обрабатывает заново. <Cite id="api-prompt-caching" />
+- **Жизнь записи — 5 минут**, и каждое чтение бесплатно продлевает её. Отсчёт идёт от начала запроса, а не от конца ответа. Есть вариант на 1 час, он дороже. <Cite id="api-prompt-caching" />
+- <b>Ответ от кеша не меняется:</b> модель отвечает так же, как без кеша.
+
+<CodeTabs>
+
+```python file="два способа включить"
+# 1. Automatic: one top-level field.
+#    The breakpoint sits on the last block and moves forward with the conversation.
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=1024,
+    cache_control={"type": "ephemeral"},
+    system=SYSTEM, messages=messages,
+)
+
+# 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=1024,
+    system=[{"type": "text", "text": SYSTEM,
+             "cache_control": {"type": "ephemeral"}}],   # or {"type": "ephemeral", "ttl": "1h"}
+    messages=messages,
+)
+```
+
+```javascript file="два способа включить"
+// 1. Automatic: one top-level field.
+//    The breakpoint sits on the last block and moves forward with the conversation.
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 1024,
+  cache_control: { type: "ephemeral" },
+  system: SYSTEM, messages,
+});
+
+// 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 1024,
+  system: [{ type: "text", text: SYSTEM,
+             cache_control: { type: "ephemeral" } }],   // or { type: "ephemeral", ttl: "1h" }
+  messages,
+});
+```
+
+</CodeTabs>
+
+<Note>
+
+Оба способа можно совмещать: автоматическая точка занимает одно из четырёх мест. В Amazon Bedrock (`bedrock-runtime`) автоматического режима нет — только явные точки.
+
+</Note>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть причин, по которым кеш молча промахивается, — у каждой исправление из документации по кешированию.
+
+### 1. Точка кеша — на последнем неизменном блоке [#ex-breakpoint]
+
+<DoDont>
+<Dont title={"На блоке, который меняется каждый раз"}>
+
+```python
+system=[*static_blocks,
+        {"type": "text", "text": f"Now: {now}. {user_message}", "cache_control": {"type": "ephemeral"}}]
+```
+
+«Частая ошибка» из документации: хеш включает время, ни один запрос не совпадает, и вы каждый раз платите за новую запись в кеш. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"В конце неизменной части"}>
+
+```python
+system=[*static_blocks[:-1], {**static_blocks[-1], "cache_control": {"type": "ephemeral"}}]
+messages=[{"role": "user", "content": f"Now: {now}. {user_message}"}]
+```
+
+Ставьте `cache_control` на последний блок, одинаковый во всех запросах; меняющаяся часть идёт после него. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 2. Неизменное — в начало, меняющееся — в конец [#ex-order]
+
+<DoDont>
+<Dont title={"Дата в начале system"}>
+
+```python
+system = f"Today is {date.today()}. Request {request_id}.\n" + LONG_INSTRUCTIONS
+```
+
+Кеш покрывает начало запроса по порядку; один изменённый символ в начале сбрасывает всё, что после него. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Сначала инструкции, данные запроса — в конце"}>
+
+```python
+system = LONG_INSTRUCTIONS
+messages = history + [{"role": "user", "content": f"(today: {date.today()}) {question}"}]
+```
+
+Документация: кешируемое — в начало промпта; меняющийся хвост — после точки кеша. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 3. Настройки не меняются на протяжении разговора [#ex-settings]
+
+<DoDont>
+<Dont title={"Менять настройки между ходами"}>
+
+```python
+# turn 3: tools=tools + [new_tool]   turn 4: tool_choice={"type": "any"}   turn 5: effort "low"
+```
+
+Изменение описаний инструментов сбрасывает весь кеш; смена `tool_choice`, изображений, thinking и effort сбрасывает кеш сообщений. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Одни на весь разговор"}>
+
+```python
+TOOLS, EFFORT = build_tools(), "medium"   # chosen once per conversation
+```
+
+Список проверок из документации: `tool_choice`, использование изображений, настройка thinking и `output_config.effort` должны совпадать между вызовами. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 4. Параллельные запросы ждут первый [#ex-parallel]
+
+<DoDont>
+<Dont title={"Десять запросов с одним началом сразу"}>
+
+```python
+await asyncio.gather(*[ask(SHARED_PREFIX, q) for q in questions])
+```
+
+Запись в кеше становится доступна только после начала первого ответа, поэтому все десять пишут одно и то же начало. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Сначала один, остальные — после его старта"}>
+
+```python
+first = await ask(SHARED_PREFIX, questions[0])
+rest = await asyncio.gather(*[ask(SHARED_PREFIX, q) for q in questions[1:]])
+```
+
+Документация: если параллельным запросам нужны попадания в кеш, дождитесь первого ответа, прежде чем слать остальные. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 5. Проверьте, что кеш сработал [#ex-check]
+
+<DoDont>
+<Dont title={"Считать, что работает"}>
+
+```python
+cache_control={"type": "ephemeral"}   # 300-token system prompt; never checked
+```
+
+Ниже минимума запрос обрабатывается без кеша, и ошибки нет. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Читать поля usage"}>
+
+```python
+u = response.usage
+total = u.cache_read_input_tokens + u.cache_creation_input_tokens + u.input_tokens
+print(f"read {u.cache_read_input_tokens} of {total}")
+```
+
+`input_tokens` — только часть после последней точки кеша; весь вход — сумма трёх полей. Если чтений ноль, включите диагностику кеша. <Cite id="api-prompt-caching" /> <Cite id="api-cache-diagnostics" />
+
+</Do>
+</DoDont>
+
+### 6. Правильное время жизни [#ex-ttl]
+
+<DoDont>
+<Dont title={"5 минут для пользователя, который делает паузы"}>
+
+```text
+request at 10:00 → user reads for 12 minutes → request at 10:12: full price again
+```
+
+Кеш по умолчанию живёт 5 минут и обновляется при каждом использовании. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"1 час там, где паузы — норма"}>
+
+```python
+cache_control={"type": "ephemeral", "ttl": "1h"}
+```
+
+Часовой кеш дороже при записи, но переживает длинные паузы — для агентов и чатов, где следующий запрос приходит через 5–60 минут. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+## Кеш в разговоре, запрос за запросом <Pill kind="gen">API</Pill> [#flow]
+
+Каждая строка — один запрос. Точки кеша ◆ стоят на последнем инструменте, на system prompt и на последнем блоке (автоматический кеш) — как в курсе. Цвет показывает, как API обработал блок. <Cite id="api-prompt-caching" />
+
+<Player spec={B["flow:player1"]} />
+
+## Цена и когда окупается <Pill kind="gen">API</Pill> [#pricing]
+
+Множители к цене обычного ввода: запись на 5 минут — ×1,25, запись на 1 час — ×2, чтение — ×0,1. Исключения для чтения: Claude Opus 5.5 и Sonnet 5.5 — ×0,05, Claude Fable 5.2 и 5.1 — ×0,025. Сами точки кеша ничего не стоят. Множители складываются с другими: скидкой Batch API, ценой длинного контекста и т. д. <Cite id="api-prompt-caching" /> <Cite id="pricing" />
+
+Окупаемость: с 5-минутным кешем — со второго запроса (1,25 + 0,1 меньше 2), с часовым — с третьего (2 + 0,1 больше 2, но 2 + 0,2 меньше 3). <Cite id="api-prompt-caching" />
+
+| Модель, $ за 1 млн | Ввод | Запись 5 мин | Запись 1 ч | Чтение |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.5 | 4 | 5 | 8 | 0,20 |
+| Claude Sonnet 5.5 | 2 | 2,50 | 4 | 0,10 |
+| Claude Haiku 5.5 (до 100 тыс. токенов) | 0,10 | 0,125 | 0,20 | 0,01 |
+| Claude Fable 5.2 | 8 | 10 | 16 | 0,20 |
+| Claude Sonnet 4.6 (курс) | 3 | 3,75 | 6 | 0,30 |
+
+<Note>
+
+Цены — со страницы Prompt caching на 10.12.2026. Перед расчётом бюджета сверяйте с актуальной. <Cite id="api-prompt-caching" />
+
+</Note>
+
+<CacheCalc />
+
+## Как проверить: поля usage <Pill kind="gen">API</Pill> [#usage]
+
+- `cache_read_input_tokens` — прочитано из кеша; <Cite id="api-prompt-caching" />
+- `cache_creation_input_tokens` — записано в кеш (разбивка по 5 мин и 1 ч — в объекте `cache_creation`); <Cite id="api-prompt-caching" />
+- `input_tokens` — только токены **после последней точки кеша**, а не весь ввод.
+
+Весь ввод запроса — сумма трёх полей. Если оба кеш-поля равны 0, кеш не сработал: обычно префикс короче минимума модели, и API молча обработал запрос без кеша. <Cite id="api-prompt-caching" />
+
+<CodeTabs>
+
+```python file="ответ из ноутбука курса (Claude Sonnet 4.6)"
+usage=Usage(
+    cache_creation=CacheCreation(ephemeral_1h_input_tokens=0,
+                                 ephemeral_5m_input_tokens=6325),
+    cache_creation_input_tokens=6325,   # system prompt (~6k) written
+    cache_read_input_tokens=1779,       # tools (~1.7k) read
+    input_tokens=329,                   # after the last breakpoint: the question
+    output_tokens=54, ...)
+# all input: 1779 + 6325 + 329 = 8433
+```
+
+```javascript file="ответ из ноутбука курса (Claude Sonnet 4.6)"
+usage: {
+  cache_creation: { ephemeral_1h_input_tokens: 0,
+                    ephemeral_5m_input_tokens: 6325 },
+  cache_creation_input_tokens: 6325,  // system prompt (~6k) written
+  cache_read_input_tokens: 1779,      // tools (~1.7k) read
+  input_tokens: 329,                  // after the last breakpoint: the question
+  output_tokens: 54, ...
+}
+// all input: 1779 + 6325 + 329 = 8433
+```
+
+</CodeTabs>
+
+<Note>
+
+Инструменты прочитаны, а system записан: в курсе точка стоит и на последнем инструменте, и на system, а запись инструментов осталась от прошлого запуска. Следующий запрос в те же 5 минут прочитал бы 8 104 токена — по ценам Sonnet 4.6 это около $0,0034 вместо $0,025.
+
+</Note>
+
+## Куда ставить точку кеша <Pill kind="gen">API</Pill> [#breakpoints]
+
+<b>На последний блок, который не меняется от запроса к запросу.</b> В растущем разговоре это последний блок: старое не меняется, и следующий запрос найдёт прошлую запись. Если в конце есть часть, которая меняется каждый раз (время, контекст запроса, новый вопрос), точка ставится перед ней. <Cite id="api-prompt-caching" />
+
+<Note>
+
+Частая ошибка из документации: точка на блоке с меткой времени. Каждый запрос пишет новую запись (и платит за запись), а читать нечего: поиск назад ищет прошлые записи, а не неизменный текст за точкой.
+
+</Note>
+
+<b>Несколько точек (до 4)</b> нужны, когда: <Cite id="api-prompt-caching" />
+
+- части меняются с разной частотой: инструменты — редко, инструкции — иногда, документы RAG — ежедневно, разговор — каждый ход. Изменение в одной части сохраняет кеш частей до неё;
+- агент за ход добавляет 20 и больше блоков: поиск назад не дотянется до прошлой записи. Подряд идущие `tool_use` считаются одной позицией, подряд идущие `tool_result` — тоже, так что параллельные вызовы окно не съедают. <Cite id="api-prompt-caching" />
+
+Кешировать можно инструменты, блоки system, текст, картинки и документы, `tool_use` и `tool_result`. Нельзя поставить точку на thinking-блок (но в прошлых ходах он кешируется вместе с остальным), на вложенные блоки вроде цитат и на пустой текст.
+
+## Минимум и другие ограничения <Pill kind="gen">API</Pill> [#minimum]
+
+Префикс короче минимума модели не кешируется даже с `cache_control`, и ошибки нет. Если промпт чуть короче минимума, иногда выгодно дополнить его: например, примерами. <Cite id="api-prompt-caching" />
+
+- Параллельные запросы: запись появляется, когда первый ответ начался. Нужны попадания — дождитесь начала первого ответа.
+- Нужно 100% совпадение префикса, включая картинки. Ключи JSON в `tool_use` должны идти в одном порядке: некоторые языки (Swift, Go) перемешивают их. <Cite id="api-prompt-caching" />
+- Кеш общий внутри workspace (в Claude API) и никогда — между организациями. Очистить кеш вручную нельзя.
+- Message Batches: попадания не гарантированы, запросы идут параллельно. Совет документации: сначала один запрос с общим префиксом и кешем на 1 час, потом остальные. <Cite id="api-prompt-caching" />
+
+<Html tree={B["minimum:html1"]} />
+
+## Что сбрасывает кеш <Pill kind="gen">API</Pill> [#invalidate]
+
+Изменение на любом уровне сбрасывает этот уровень и всё после него: `tools` → `system` → `messages`. <Cite id="api-prompt-caching" />
+
+<b>Как менять, не ломая кеш:</b>
+
+- новая инструкция посреди разговора — сообщение `{"role": "system"}` в `messages`, а не правка верхнего `system` (Claude Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5, Fable; на Sonnet 5 — нет); <Cite id="api-prompt-caching" />
+- новый инструмент посреди разговора — блок `tool_addition` в таком сообщении (beta `inline-tools-2026-09-15`), `tools` не трогать;
+- много инструментов — `defer_loading` и tool search: найденные инструменты дописываются в историю, префикс не меняется;
+- другой effort на один ход — per-message effort в сообщении `role: "system"`.
+
+<Html tree={B["invalidate:html1"]} />
+
+## 5 минут или 1 час; прогрев <Pill kind="gen">API</Pill> [#ttl]
+
+Если запросы идут чаще раза в 5 минут — оставайтесь на 5 минутах: каждое чтение бесплатно продлевает запись. Час (`"ttl": "1h"`, запись ×2) нужен, когда паузы от 5 минут до часа: <Cite id="api-prompt-caching" />
+
+- пользователь чата может ответить не сразу;
+- боковой агент работает дольше 5 минут, а главный ждёт; <Cite id="api-prompt-caching" />
+- долгий ответ: время генерации съедает жизнь записи, ведь отсчёт идёт от начала запроса.
+
+В одном запросе можно смешивать оба срока, но часовые точки должны стоять раньше 5-минутных. <Cite id="api-prompt-caching" />
+
+<b>Прогрев.</b> Запрос с `max_tokens: 0` записывает кеш и сразу возвращает пустой ответ (`stop_reason: "max_tokens"`), выходные токены не оплачиваются. Так первый настоящий запрос пользователя начинается быстрее. Правила:
+
+- явная точка на последнем общем блоке (system или инструментах), а не автоматическая: та встанет на сообщение-заглушку;
+- та же настройка thinking и тот же effort, что у настоящих запросов;
+- нельзя с `stream: true`, extended thinking, structured outputs, принудительным `tool_choice` и внутри Message Batches;
+- 5-минутный кеш надо прогревать снова раньше, чем через 5 минут.
+
+## Почему промах: cache diagnostics <Pill kind="gen">API</Pill> [#diagnostics]
+
+Без диагностики промах виден только по нулю в `cache_read_input_tokens`. С ней API сравнивает запрос с предыдущим и называет первое место расхождения. Передавайте поле `diagnostics` в каждом запросе: в первом — `{"previous_message_id": null}`, дальше — `id` прошлого ответа. Ответ получает поле `diagnostics`. <Cite id="api-cache-diagnostics" />
+
+<Note>
+
+В SDK поле передаётся через `client.beta.messages.create`. Работает в Claude API и Claude Models on Google Cloud (Anthropic managed). Хранится только отпечаток из хешей, не текст запроса.
+
+</Note>
+
+<Note>
+
+`diagnostics: null` и мало прочитано из кеша — запросы совпадают, но записи нет: истекла или префикс короче минимума.
+
+</Note>
+
+<Html tree={B["diagnostics:html1"]} />
+
+## Кеш в своём агенте <Pill kind="gen">API</Pill> [#agents]
+
+- **Автоматический кеш** на верхнем уровне — хороший старт для цикла агента: точка сама едет к последнему блоку. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **System и инструменты** собирайте один раз на разговор (см. три привычки в [уроке «Thinking и effort»](/learn/thinking#preserved)): это бережёт и кеш, и thinking-блоки.
+- **Thinking-блоки** прошлых ходов кешируются вместе с историей и при чтении считаются входными токенами.
+- **Серверные инструменты** (web search, web fetch, code execution): если в запросе есть хоть одна точка кеша, API сам ставит 5-минутную точку на их результаты внутри цикла. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **Subagent** со своим system prompt и инструментами строит свой кеш: первый его запрос кеш главного агента не читает.
+- **Компактизация** заменяет историю кратким изложением — кеш истории строится заново, но уже для короткой истории.
+
+<Callout>
+
+**Managed Agents** кешируют всегда сами, по умолчанию на 5 минут; чтение и запись видны в usage сессии. Подробнее — в [уроке «Managed Agents»](/learn/managed-agents). <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+
+</Callout>
+
+## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code кеширует сам и строит запрос слоями: сверху то, что меняется реже. Действие, которое меняет верхний слой, даёт один медленный и дорогой ход, пока кеш строится заново. <Cite id="cc-prompt-caching" />
+
+| Слой | Что внутри | Меняется |
+| --- | --- | --- |
+| System prompt | основные инструкции, определения инструментов | меняется набор загруженных инструментов |
+| Контекст проекта | CLAUDE.md, auto memory, правила без `paths:` | старт сессии, `/clear`, `/compact` |
+| Разговор | сообщения, ответы, результаты инструментов | каждый ход (дописывается) |
+
+<DoDont>
+<Dont title={"Сбрасывает кеш"}>
+
+- смена модели (`/model`, skill с полем `model`, автоматическая запасная модель);
+- смена effort — на большинстве моделей; на Fable 5.1+, Opus 5.5, Sonnet 5.5 и Haiku 5.5 с ключом API или подпиской кеш остаётся; <Cite id="cc-prompt-caching" />
+- включение и выключение fast mode;
+- подключение MCP-сервера, если инструменты грузятся сразу (с tool search — по умолчанию — кеш цел);
+- `/compact` и автокомпактизация (слой разговора);
+- много картинок: Claude Code убирает пачку самых старых — один медленный ход на пачку;
+- обновление Claude Code: первый разговор после него строит кеш с начала.
+
+</Dont>
+<Do title={"Кеш сохраняет"}>
+
+- правка файлов проекта и CLAUDE.md посреди сессии (CLAUDE.md перечитается только после `/clear`, `/compact` или перезапуска);
+- смена режима разрешений и output style;
+- skills и команды: их текст дописывается в разговор;
+- `/rewind` (возврат к уже закешированному началу) и `/recap`;
+- запуск subagent: кеш главного разговора не трогается.
+
+</Do>
+</DoDont>
+
+## Claude Code: срок кеша и проверка <Pill kind="cc">Claude Code</Pill> [#claude-code-ttl]
+
+По умолчанию основной разговор получает кеш на 1 час только с подпиской Claude, в пределах включённого в план объёма. С ключом API, usage credits и в облаках — 5 минут. Subagents, компактизация и прочие запросы вне основного разговора — 5 минут. <Cite id="cc-prompt-caching" />
+
+Совет из документации: модель и effort выбрать в начале сессии, а `/compact` делать в естественных паузах между задачами.
+
+| Что сделать | Как |
+| --- | --- |
+| Час для основного разговора | `"promptCacheTtl": "1h"` в настройках или `CLAUDE_CODE_PROMPT_CACHE_TTL=1h` |
+| Час для subagents и прочего | `subagentPromptCacheTtl` / `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` |
+| Только 5 минут везде (отладка) | `FORCE_PROMPT_CACHING_5M=1` |
+| Посмотреть попадания | `/usage` → строка `Prompt cache (main)`: доля попаданий, промахи, «тёплый» ли кеш и вероятная причина промаха |
+| Какой срок у записи | `claude -p "hello" --output-format json` → `usage.cache_creation` |
+| Выключить (для отладки) | `DISABLE_PROMPT_CACHING=1` |
+
+## Код курса и сегодняшний API [#course]
+
+Ноутбук `part_6/003_caching.ipynb` работает с Claude Sonnet 4.6 и ставит две явные точки: на копию последнего инструмента и на system prompt (\~6 тыс. токенов). Это верно и сейчас. Что нового:
+
+- **Автоматический кеш** — одно поле `cache_control` на верхнем уровне вместо ручной расстановки для разговора.
+- <b>Минимум ниже:</b> у Sonnet 4.6 — 1 024 токена, у Claude Opus 5.5 и Sonnet 5.5 — 512.
+- <b>Чтение дешевле:</b> на Claude Opus 5.5 и Sonnet 5.5 — 5% цены ввода вместо 10%.
+- **Cache diagnostics** называет причину промаха.
+- `temperature` из `chat()` курса на новой версии API — ошибка 400 ([урок «Thinking и effort»](/learn/thinking#course)).
+
+<CodeTabs>
+
+```python file="курс → сейчас"
+# course: breakpoints by hand on the last tool and on system
+tools_clone = tools.copy()
+last_tool = tools_clone[-1].copy()          # a copy: the original list stays as it is
+last_tool["cache_control"] = {"type": "ephemeral"}
+tools_clone[-1] = last_tool
+system = [{"type": "text", "text": system,
+           "cache_control": {"type": "ephemeral"}}]
+
+# now: the same + automatic caching for the growing conversation
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    tools=tools_clone, system=system, messages=messages,
+    cache_control={"type": "ephemeral"},     # the third breakpoint: on the last block
+)
+```
+
+```javascript file="курс → сейчас"
+// course: breakpoints by hand on the last tool and on system
+const toolsClone = [...tools];
+toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays as it is
+  ...tools[tools.length - 1],
+  cache_control: { type: "ephemeral" },
+};
+const systemBlocks = [{ type: "text", text: system,
+                        cache_control: { type: "ephemeral" } }];
+
+// now: the same + automatic caching for the growing conversation
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000,
+  tools: toolsClone, system: systemBlocks, messages,
+  cache_control: { type: "ephemeral" },      // the third breakpoint: on the last block
+});
+```
+
+</CodeTabs>
+
+## Пример: три запроса и их кеш [#code]
+
+Скрипт кладёт документ в system prompt с точкой кеша, включает автоматический кеш и cache diagnostics и задаёт три вопроса подряд. Для каждого печатает, сколько прочитано, записано и обработано обычным образом, и цену против цены без кеша. Третий запрос нарочно дописывает в system дату — и diagnostics отвечает `system_changed`. Полная версия — [examples/06-caching](/examples/06-caching/caching.py), там же JS. Три платных запроса, доли цента.
+
+<CodeTabs>
+
+```python file="caching.py  …"
+SYSTEM = [{"type": "text", "text": f"...<document>\n{document}\n</document>",
+           "cache_control": {"type": "ephemeral"}}]   # build it once
+
+response = client.beta.messages.create(
+    model=MODEL, max_tokens=400, system=system, messages=messages,
+    cache_control={"type": "ephemeral"},                  # automatic caching
+    diagnostics={"previous_message_id": previous_id},     # None in the first request
+    betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+)
+u = response.usage
+read, written, plain = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0, u.input_tokens
+print(f"cache read {read}  written {written}  uncached {plain}  total {read + written + plain}")
+
+d = response.diagnostics
+if d is not None and d.cache_miss_reason is not None:
+    print("diagnostics:", d.cache_miss_reason.type)       # for example system_changed
+
+# output per request:  read 0 / written ~1100 → read ~1100 / written ~50 → system_changed
+```
+
+```javascript file="caching.mjs  …"
+const SYSTEM = [{ type: "text", text: `...<document>\n${document}\n</document>`,
+                  cache_control: { type: "ephemeral" } }];  // build it once
+
+const response = await client.beta.messages.create({
+  model: MODEL, max_tokens: 400, system, messages,
+  cache_control: { type: "ephemeral" },                     // automatic caching
+  diagnostics: { previous_message_id: previousId },         // null in the first request
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+const u = response.usage;
+const read = u.cache_read_input_tokens ?? 0, written = u.cache_creation_input_tokens ?? 0;
+console.log(`cache read ${read}  written ${written}  uncached ${u.input_tokens}`);
+
+const reason = response.diagnostics?.cache_miss_reason;
+if (reason) console.log("diagnostics:", reason.type);       // for example system_changed
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Начать с автоматического кеша; явные точки — для частей с разной частотой изменений.
+- Ставить точку на последний неизменный блок; неизменное — в начало запроса.
+- Собирать system и инструменты один раз на разговор; историю только дописывать.
+- Новое посреди разговора — сообщением в конце (в том числе `role: "system"`).
+- Следить за `cache_read_input_tokens` и включать cache diagnostics при промахах.
+- Для пауз от 5 минут до часа брать `"ttl": "1h"`.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Ставить точку на блок, который меняется каждый раз (время, новый вопрос).
+- Писать в system дату, id запроса, счётчики.
+- Менять модель, effort, thinking, `tool_choice` или список инструментов посреди разговора без нужды.
+- Ждать кеша от промпта короче минимума модели.
+- Слать параллельные запросы с одним префиксом до начала первого ответа.
+- Считать `input_tokens` всем вводом запроса.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 15. Шаги 2–3 платные (доли цента). Код можно сначала проверить бесплатно на заглушке API — она считает кеш по тем же правилам; см. [examples/README.md](/examples/README.md).
+
+<Steps>
+
+1. В калькуляторе выше посчитай свой агент: размер system + инструментов и число запросов за задачу. С какого запроса окупается кеш на 1 час?
+2. Запусти `examples/06-caching`. Сложи три поля usage во втором запросе и сравни цену с ценой без кеша.
+3. Запусти его с файлом меньше 512 токенов (например, `05-documents/sample.txt`). Что показывают поля кеша?
+4. В Claude Code открой `/usage` и найди строку `Prompt cache (main)`. Смени модель через `/model` и посмотри снова.
+5. Найди в своём агенте всё, что меняется в system или tools между запросами.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026.
+
+</Note>
+
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — механизм, цены, минимумы, что сбрасывает, TTL, прогрев
+- [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics)
+- [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) — инструменты, defer\_loading, серверные инструменты
+- [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)

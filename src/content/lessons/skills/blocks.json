@@ -1,0 +1,1502 @@
+{
+ "flow:player1": {
+  "label": "How a skill loads: launch, invocation, a reference file, the script, after compaction",
+  "speed": 3800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx-head"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "Контекст без system prompt и инструментов, ≈ токенов"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "Context minus system prompt and tools, ≈ tokens"
+      ]
+     },
+     {
+      "t": "b",
+      "a": {
+       "data-sum-of": "ctx-skill"
+      },
+      "c": [
+       "0"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx",
+     "id": "ctx-skill",
+     "data-scale": "3200"
+    },
+    "c": [
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-you",
+       "data-w": "20",
+       "data-to": "4",
+       "title": "Prompt"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "1730",
+       "title": "Skill listing: 19 entries"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "20",
+       "data-from": "2",
+       "data-to": "4",
+       "title": "Skill call"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "230",
+       "data-from": "2",
+       "data-to": "4",
+       "title": "SKILL.md body"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "40",
+       "data-from": "3",
+       "data-to": "4",
+       "title": "Bash head, Read columns.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "20",
+       "data-from": "3",
+       "data-to": "4",
+       "title": "CSV header"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-file",
+       "data-w": "190",
+       "data-from": "3",
+       "data-to": "4",
+       "title": "references/columns.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "90",
+       "data-from": "4",
+       "data-to": "4",
+       "title": "Bash: renamed copy, summarize.py"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "60",
+       "data-from": "4",
+       "data-to": "4",
+       "title": "Script output"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "90",
+       "data-from": "4",
+       "data-to": "4",
+       "title": "Answer"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-sum",
+       "data-w": "350",
+       "data-from": "5",
+       "title": "Compaction summary"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "230",
+       "data-from": "5",
+       "title": "SKILL.md re-attached"
+      }
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "skills: список и тело"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "skills: listing and body"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "ты"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "you"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "файлы"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "files"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вывод команд"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "command output"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "Claude: вызовы и ответ"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude: calls and answer"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sum"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "сводка"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "summary"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "ждут на диске"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "waiting on disk"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "1",
+           "lang": "ru"
+          },
+          "c": [
+           "SKILL.md: тело"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "1",
+           "lang": "en"
+          },
+          "c": [
+           "SKILL.md: body"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "2"
+          },
+          "c": [
+           "references/columns.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-from": "5"
+          },
+          "c": [
+           "references/columns.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-lit": "4"
+          },
+          "c": [
+           "scripts/summarize.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "system prompt и инструменты, среди них Skill"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "system prompt and tools, Skill among them"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "data/shop.csv: кто лидирует по выручке?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "data/shop.csv: who leads in revenue?"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "- csv-insights: Summarizes a CSV of orders…"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "ru"
+          },
+          "c": [
+           "ещё 18 строк"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "en"
+          },
+          "c": [
+           "18 more lines"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "отдельное сообщение после первого user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "a separate message after the first user one"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Skill {\"skill\": \"csv-insights\"}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-to": "4",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "Launching skill: csv-insights"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "ru"
+          },
+          "c": [
+           "Base directory… + тело SKILL.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "en"
+          },
+          "c": [
+           "Base directory… + SKILL.md body"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "тело — отдельный текстовый блок рядом с tool_result"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the body is a separate text block next to the tool_result"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Bash head -1 data/shop.csv"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read …/csv-insights/references/columns.md"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-to": "4",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "order_date,item,city,quantity,unit_price"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "ru"
+          },
+          "c": [
+           "columns.md: таблица переименований"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr",
+           "lang": "en"
+          },
+          "c": [
+           "columns.md: the rename table"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "Bash: копия с новыми именами столбцов"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "Bash: a copy with renamed columns"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Bash python …/scripts/summarize.py …"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-to": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "rows: 54 … report: report.md"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "кода скрипта в контексте нет — только вывод"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the script’s code isn’t in context — only its output"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "ответ по цифрам скрипта"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "an answer from the script’s numbers"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "сводка"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "summary"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "сводка разговора вместо истории"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "a conversation summary replaces the history"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "skills"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "ru"
+          },
+          "c": [
+           "SKILL.md csv-insights: до 5 000 токенов"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "lang": "en"
+          },
+          "c": [
+           "SKILL.md csv-insights: up to 5,000 tokens"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "последний вызов каждого skill, всего до 25 000"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "each skill’s latest invocation, 25,000 in all"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "ru"
+      },
+      "c": [
+       "инструкции"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "en"
+      },
+      "c": [
+       "instructions"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "ru"
+      },
+      "c": [
+       "вызов инструмента"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "en"
+      },
+      "c": [
+       "tool call"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "ru"
+      },
+      "c": [
+       "результат"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "en"
+      },
+      "c": [
+       "result"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запуск"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Launch"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "В запросе — system prompt, вопрос и отдельное сообщение со списком skills: по строке «имя: описание» на skill, в опыте 19 строк. Тело, справка и скрипт лежат на диске. Claude сопоставляет вопрос с описаниями: CSV с заказами и вопрос о выручке — это ",
+      {
+       "t": "code",
+       "c": [
+        "csv-insights"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The request holds the system prompt, the question and a separate message with the skill listing: one “name: description” line per skill, 19 lines in the experiment. The body, the reference file and the script stay on disk. Claude matches the question against the descriptions: a CSV of orders and a revenue question mean ",
+      {
+       "t": "code",
+       "c": [
+        "csv-insights"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Вызов skill"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Invoking the skill"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude вызывает инструмент Skill с именем. Claude Code отвечает ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " «Launching skill: csv-insights» и кладёт рядом отдельный блок: «Base directory for this skill: …» и тело SKILL.md без frontmatter — с подставленными аргументами и выводом ",
+      {
+       "t": "code",
+       "c": [
+        "!"
+       ]
+      },
+      "-команд. Тело остаётся в истории до конца сессии."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude calls the Skill tool with the name. Claude Code replies with a ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " “Launching skill: csv-insights” and adds a separate block next to it: “Base directory for this skill: …” and the SKILL.md body without frontmatter — with arguments and ",
+      {
+       "t": "code",
+       "c": [
+        "!"
+       ]
+      },
+      " command output substituted. The body stays in the history until the session ends."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Справка по ссылке"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. A reference on demand"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Шаг 2 чек-листа: заголовок файла другой. SKILL.md отсылает к ",
+      {
+       "t": "code",
+       "c": [
+        "references/columns.md"
+       ]
+      },
+      " — Claude читает его обычным Read. Не будь ссылки в SKILL.md, Claude не узнал бы об этом файле."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Step 2 of the checklist: the header differs. SKILL.md points to ",
+      {
+       "t": "code",
+       "c": [
+        "references/columns.md"
+       ]
+      },
+      " — Claude reads it with an ordinary Read. Without that link in SKILL.md, Claude wouldn’t know the file exists."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Скрипт"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. The script"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "По справке Claude делает копию с нужными именами столбцов и запускает ",
+      {
+       "t": "code",
+       "c": [
+        "scripts/summarize.py"
+       ]
+      },
+      " через Bash. Четыре килобайта кода в контекст не попадают — только пять строк вывода. Цифры считает скрипт, а не модель: дешевле и одинаково каждый раз."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Following the reference, Claude makes a copy with the expected column names and runs ",
+      {
+       "t": "code",
+       "c": [
+        "scripts/summarize.py"
+       ]
+      },
+      " through Bash. Four kilobytes of code stay out of the context — only five lines of output come in. The script does the maths, not the model: cheaper, and the same every time."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. После компактизации"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. After compaction"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "История заменяется сводкой. Claude Code снова прикрепляет последний вызов каждого skill: первые 5 000 токенов на skill и 25 000 на все, начиная с последних вызванных. Справка и вывод скрипта ушли вместе с историей. Список skills Claude Code присылает заново (так записано в его журнале изменений). Отсюда совет — главное держать в начале SKILL.md."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The history is replaced by a summary. Claude Code re-attaches each skill’s latest invocation: the first 5,000 tokens per skill and 25,000 in all, starting from the most recent. The reference file and the script output went with the history. Claude Code sends the skill listing again (its changelog says so). Hence the advice — put what matters most at the top of SKILL.md."
+     ]
+    }
+   ]
+  ]
+ }
+}

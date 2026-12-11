@@ -1,0 +1,9 @@
+{
+  "name": "money-tools",
+  "description": "Checks code that handles money: the team's checklist as a skill, a reviewer subagent, and a hook that keeps .env files out of reach.",
+  "version": "1.0.0",
+  "author": {
+    "name": "AI Guide examples"
+  },
+  "keywords": ["review", "money", "hooks"]
+}

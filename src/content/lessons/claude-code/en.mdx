@@ -1,0 +1,639 @@
+---
+title: "Claude Code in action"
+source: "Claude AI System Guide/agents/source/pages/claude-code.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Claude Code in action: the task, the check, the context"}>
+
+Claude Code is the agent from [The agent loop](/learn/agent-loop), ready to use: the loop, tools for files and the terminal, permissions, context and sessions are all in place. This lesson is about working with it day to day: stating a task together with its check, picking a permission mode, planning, keeping the context clean, rolling back bad steps, and running Claude Code from scripts. At the end: the course project (`part_8`) from start to finish, and example 09 — a documentation check in CI with `claude -p`.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill>Windows and PowerShell</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** Claude Code is a ready-made agent in your terminal and editor: it reads your project, edits files and runs commands in a loop, inside permission modes you choose. <Cite id="cc-how-claude-code-works" />
+
+**Use it** for real work in a repository: fixing bugs, features, refactoring, reviews, scripted jobs with `claude -p`. **Not** without a way to check the result — then you become its test suite. <Cite id="cc-best-practices" />
+
+**The smallest good session:** a specific task, a check, the evidence.
+
+```text file="prompt" notab
+Users report login fails after the session times out. Look at token refresh in src/auth/,
+write a failing test that reproduces it, then fix it. Done = pnpm test passes; show me the output.
+```
+
+</InShort>
+
+## What it is and what it sees <Pill kind="cc">Claude Code</Pill> [#what]
+
+Claude Code is an agentic coding environment: it reads code, edits files and runs commands. Inside is the loop from [The agent loop](/learn/agent-loop), in three phases: gather context, take action, verify results. The phases blend: a question about the code needs only the first, a bug fix goes through all three many times. Claude picks each next step from the result of the last one. <Cite id="cc-how-claude-code-works" />
+
+- <b>It sees:</b> the project folder and its subfolders (other folders depending on the permission mode), the terminal (any command you could run), the git state (branch, uncommitted changes, history), `CLAUDE.md` or `AGENTS.md`, auto memory (the first 200 lines or 25 KB of `MEMORY.md`), and your extensions: MCP, skills, subagents. <Cite id="cc-how-claude-code-works" />
+- **Tools** of five kinds: files (read, edit, create), search (by name and content), execution (commands, tests, git), web (search, documentation), code intelligence (type errors after edits; needs code intelligence plugins).
+- <b>Where it runs:</b> the terminal, the desktop app, IDE extensions (VS Code), claude.ai/code, Remote Control, CI/CD.
+
+<Callout>
+
+<b>What’s already decided for you.</b> A terminal or VS Code session starts in the `auto` permission mode. The model is Claude Opus 5.5 at `medium` effort on most plans. Claude delegates to subagents when it sees a reason and compacts the conversation as it grows; most current models have a 1M-token window. The docs advise leaving these alone until a task costs more than it should — then look at `/usage`. <Cite id="cc-how-claude-code-works" />
+
+</Callout>
+
+## Examples: how to and how not to [#examples]
+
+Six habits that decide whether a session goes well, each from the Claude Code docs.
+
+### 1. A specific task [#ex-specific]
+
+<DoDont>
+<Dont title={"A topic, not a task"}>
+
+```text
+fix the login bug
+```
+
+Claude has to guess the file, the symptom and what “fixed” means; you pay for that in rounds of corrections. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"File, symptom, what done looks like"}>
+
+```text
+users report login fails after the session times out. look at token refresh in src/auth/,
+write a failing test that reproduces it, then fix it
+```
+
+The docs’ own pair: name the file, describe the symptom and say what “fixed” looks like up front. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. A check Claude can run [#ex-check]
+
+<DoDont>
+<Dont title={"“Make it work properly”"}>
+
+```text
+Refactor the parser and make sure everything still works.
+```
+
+Claude stops when the work looks done; with nothing to run, “looks done” is all it has, and every mistake waits for you to notice. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Something that returns pass or fail"}>
+
+```text
+Refactor the parser. Run `pnpm vitest run src/parser` after each change; done when it passes
+and `pnpm tsc --noEmit` is clean. Paste the final output.
+```
+
+The docs: give Claude something it can run — a test, a build’s exit code, a linter — so it closes the loop itself. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. Plan before changing unfamiliar code [#ex-plan]
+
+<DoDont>
+<Dont title={"Straight to edits"}>
+
+```text
+Add multi-tenant support to the billing module.   (in a codebase Claude hasn't seen)
+```
+
+On a big change in unknown code, the first edits are made before anyone knows the design — and every wrong one has to be undone.
+
+</Dont>
+<Do title={"Plan mode first"}>
+
+```bash
+claude --permission-mode plan
+# "Read the billing module and propose a plan for multi-tenant support. Don't edit yet."
+```
+
+Plan mode allows reads and proposes; the docs list it for exploring a codebase before changing it. <Cite id="cc-permission-modes" />
+
+</Do>
+</DoDont>
+
+### 4. A rule without exceptions goes into config [#ex-enforce]
+
+<DoDont>
+<Dont title={"Shouting in CLAUDE.md"}>
+
+```markdown
+IMPORTANT!!! NEVER READ .env
+```
+
+CLAUDE.md is guidance, and Claude may decide a guideline doesn’t apply; more emphasis rarely fixes a line that gets missed. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"A deny rule (or a hook)"}>
+
+```json
+{ "permissions": { "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./secrets/**)"] } }
+```
+
+The docs: if something has to happen every time, make it a hook, a deny rule or a managed setting; deny rules hold in every permission mode. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Git, not only checkpoints [#ex-git]
+
+<DoDont>
+<Dont title={"Counting on /rewind"}>
+
+```text
+"run the migration script and clean up old files" … later: /rewind
+```
+
+A file changed only by Bash commands isn’t tracked by checkpoints and stays as it is after a rewind. <Cite id="cc-checkpointing" />
+
+</Dont>
+<Do title={"Commit before a risky step"}>
+
+```bash
+git add -A && git commit -m "before migration"
+```
+
+Checkpoints are for quick session-level recovery; the docs say to keep using version control for real history. <Cite id="cc-checkpointing" />
+
+</Do>
+</DoDont>
+
+### 6. Scripts start bare [#ex-bare]
+
+<DoDont>
+<Dont title={"claude -p in an unknown repository"}>
+
+```bash
+cd someone-elses-repo && claude -p "summarize the README"
+```
+
+Without `--bare`, `claude -p` runs the project’s hooks and connects its MCP servers even in a folder you never trusted — with no trust dialog. <Cite id="cc-headless" />
+
+</Dont>
+<Do title={"--bare and only the tools it needs"}>
+
+```bash
+claude --bare -p "Summarize README.md" --allowedTools "Read"
+```
+
+The docs recommend `--bare` for scripted calls that don’t need hooks; list the allowed tools explicitly. <Cite id="cc-headless" />
+
+</Do>
+</DoDont>
+
+## Installing and signing in on Windows <Pill kind="cc">Claude Code</Pill> [#install]
+
+- <b>Account:</b> a Pro, Max, Ultra, Team or Enterprise subscription, or a Claude Console account; the free claude.ai plan doesn’t include Claude Code. Another option is a cloud provider: Amazon Bedrock, Google Cloud’s Agent Platform, Microsoft Foundry. <Cite id="cc-quickstart" /> <Cite id="cc-setup" />
+- **Install** from PowerShell; no administrator rights needed. This install updates itself in the background. With WinGet (`winget install Anthropic.ClaudeCode`) you update yourself: `winget upgrade Anthropic.ClaudeCode`, or turn on `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE=1`.
+- **Git for Windows** is optional. With it, the Bash tool runs through Git Bash, and the PowerShell tool is available alongside (on by default for claude.ai and Console accounts). Without Git, commands go through PowerShell. If Git Bash isn’t found, set the path in `settings.json`: `env.CLAUDE_CODE_GIT_BASH_PATH`.
+- **The sandbox** for commands (`/sandbox`) on Windows exists only inside WSL 2; native Windows doesn’t have it. <Cite id="cc-quickstart" />
+- <b>Sign-in:</b> run `claude` and sign in through the browser. If `ANTHROPIC_API_KEY` is set and you approve using it, no browser is needed — usage then goes to the API key.
+
+```powershell file="PowerShell" notab
+# install; then open a new terminal window
+irm https://claude.ai/install.ps1 | iex
+claude --version
+claude doctor            # checks the install and settings without starting a session
+
+# first run in the project folder: sign in through the browser
+cd C:\path\to\project
+claude
+```
+
+## One pass: from the task to the evidence <Pill kind="cc">Claude Code</Pill> [#session]
+
+The course task: bring an MCP server tool up to the standard and register it. The steps are the ones the Claude Code docs recommend: a task with its check, a plan, edits, verification, evidence.
+
+<Player spec={B["session:player1"]} />
+
+## How to state the task <Pill kind="cc">Claude Code</Pill> [#prompt]
+
+Claude doesn’t know what’s in your head. A good task says what to do, where (files, functions), what the result should look like and how to check it. <Cite id="cc-best-practices" /> <Cite id="cc-common-workflows" />
+
+| Vague | Specific |
+| --- | --- |
+| add tests | add a test for an unsupported file type to `tests/test_document.py`; first see what the function does now and test exactly that; run `uv run pytest` |
+| fix the server | `import mcp.server.fastmcp` fails with an ImportError on `eval_type_backport`. Find the cause in the package versions and propose a fix; don’t change the code |
+| write proper docs | bring `binary_document_to_markdown` up to the standard in CLAUDE.md, like `add` in `tools/math.py`; check the docstring example with doctest |
+
+- <b>`@path`</b> puts a file into the request if it fits the read limit (25,000 tokens by default; a text file over 256 KB isn’t included). `@folder` gives a file listing. The `CLAUDE.md` files from the file’s folder and the folders above come along with it. <Cite id="cc-best-practices" />
+- <b>A screenshot:</b> `Ctrl+V`, on Windows `Alt+V`. <b>Command output:</b> `!` at the start of a line runs the command without Claude and adds the output to the conversation, and Claude answers it right away: `! uv run pytest`.
+- <b>Depth.</b> “Think step by step” and “be thorough” are ordinary text, not switches. Effort sets the depth: `/effort low` … `max` ([Thinking and effort](/learn/thinking)); the word `ultrathink` in a prompt asks for deeper reasoning for one turn without changing the setting.
+- <b>`be ambitious`</b> helps: without it Claude reads the task conservatively and builds the smallest thing that works.
+- **Ask for evidence** — test output, a screenshot, a command’s result, not “done”.
+
+## Give Claude a check <Pill kind="cc">Claude Code</Pill> [#verify]
+
+The docs put this first: give Claude a check it can run itself — tests, a build, a linter, a script. Four ways, from soft to strict: <Cite id="cc-best-practices" /> <Cite id="cc-hooks" />
+
+- <b>In the prompt:</b> “done when `uv run pytest` passes”.
+- <b>`/goal condition`</b> — after every turn a separate model checks the condition against the conversation, and Claude keeps going until it holds.
+- **A Stop hook** fires every time Claude wants to finish. Exit code 2 blocks the stop, and Claude gets the hook’s stderr: `Stop hook feedback: [command]: …pytest output…`. After 8 blocks in a row with no tool call between them, Claude Code overrides the next block and ends the turn; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes the cap. More on hooks in [Hooks](/learn/hooks). <Cite id="cc-best-practices" />
+- <b>`/code-review`</b> reviews the current diff for bugs; <b>`/verify`</b> builds and runs the app and looks at the result, not just the tests.
+
+<Callout>
+
+<b>CLAUDE.md is guidance, a hook is a rule.</b> An instruction in a prompt, CLAUDE.md or a skill is read by the model, which may decide it doesn’t apply this time. A hook, a deny rule and managed settings are executed by Claude Code itself, every time. Whatever must always happen goes there.
+
+</Callout>
+
+```json file=".claude/settings.json — with Git for Windows (Git Bash)" notab
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "uv run pytest -q 1>&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json file=".claude/settings.json — without Git, PowerShell" notab
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "$out = uv run pytest -q 2>&1 | Out-String; if ($LASTEXITCODE -ne 0) { [Console]::Error.Write($out); exit 2 }"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Note>
+
+Two versions of one hook: for Git Bash (when Git for Windows is installed) and for PowerShell. Both were tested on 2026-12-10 on a copy of `part_8` with a failing test: the stop is blocked and the pytest output reaches the model; with green tests the turn ends at once. <Cite id="cc-best-practices" />
+
+</Note>
+
+## Permission modes <Pill kind="cc">Claude Code</Pill> [#modes]
+
+The mode decides what Claude does without asking you. `Shift+Tab` cycles: from auto to default (shown as Manual), then acceptEdits, plan; bypassPermissions and auto when available. `dontAsk` is set only with a flag. If `Shift+Tab` doesn’t work on Windows, use `Alt+M`. <Cite id="cc-permission-modes" />
+
+| Mode | Runs without asking | Best for |
+| --- | --- | --- |
+| `default` (Manual) | reads in the working folders and actions that need no approval (such as starting a subagent) | sensitive work, unfamiliar code |
+| `acceptEdits` | reads, file edits and `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed` in the working folder | you review edits later in `git diff` |
+| `plan` | reads; commands after the classifier approves them, when auto is available | exploring before changing |
+| `auto` | everything, with the classifier checking each action | long tasks, fewer prompts |
+| `dontAsk` | reads in the working folders and pre-approved tools; anything that would prompt is denied | CI and scripts |
+| `bypassPermissions` | everything, with a few exceptions | isolated containers and VMs only |
+
+- <b>Which mode a session starts in:</b> the `--permission-mode` flag, then `permissions.defaultMode` in settings, then the built-in default: `auto` in the terminal and VS Code (since v2.1.283; on native Windows the built-in auto needs v2.1.233+), `default` in `claude -p` and the Agent SDK. `auto` and `bypassPermissions` in a project’s `.claude/settings.json` don’t take effect — a repository can’t grant itself fewer prompts. <Cite id="cc-permission-modes" />
+- <b>What the auto classifier blocks by default:</b> downloading and running code (`curl | bash`), sending sensitive data out, production deploys and migrations, force push, `git reset --hard` and other commands that lose uncommitted changes, `terraform destroy`, merging a PR no human approved. It trusts the working folder and the remotes configured before the session started.
+- <b>When auto falls back:</b> 3 blocks in a row or 20 in a session — auto pauses and Claude Code asks you again (the thresholds aren’t configurable). In `claude -p` there’s no one to ask: the action just doesn’t run. <Cite id="cc-permission-modes" />
+- **Auto doesn’t guarantee safety** — use it when you trust the direction of the work, not instead of reviewing risky operations. It needs Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or a Fable model (on the Anthropic API).
+- **Deny rules apply in every mode**, even bypassPermissions. And no mode approves on its own: `ask` rules, the `AskUserQuestion` tool, critical-path removals (`rm -rf /`, `rm -rf ~`).
+
+### Rules, not requests: the Zero Trust guide [#zero-trust]
+
+Anthropic’s *Zero Trust for AI Agents* puts it plainly: telling an agent “don’t do this” is not the same as prohibiting the action through permissions.<Cite id="guide-zero-trust">The guide’s implementation workflow: document approved and prohibited actions and enforce them through permissions (in Claude Code, settings.json); escalation triggers via the "ask" rules and hooks; validate tool parameters with a PreToolUse hook; least agency and deny by default; sandboxing; by default all tool calls require human approval.</Cite> Its checklist, in Claude Code terms:
+
+- <b>Approved and prohibited actions</b> written down and enforced: `allow` and `deny` rules in `settings.json`, not lines in CLAUDE.md.
+- <b>Escalation:</b> what needs a human goes into `ask` rules or a hook.
+- <b>Parameter checks</b> before a call: a `PreToolUse` hook.
+- <b>Least agency:</b> deny by default and grant only what the task needs; contain commands in the sandbox.
+- <b>The “impossible vs tedious” test:</b> if containment only makes an attack slower (rate limits, many requests), assume it fails and restrict further.
+
+## Plan mode: plan first <Pill kind="cc">Claude Code</Pill> [#plan]
+
+In plan mode Claude researches the code and proposes changes but doesn’t start the work. Useful for unfamiliar code and multi-file changes: you fix the plan while it’s cheap, not the code afterwards. <Cite id="cc-permission-modes" /> <Cite id="cc-common-workflows" />
+
+- <b>Turn it on:</b> `Shift+Tab` until `⏸ plan mode on`, `/plan` before a single prompt, `claude --permission-mode plan`, or `"defaultMode": "plan"` in the project’s `.claude/settings.json`.
+- <b>Edit the plan:</b> `Ctrl+G` opens it in your editor.
+- <b>Approve:</b> Yes, and use auto mode (Yes, auto-accept edits when auto isn’t available) · Yes, manually approve edits · No, keep planning. Approving leaves plan mode and Claude starts editing; the session gets a title from the plan unless you’ve named it already. To leave without approving, press `Esc` on the open prompt first — `Shift+Tab` there approves the plan.
+- <b>Careful:</b> edits through the file tools are blocked in plan mode, but a shell command run while planning can change files. Who checks it: the classifier when auto is available; otherwise you (everything outside the read-only set); in a terminal session with bypassPermissions available, nobody.
+
+## CLAUDE.md in brief <Pill kind="cc">Claude Code</Pill> [#claude-md]
+
+The project instructions file Claude Code loads at the start of every session. In depth in [CLAUDE.md and memory](/learn/memory); here is what you need to get working. <Cite id="cc-best-practices" />
+
+- <b>`/init`</b> drafts a first version from the codebase. From there the work is mostly cutting: the docs recommend staying under 200 lines. <Cite id="cc-best-practices" />
+- **Write** only what Claude can’t learn from the code: build and test commands, rules that differ from the usual, environment gotchas. No need to describe the project layout — Claude reads it itself.
+- <b>No CAPS or IMPORTANT:</b> current models follow a plainly worded line, and emphasis makes them over-apply the rule. A rule without exceptions goes into a hook or a deny rule.
+- **Personal** preferences go in `CLAUDE.local.md` (kept out of git); rules for part of the files go in `.claude/rules/*.md` with a `paths:` field.
+- <b>Check:</b> `/context` shows what takes how much of the context; `/doctor prompt-audit` looks for outdated and conflicting instructions.
+
+## Context, rewind and sessions <Pill kind="cc">Claude Code</Pill> [#context]
+
+- <b>`/clear`</b> between unrelated tasks: it’s free, and the next task doesn’t pay for the previous one’s history. If you’ve corrected the same thing twice, a third correction rarely helps — `/clear` and one new prompt with what you learned. <Cite id="cc-checkpointing" /> <Cite id="cc-sessions" />
+- <b>`/compact focus`</b> summarizes the conversation, for example `/compact keep the API changes and the test commands`. Compaction also runs on its own; what to keep can go in a “Compact Instructions” section of CLAUDE.md. On a long session `/compact` is itself a big request.
+- <b>`/context`</b> — what fills the window; <b>`/btw question`</b> — a side question that isn’t added to the conversation ([The context window](/learn/context-window)).
+- <b>Rewind.</b> Every prompt you send is a checkpoint (the latest 100 are kept). `Esc` twice on an empty prompt or `/rewind` (also `/undo`): restore the code, the conversation or both; or summarize from a chosen point. Checkpoints don’t roll back files changed only by shell commands, and usually not subagent edits. It’s no replacement for git: commit before a risky step. <Cite id="cc-checkpointing" />
+- **Sessions** are saved automatically: `claude --continue` — the latest in this folder, `claude --resume` — pick one, `claude -n name` or `/rename name` — name it, `/branch` — a branch of the conversation to try another path. Stored in `~/.claude/projects/<project>/<id>.jsonl` for about 30 days (`cleanupPeriodDays`). <Cite id="cc-checkpointing" />
+
+## Keys <Pill kind="cc">Claude Code</Pill> [#keys]
+
+For Windows. `?` on an empty prompt shows them all. <Cite id="cc-interactive-mode" />
+
+<Html tree={B["keys:html1"]} />
+
+## Everyday commands <Pill kind="cc">Claude Code</Pill> [#commands]
+
+| Command | What it does |
+| --- | --- |
+| `/init` | a first CLAUDE.md drafted from the codebase |
+| `/plan task` | plan mode for this task |
+| `/goal condition` | keep working until the condition holds |
+| `/clear` · `/compact` · `/context` | new conversation · compact · what’s in context |
+| `/rewind` · `/branch` · `/resume` | rewind · branch the conversation · another session |
+| `/code-review` · `/verify` | review the diff · run and check the app |
+| `/effort` · `/model` | reasoning depth · model |
+| `/usage` | session cost and plan limits |
+| `/permissions` · `/hooks` · `/mcp` | allow/ask/deny rules · hooks · MCP servers |
+| `/memory` · `/skills` · `/tasks` | CLAUDE.md and auto memory · skills · background tasks |
+| `/doctor` · `/status` | install and CLAUDE.md checkup · version, model, account |
+
+## `claude -p`: Claude Code from a script <Pill kind="cc">Claude Code</Pill> [#headless]
+
+`claude -p "prompt"` runs the task once and exits: the answer goes to stdout, exit code 0 means success, anything else an error. That’s how Claude Code goes into CI, git hooks and scripts. It’s the same Agent SDK as in [Agent SDK](/learn/agent-sdk), from the command line. <Cite id="cc-headless" />
+
+| Flag | What it does |
+| --- | --- |
+| `--bare` | skip CLAUDE.md, auto memory, hooks, skills, subagents and MCP servers — only what flags pass in; faster startup. Doesn’t use your subscription: needs `ANTHROPIC_API_KEY`. Recommended for scripts, and will become the `-p` default |
+| `--output-format json` | JSON with `result`, `session_id`, `is_error`, `subtype`, `num_turns`, `total_cost_usd`; `stream-json` — events line by line (with `--verbose`) |
+| `--json-schema '{…}'` | the result per the schema, in `structured_output`; the field is missing if Claude didn’t produce a valid one |
+| `--tools "Read,Edit"` | keep only these built-in tools |
+| `--allowedTools` · `--disallowedTools` | allow without asking (`"Bash(npm test)"`) · deny |
+| `--permission-mode dontAsk` | anything that would prompt is denied |
+| `--max-turns` · `--max-budget-usd` | a cap on turns · on spend (a client-side estimate) |
+| `--append-system-prompt-file` | append a file to the system prompt — how `--bare` runs get rules instead of CLAUDE.md |
+| `--no-session-persistence` | don’t save the session to disk |
+
+<Callout>
+
+<b>Without `--bare` in someone else’s repository is risky.</b> `claude -p` without `--bare` runs the hooks in the project’s `.claude/settings.json` and connects the MCP servers in its `.mcp.json` — even in a folder you never trusted: there’s no trust dialog and no per-server prompt.
+
+</Callout>
+
+**What shows up in practice** (v2.1.340, requests to the mock API): <Cite id="cc-headless" />
+
+- Claude Code always asks for a stream (`stream: true`). A gateway between it and the API must not buffer the whole response — or Claude Code stalls.
+- With `--bare` the model gets only Bash, Edit and Read; with `--tools Read`, only Read. `--json-schema` adds a `StructuredOutput` tool: the model returns the result by calling it.
+- An API error: `is_error: true` yet `subtype: "success"`, exit code 1. Out of turns: `subtype: "error_max_turns"`, exit code 1. Check `is_error`, not just `subtype`. <Cite id="cc-headless" />
+- If stdin is open and empty, `claude -p` waits 3 seconds and prints a warning: run it from scripts with stdin closed.
+- With `--bare` and `--mcp-config`, an MCP tool’s description reaches the model only up to the first blank line: the model doesn’t see “When to use” or the example from the course docstrings. In a regular session the description arrives whole — both when loaded through tool search and with tool search off. The docs don’t mention this; assume that under `--bare` the model sees only the first paragraph.
+
+**Before an unattended run** the docs suggest answering five questions: does Claude know what done looks like? can it check its own work? what may it touch? what stops it (`--max-turns`, `--max-budget-usd`)? where does the result go, and who signs off?
+
+## Example: a documentation check in CI [#code]
+
+[examples/09-claude-p](/examples/09-claude-p/check_docs.py) is a CI or pre-commit script in Python and JS. It runs `claude --bare -p`: Claude reads the file (Read only, dontAsk mode) and returns a verdict per a JSON schema against the standard in `DOCS_STANDARD.md`. Exit code: 0 — no findings, 1 — findings, 2 — the check didn’t run. The standard matches the course’s CLAUDE.md, so the script checks `part_8/tools` too. Tested on real Claude Code 2.1.340 with the mock API in place of the model: no key, no cost.
+
+<CodeTabs>
+
+```python file="check_docs.py  …"
+cmd = [
+    claude, "--bare",
+    "-p", prompt,  # the prompt right after -p: list flags (--tools) must not swallow it
+    "--output-format", "json",
+    "--json-schema", json.dumps(SCHEMA),          # result → structured_output
+    "--append-system-prompt-file", str(HERE / "DOCS_STANDARD.md"),
+    "--tools", "Read",                            # read only
+    "--permission-mode", "dontAsk",               # everything else is denied
+    "--max-turns", "6", "--max-budget-usd", "0.50",
+    "--no-session-persistence",
+]
+proc = subprocess.run(cmd, cwd=target.parent, stdin=subprocess.DEVNULL,
+                      capture_output=True, text=True, encoding="utf-8", timeout=600)
+data = json.loads(proc.stdout)
+if data.get("is_error") or data.get("subtype") != "success":
+    return 2                                      # API error, out of turns, budget
+verdict = data.get("structured_output")           # no field: no answer in the schema
+if verdict is None:
+    return 2
+return 0 if verdict["ok"] else 1
+
+# python check_docs.py            (no argument: sample/tools.py)
+# tools.py:29: slugify: parameters not described (Args: or Field),
+#   no “When to use” section, no example call
+# Result: issues: 1. Turns: 3, estimated cost: $0.0045       (mock)
+```
+
+```javascript file="check_docs.mjs  …"
+const args = [
+  "--bare",
+  "-p", prompt, // the prompt right after -p: list flags (--tools) must not swallow it
+  "--output-format", "json",
+  "--json-schema", JSON.stringify(SCHEMA),        // result → structured_output
+  "--append-system-prompt-file", path.join(HERE, "DOCS_STANDARD.md"),
+  "--tools", "Read",                              // read only
+  "--permission-mode", "dontAsk",                 // everything else is denied
+  "--max-turns", "6", "--max-budget-usd", "0.50",
+  "--no-session-persistence",
+];
+const r = spawnSync(claude, args, {
+  cwd: path.dirname(target), stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", timeout: 600_000,
+});
+const data = JSON.parse(r.stdout);
+if (data.is_error || data.subtype !== "success") return 2; // API error, out of turns, budget
+const verdict = data.structured_output;                    // no field: no answer in the schema
+if (verdict === undefined) return 2;
+return verdict.ok ? 0 : 1;
+
+// node check_docs.mjs "C:\path\to\part_8\tools\math.py"
+// Result: no issues. Turns: 3, estimated cost: $0.0033    (mock)
+```
+
+</CodeTabs>
+
+## In parallel: subagents, worktrees, a second session <Pill kind="cc">Claude Code</Pill> [#parallel]
+
+- **Subagents** pay off when you need to run independent pieces at once; keep long output (a full test run, a wide search) out of the main conversation; get a reviewer who didn’t watch the code being written; give a task fewer tools. You pay in tokens: each subagent sends its own requests, and the model is the same or smaller — the answer doesn’t get smarter. In depth in [Subagents](/learn/subagents). <Cite id="cc-best-practices" />
+- **A reviewer that can’t edit** — a `.claude/agents/reviewer.md` file with `tools: Read, Grep, Glob`: Claude Code enforces the limit, not a request in a prompt.
+- <b>Worktrees:</b> `claude --worktree name` (`-w`) runs the session in a separate copy of the repository at `<repo>/.claude/worktrees/<name>` — two tasks don’t get in each other’s way. After `claude -p --worktree` you clean up yourself: `git worktree remove`.
+- <b>`/batch`</b> splits a large change into 5–30 independent units and, once you approve, hands each to a background subagent in its own worktree, which implements it, runs the tests and opens a PR (needs a git repository). `claude agents` (research preview) shows everything running in the background on one screen. In depth in [Parallel agents](/learn/parallel-agents). <Cite id="cc-best-practices" />
+- **A second session** is the easiest independent reviewer: one writes, the other reviews without having seen it written.
+
+## Cost and limits <Pill kind="cc">Claude Code</Pill> [#costs]
+
+- <b>`/usage`</b> is the first place to look. On a subscription — plan limit bars and a breakdown by skills, subagents, plugins and MCP servers; on an API key — the session cost. <Cite id="cc-costs" />
+- **A reference point** from the docs: across enterprise deployments, around $13 per developer per active day and $150–250 per month on average; 90% of users stay under $30 per active day. <Cite id="cc-costs" />
+- <b>Every request sends the whole conversation.</b> It’s cheaper while the cache is warm ([Prompt caching](/learn/caching)): the cache lasts about an hour on a subscription and 5 minutes on an API key; subagents get 5 minutes. <Cite id="cc-costs" />
+- <b>Requests go out while you’re away too:</b> `/loop`, the `/goal` check after each turn, background subagents.
+- <b>To spend less:</b> `/clear` between tasks; Sonnet for routine work; `/effort low` when you review every step anyway; `model: haiku` for simple subagents; rarely needed instructions — move from CLAUDE.md into skills ([Skills](/learn/skills)).
+
+## The course project: document and register a tool [#course]
+
+Course part 8 is the `part_8` document MCP server (`FastMCP("docs")`, `mcp[cli]==1.8.0`) and a task for Claude Code: bring `binary_document_to_markdown` in `tools/document.py` up to the standard `add` in `tools/math.py` follows, and register it in `main.py`. The project’s CLAUDE.md is a good model: commands, the Python version gotcha, where tools are registered, the documentation standard, and a direct note on what to do before registering.
+
+<Steps>
+
+1. <b>Environment.</b> `uv venv --python 3.13`, then everything through `uv run`: it installs the versions in `uv.lock`. `uv pip install -e .` ignores the lock file and installs the newest pydantic — on 2026-12-10 that’s 2.14.4, and `mcp` 1.8.0 fails to import with it (`ImportError: eval_type_backport`). After `uv run` the environment goes back to pydantic 2.11.3 from the lock file. Python 3.13 because `onnxruntime` (markitdown → magika → onnxruntime) has no Windows builds for 3.15: version 1.32.0 on PyPI has them for 3.11–3.14.
+2. <b>Session.</b> `claude` in the `part_8` folder. No need for `/init` — CLAUDE.md is already there; `/context` shows it loaded.
+3. <b>Plan.</b> `Shift+Tab` to plan mode, then: “Bring binary\_document\_to\_markdown up to the standard in CLAUDE.md, like add in tools/math.py, and register it in main.py. Make the docstring example real and check it with doctest. Done when uv run pytest passes.” Review the plan (`Ctrl+G`) and approve.
+4. <b>Edits and checks.</b> Claude adds `Field(description=…)` to the parameters, writes the docstring (what it does, when to use it and when not, an example), registers `mcp.tool()(binary_document_to_markdown)`, and runs `uv run pytest` (3 tests) and doctest.
+5. <b>Outside check.</b> `git diff`; from the guide’s root folder: `python examples\09-claude-p\check_docs.py path\to\part_8\tools\document.py` — a finding before the change, “no findings” after.
+6. <b>Connect the server to Claude Code:</b> `claude mcp add --transport stdio docs -- uv --directory C:\full\path\part_8 run main.py`, then `/mcp`. The tool shows up as `mcp__docs__binary_document_to_markdown`; the model gets the docstring description whole, so “When to use” helps it pick the tool ([MCP: server and client](/learn/mcp#claude-code)).
+
+</Steps>
+
+<Callout>
+
+<b>A `bytes` parameter doesn’t suit a model.</b> In JSON Schema `binary_data: bytes` is a string (`"type": "string", "format": "binary"`), and pydantic turns the model’s string into bytes as is: base64 isn’t decoded (checked on `mcp` 1.8.0 and 2.3.0). A model can’t pass a real PDF to such a tool. Better for a model: a file path inside an allowed folder, or a base64 string the function decodes itself (`base64.b64decode`). The course task is about documentation; this is the next improvement.
+
+</Callout>
+
+<CodeTabs>
+
+```python file="tools/document.py — to the course's standard"
+from io import BytesIO
+
+from markitdown import MarkItDown, StreamInfo
+from pydantic import Field
+
+
+def binary_document_to_markdown(
+    binary_data: bytes = Field(description="Raw bytes of a DOCX or PDF file"),
+    file_type: str = Field(description='File extension without the dot: "docx" or "pdf"'),
+) -> str:
+    """Convert a DOCX or PDF document to Markdown text.
+
+    Takes the raw bytes of a document and its file type, runs them through
+    markitdown and returns the document's text as Markdown.
+
+    When to use:
+    - When you have the contents of a DOCX or PDF file and need its text
+    - Before summarizing, searching or quoting such a document
+
+    When not to use:
+    - For plain text or Markdown: read the file directly
+    - For other formats: this server installs markitdown with docx and pdf support only
+
+    Examples:
+    >>> from pathlib import Path
+    >>> data = Path("tests/fixtures/mcp_docs.docx").read_bytes()
+    >>> binary_document_to_markdown(data, "docx")[:10]
+    '# Overview'
+    """
+    md = MarkItDown()
+    result = md.convert(BytesIO(binary_data), stream_info=StreamInfo(extension=file_type))
+    return result.text_content
+
+# main.py
+from tools.document import binary_document_to_markdown
+mcp.tool()(binary_document_to_markdown)
+
+# checked 2026-12-10 on a copy of part_8: doctest passes, uv run pytest: 3 passed,
+# check_docs.py: no issues
+```
+
+```javascript file="the same standard in TypeScript SDK v2"
+// the tool's description goes in description, parameter descriptions in .describe()
+server.registerTool(
+  "add",
+  {
+    description: [
+      "Add two numbers together.",
+      "",
+      "Takes two numerical inputs and returns their sum.",
+      "",
+      "When to use:",
+      "- When you need to perform simple addition",
+      "",
+      "Examples:",
+      "add(2, 3) -> 5",
+    ].join("\n"),
+    inputSchema: z.object({
+      a: z.number().describe("First number to add"),
+      b: z.number().describe("Second number to add"),
+    }),
+    annotations: { readOnlyHint: true },
+  },
+  async ({ a, b }) => ({ content: [{ type: "text", text: String(a + b) }] }),
+);
+```
+
+</CodeTabs>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- State the task together with its check and ask for evidence.
+- Plan unfamiliar code and multi-file changes (plan mode, `Ctrl+G`).
+- `/clear` between unrelated tasks; after two failed corrections, `/clear` and a new prompt.
+- Commit before a risky step: checkpoints don’t undo what commands changed.
+- Keep CLAUDE.md short and put the must-haves in hooks and deny rules.
+- In scripts: `--bare`, `--tools` or `--allowedTools`, `dontAsk`, caps on turns and budget, an `is_error` check, stdin closed.
+- Install the course’s dependencies through `uv run` — from `uv.lock`.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- “Do it properly” with no sign of done.
+- IMPORTANT and CAPS instead of a hook or a rule.
+- A third correction in the same session instead of `/clear`.
+- `claude -p` without `--bare` in someone else’s repository: its hooks and MCP servers start without asking.
+- `bypassPermissions` on your own machine — isolated containers or VMs only.
+- Relying on checkpoints instead of git.
+- Passing files to a model through a `bytes` parameter of an MCP tool.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Work in a copy of `part_8`, not the course itself. Steps 1–4 and 6 use your subscription, step 5 is free (the mock API), step 7 costs money (an API key).
+
+<Steps>
+
+1. Install Claude Code and run `claude doctor`. What runs Claude’s commands: Bash (Git Bash) or PowerShell?
+2. In a copy of `part_8`, cycle `Shift+Tab`. Which modes show in the status bar, and which one did the session start in?
+3. Ask for a plan of the course task in plan mode, open it with `Ctrl+G`, change one step and approve with “Yes, manually approve edits”.
+4. After the edits press `Esc` twice. Restore only the conversation — what happened to the files?
+5. Run example 09 on the mock on `sample/tools.py`, then on the course’s `math.py` and `document.py`. What exit codes do you get?
+6. Add a Stop hook with pytest, break a test, and ask Claude for a small edit. What did Claude get from the hook?
+7. Run `check_docs.py` against the real API on `document.py` before and after Claude Code’s work. What did a run cost?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10. The behaviour of `claude -p`, the Stop hook and example 09 were tested on Claude Code 2.1.340 on Windows with the mock API; the course project on a copy of `part_8`.
+
+</Note>
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — the loop, tools, what Claude can access
+- [Best practices](https://code.claude.com/docs/en/best-practices) — checks, CLAUDE.md, cost, unattended runs, what you can stop doing
+- [Quickstart](https://code.claude.com/docs/en/quickstart) · [Advanced setup](https://code.claude.com/docs/en/setup) — installing on Windows, sign-in, updates
+- [Common workflows](https://code.claude.com/docs/en/common-workflows) — `@`, images, plan mode
+- [Choose a permission mode](https://code.claude.com/docs/en/permission-modes) — modes, auto and the classifier, plan mode
+- [Checkpointing](https://code.claude.com/docs/en/checkpointing) · [Manage sessions](https://code.claude.com/docs/en/sessions)
+- [Interactive mode](https://code.claude.com/docs/en/interactive-mode) · [Commands](https://code.claude.com/docs/en/commands) · [CLI reference](https://code.claude.com/docs/en/cli-reference)
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — `-p`, `--bare`, JSON and schemas
+- [Hooks reference](https://code.claude.com/docs/en/hooks) — Stop, the `shell` field on Windows
+- [Manage costs effectively](https://code.claude.com/docs/en/costs) · [Gateway compatibility guide](https://code.claude.com/docs/en/llm-gateway-protocol) — streaming and gateways
+- [PyPI: onnxruntime](https://pypi.org/project/onnxruntime/) — Windows builds by Python version
+- The course: `part_8` — `CLAUDE.md`, `main.py`, `tools/`, `tests/`, `pyproject.toml`, `uv.lock` (read only)
+- [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) — an Anthropic guide (PDF)

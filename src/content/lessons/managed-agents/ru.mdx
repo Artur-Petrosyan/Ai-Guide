@@ -1,0 +1,656 @@
+---
+title: "Managed Agents"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Managed Agents: цикл и песочницу ведёт Anthropic"}>
+
+Claude Managed Agents — готовый harness агента от Anthropic, который работает в инфраструктуре Anthropic. Вы не пишете цикл агента, не выполняете инструменты и не держите песочницу: вы описываете агента, выбираете среду, запускаете сессию и обмениваетесь с ней событиями. В уроке: четыре части, инструменты и разрешения, песочница и её сеть, поток событий, цена, безопасность и два способа описать агента — в коде и Markdown-файлом. Пример 14 работает на Python и JS против заглушки, собранной по документации и типам SDK; настоящий сервис не вызывался.
+
+<Pill kind="gen">Claude API · beta</Pill> <Pill>проверено 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** Managed Agents — среда для агентов, которую размещает Anthropic: вы один раз описываете агента (модель, системный промпт, инструменты) и окружение, а потом запускаете сессии, в которых агент работает в управляемой облачной песочнице, а вы получаете поток его событий. <Cite id="api-ma-overview" />
+
+**Нужны** для долгих или многочисленных параллельных задач агента, когда не хочется самим держать цикл, песочницу и состояние сессий. **Не нужны** для задачи, которую решает один запрос Messages API, и не для данных, которые нельзя хранить: сессии хранят состояние и не подпадают под Zero Data Retention. <Cite id="api-ma-overview" />
+
+**Самая маленькая установка:** агент, окружение, сессия.
+
+```python file="managed.py" code=py notab
+agent = client.beta.agents.create(name="Orders analyst", model="claude-opus-5-5",
+                                  system="You analyze sales data …",
+                                  tools=[{"type": "agent_toolset_20260401"}])
+env = client.beta.environments.create(name="analysis",
+    config={"type": "cloud", "networking": {"type": "limited", "allow_package_managers": False}})
+session = client.beta.sessions.create(agent=agent.id, environment_id=env.id, title="March orders")
+```
+
+```javascript file="managed.mjs" code=js notab
+const agent = await client.beta.agents.create({ name: "Orders analyst", model: "claude-opus-5-5",
+  system: "You analyze sales data …", tools: [{ type: "agent_toolset_20260401" }] });
+const env = await client.beta.environments.create({ name: "analysis",
+  config: { type: "cloud", networking: { type: "limited", allow_package_managers: false } } });
+const session = await client.beta.sessions.create({ agent: agent.id, environment_id: env.id, title: "March orders" });
+```
+
+</InShort>
+
+## Что это и когда выбирать [#what]
+
+Anthropic предлагает два пути работы с Claude. Messages API даёт прямой доступ к модели; Managed Agents даёт настраиваемый harness агента в управляемой инфраструктуре. В сессии Claude может читать файлы, запускать команды, искать в интернете и выполнять код в защищённой среде; кеширование промптов и сжатие контекста в harness уже встроены. <Cite id="api-ma-overview" />
+
+|   | Messages API | Managed Agents |
+| --- | --- | --- |
+| Что это | прямой доступ к модели | готовый harness в управляемой инфраструктуре |
+| Лучше всего для | своего цикла агента, тонкого контроля | долгих и асинхронных задач |
+| Цикл и история | ваши: вы храните `messages` и отправляете их каждый раз | историю хранит сессия на сервере; вы отправляете и получаете события |
+| Инструменты | вы выполняете каждый `tool_use` | встроенные выполняются в песочнице; вы — только свои |
+| Выполнение кода | своя песочница или инструмент code execution | песочница сессии: bash, файлы, код |
+| Когда готово | решаете вы | сессия уходит в `idle`, когда агенту больше нечего делать |
+
+<Cite id="api-ma-overview" /> <Cite id="api-ma-migration" />
+
+- <b>Выбирайте Managed Agents</b> для задач на минуты и часы с множеством вызовов инструментов, когда нужна защищённая облачная песочница или когда не хочется самому строить цикл, песочницу и выполнение инструментов. Сессии сохраняют файлы и историю между сообщениями; агенты могут работать и по расписанию. <Cite id="api-ma-overview" />
+- <b>Agent SDK</b> даёт те же понятия — агенты, инструменты, сессии, — но работает в процессе, который ведёте вы. В Managed Agents они работают в инфраструктуре Anthropic. Подробнее — в уроке [Agent SDK](/learn/agent-sdk). <Cite id="api-ma-migration" />
+- <b>Оставайтесь на Messages API,</b> когда нужен полный контроль над каждым шагом или задачу решает один запрос: начинайте с самого простого, как в уроке [Цикл агента](/learn/agent-loop).
+
+<Callout>
+
+<b>Бета, хранит состояние, подходит не для любых данных.</b> Каждому эндпоинту нужен beta-заголовок `managed-agents-2026-04-01`; SDK добавляет его сам. Сессии хранят историю, состояние песочницы и результаты на сервере, поэтому Managed Agents не подходит под Zero Data Retention и HIPAA BAA. Переписка хранится, пока вы её не удалите. <Cite id="api-ma-overview" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок с Managed Agents — рядом с тем, что говорит документация.
+
+### 1. Агента создают один раз [#ex-agent-once]
+
+<DoDont>
+<Dont title={"Новый агент на каждую сессию"}>
+
+```python
+def handle(request):
+    agent = client.beta.agents.create(name="Orders analyst", …)   # on every request
+    return client.beta.sessions.create(agent=agent.id, …)
+```
+
+Тысячи одинаковых агентов, и ни у одного нет версий в одном месте.
+
+</Dont>
+<Do title={"Создать один раз, ссылаться по ID"}>
+
+```python
+AGENT_ID = "agent_01…"     # created once, from a file in the repo
+session = client.beta.sessions.create(agent=AGENT_ID, environment_id=ENV_ID, title=…)
+```
+
+Документация: создайте агента один раз как переиспользуемый ресурс и ссылайтесь по ID; у агентов есть версии, и ими проще управлять во многих сессиях. <Cite id="api-ma-agent-setup" />
+
+</Do>
+</DoDont>
+
+### 2. networking задан явно [#ex-networking]
+
+<DoDont>
+<Dont title={"Без networking"}>
+
+```python
+client.beta.environments.create(name="analysis", config={"type": "cloud"})
+```
+
+Запрос на создание без `networking` получает `unrestricted` — полный исходящий доступ, кроме общего списка блокировок. <Cite id="api-ma-environments" />
+
+</Dont>
+<Do title={"limited и только нужные хосты"}>
+
+```python
+config={"type": "cloud", "networking": {"type": "limited", "allowed_hosts": ["api.example.com"],
+                                        "allow_package_managers": False}}
+```
+
+Задавайте `networking` явно; при `limited` список `allowed_hosts` действует и на `web_search` с `web_fetch`. <Cite id="api-ma-environments" /> <Cite id="api-ma-secure-deployment" />
+
+</Do>
+</DoDont>
+
+### 3. Поток открывается первым [#ex-stream]
+
+<DoDont>
+<Dont title={"Отправить, потом слушать"}>
+
+```python
+client.beta.sessions.events.send(session.id, events=[{"type": "user.message", …}])
+with client.beta.sessions.events.stream(session.id) as stream: …
+```
+
+Поток доставляет только события, возникшие после его открытия, поэтому первые события можно потерять. <Cite id="api-ma-events-and-streaming" />
+
+</Dont>
+<Do title={"Слушать, потом отправлять"}>
+
+```python
+with client.beta.sessions.events.stream(session.id) as stream:
+    client.beta.sessions.events.send(session.id, events=[{"type": "user.message", …}])
+    for event in stream: …
+```
+
+Документация: открывайте поток до отправки событий, чтобы избежать гонки. <Cite id="api-ma-events-and-streaming" />
+
+</Do>
+</DoDont>
+
+### 4. Секреты — в хранилище [#ex-vaults]
+
+<DoDont>
+<Dont title={"Ключ в системном промпте или песочнице"}>
+
+```python
+system="… Use the CRM API with key sk-live-123 …"
+```
+
+Всё, что агент может прочитать, код, который его обманом заставили запустить, может отправить наружу. <Cite id="api-ma-secure-deployment" />
+
+</Dont>
+<Do title={"Учётные данные из vault, по ссылке на сессию"}>
+
+```python
+session = client.beta.sessions.create(agent=AGENT_ID, environment_id=ENV_ID, vault_ids=[VAULT_ID])
+```
+
+Учётные данные регистрируются в vault один раз и указываются при создании сессии; учётка типа `environment_variable` лежит в песочнице только как заглушка и подставляется на выходе. <Cite id="api-ma-vaults" />
+
+</Do>
+</DoDont>
+
+### 5. Недоверенный ввод — осторожные разрешения [#ex-permissions]
+
+<DoDont>
+<Dont title={"always_allow по умолчанию при чтении тикетов клиентов"}>
+
+```python
+tools=[{"type": "agent_toolset_20260401"}, cancel_order_tool]   # both default to always_allow
+```
+
+Набор инструментов агента и свои инструменты по умолчанию `always_allow`; тикет «отмени все открытые заказы» может направить агента это сделать. <Cite id="api-ma-permission-policies" /> <Cite id="api-ma-secure-deployment" />
+
+</Dont>
+<Do title={"Минимум инструментов; одобрение для того, что меняет данные"}>
+
+```python
+{"type": "custom", "name": "cancel_order", …, "permission_policy": {"type": "always_ask"}}
+```
+
+Ответ документации на недоверенный ввод: минимальный набор инструментов, мощные инструменты подальше от недоверенного ввода и одобрение рискованных вызовов. <Cite id="api-ma-secure-deployment" /> <Cite id="api-ma-permission-policies" />
+
+</Do>
+</DoDont>
+
+### 6. У каждой сессии есть бюджет [#ex-budget]
+
+<DoDont>
+<Dont title={"Ждать idle без потолка"}>
+
+```python
+session = client.beta.sessions.create(agent=AGENT_ID, environment_id=ENV_ID, title=…)
+# … loop until session.status_idle
+```
+
+Если агент продолжает работать, расходы не остановит никто, кроме вас.
+
+</Dont>
+<Do title={"Жёсткий бюджет при создании"}>
+
+```python
+session = client.beta.sessions.create(agent=AGENT_ID, environment_id=ENV_ID, title=…,
+    budget={"type": "limit", "max_list_cost": {"amount": "5", "currency": "USD"}})
+```
+
+Бюджет сессии — жёсткий потолок расходов; платформа считает всё по прейскуранту и прекращает новые запросы к модели, когда он достигнут. <Cite id="api-ma-budgets" />
+
+</Do>
+</DoDont>
+
+## Четыре части [#concepts]
+
+| Часть | Что это | Когда создаётся |
+| --- | --- | --- |
+| **Агент** | модель, system prompt, инструменты, MCP-серверы, skills | один раз; дальше на него ссылаются по ID в каждой сессии |
+| **Среда** | где выполняются сессии: облачная песочница Anthropic или своя, на вашей инфраструктуре | один раз |
+| **Сессия** | работающий агент в среде, который выполняет одну задачу | на каждую задачу |
+| **События** | сообщения между вашей программой и агентом: ваши сообщения, результаты инструментов, статусы | по ходу работы |
+
+<Cite id="api-ma-overview" />
+
+## Сессия по шагам [#flow]
+
+Пример 14 на заглушке: вопрос о выручке в `orders.csv`. В строках видно, кто действует — ваша программа, агент, его песочница — и какой статус у сессии. <Cite id="api-ma-events-and-streaming" />
+
+<Player spec={B["flow:player1"]} />
+
+## Агент: два способа его описать [#agent]
+
+Агент — это конфигурация с версией. Обязательны `name` и `model`; `system`, `tools`, `mcp_servers`, `skills`, `multiagent`, `description` и `metadata` — по желанию. `model` принимает ID или объект с `speed`, `effort` и `inference_geo`. Сессия может заменить модель, system prompt, инструменты, MCP-серверы и skills, не меняя самого агента. <Cite id="api-ma-agent-setup" />
+
+### В коде [#agent-code]
+
+```python file="managed_agent.py — агент" notab
+agent = client.beta.agents.create(
+    name="Orders analyst",
+    model="claude-opus-5-5",
+    system="You analyze sales data. Get the data with get_orders, save it to a file and compute with Python …",
+    tools=[
+        {"type": "agent_toolset_20260401",
+         "configs": [{"name": "web_search", "enabled": False}, {"name": "web_fetch", "enabled": False}]},
+        {"type": "custom", "name": "get_orders", "description": "Returns the company's orders as CSV …",
+         "input_schema": {"type": "object", "properties": {"month": {"type": "string"}}}},
+    ],
+)
+print(agent.id, agent.version)  # save the id: every session references it
+```
+
+### Markdown-файлом, через `ant apply` [#agent-md]
+
+CLI `ant` создаёт и обновляет ресурсы по файлам из вашего репозитория. Агент — Markdown-файл в `agents/`: во frontmatter — настройки, в тексте — system prompt. Среда — YAML-файл в `environments/`. `ant apply` показывает план, спрашивает подтверждение, создаёт ресурсы и записывает их ID в `claude-lock.json`. <Cite id="api-cli-apply" />
+
+```markdown file="examples/14-managed-agents/agents/orders-analyst.md" notab
+---
+name: Orders analyst
+model: claude-opus-5-5
+tools:
+  - type: agent_toolset_20260401
+    configs:
+      - name: web_search
+        enabled: false
+      - name: web_fetch
+        enabled: false
+  - type: custom
+    name: get_orders
+    description: >-
+      Returns the company's orders as CSV with the columns date, product, region, qty and price
+      (price per unit, in dollars). Use it whenever a question needs order or revenue data: …
+    input_schema:
+      type: object
+      properties:
+        month:
+          type: string
+          description: "Optional: one month, YYYY-MM"
+---
+You analyze sales data. Get the data with get_orders, save it to a file and compute with Python in the sandbox; never estimate numbers by eye. Answer in three or four sentences with the key figures.
+```
+
+<Steps>
+
+1. **`ant apply agents/orders-analyst.md environments/orders-sandbox.yaml`** — создать оба; ID попадут в `claude-lock.json`. Нужен CLI 1.30.0 или новее. <Cite id="api-cli-apply" />
+2. **Закоммитьте `claude-lock.json`.** По нему следующий запуск, на вашей машине или в CI, находит эти ресурсы, а не создаёт новые. <Cite id="api-cli-apply" />
+3. <b>Поправьте файл и примените снова</b> — план покажет обновление, у агента появится новая версия. `--dry-run` показывает план, ничего не меняя. <Cite id="api-cli-apply" /> <Cite id="api-ma-agent-setup" />
+4. <b>В CI</b> терминала для подтверждения нет: `ant apply --yes .` на основной ветке, `ant apply --dry-run .` на pull request. <Cite id="api-cli-apply" />
+
+</Steps>
+
+<Note>
+
+`ant apply` не может взять под управление агента, созданного в Console или кодом: файл, описывающий уже существующего агента, создаст второго. Если удалить файл, ресурс остаётся; убирает его `--prune`. Пример 14 читает `claude-lock.json`, если он есть, поэтому после `ant apply` берёт агента из файла; этот путь проверен на lock-файле, записанном вручную, потому что `ant` на Windows работает только внутри WSL. <Cite id="api-cli-apply" />
+
+</Note>
+
+- **Версии.** Каждое изменение агента создаёт новую версию; историю можно посмотреть. Архивированный агент доступен только для чтения: новые сессии его использовать не могут, уже запущенные продолжают работу. <Cite id="api-ma-agent-setup" />
+- **Запущенные сессии сохраняют набор инструментов, с которым стартовали,** даже если вы обновили агента. <Cite id="api-ma-permission-policies" />
+
+## Инструменты [#tools]
+
+`agent_toolset_20260401` включает встроенные инструменты; по умолчанию включены все. Они работают в песочнице: <Cite id="api-ma-tools" />
+
+| Инструмент | Имя | Что делает |
+| --- | --- | --- |
+| Bash | `bash` | команды оболочки |
+| Read, Write, Edit | `read`, `write`, `edit` | прочитать, записать файл, заменить в нём строку |
+| Glob, Grep | `glob`, `grep` | найти файлы по шаблону, искать текст |
+| Web fetch, web search | `web_fetch`, `web_search` | загрузить URL, искать в интернете |
+
+- <b>Отключайте лишнее</b> через `configs` (как пример отключает интернет) или начните со всего выключенного и включите только нужное. Вывод длиннее 100 000 символов уходит в файл в песочнице; модель получает начало и путь. <Cite id="api-ma-tools" />
+- **Свои инструменты** (custom tools) работают как клиентские инструменты в Messages API: Claude просит, ваш код выполняет инструмент и отправляет результат обратно. Советы документации: подробное описание в три-четыре предложения — что делает, когда использовать и когда нет, каждый параметр, ограничения; связанные действия — в один инструмент; имена с префиксом ресурса; возвращать только то, что нужно Claude для следующего шага. <Cite id="api-ma-tools" />
+- **MCP-серверы** объявляются в агенте по имени и URL; их учётные данные приходят из vault, подключённого к сессии. <Cite id="api-ma-agent-setup" />
+
+## Разрешения [#permissions]
+
+| Политика | Что происходит |
+| --- | --- |
+| `auto` | сервер решает: разрешить, запретить или спросить вас |
+| `always_ask` | каждый вызов ждёт вашего одобрения |
+| `always_allow` | вызовы выполняются без проверки |
+
+<Cite id="api-ma-permission-policies" />
+
+- <b>По умолчанию</b> набор встроенных инструментов и свои инструменты — `always_allow`, наборы MCP — `always_ask`. Документация советует `auto` для большинства инструментов; в Managed Agents на хостинге Anthropic его проверки не оплачиваются. <Cite id="api-ma-permission-policies" />
+- <b>У каждого вызова есть `evaluated_permission`.</b> На `ask` отвечайте событием `user.tool_confirmation` с `allow` или `deny`. При отказе сервер сам отвечает на вызов. <Cite id="api-ma-events-and-streaming" />
+- <b>Вместо hooks.</b> Ваш клиент и так видит каждый вызов своего инструмента, прежде чем ответить; для встроенных `always_ask` позволяет просмотреть каждый вызов. Сами hooks — в уроке [Hooks](/learn/hooks). <Cite id="api-ma-migration" />
+
+## Среда и её песочница [#environment]
+
+Среда описывает, где выполняются сессии. В облаке каждая сессия получает свою песочницу, даже если несколько сессий используют одну среду: файлов они не делят. Среды живут, пока вы их не архивируете или не удалите, и версий у них нет, поэтому записывайте изменения сами. <Cite id="api-ma-environments" />
+
+```python file="managed_agent.py — среда" notab
+env = client.beta.environments.create(
+    name="orders-sandbox",
+    config={"type": "cloud", "networking": {"type": "limited", "allow_package_managers": False}},
+)
+```
+
+<Callout>
+
+<b>Задавайте `networking` явно.</b> Запрос на создание без него получает `unrestricted` — полный выход в сеть, кроме общего чёрного списка; форма в Console начинается с **Limited** и пустого списка. При `limited` поле `allowed_hosts` перечисляет, куда песочнице можно ходить, и тот же список действует для `web_search` и `web_fetch`. <Cite id="api-ma-environments" />
+
+</Callout>
+
+- <b>Что установлено:</b> Python 3.10–3.13 с NumPy, pandas, Matplotlib, openpyxl, python-docx, python-pptx и pypdf, другие распространённые среды выполнения, базы данных и консольные утилиты. <Cite id="api-ma-cloud-sandboxes-reference" />
+- **Ваши файлы:** загрузите их через Files API и подключите как `resources` сессии; файлы, которые агент пишет в `/mnt/session/outputs/`, становятся доступны через Files API. <Cite id="api-ma-files" />
+- <b>Своя песочница</b> (self-hosted) работает на вашей инфраструктуре — для требований регуляторов или хранения данных в нужной стране. <Cite id="api-ma-overview" />
+
+## Сессии и события [#session]
+
+<Steps>
+
+1. **Создайте сессию** с агентом и `environment_id`: `client.beta.sessions.create(agent=…, environment_id=…, title=…)`. <Cite id="api-ma-sessions" />
+2. **Сначала откройте поток:** `events.stream(session_id)`. Он доставляет только события, возникшие после его открытия. <Cite id="api-ma-events-and-streaming" />
+3. **Отправьте события:** `events.send(session_id, events=[{"type": "user.message", …}])`. <Cite id="api-ma-events-and-streaming" />
+4. **Читайте поток:** `agent.message`, `agent.tool_use` и `agent.tool_result` — это песочница, `agent.custom_tool_use` — ваши инструменты, `span.model_request_end` — счётчики токенов, `session.status_*`. <Cite id="api-ma-events-and-streaming" />
+5. **Отвечайте на то, чего она ждёт,** и заканчивайте на `session.status_idle`.
+
+</Steps>
+
+| `stop_reason.type` в `session.status_idle` | Почему | Что делать |
+| --- | --- | --- |
+| `end_turn` | агент закончил, или вы его прервали | отправить новый `user.message`, когда появится работа |
+| `requires_action` | вызовам нужен ваш ответ: свой инструмент или подтверждение | ответить на каждый; их список — в `stop_reason.event_ids` |
+| `budget_reached` | стоимость сессии дошла до бюджета | поднять или убрать бюджет |
+
+<Cite id="api-ma-events-and-streaming" />
+
+- <b>Результат своего инструмента</b> — событие `user.custom_tool_result`, у которого `custom_tool_use_id` равен ID события вызова. Его можно отправить сразу, как пришёл вызов, не дожидаясь `idle`; второй результат на тот же вызов принимается, но ни на что не влияет. <Cite id="api-ma-events-and-streaming" />
+- **`user.interrupt`** останавливает работающего агента. После переподключения прошлые события можно получить списком. <Cite id="api-ma-events-and-streaming" />
+- <b>Статусы:</b> `running`, `idle`, `rescheduling` после временной ошибки, `terminated`. <Cite id="api-ma-session-operations" />
+- <b>Удаление</b> необратимо: уходят запись сессии, её события и песочница. Работающую сессию удалить нельзя — сначала прервите её. Агенты, среды, vaults, skills и хранилища памяти — отдельные ресурсы, они остаются. <Cite id="api-ma-session-operations" />
+
+## Цена [#cost]
+
+Managed Agents оплачивается за токены и за время работы сессии. <Cite id="pricing" />
+
+- <b>Токены</b> — по обычным тарифам модели; множители кеширования промптов действуют так же. Веб-поиск — $10 за 1000 запросов; у быстрого режима своя надбавка; `inference_geo: "us"` умножает токены на 1,1. Скидки Batch API нет: сессии хранят состояние и интерактивны. <Cite id="pricing" />
+- <b>Время работы:</b> $0.08 за час сессии, с точностью до миллисекунды, и только пока сессия в статусе `running`. Время в `idle` — ожидание вашего сообщения или подтверждения, — в `rescheduling` или `terminated` не считается. Оно заменяет оплату контейнера code execution по часам. <Cite id="pricing" />
+
+| Час программирования на Claude Opus 5.5 | Расчёт | Цена |
+| --- | --- | --- |
+| 50 000 входных токенов | 50 000 × $4 / 1 млн | $0.20 |
+| 15 000 выходных токенов | 15 000 × $20 / 1 млн | $0.30 |
+| время работы | 1 час × $0.08 | $0.08 |
+| **Итого** |  | **$0.58** |
+
+<Cite id="pricing" />
+
+- **Бюджет** — жёсткий потолок, который задают при создании сессии. Платформа считает всё по прайсу и перестаёт отправлять новые запросы к модели, когда стоимость доходит до бюджета; запрос, который уже идёт, всё же завершится. <Cite id="api-ma-budgets" />
+- <b>Сколько стоила сессия:</b> в её `usage` — токены, `active_seconds` и `list_cost`; в Console есть просмотр сессий для ролей Developer и Admin, есть и трассировка OpenTelemetry. <Cite id="api-ma-session-observability" />
+
+## Безопасность [#security]
+
+Чек-лист из документации, самое важное — первым: <Cite id="api-ma-secure-deployment" />
+
+<Steps>
+
+1. **Облачная песочница,** если только инструменты не обязаны работать на вашей инфраструктуре.
+2. **Сеть `limited`** только с теми хостами, которые нужны агенту.
+3. **Учётные данные — в vaults.** В песочнице лежит только заглушка; настоящий секрет подставляется в исходящие запросы к разрешённым хостам. Ограничьте подстановку заголовками запроса и хостами, для которых этот ключ. <Cite id="api-ma-vaults" />
+4. **Список разрешённых доменов** у `web_search` и `web_fetch`.
+5. **`auto` для большинства инструментов,** `always_ask` — для тех, чьи изменения нельзя отменить.
+6. **Минимальный набор инструментов:** выключить всё и включить нужное.
+7. **Ни у одного агента, читающего непроверенные данные,** нет инструмента с `always_allow`, который пишет файлы, запускает команды или меняет записи.
+8. **Бюджет** на каждой сессии и каждом развёртывании, и способ остановить.
+
+</Steps>
+
+## Что ещё есть [#more]
+
+- **Файлы и GitHub:** файлы и репозитории подключаются в песочницу; MCP-сервер GitHub — для pull request. <Cite id="api-ma-files" /> <Cite id="api-ma-github" />
+- **Skills:** от Anthropic (`pptx`, `xlsx`, `docx`, `pdf`) и свои, как в уроке [Skills](/learn/skills); каждый немного добавляет к контексту. <Cite id="api-ma-skills" />
+- **Хранилища памяти:** сессия начинается с чистого контекста; хранилище памяти переносит предпочтения, соглашения и прошлые ошибки между сессиями. <Cite id="api-ma-memory" />
+- **Несколько агентов:** один агент поручает работу другим, у каждого свой контекст, параллельно. Сравните с уроком [Subagents](/learn/subagents). <Cite id="api-ma-multiagent-orchestration" />
+- **Outcomes:** вы описываете результат и критерии; проверяющий в отдельном контексте оценивает работу, и агент дорабатывает, пока не пройдёт. <Cite id="api-ma-define-outcomes" />
+- **Развёртывания по расписанию:** агент сам запускает сессии по cron. <Cite id="api-ma-scheduled-deployments" />
+
+## Пример: агент со своим инструментом <Pill kind="gen">API</Pill> [#code]
+
+[examples/14-managed-agents](/examples/14-managed-agents/managed_agent.py) — на Python и JS. У агента «Orders analyst» на Claude Opus 5.5 — встроенные инструменты без интернета и один свой инструмент, `get_orders`, который читает `orders.csv` на вашей машине. Копии данных в песочнице нет: она получает только то, что вернул инструмент, сохраняет и считает на Python. Агент и среда создаются один раз (`.managed.json`) или берутся из `claude-lock.json`; `cleanup` архивирует агента и удаляет среду. В конце скрипт печатает цену и удаляет сессию. Проверено на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0.
+
+<CodeTabs>
+
+```python file="managed_agent.py  …"
+session = client.beta.sessions.create(agent=agent.id, environment_id=env.id, title="A question about orders")
+try:
+    # Open the stream first: it delivers only the events emitted after it opens.
+    with client.beta.sessions.events.stream(session.id) as stream:
+        client.beta.sessions.events.send(session.id, events=[
+            {"type": "user.message", "content": [{"type": "text", "text": question}]}])
+        for event in stream:
+            if event.type == "agent.message":
+                print("[agent] " + "".join(b.text for b in event.content if b.type == "text"))
+            elif event.type == "agent.tool_use":  # runs in the sandbox, on Anthropic's side
+                print(f"[sandbox] {event.name} {json.dumps(event.input, ensure_ascii=False)[:100]}")
+            elif event.type == "agent.custom_tool_use":  # runs here
+                …
+                out, error = TOOLS[event.name](**event.input), False
+                client.beta.sessions.events.send(session.id, events=[{
+                    "type": "user.custom_tool_result", "custom_tool_use_id": event.id,
+                    "content": [{"type": "text", "text": out}], "is_error": error}])
+            elif event.type == "session.status_idle":
+                if event.stop_reason.type == "requires_action":
+                    continue  # it waits for an answer to a call; ours went out when the call arrived
+                break
+finally:
+    s = client.beta.sessions.retrieve(session.id)
+    print(f"Usage: {s.usage.input_tokens} input and {s.usage.output_tokens} output tokens, …")
+    client.beta.sessions.delete(session.id)  # its events and sandbox go with it
+
+# python managed_agent.py
+# Created the agent agent_mock_… (version 1).
+# Created the environment env_mock_….
+# [agent] I will get the orders from your system first.
+# [your machine] get_orders {} → 1613 chars
+# [sandbox] write {"file_path": "/workspace/orders.csv", "content": "date,product,region,qty,price\n2026-01-04,Coffee,
+# [sandbox] bash {"command": "python3 -c \"import csv, collections; s = collections.Counter(); …
+# [agent] Mock: 54 orders, revenue 701,430. By product: Coffee: 326,250 (47%); Cocoa: 205,580 (29%); Tea: 169,600 (24%). The top product is Coffee.
+# [session] idle: end_turn
+# Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.043758
+# Deleted the session sesn_mock_….
+```
+
+```javascript file="managed_agent.mjs  …"
+const session = await client.beta.sessions.create({ agent: agent.id, environment_id: env.id, title: "A question about orders" });
+try {
+  // Open the stream first: it delivers only the events emitted after it opens.
+  const stream = await client.beta.sessions.events.stream(session.id);
+  await client.beta.sessions.events.send(session.id, { events: [{ type: "user.message", content: [{ type: "text", text: question }] }] });
+  loop: for await (const event of stream) {
+    switch (event.type) {
+      case "agent.message":
+        console.log("[agent] " + event.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
+        break;
+      case "agent.tool_use": // runs in the sandbox, on Anthropic's side
+        console.log(`[sandbox] ${event.name} ${JSON.stringify(event.input).slice(0, 100)}`);
+        break;
+      case "agent.custom_tool_use": { // runs here
+        …
+        await client.beta.sessions.events.send(session.id, { events: [{
+          type: "user.custom_tool_result", custom_tool_use_id: event.id,
+          content: [{ type: "text", text: out }], is_error: error }] });
+        break;
+      }
+      case "session.status_idle":
+        if (event.stop_reason.type === "requires_action") break; // it waits for an answer to a call; ours went out already
+        break loop;
+    }
+  }
+} finally {
+  const s = await client.beta.sessions.retrieve(session.id);
+  console.log(`Usage: ${s.usage.input_tokens} input and ${s.usage.output_tokens} output tokens, …`);
+  await client.beta.sessions.delete(session.id); // its events and sandbox go with it
+}
+
+// node managed_agent.mjs
+// [agent] I will get the orders from your system first.
+// [your machine] get_orders {} → 1613 chars
+// [agent] Mock: 54 orders, revenue 701,430. By product: Coffee: 326,250 (47%); Cocoa: 205,580 (29%); Tea: 169,600 (24%). The top product is Coffee.
+// Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.043758
+```
+
+</CodeTabs>
+
+<Note>
+
+Заглушка — не сервис: она отвечает по сценарию, счётчики токенов выдуманы, а её «песочница» ничего не запускает, а вычисляет, что напечатала бы команда. Она проверяет beta-заголовок, обязательные поля, типы инструментов, порядок потока и запрет удалять работающую сессию. Запустите пример с настоящим API, чтобы увидеть настоящие события, например сигнал прогресса `agent.thinking`.
+
+</Note>
+
+## Рецепт: попросить Claude сделать приложение на Managed Agents [#recipe]
+
+Шаблон добавляет то, что советует документация и что легко упустить: явная сеть, минимум инструментов, подробные описания своих инструментов, поток открывается первым, ответ на каждый `requires_action`, бюджет и уборка. Скопируйте, заполните квадратные скобки, отправьте Claude и проверьте результат сначала на заглушке, потом на API.
+
+<Steps>
+
+1. <b>Один агент — одна работа.</b> «Отвечает на вопросы о выручке по нашим заказам», а не «помогает бизнесу».
+2. **Прочитайте файл агента,** который написал Claude: задана ли `networking`, выключен ли интернет, если он не нужен?
+3. <b>Сначала запустите на заглушке:</b> отвечает ли программа на `requires_action`, останавливается ли на `end_turn`?
+4. <b>Потом на API</b> с бюджетом — и посмотрите сессию в Console.
+5. **Закоммитьте** файл агента и `claude-lock.json`.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: приложение на Managed Agents" notab
+Сделай небольшое приложение на Claude Managed Agents (Python, SDK anthropic).
+
+Работа агента: [например, «отвечает на вопросы о наших заказах»]
+Какие данные нужны с нашей стороны: [что, откуда — это станет своим инструментом]
+Что он делает в песочнице: [например, «считает на Python», «пишет отчёт»]
+Какая сеть нужна: [никаких хостов / какие хосты]
+Бюджет на сессию: [сумма в $]
+
+Требования:
+1. Опиши агента файлом agents/<имя>.md для ant apply (frontmatter —
+   настройки, текст — system prompt), а среду — файлом
+   environments/<имя>.yaml. Модель: claude-opus-5-5.
+2. Встроенные инструменты — только нужные для работы; web_search и web_fetch
+   выключи, если они не нужны. Задай networking явно: limited и только
+   хосты из списка выше.
+3. У каждого своего инструмента — описание в 3–4 предложения (что делает,
+   когда использовать, когда нет, каждый параметр, ограничения), возвращает
+   только то, что нужно агенту.
+4. Клиент: создать сессию, открыть поток событий ДО отправки user.message,
+   отвечать на agent.custom_tool_use событием user.custom_tool_result,
+   обрабатывать evaluated_permission "ask" через user.tool_confirmation,
+   останавливаться на session.status_idle, если stop_reason не
+   requires_action, обрабатывать session.error.
+5. Задай бюджет сессии. В конце напечатай usage и list_cost и удали сессию
+   (если она ещё работает — сначала прерви её).
+
+В конце покажи файлы, объясни выбор инструментов и сети и скажи, как
+запустить сначала на заглушке, потом на API.
+```
+
+</Recipe>
+
+## Курс: где здесь Managed Agents [#course]
+
+Курс собирает всё вручную. `part_4` пишет цикл инструментов: `tool_use`, выполнить инструмент, `tool_result`, повторить. `part_6/005_code_execution` загружает `streaming.csv` через Files API и просит Claude проанализировать отток клиентов в контейнере code execution от Anthropic. Managed Agents делает и то и другое за вас: цикл работает на стороне Anthropic, а песочница сессии заменяет контейнер — и оплачивается временем сессии, а не часами контейнера.
+
+```python file="анализ оттока из part_6 как сессия Managed Agents — предложение" notab
+file = client.files.upload(file=Path("streaming.csv"))
+session = client.beta.sessions.create(
+    agent=agent.id, environment_id=env.id,
+    resources=[{"type": "file", "file_id": file.id, "mount_path": "/streaming.csv"}],
+)
+# then, as in example 14: open the stream, send the same prompt as the notebook,
+# read the events until session.status_idle with end_turn
+```
+
+<Note>
+
+Это предложение, а не правка курса: файлы курса остаются как есть. С `mount_path: "/streaming.csv"` агент читает файл по пути `/mnt/session/uploads/streaming.csv`; графики, которые он сохранит в `/mnt/session/outputs/`, можно скачать через Files API. <Cite id="api-ma-files" />
+
+</Note>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Создать агента один раз и ссылаться на него по ID; описание держать в файле.
+- Задавать `networking` явно: `limited` и только нужные хосты.
+- Выключать инструменты, которые работе не нужны.
+- Описывать свои инструменты в три-четыре предложения.
+- Открывать поток до отправки первого события.
+- Отвечать на каждый `requires_action`; заканчивать на `end_turn`.
+- Ставить бюджет каждой сессии.
+- Удалять ненужные сессии.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Создавать нового агента на каждую сессию.
+- Пропускать `networking`: получится неограниченный доступ.
+- Класть секреты в system prompt или в песочницу: для этого есть vaults.
+- `always_allow` для инструментов, которые пишут или ходят наружу, у агента, читающего непроверенные данные.
+- Ждать `idle` без тайм-аута и бюджета.
+- Отправлять данные, которые нельзя хранить: сессии не подходят под ZDR.
+- Брать Managed Agents для задачи, которую решает один запрос к Messages API.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–3 бесплатные (заглушка); шагам 4–6 нужен API-ключ, они стоят центы.
+
+<Steps>
+
+1. Запустите заглушку (`node server.cjs` в `examples/mock-api`) и выполните `python managed_agent.py`. Какие события пришли из песочницы, а что выполнилось на вашей машине?
+2. Запустите ещё раз: создался ли новый агент? Посмотрите `.managed.json`. Затем `python managed_agent.py cleanup`.
+3. Спросите «Revenue in 2026-02?». Что агент передал в `get_orders`?
+4. С настоящим API: запустите пример и откройте сессию в Console. Сколько секунд она была в `running` и сколько стоила?
+5. Уберите `networking` из `ENVIRONMENT`, создайте новую среду и посмотрите её настройки в Console.
+6. Поставьте своему инструменту `permission_policy` = `always_ask` и обработайте `evaluated_permission: "ask"`: что показывает поток до вашего подтверждения?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-10. Устройство API взято из документации и из типов установленных SDK (Python 0.125.0, 2.18.0, 2.19.0; JS 0.137.0, 1.18.0, 1.19.0 — во всех есть agents, environments и sessions). Пример 14 запускался только на заглушке; настоящий сервис и `ant` не вызывались. Курс только читался.
+
+</Note>
+
+- [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) — что это, четыре понятия, когда использовать, бета, работа с данными
+- [Get started](https://platform.claude.com/docs/en/managed-agents/quickstart) — первый агент, среда и сессия
+- [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup) — поля, версии, архивирование
+- [Tools](https://platform.claude.com/docs/en/managed-agents/tools) · [Permission policies](https://platform.claude.com/docs/en/managed-agents/permission-policies) — встроенные и свои инструменты, политики, значения по умолчанию
+- [Cloud environment setup](https://platform.claude.com/docs/en/managed-agents/environments) · [Cloud sandbox reference](https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference) — сеть, песочница, что установлено
+- [Start a session](https://platform.claude.com/docs/en/managed-agents/sessions) · [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming) · [Session operations](https://platform.claude.com/docs/en/managed-agents/session-operations) — сессии, события, причины остановки, удаление
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Session budgets](https://platform.claude.com/docs/en/managed-agents/budgets) · [Inspect sessions and track usage](https://platform.claude.com/docs/en/managed-agents/session-observability)
+- [Secure your deployment](https://platform.claude.com/docs/en/managed-agents/secure-deployment) · [Authenticate with vaults](https://platform.claude.com/docs/en/managed-agents/vaults)
+- [Manage resources as code with ant apply](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/apply) — агенты Markdown-файлами, `claude-lock.json`, CI
+- [Migration](https://platform.claude.com/docs/en/managed-agents/migration) — переход с цикла на Messages API и с Agent SDK
+- [Adding files](https://platform.claude.com/docs/en/managed-agents/files) · [Accessing GitHub](https://platform.claude.com/docs/en/managed-agents/github) · [Skills](https://platform.claude.com/docs/en/managed-agents/skills) · [Using agent memory](https://platform.claude.com/docs/en/managed-agents/memory) · [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration) · [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes) · [Scheduled deployments](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments)
+- Курс: `part_4`, `part_6` (только чтение)

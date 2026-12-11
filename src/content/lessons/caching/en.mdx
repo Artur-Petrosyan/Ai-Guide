@@ -1,0 +1,613 @@
+---
+title: "Prompt caching"
+source: "Claude AI System Guide/agents/source/pages/caching.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Prompt caching: don’t pay twice for the same start of a request"}>
+
+At every step an agent resends everything: tools, system prompt, the whole history. Almost all of the request matches the previous one. Prompt caching lets the API resume from an already processed start (prefix): a cache read costs 10% of the input price (5% on Claude Opus 5.5 and Sonnet 5.5), and the response starts sooner. A cache write costs 25% more than ordinary input. The cache hits only on an exact prefix match, so an agent’s main rule is to only ever append to the history.
+
+<Pill kind="gen">cache\_control is a Claude API feature</Pill> <Pill kind="cc">Claude Code caches for you</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** prompt caching stores the unchanging beginning of a request — `tools`, then `system`, then `messages` — so the next request with the same prefix reads it at 0.1× the input price (on most models) instead of processing it again. <Cite id="api-prompt-caching" />
+
+**Use it** whenever requests repeat a long prefix: a big system prompt, documents, tool definitions, a growing conversation. **Not** for prompts below the model’s minimum (512 tokens on Claude 5 models): those are processed without caching, with no error. <Cite id="api-prompt-caching" />
+
+**The smallest cache:** one field at the top of the request; then check `usage`.
+
+```python file="cache.py" code=py notab
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    cache_control={"type": "ephemeral"},   # automatic caching
+    system=LONG_INSTRUCTIONS,
+    messages=history,
+)
+print(response.usage.cache_read_input_tokens)   # > 0 from the second request
+```
+
+```javascript file="cache.mjs" code=js notab
+const response = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 1024,
+  cache_control: { type: "ephemeral" }, // automatic caching
+  system: LONG_INSTRUCTIONS,
+  messages: history,
+});
+console.log(response.usage.cache_read_input_tokens); // > 0 from the second request
+```
+
+</InShort>
+
+## How the cache works <Pill kind="gen">API</Pill> [#how]
+
+- <b>A prefix in fixed order:</b> `tools`, then `system`, then `messages`. Everything from the start up to and including the block with `cache_control` is cached. <Cite id="api-prompt-caching" />
+- <b>Writes happen only at a breakpoint.</b> A block with `cache_control` writes one entry: a hash of the whole prefix up to it. Change any byte before the breakpoint and the hash differs.
+- <b>Reads look backward.</b> If the breakpoint has no entry, the API walks back block by block, up to 20 positions, looking for an entry an earlier request wrote. It reads the found part from cache and processes the rest anew. <Cite id="api-prompt-caching" />
+- **An entry lives 5 minutes**, and each read extends it for free. The clock starts at the start of the request, not the end of the response. A 1-hour option exists and costs more. <Cite id="api-prompt-caching" />
+- <b>The cache doesn’t change the answer:</b> the model responds as it would without it.
+
+<CodeTabs>
+
+```python file="two ways to turn it on"
+# 1. Automatic: one top-level field.
+#    The breakpoint sits on the last block and moves forward with the conversation.
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=1024,
+    cache_control={"type": "ephemeral"},
+    system=SYSTEM, messages=messages,
+)
+
+# 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=1024,
+    system=[{"type": "text", "text": SYSTEM,
+             "cache_control": {"type": "ephemeral"}}],   # or {"type": "ephemeral", "ttl": "1h"}
+    messages=messages,
+)
+```
+
+```javascript file="two ways to turn it on"
+// 1. Automatic: one top-level field.
+//    The breakpoint sits on the last block and moves forward with the conversation.
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 1024,
+  cache_control: { type: "ephemeral" },
+  system: SYSTEM, messages,
+});
+
+// 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 1024,
+  system: [{ type: "text", text: SYSTEM,
+             cache_control: { type: "ephemeral" } }],   // or { type: "ephemeral", ttl: "1h" }
+  messages,
+});
+```
+
+</CodeTabs>
+
+<Note>
+
+The two can be combined: the automatic breakpoint takes one of the four slots. Amazon Bedrock (`bedrock-runtime`) has no automatic mode — explicit breakpoints only.
+
+</Note>
+
+## Examples: how to and how not to [#examples]
+
+Six ways a cache silently misses, each next to the fix from the prompt caching docs.
+
+### 1. The breakpoint on the last block that doesn’t change [#ex-breakpoint]
+
+<DoDont>
+<Dont title={"On the block that changes every time"}>
+
+```python
+system=[*static_blocks,
+        {"type": "text", "text": f"Now: {now}. {user_message}", "cache_control": {"type": "ephemeral"}}]
+```
+
+The docs’ “common mistake”: the hash includes the timestamp, so no request ever matches and you pay for a fresh cache write every time. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"On the end of the static prefix"}>
+
+```python
+system=[*static_blocks[:-1], {**static_blocks[-1], "cache_control": {"type": "ephemeral"}}]
+messages=[{"role": "user", "content": f"Now: {now}. {user_message}"}]
+```
+
+Put `cache_control` on the last block that stays identical across requests; the varying part goes after it. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 2. Stable content first, changing content last [#ex-order]
+
+<DoDont>
+<Dont title={"The date at the top of system"}>
+
+```python
+system = f"Today is {date.today()}. Request {request_id}.\n" + LONG_INSTRUCTIONS
+```
+
+The cache covers the prefix in order; one changed character near the start invalidates everything after it. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Instructions first, per-request data at the end"}>
+
+```python
+system = LONG_INSTRUCTIONS
+messages = history + [{"role": "user", "content": f"(today: {date.today()}) {question}"}]
+```
+
+The docs: place cached content at the prompt’s beginning; keep the varying suffix after the breakpoint. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 3. Settings stay the same through a conversation [#ex-settings]
+
+<DoDont>
+<Dont title={"Switching settings between turns"}>
+
+```python
+# turn 3: tools=tools + [new_tool]   turn 4: tool_choice={"type": "any"}   turn 5: effort "low"
+```
+
+Changing tool definitions invalidates the whole cache; `tool_choice`, images, thinking and effort changes invalidate the message cache. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Fixed for the conversation"}>
+
+```python
+TOOLS, EFFORT = build_tools(), "medium"   # chosen once per conversation
+```
+
+The docs’ troubleshooting list: verify that `tool_choice`, image usage, the thinking configuration and `output_config.effort` stay consistent between calls. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 4. Parallel requests wait for the first one [#ex-parallel]
+
+<DoDont>
+<Dont title={"Ten requests with one prefix, at once"}>
+
+```python
+await asyncio.gather(*[ask(SHARED_PREFIX, q) for q in questions])
+```
+
+A cache entry becomes available only after the first response starts, so all ten write the same prefix. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"One first, the rest after it starts"}>
+
+```python
+first = await ask(SHARED_PREFIX, questions[0])
+rest = await asyncio.gather(*[ask(SHARED_PREFIX, q) for q in questions[1:]])
+```
+
+The docs: if you need cache hits for parallel requests, wait for the first response before sending the others. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+### 5. Check that the cache actually worked [#ex-check]
+
+<DoDont>
+<Dont title={"Assuming it works"}>
+
+```python
+cache_control={"type": "ephemeral"}   # 300-token system prompt; never checked
+```
+
+Below the minimum the request is processed without caching and no error is returned. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"Read the usage fields"}>
+
+```python
+u = response.usage
+total = u.cache_read_input_tokens + u.cache_creation_input_tokens + u.input_tokens
+print(f"read {u.cache_read_input_tokens} of {total}")
+```
+
+`input_tokens` is only the part after the last breakpoint; the whole input is the sum of the three. When reads stay at zero, turn on cache diagnostics. <Cite id="api-prompt-caching" /> <Cite id="api-cache-diagnostics" />
+
+</Do>
+</DoDont>
+
+### 6. The right lifetime [#ex-ttl]
+
+<DoDont>
+<Dont title={"5 minutes for a user who pauses"}>
+
+```text
+request at 10:00 → user reads for 12 minutes → request at 10:12: full price again
+```
+
+The default cache lives 5 minutes, refreshed on each use. <Cite id="api-prompt-caching" />
+
+</Dont>
+<Do title={"1 hour where pauses are normal"}>
+
+```python
+cache_control={"type": "ephemeral", "ttl": "1h"}
+```
+
+The 1-hour cache costs more to write but survives longer pauses — for agents and chats where the next request comes in 5–60 minutes. <Cite id="api-prompt-caching" />
+
+</Do>
+</DoDont>
+
+## The cache across a conversation, request by request <Pill kind="gen">API</Pill> [#flow]
+
+Each row is one request. Breakpoints ◆ sit on the last tool, on the system prompt and on the last block (automatic caching) — as in the course. The color shows how the API processed each block. <Cite id="api-prompt-caching" />
+
+<Player spec={B["flow:player1"]} />
+
+## Price and when it pays off <Pill kind="gen">API</Pill> [#pricing]
+
+Multipliers on the ordinary input price: a 5-minute write ×1.25, a 1-hour write ×2, a read ×0.1. Read exceptions: Claude Opus 5.5 and Sonnet 5.5 ×0.05, Claude Fable 5.2 and 5.1 ×0.025. Breakpoints themselves cost nothing. The multipliers stack with others: the Batch API discount, long-context pricing and so on. <Cite id="api-prompt-caching" /> <Cite id="pricing" />
+
+Payoff: the 5-minute cache pays from the second request (1.25 + 0.1 is less than 2), the 1-hour one from the third (2 + 0.1 exceeds 2, but 2 + 0.2 is less than 3). <Cite id="api-prompt-caching" />
+
+| Model, $ per million | Input | 5m write | 1h write | Read |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.5 | 4 | 5 | 8 | 0.20 |
+| Claude Sonnet 5.5 | 2 | 2.50 | 4 | 0.10 |
+| Claude Haiku 5.5 (up to 100k tokens) | 0.10 | 0.125 | 0.20 | 0.01 |
+| Claude Fable 5.2 | 8 | 10 | 16 | 0.20 |
+| Claude Sonnet 4.6 (course) | 3 | 3.75 | 6 | 0.30 |
+
+<Note>
+
+Prices from the Prompt caching page as of 2026-12-10. Check the current page before budgeting. <Cite id="api-prompt-caching" />
+
+</Note>
+
+<CacheCalc />
+
+## How to check: the usage fields <Pill kind="gen">API</Pill> [#usage]
+
+- `cache_read_input_tokens` — read from cache; <Cite id="api-prompt-caching" />
+- `cache_creation_input_tokens` — written to cache (split by 5m and 1h in the `cache_creation` object); <Cite id="api-prompt-caching" />
+- `input_tokens` — only the tokens **after the last breakpoint**, not the whole input.
+
+A request’s whole input is the sum of the three fields. If both cache fields are 0, the cache didn’t work: usually the prefix is shorter than the model’s minimum, and the API silently processed the request without it. <Cite id="api-prompt-caching" />
+
+<CodeTabs>
+
+```python file="a reply from the course notebook (Claude Sonnet 4.6)"
+usage=Usage(
+    cache_creation=CacheCreation(ephemeral_1h_input_tokens=0,
+                                 ephemeral_5m_input_tokens=6325),
+    cache_creation_input_tokens=6325,   # system prompt (~6k) written
+    cache_read_input_tokens=1779,       # tools (~1.7k) read
+    input_tokens=329,                   # after the last breakpoint: the question
+    output_tokens=54, ...)
+# all input: 1779 + 6325 + 329 = 8433
+```
+
+```javascript file="a reply from the course notebook (Claude Sonnet 4.6)"
+usage: {
+  cache_creation: { ephemeral_1h_input_tokens: 0,
+                    ephemeral_5m_input_tokens: 6325 },
+  cache_creation_input_tokens: 6325,  // system prompt (~6k) written
+  cache_read_input_tokens: 1779,      // tools (~1.7k) read
+  input_tokens: 329,                  // after the last breakpoint: the question
+  output_tokens: 54, ...
+}
+// all input: 1779 + 6325 + 329 = 8433
+```
+
+</CodeTabs>
+
+<Note>
+
+Tools were read, system was written: the course puts a breakpoint on both the last tool and the system prompt, and the tools entry was left from an earlier run. The next request within 5 minutes would read 8,104 tokens — at Sonnet 4.6 prices about $0.0034 instead of $0.025.
+
+</Note>
+
+## Where to put the breakpoint <Pill kind="gen">API</Pill> [#breakpoints]
+
+<b>On the last block that stays the same across requests.</b> In a growing conversation that’s the last block: old content doesn’t change, so the next request finds the earlier entry. If the end holds a part that changes every time (a timestamp, per-request context, the new question), put the breakpoint before it. <Cite id="api-prompt-caching" />
+
+<Note>
+
+A common mistake from the docs: a breakpoint on a block with a timestamp. Every request writes a new entry (and pays for it), and nothing is ever read: the backward search looks for earlier writes, not for stable text behind the breakpoint.
+
+</Note>
+
+<b>Several breakpoints (up to 4)</b> are needed when: <Cite id="api-prompt-caching" />
+
+- parts change at different rates: tools rarely, instructions sometimes, RAG documents daily, the conversation every turn. A change in one part keeps the cache of the parts before it;
+- the agent adds 20 or more blocks per turn: the backward search won’t reach the earlier entry. A run of consecutive `tool_use` blocks counts as one position, and so does a run of `tool_result` blocks, so parallel calls don’t eat the window. <Cite id="api-prompt-caching" />
+
+You can cache tools, system blocks, text, images and documents, `tool_use` and `tool_result`. You can’t put a breakpoint on a thinking block (though in earlier turns it’s cached along with the rest), on sub-blocks such as citations, or on empty text.
+
+## The minimum and other limits <Pill kind="gen">API</Pill> [#minimum]
+
+A prefix shorter than the model’s minimum isn’t cached even with `cache_control`, and there’s no error. If a prompt falls just short, padding it out (with examples, say) can pay off. <Cite id="api-prompt-caching" />
+
+- Parallel requests: an entry appears once the first response has started. For hits, wait for the first response to begin.
+- The prefix must match 100%, images included. JSON keys in `tool_use` must keep one order: some languages (Swift, Go) shuffle them. <Cite id="api-prompt-caching" />
+- The cache is shared within a workspace (on the Claude API) and never across organizations. You can’t clear it manually.
+- Message Batches: hits are best-effort, since requests run in parallel. The docs’ tip: send one request with the shared prefix and a 1-hour cache first, then the rest. <Cite id="api-prompt-caching" />
+
+<Html tree={B["minimum:html1"]} />
+
+## What invalidates the cache <Pill kind="gen">API</Pill> [#invalidate]
+
+A change at any level invalidates that level and everything after it: `tools` → `system` → `messages`. <Cite id="api-prompt-caching" />
+
+<b>How to change things without breaking the cache:</b>
+
+- a new instruction mid-conversation — a `{"role": "system"}` message in `messages`, not an edit to the top-level `system` (Claude Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5, Fable; not Sonnet 5); <Cite id="api-prompt-caching" />
+- a new tool mid-conversation — a `tool_addition` block in such a message (beta `inline-tools-2026-09-15`), leaving `tools` alone;
+- many tools — `defer_loading` and tool search: discovered tools are appended to the history, the prefix stays put;
+- a different effort for one turn — per-message effort in a `role: "system"` message.
+
+<Html tree={B["invalidate:html1"]} />
+
+## 5 minutes or 1 hour; pre-warming <Pill kind="gen">API</Pill> [#ttl]
+
+If requests come more often than every 5 minutes, stay on 5 minutes: every read extends the entry for free. The hour (`"ttl": "1h"`, write ×2) is for pauses between 5 minutes and an hour: <Cite id="api-prompt-caching" />
+
+- a chat user may not reply right away;
+- a side agent runs longer than 5 minutes while the main one waits; <Cite id="api-prompt-caching" />
+- a long response: generation time eats the entry’s lifetime, since the clock starts at the request’s start.
+
+One request can mix both lifetimes, but 1-hour breakpoints must come before 5-minute ones. <Cite id="api-prompt-caching" />
+
+<b>Pre-warming.</b> A request with `max_tokens: 0` writes the cache and returns an empty response at once (`stop_reason: "max_tokens"`), with no output billed. The user’s first real request then starts faster. Rules:
+
+- an explicit breakpoint on the last shared block (system or tools), not the automatic one: that would land on the placeholder message;
+- the same thinking setting and effort as the real requests;
+- not with `stream: true`, extended thinking, structured outputs, forced `tool_choice`, or inside Message Batches;
+- a 5-minute cache needs re-warming before 5 minutes pass.
+
+## Why a miss: cache diagnostics <Pill kind="gen">API</Pill> [#diagnostics]
+
+Without diagnostics, a miss shows only as a zero in `cache_read_input_tokens`. With it, the API compares the request with the previous one and names the first point of divergence. Send the `diagnostics` field on every request: `{"previous_message_id": null}` on the first, then the previous response’s `id`. The response gets a `diagnostics` field. <Cite id="api-cache-diagnostics" />
+
+<Note>
+
+In the SDKs the field goes through `client.beta.messages.create`. It works on the Claude API and Claude Models on Google Cloud (Anthropic managed). Only a fingerprint of hashes is stored, not the request text.
+
+</Note>
+
+<Note>
+
+`diagnostics: null` with little read from cache means the requests match but there was no entry: it expired, or the prefix is below the minimum.
+
+</Note>
+
+<Html tree={B["diagnostics:html1"]} />
+
+## The cache in your own agent <Pill kind="gen">API</Pill> [#agents]
+
+- **Automatic caching** at the top level is a good start for an agent loop: the breakpoint moves to the last block by itself. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **Build system and tools** once per conversation (see the three habits in [Thinking and effort](/learn/thinking#preserved)): that protects both the cache and thinking blocks.
+- **Thinking blocks** from earlier turns are cached along with the history and count as input tokens when read.
+- **Server tools** (web search, web fetch, code execution): if the request has at least one breakpoint, the API puts a 5-minute breakpoint on their results inside the loop by itself. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **A subagent** with its own system prompt and tools builds its own cache: its first request doesn’t read the main agent’s.
+- **Compaction** replaces the history with a summary — the history cache is rebuilt, but for a short history.
+
+<Callout>
+
+**Managed Agents** always cache on their own, for 5 minutes by default; reads and writes show in the session’s usage. More in [Managed Agents](/learn/managed-agents). <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+
+</Callout>
+
+## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code caches for you and builds each request in layers, rarely changing content first. An action that changes an upper layer costs one slow, expensive turn while the cache rebuilds. <Cite id="cc-prompt-caching" />
+
+| Layer | Contents | Changes when |
+| --- | --- | --- |
+| System prompt | core instructions, tool definitions | the set of loaded tools changes |
+| Project context | CLAUDE.md, auto memory, unscoped rules | session start, `/clear`, `/compact` |
+| Conversation | messages, replies, tool results | every turn (appended) |
+
+<DoDont>
+<Dont title={"Invalidates the cache"}>
+
+- switching models (`/model`, a skill with a `model` field, automatic fallback);
+- changing effort — on most models; on Fable 5.1+, Opus 5.5, Sonnet 5.5 and Haiku 5.5 with an API key or subscription the cache stays; <Cite id="cc-prompt-caching" />
+- turning fast mode on or off;
+- connecting an MCP server when tools load upfront (with tool search — the default — the cache survives);
+- `/compact` and auto-compaction (the conversation layer);
+- many images: Claude Code drops a batch of the oldest — one slow turn per batch;
+- upgrading Claude Code: the first conversation afterwards builds its cache from the top.
+
+</Dont>
+<Do title={"Keeps the cache"}>
+
+- editing project files and CLAUDE.md mid-session (CLAUDE.md reloads only after `/clear`, `/compact` or a restart);
+- changing the permission mode or output style;
+- skills and commands: their text is appended to the conversation;
+- `/rewind` (back to an already cached start) and `/recap`;
+- spawning a subagent: the main conversation’s cache is untouched.
+
+</Do>
+</DoDont>
+
+## Claude Code: cache lifetime and checks <Pill kind="cc">Claude Code</Pill> [#claude-code-ttl]
+
+By default the main conversation gets a 1-hour cache only on a Claude subscription, within the plan’s included usage. With an API key, usage credits or a cloud provider it’s 5 minutes. Subagents, compaction and other requests outside the main conversation get 5 minutes. <Cite id="cc-prompt-caching" />
+
+The docs’ tip: pick the model and effort at the start of a session, and run `/compact` at natural breaks between tasks.
+
+| To do | How |
+| --- | --- |
+| An hour for the main conversation | `"promptCacheTtl": "1h"` in settings or `CLAUDE_CODE_PROMPT_CACHE_TTL=1h` |
+| An hour for subagents and the rest | `subagentPromptCacheTtl` / `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` |
+| 5 minutes everywhere (debugging) | `FORCE_PROMPT_CACHING_5M=1` |
+| See the hit rate | `/usage` → the `Prompt cache (main)` line: hit ratio, misses, whether the cache is warm, and the likely cause of the last miss |
+| Which TTL a write used | `claude -p "hello" --output-format json` → `usage.cache_creation` |
+| Turn off (for debugging) | `DISABLE_PROMPT_CACHING=1` |
+
+## The course code and today’s API [#course]
+
+The `part_6/003_caching.ipynb` notebook uses Claude Sonnet 4.6 and sets two explicit breakpoints: on a copy of the last tool and on the system prompt (\~6k tokens). That still holds. What’s new:
+
+- **Automatic caching** — one top-level `cache_control` field instead of placing breakpoints by hand for the conversation.
+- <b>A lower minimum:</b> 1,024 tokens on Sonnet 4.6, 512 on Claude Opus 5.5 and Sonnet 5.5.
+- <b>Cheaper reads:</b> 5% of the input price on Claude Opus 5.5 and Sonnet 5.5 instead of 10%.
+- **Cache diagnostics** names the cause of a miss.
+- `temperature` from the course’s `chat()` is a 400 error on the new API version ([Thinking and effort](/learn/thinking#course)).
+
+<CodeTabs>
+
+```python file="course → now"
+# course: breakpoints by hand on the last tool and on system
+tools_clone = tools.copy()
+last_tool = tools_clone[-1].copy()          # a copy: the original list stays as it is
+last_tool["cache_control"] = {"type": "ephemeral"}
+tools_clone[-1] = last_tool
+system = [{"type": "text", "text": system,
+           "cache_control": {"type": "ephemeral"}}]
+
+# now: the same + automatic caching for the growing conversation
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    tools=tools_clone, system=system, messages=messages,
+    cache_control={"type": "ephemeral"},     # the third breakpoint: on the last block
+)
+```
+
+```javascript file="course → now"
+// course: breakpoints by hand on the last tool and on system
+const toolsClone = [...tools];
+toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays as it is
+  ...tools[tools.length - 1],
+  cache_control: { type: "ephemeral" },
+};
+const systemBlocks = [{ type: "text", text: system,
+                        cache_control: { type: "ephemeral" } }];
+
+// now: the same + automatic caching for the growing conversation
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000,
+  tools: toolsClone, system: systemBlocks, messages,
+  cache_control: { type: "ephemeral" },      // the third breakpoint: on the last block
+});
+```
+
+</CodeTabs>
+
+## Example: three requests and their cache [#code]
+
+The script puts a document in the system prompt with a breakpoint, turns on automatic caching and cache diagnostics, and asks three questions in a row. For each it prints how much was read, written and processed normally, and the price against the uncached price. The third request deliberately adds a date to system — and diagnostics answers `system_changed`. The full version is in [examples/06-caching](/examples/06-caching/caching.py), with JS next to it. Three paid requests, fractions of a cent.
+
+<CodeTabs>
+
+```python file="caching.py  …"
+SYSTEM = [{"type": "text", "text": f"...<document>\n{document}\n</document>",
+           "cache_control": {"type": "ephemeral"}}]   # build it once
+
+response = client.beta.messages.create(
+    model=MODEL, max_tokens=400, system=system, messages=messages,
+    cache_control={"type": "ephemeral"},                  # automatic caching
+    diagnostics={"previous_message_id": previous_id},     # None in the first request
+    betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+)
+u = response.usage
+read, written, plain = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0, u.input_tokens
+print(f"cache read {read}  written {written}  uncached {plain}  total {read + written + plain}")
+
+d = response.diagnostics
+if d is not None and d.cache_miss_reason is not None:
+    print("diagnostics:", d.cache_miss_reason.type)       # for example system_changed
+
+# output per request:  read 0 / written ~1100 → read ~1100 / written ~50 → system_changed
+```
+
+```javascript file="caching.mjs  …"
+const SYSTEM = [{ type: "text", text: `...<document>\n${document}\n</document>`,
+                  cache_control: { type: "ephemeral" } }];  // build it once
+
+const response = await client.beta.messages.create({
+  model: MODEL, max_tokens: 400, system, messages,
+  cache_control: { type: "ephemeral" },                     // automatic caching
+  diagnostics: { previous_message_id: previousId },         // null in the first request
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+const u = response.usage;
+const read = u.cache_read_input_tokens ?? 0, written = u.cache_creation_input_tokens ?? 0;
+console.log(`cache read ${read}  written ${written}  uncached ${u.input_tokens}`);
+
+const reason = response.diagnostics?.cache_miss_reason;
+if (reason) console.log("diagnostics:", reason.type);       // for example system_changed
+```
+
+</CodeTabs>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Start with automatic caching; use explicit breakpoints for parts that change at different rates.
+- Put the breakpoint on the last unchanging block; put unchanging content first.
+- Build system and tools once per conversation; only ever append to the history.
+- Put anything new mid-conversation in a message at the end (including `role: "system"`).
+- Watch `cache_read_input_tokens` and turn on cache diagnostics when it misses.
+- Use `"ttl": "1h"` for pauses between 5 minutes and an hour.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Put a breakpoint on a block that changes every time (a timestamp, the new question).
+- Put the date, request ids or counters in system.
+- Change the model, effort, thinking, `tool_choice` or the tool list mid-conversation without need.
+- Expect caching from a prompt shorter than the model’s minimum.
+- Send parallel same-prefix requests before the first response starts.
+- Read `input_tokens` as the request’s whole input.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 15 minutes. Steps 2–3 cost money (fractions of a cent). You can first check the code for free on the mock API — it counts the cache by the same rules; see [examples/README.md](/examples/README.md).
+
+<Steps>
+
+1. In the calculator above, price your own agent: size of system + tools and requests per task. From which request does the 1-hour cache pay off?
+2. Run `examples/06-caching`. Add up the three usage fields of the second request and compare its price with the uncached price.
+3. Run it with a file under 512 tokens (such as `05-documents/sample.txt`). What do the cache fields show?
+4. In Claude Code, open `/usage` and find the `Prompt cache (main)` line. Switch models with `/model` and look again.
+5. Find everything in your agent that changes in system or tools between requests.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10.
+
+</Note>
+
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mechanism, pricing, minimums, invalidation, TTL, pre-warming
+- [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics)
+- [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) — tools, defer\_loading, server tools
+- [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)

@@ -1,0 +1,342 @@
+---
+title: "Prompt engineering"
+source: "Claude AI System Guide/source/g04_prompting.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Prompt engineering"}>
+
+Improving a prompt is iteration with measurement, not guessing. The course packs the part 2 eval into a `PromptEvaluator` class and improves an “athlete meal plan” prompt with four techniques.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** prompt engineering is improving a prompt step by step and measuring each step with an eval — clear instructions, context, examples and structure, kept only if the score goes up. <Cite id="api-prompt-engineering-claude-prompting-best-practices" /> <Cite id="api-develop-tests" />
+
+**Use it** when a prompt’s results are uneven or not what you meant. **Not** a hunt for magic words: the docs’ test is whether a new colleague with no context could follow your prompt.
+
+**The smallest improvement:** say exactly what you want and why.
+
+```text file="prompt" notab
+Summarize this support ticket for the on-call engineer, who reads it on a phone at night:
+three short lines — what broke, who is affected, what was already tried.
+```
+
+</InShort>
+
+## PromptEvaluator: generate and grade [#promptevaluator-generate-and-grade]
+
+Two phases. **Generate**: from the task description and input fields Claude brainstorms distinct test ideas (temperature 1.0), then writes a test case with inputs and criteria for each idea (0.7, in parallel). **Evaluate**: your prompt runs on every case, the grader scores against the criteria (0.0), and you get JSON plus an HTML report. <Cite id="api-develop-tests" />
+
+Run arguments: `generate` for the dataset only, `eval` for grading only, none for both.
+
+<Note>
+
+part\_3/001\_prompting · `npm run p3:prompting -- eval`
+
+</Note>
+
+<Figure tree={B["promptevaluator-generate-and-grade:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_3/001_prompting.ipynb"
+evaluator = PromptEvaluator(max_concurrent_tasks=1)   # more risks a 429
+
+dataset = evaluator.generate_dataset(
+    task_description="Write a compact, concise 1 day meal plan for a single athlete",
+    prompt_inputs_spec={
+        "height": "Athlete's height in cm",
+        "weight": "Athlete's weight in kg",
+        "goal": "Goal of the athlete",
+        "restrictions": "Dietary restrictions of the athlete",
+    },
+    output_file="dataset.json",
+    num_cases=3,
+)
+
+results = evaluator.run_evaluation(
+    run_prompt_function=run_prompt,
+    dataset_file="dataset.json",
+    extra_criteria=extra_criteria,
+)
+```
+
+```javascript file="part_3/001_prompting.js"
+const evaluator = new PromptEvaluator({ maxConcurrentTasks: 1 }); // more risks a 429
+
+const dataset = await evaluator.generateDataset({
+  taskDescription: "Write a compact, concise 1 day meal plan for a single athlete",
+  promptInputsSpec: {
+    height: "Athlete's height in cm",
+    weight: "Athlete's weight in kg",
+    goal: "Goal of the athlete",
+    restrictions: "Dietary restrictions of the athlete",
+  },
+  outputFile: "dataset.json",
+  numCases: 3,
+});
+
+const results = await evaluator.runEvaluation({
+  runPromptFunction: runPrompt,
+  datasetFile: "dataset.json",
+  extraCriteria,
+});
+```
+
+</CodeTabs>
+
+## Examples: how to and how not to [#examples]
+
+Six prompt mistakes, each with the fix from Anthropic’s prompting best practices.
+
+### 1. Clear and direct [#ex-clear]
+
+<DoDont>
+<Dont title={"Vague"}>
+
+```text
+Create an analytics dashboard
+```
+
+Claude does what the words say and no more; anything beyond the bare task has to be asked for. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Explicit about the result"}>
+
+```text
+Create an analytics dashboard. Include as many relevant features and interactions as possible.
+Go beyond the basics to create a fully-featured implementation.
+```
+
+The docs’ own pair. Their test: show the prompt to a colleague with minimal context — if they’d be confused, Claude will be too. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. The reason behind a rule [#ex-why]
+
+<DoDont>
+<Dont title={"A bare rule"}>
+
+```text
+NEVER use ellipses
+```
+
+Claude follows it, but can’t tell what the rule protects, so it can’t apply the idea to cases the rule doesn’t name. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"The rule with its reason"}>
+
+```text
+Your response will be read aloud by a text-to-speech engine, so never use ellipses
+since the text-to-speech engine will not know how to pronounce them.
+```
+
+The docs: context and motivation give Claude your goal, and Claude generalizes from the explanation. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. Say what to do, not what not to do [#ex-positive]
+
+<DoDont>
+<Dont title={"A prohibition"}>
+
+```text
+Do not use markdown in your response.
+```
+
+A prohibition says what to avoid, not what the answer should look like. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"The target"}>
+
+```text
+Your response should be composed of smoothly flowing prose paragraphs.
+```
+
+The first of the docs’ ways to steer formatting: tell Claude what to do instead of what not to do. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 4. Examples that teach the format [#ex-examples]
+
+<DoDont>
+<Dont title={"One example, unmarked"}>
+
+```text
+Classify the review. For example: "Great product" is positive.
+Review: {review}
+```
+
+One example in the middle of the text can be mistaken for an instruction, and Claude may copy its quirks. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"3–5 varied examples in tags"}>
+
+```text
+<examples>
+<example>Review: "Great product, fast delivery" → positive</example>
+<example>Review: "Broke after a day" → negative</example>
+<example>Review: "Oh great, another delay" → negative</example>
+</examples>
+Review: {review}
+```
+
+The docs: examples are one of the most reliable ways to steer format and tone — relevant, diverse, in `<example>` tags; 3–5 work best. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Long documents first, the question last [#ex-long-context]
+
+<DoDont>
+<Dont title={"The question before 40 pages"}>
+
+```text
+What are the termination clauses? Here is the contract: <40 pages>
+```
+
+With long inputs the order matters. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Documents on top, in tags; the query at the end"}>
+
+```text
+<documents><document><source>contract.pdf</source><document_content>…</document_content></document></documents>
+What are the termination clauses? Quote them first, then summarize.
+```
+
+The docs: put long-form data above the query; queries at the end improved response quality by up to 30% in their tests. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Measure every change [#ex-measure]
+
+<DoDont>
+<Dont title={"It looks better"}>
+
+```text
+v2 reads nicer on the two examples I tried → ship it
+```
+
+A change that fixes one case can quietly break another; two examples can’t show that. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Same eval, before and after"}>
+
+```text
+v1: 6.4 → + XML tags: 7.1 → + examples: 7.8 → + output guidelines: 8.3   (same 20 cases)
+```
+
+This lesson’s method: add one technique per iteration and run the same eval after each. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Four techniques [#four-techniques]
+
+The final prompt from the lesson. Each block was added in its own iteration, followed by a fresh eval run. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+<Html tree={B["four-techniques:html1"]} />
+
+<Figure tree={B["four-techniques:figure1"]} />
+
+## Criteria and the report [#criteria-and-the-report]
+
+The grader gets the task, inputs, output and criteria in XML tags. Criteria come in two kinds: `solution_criteria` (1–4 items written per case by the generator) and `extra_criteria` (your mandatory requirements for every case). Breaking a mandatory one means a score of 3 or lower. <Cite id="api-develop-tests" />
+
+<Html tree={B["criteria-and-the-report:html1"]} />
+
+<CodeTabs>
+
+```python file="part_3/001_prompting.ipynb"
+extra_criteria = """
+The output should include:
+- Daily caloric total
+- Macronutrient breakdown
+- Meals with exact foods, portions, and timing
+"""
+
+def run_prompt(prompt_inputs):
+    prompt = f"""
+Generate a one-day meal plan for an athlete that meets their dietary restrictions.
+
+<athlete_information>
+- Height: {prompt_inputs["height"]}
+...
+"""
+    messages = []
+    add_user_messages(messages, prompt)
+    return chat(messages)
+```
+
+```javascript file="part_3/001_prompting.js"
+const extraCriteria = `
+The output should include:
+- Daily caloric total
+- Macronutrient breakdown
+- Meals with exact foods, portions, and timing
+`;
+
+async function runPrompt(promptInputs) {
+  const prompt = `
+Generate a one-day meal plan for an athlete that meets their dietary restrictions.
+
+<athlete_information>
+- Height: ${promptInputs["height"]}
+...
+`;
+  const messages = [];
+  addUserMessages(messages, prompt);
+  return chat(messages);
+}
+```
+
+</CodeTabs>
+
+<Figure tree={B["criteria-and-the-report:figure1"]} />
+
+## Concurrency and rate limits [#concurrency-and-rate-limits]
+
+Test cases are independent, so they are generated and graded in parallel: `ThreadPoolExecutor` + `as_completed` in Python, a promise pool `runPool` in JS. The number of simultaneous tasks is `max_concurrent_tasks`. Too many and the API returns 429 (rate limit).
+
+<DoDont>
+<Do title={"Do"}>
+
+- One prompt change, one eval run
+- Put the task itself on the first line
+- Wrap inputs in clearly named XML tags
+- An example plus why it is good
+- Put mandatory requirements in `extra_criteria`
+- Start with 1–3 concurrent tasks
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Add several techniques at once: you won’t know which helped
+- Mix data and instructions without delimiters
+- Use an example too close to the tests: the model will copy it
+- Put model output into HTML unescaped (the course report does)
+- Leave a placeholder unfilled: `{prompt_inputs_spec}` reaches Claude verbatim
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+1. Run PromptEvaluator on the course task with the starting prompt and write down the score.
+2. Add one technique at a time — clear instructions, specific guidelines, XML tags, examples — and run it again after each. Which one moved the score most?
+3. If requests start failing on rate limits, lower the concurrency and run again.
+
+## Sources [#sources]
+
+- [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) — where to start
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — techniques for current models
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — measuring a prompt
+- The course: `part_3` notebooks (read only)

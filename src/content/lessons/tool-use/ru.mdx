@@ -1,0 +1,493 @@
+---
+title: "Инструменты (tool use)"
+source: "Claude AI System Guide/source/g05_tools.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Инструменты (tool use)"}>
+
+Claude не выполняет код сам. Он просит: «вызови функцию X с такими аргументами». Ваш код выполняет её и возвращает результат. Так Claude получает свежие данные и может действовать.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** в tool use вы описываете Claude функции; Claude отвечает блоком `tool_use` — какую функцию и с какими аргументами, — ваш код её выполняет и возвращает `tool_result`, и цикл идёт, пока Claude не ответит текстом. <Cite id="api-tool-use-overview" />
+
+**Нужно,** когда для ответа нужны свежие данные или действие: ваша база, API, файлы, расчёт. **Не** для того, что модель и так знает, и не с бо́льшими правами, чем требует задача.
+
+**Самый маленький инструмент:** имя, описание «что и когда», JSON-схема.
+
+```json file="описание инструмента" notab
+{
+  "name": "get_weather",
+  "description": "Returns the current temperature and conditions for a city. Use it when the user asks about the weather now; it has no forecasts.",
+  "input_schema": { "type": "object", "properties": { "city": { "type": "string", "description": "City name, e.g. Paris" } }, "required": ["city"] }
+}
+```
+
+</InShort>
+
+## Цикл tool use [#the-tool-use-loop]
+
+Пока `stop_reason == "tool_use"`: добавить ответ ассистента в историю, выполнить все блоки `tool_use`, отправить результаты одним сообщением `user` и спросить снова. Каждый `tool_result` ссылается на свой `tool_use_id`. <Cite id="api-tool-use-handle-tool-calls" />
+
+Ошибку инструмента не прячьте: верните текст ошибки с `is_error: true`. Claude прочитает её и исправит аргументы.
+
+<Note>
+
+part\_4/001\_tools · get\_current\_datetime · add\_duration\_to\_datetime · set\_reminder
+
+</Note>
+
+<Figure tree={B["the-tool-use-loop:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_4/001_tools.ipynb"
+def run_tools(message):
+    tool_requests = [b for b in message.content if b.type == "tool_use"]
+    tool_result_blocks = []
+    for tool_request in tool_requests:
+        try:
+            tool_output = run_tool(tool_request.name, tool_request.input)
+            tool_result_blocks.append({
+                "type": "tool_result", "tool_use_id": tool_request.id,
+                "content": json.dumps(tool_output), "is_error": False})
+        except Exception as e:
+            tool_result_blocks.append({
+                "type": "tool_result", "tool_use_id": tool_request.id,
+                "content": f"Error: {e}", "is_error": True})
+    return tool_result_blocks
+
+def run_conversation(messages):
+    while True:
+        response = chat(messages, tools=[get_current_datetime_schema,
+                                         add_duration_to_datetime_schema,
+                                         set_reminder_schema])
+        add_assistant_message(messages, response)   # the whole content, not just text
+        if response.stop_reason != "tool_use":
+            break
+        add_user_message(messages, run_tools(response))
+    return messages
+```
+
+```javascript file="part_4/001_tools.js"
+function runTools(message) {
+  const toolRequests = message.content.filter((b) => b.type === "tool_use");
+  const toolResultBlocks = [];
+  for (const toolRequest of toolRequests) {
+    try {
+      const toolOutput = runTool(toolRequest.name, toolRequest.input);
+      toolResultBlocks.push({
+        type: "tool_result", tool_use_id: toolRequest.id,
+        content: pyJsonDumps(toolOutput), is_error: false });
+    } catch (e) {
+      toolResultBlocks.push({
+        type: "tool_result", tool_use_id: toolRequest.id,
+        content: `Error: ${e.message}`, is_error: true });
+    }
+  }
+  return toolResultBlocks;
+}
+
+async function runConversation(messages) {
+  while (true) {
+    const response = await chat(messages, {
+      tools: [getCurrentDatetimeSchema, addDurationToDatetimeSchema, setReminderSchema] });
+    addAssistantMessages(messages, response);  // the whole content, not just text
+    if (response.stop_reason !== "tool_use") break;
+    addUserMessages(messages, runTools(response));
+  }
+  return messages;
+}
+```
+
+</CodeTabs>
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять ошибок, из-за которых инструменты срабатывают не так или ломается цикл, — рядом с тем, что говорит документация.
+
+### 1. Описание, по которому Claude может действовать [#ex-description]
+
+<DoDont>
+<Dont title={"Слишком коротко"}>
+
+```json
+{ "name": "get_stock_price", "description": "Gets the stock price for a ticker." }
+```
+
+«Плохой» пример из документации: у Claude остаются вопросы — какая биржа, какая валюта, чего инструмент не возвращает. <Cite id="api-tool-use-define-tools" />
+
+</Dont>
+<Do title={"Что, когда, что возвращает и чего нет"}>
+
+```json
+{ "name": "get_stock_price",
+  "description": "Retrieves the current stock price for a given ticker symbol. The ticker symbol must be a valid symbol for a publicly traded company on a major US stock exchange like NYSE or NASDAQ. The tool will return the latest trade price in USD. It should be used when the user asks about the current or most recent price of a specific stock. It will not provide any other information about the stock or company." }
+```
+
+Документация называет подробное описание самым важным фактором качества работы инструмента. <Cite id="api-tool-use-define-tools" />
+
+</Do>
+</DoDont>
+
+### 2. Все результаты — одним сообщением и до текста [#ex-results]
+
+<DoDont>
+<Dont title={"Сообщение на каждый результат"}>
+
+```python
+for call in calls:
+    messages.append({"role": "user", "content": [result_for(call)]})
+```
+
+Отдельные сообщения пользователя на параллельные вызовы — самая частая ошибка форматирования; она «учит» Claude перестать вызывать инструменты параллельно. <Cite id="api-tool-use-parallel-tool-use" />
+
+</Dont>
+<Do title={"Одно сообщение со всеми tool_result"}>
+
+```python
+messages.append({"role": "user", "content": [result_for(c) for c in calls]})
+```
+
+На каждый `tool_use` — один `tool_result`, все в следующем сообщении пользователя, результаты до любого текста. <Cite id="api-tool-use-parallel-tool-use" /> <Cite id="api-tool-use-handle-tool-calls" />
+
+</Do>
+</DoDont>
+
+### 3. Ошибка — тоже результат [#ex-errors]
+
+<DoDont>
+<Dont title={"Проглотить сбой"}>
+
+```python
+try: out = run(call)
+except Exception: out = ""
+```
+
+Пустой результат выглядит как настоящий ответ: Claude может решить, что данных нет.
+
+</Dont>
+<Do title={"is_error и понятное сообщение"}>
+
+```python
+except Exception as e:
+    return {"type": "tool_result", "tool_use_id": call.id, "content": f"Error: {e}", "is_error": True}
+```
+
+Документация: если инструмент упал или вызов неверный, отправьте `tool_result` с `is_error: true`; Claude может попробовать снова, поэтому ограничьте число повторов. <Cite id="api-tool-use-handle-tool-calls" />
+
+</Do>
+</DoDont>
+
+### 4. Меньше инструментов, но понятнее [#ex-consolidate]
+
+<DoDont>
+<Dont title={"Инструмент на каждое действие"}>
+
+```text
+create_pr, review_pr, merge_pr, list_prs, close_pr, reopen_pr …
+```
+
+Много почти одинаковых инструментов заставляют Claude выбирать между ними, а список занимает контекст в каждом запросе. <Cite id="api-tool-use-define-tools" />
+
+</Dont>
+<Do title={"Один инструмент с action, имена с приставкой"}>
+
+```text
+github_pr { action: "create" | "review" | "merge" | …, … }    slack_send_message { … }
+```
+
+Документация: объединяйте связанные действия и добавляйте к именам приставку сервиса, чтобы выбор оставался однозначным. <Cite id="api-tool-use-define-tools" />
+
+</Do>
+</DoDont>
+
+### 5. У цикла есть предел [#ex-limit]
+
+<DoDont>
+<Dont title={"while True"}>
+
+```python
+while True:
+    r = client.messages.create(…)
+    if r.stop_reason != "tool_use": break
+```
+
+Если Claude раз за разом вызывает инструмент, который раз за разом падает, это крутится и оплачивается, пока вы не остановите. <Cite id="api-tool-use-handle-tool-calls" />
+
+</Dont>
+<Do title={"Предел на число ходов"}>
+
+```python
+for turn in range(MAX_TURNS):
+    r = client.messages.create(…)
+    if r.stop_reason != "tool_use": break
+else:
+    print("stopped at the turn limit")
+```
+
+После ошибки Claude может повторить вызов; документация велит ограничить число повторов в цикле. <Cite id="api-tool-use-handle-tool-calls" />
+
+</Do>
+</DoDont>
+
+## Схема инструмента [#tool-schema]
+
+Claude видит только схему: `name`, `description` и `input_schema` (JSON Schema). Описание — главное: 3–4 предложения о том, что делает инструмент, когда его вызывать и что он вернёт. Каждому аргументу — своё описание с примером формата. <Cite id="api-tool-use-overview" />
+
+Совет из курса: попросите Claude написать схему по вашей функции и документации по tool use, потом проверьте.
+
+<CodeTabs>
+
+```python file="part_4/001_tools.ipynb"
+set_reminder_schema = {
+    "name": "set_reminder",
+    "description": "Creates a timed reminder that will notify the user at "
+        "the specified time with the provided content. ... It should be used "
+        "when a user wants to be reminded about something specific at a "
+        "future point in time. ...",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "content": {"type": "string",
+                "description": "The message text that will be displayed ..."},
+            "timestamp": {"type": "string",
+                "description": "... formatted as an ISO 8601 timestamp "
+                               "(YYYY-MM-DDTHH:MM:SS) or a Unix timestamp. ..."},
+        },
+        "required": ["content", "timestamp"],
+    },
+}
+```
+
+```javascript file="part_4/001_tools.js"
+const setReminderSchema = {
+  name: "set_reminder",
+  description:
+    "Creates a timed reminder that will notify the user at the specified time " +
+    "with the provided content. ... It should be used when a user wants to be " +
+    "reminded about something specific at a future point in time. ...",
+  input_schema: {
+    type: "object",
+    properties: {
+      content: { type: "string",
+        description: "The message text that will be displayed ..." },
+      timestamp: { type: "string",
+        description: "... formatted as an ISO 8601 timestamp " +
+                     "(YYYY-MM-DDTHH:MM:SS) or a Unix timestamp. ..." },
+    },
+    required: ["content", "timestamp"],
+  },
+};
+```
+
+</CodeTabs>
+
+## Несколько инструментов и tool\_choice [#several-tools-and-tool_choice]
+
+В одном ответе Claude может запросить несколько инструментов сразу. Выполните все и верните все `tool_result` в одном сообщении `user`. В уроке есть и `batch_tool`: один инструмент, внутри которого Claude перечисляет несколько вызовов (в цикл курса он не подключён). <Cite id="api-tool-use-overview" />
+
+<Html tree={B["several-tools-and-tool_choice:html1"]} />
+
+#### Клиентские и серверные инструменты
+
+<Html tree={B["several-tools-and-tool_choice:html2"]} />
+
+## Стриминг вызовов инструментов [#streaming-tool-calls]
+
+Аргументы инструмента приходят событиями `input_json_delta` с полем `partial_json`. По умолчанию API буферизует и проверяет JSON, поэтому куски приходят пачками с задержкой. **Fine-grained** стриминг (beta-заголовок `fine-grained-tool-streaming-2025-05-14`) отдаёт куски сразу, но JSON может оказаться неполным или невалидным — проверка на вашей стороне.
+
+Режимы урока: `fine` и `forced` (fine-grained + `tool_choice`; цикл выходит после первого вызова). В новых SDK есть флаг инструмента `eager_input_streaming: true` с тем же эффектом.
+
+<Note>
+
+part\_4/003\_tool\_streaming · `npm run p4:tool-streaming -- forced`
+
+</Note>
+
+<Figure tree={B["streaming-tool-calls:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_4/003_tool_streaming.ipynb"
+with client.beta.messages.stream(
+    model=model, max_tokens=1000, messages=messages,
+    tools=[save_article_schema],
+    tool_choice={"type": "tool", "name": "save_article"},
+    betas=["fine-grained-tool-streaming-2025-05-14"],
+) as stream:
+    for chunk in stream:
+        if chunk.type == "content_block_delta" \
+                and chunk.delta.type == "input_json_delta":
+            print(chunk.delta.partial_json, end="")   # a piece of JSON
+    response = stream.get_final_message()
+```
+
+```javascript file="part_4/003_tool_streaming.js"
+const stream = client.beta.messages.stream({
+  model, max_tokens: 1000, messages,
+  tools: [saveArticleSchema],
+  tool_choice: { type: "tool", name: "save_article" },
+  betas: ["fine-grained-tool-streaming-2025-05-14"],
+});
+for await (const chunk of stream) {
+  if (chunk.type === "content_block_delta" &&
+      chunk.delta.type === "input_json_delta") {
+    process.stdout.write(chunk.delta.partial_json);    // a piece of JSON
+  }
+}
+const response = await stream.finalMessage();
+```
+
+</CodeTabs>
+
+<Note>
+
+Курс принуждает к инструменту через `tool_choice`. На Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1 принудительный вызов (`any` или конкретный инструмент) — ошибка 400 на любом запросе; там используйте `tool_choice: auto` со strict tool use или structured outputs. Остальные модели его принимают и в таком ответе не думают. <Cite id="api-thinking" />
+
+</Note>
+
+## Text editor tool [#text-editor-tool]
+
+Встроенный инструмент: схему знает Claude, вы передаёте только `type` и `name`. А вот выполнение — ваше: класс `TextEditorTool` читает и пишет файлы. Так Claude правит код, как в IDE. <Cite id="api-text-editor" />
+
+<Html tree={B["text-editor-tool:html1"]} />
+
+<Note>
+
+part\_4/005\_text\_editor\_tool
+
+</Note>
+
+<CodeTabs>
+
+```python file="part_4/005_text_editor_tool.ipynb"
+def get_text_edit_schema(model):
+    if model.startswith("claude-3"):
+        return {"type": "text_editor_20250124", "name": "str_replace_editor"}
+    return {"type": "text_editor_20250728",
+            "name": "str_replace_based_edit_tool"}
+
+# 0 or 2+ matches is an error; Claude adds more context
+if match_count == 0:
+    raise ToolError("No match found for replacement. ...")
+if match_count > 1:
+    raise ToolError(f"Found {match_count} matches for replacement text. ...")
+```
+
+```javascript file="part_4/005_text_editor_tool.js"
+function getTextEditSchema(model) {
+  if (model.startsWith("claude-3")) {
+    return { type: "text_editor_20250124", name: "str_replace_editor" };
+  }
+  return { type: "text_editor_20250728",
+           name: "str_replace_based_edit_tool" };
+}
+
+// 0 or 2+ matches is an error; Claude adds more context
+if (matchCount === 0)
+  throw new ToolError("No match found for replacement. ...");
+if (matchCount > 1)
+  throw new ToolError(`Found ${matchCount} matches for replacement text. ...`);
+```
+
+</CodeTabs>
+
+<Note>
+
+Безопасность: путь от Claude нужно проверять. Python-версия курса проверяет `abs_path.startswith(base_dir)`, и папка `C:\work\app-old` проходит проверку для `C:\work\app`. <OnlyCode code="py">Правильно: `Path(abs_path).is_relative_to(base_dir)`.</OnlyCode><OnlyCode code="js">JS-версия использует `path.relative`.</OnlyCode>
+
+</Note>
+
+### Резервные копии курса и undo_edit [#text-editor-backups]
+
+Класс курса копирует файл перед каждым изменением (`_backup_file`) и умеет команду `undo_edit`, которая восстанавливает самую новую копию (`_restore_backup`). Перед тем как брать его себе, учтите две вещи:
+
+- **Claude 4 и новее не присылают `undo_edit`.** Команда была до `text_editor_20250124`; в `text_editor_20250429` (первая версия для Claude 4) её убрали, а `text_editor_20250728` от неё отличается только исправлениями и необязательным `max_characters`.<Cite id="api-text-editor">История версий: text_editor_20250429 убирает команду undo_edit; text_editor_20250728 в остальном совпадает с ней и добавляет max_characters.</Cite> `get_text_edit_schema` курса даёт всем современным моделям `text_editor_20250728`, так что для них восстановление не срабатывает никогда. Копии оставьте — документация советует делать их перед правками, — но восстанавливайте из своего приложения или из git, а не через модель.
+- **Копии различаются только по имени файла.** Копия называется `{имя_файла}.{mtime}` в одной папке `.backups`, а `_restore_backup` берёт самую новую копию, имя которой начинается с имени файла. Два файла `utils.py` в разных папках делят одни имена — восстановление одного может вернуть содержимое другого. Две правки в одну секунду перезаписывают одну копию: в имени mtime в целых секундах. Папка `.backups` по умолчанию лежит внутри `base_dir`, и `view` показывает её модели.
+
+Лучше: называть копию по пути относительно `base_dir` плюс счётчик, хранить копии вне папки, доступной модели, и проверять каждый путь, как в заметке о безопасности выше.
+
+## Web search — серверный инструмент [#web-search--a-server-tool]
+
+Поиск выполняет Anthropic: цикл на вашей стороне не нужен. В ответе — блоки `server_tool_use` (запрос), `web_search_tool_result` (найденные страницы) и текст с цитатами. Ограничения: `max_uses` и `allowed_domains` (в уроке только nih.gov). <Cite id="api-tool-use-web-search-tool" />
+
+Курс использует `web_search_20250305`. Для новых моделей есть `web_search_20260209` с динамической фильтрацией.
+
+<Note>
+
+part\_4/web-search
+
+</Note>
+
+<CodeTabs>
+
+```python file="part_4/web-search.ipynb"
+web_search_schema = {
+    "type": "web_search_20250305",
+    "name": "web_search",
+    "max_uses": 5,
+    "allowed_domains": ["nih.gov"],
+}
+response = chat(messages, tools=[web_search_schema])  # one request, no loop
+```
+
+```javascript file="part_4/web-search.js"
+const webSearchSchema = {
+  type: "web_search_20250305",
+  name: "web_search",
+  max_uses: 5,
+  allowed_domains: ["nih.gov"],
+};
+const response = await chat(messages, { tools: [webSearchSchema] }); // no loop
+```
+
+</CodeTabs>
+
+## Так и не так [#do-and-dont]
+
+Правила для инструментов.
+
+<DoDont>
+<Do title={"Так"}>
+
+- Подробное описание: что, когда, что вернёт
+- Добавлять в историю весь ответ ассистента, с блоками `tool_use`
+- Все `tool_result` — в одном сообщении `user`
+- Ошибки — через `is_error: true` с понятным текстом
+- Проверять аргументы и пути до выполнения
+- Ограничить число итераций цикла
+
+</Do>
+<Dont title={"Не так"}>
+
+- `while True` без предела: зацикленный агент тратит деньги
+- Проглатывать исключения и возвращать пустой результат
+- Проверять путь через `startswith`
+- Однострочные описания вроде «sets reminder»
+- Доверять fine-grained JSON без проверки
+- Давать инструменту больше прав, чем нужно задаче
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Опишите инструмент схемой (текущие дата и время из курса — хорошее начало) и крутите цикл, пока `stop_reason` не станет `end_turn`, выводя каждый `tool_use` и `tool_result`.
+2. Сделайте так, чтобы инструмент упал, и верните ошибку с `is_error: true`. Что Claude сделает дальше?
+3. Дайте Claude два инструмента и попробуйте `tool_choice`: `auto`, `any`, потом один инструмент по имени.
+4. Запустите text editor на копии папки и попросите путь за её пределами: обработчик должен отказать (исправьте проверку пути, как в [заметке о безопасности](#text-editor-tool)).
+
+## Источники [#sources]
+
+- [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) — схемы, цикл, результаты и ошибки
+- [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) · [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) — описания, объединение, имена; результаты параллельных вызовов
+- [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool) — версии, команды, советы по безопасности
+- [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) — серверный инструмент
+- [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) — как проектировать инструменты (статья Anthropic)
+- Курс: ноутбуки `part_4` (только чтение)
+- [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — какие модели отклоняют `tool_choice` any или конкретный инструмент

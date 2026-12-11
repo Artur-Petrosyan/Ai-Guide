@@ -1,0 +1,28 @@
+.ag-code-group { display: grid; gap: 10px; margin: 0 0 16px; }
+.ag-code-group > .ag-code { margin: 0; }
+.ag-code { border: 1px solid var(--ag-border); border-radius: 10px; overflow: hidden; background: var(--ag-code); margin: 0 0 16px; }
+.ag-code-bar { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 3px 4px 3px 8px; border-bottom: 1px solid var(--ag-border); }
+.ag-code-tabs { display: inline-flex; gap: 2px; margin-right: 6px; }
+.ag-code-bar button {
+  font: 500 13px Inter, "Segoe UI", sans-serif; border: 0; background: transparent; color: var(--ag-muted);
+  padding: 0 12px; min-height: 32px; border-radius: 7px; cursor: pointer;
+}
+.ag-code-bar button[aria-pressed="true"] { background: var(--ag-surface); color: var(--ag-text); box-shadow: 0 0 0 1px var(--ag-border); }
+.ag-code-bar button:hover { color: var(--ag-text); }
+.ag-code-bar button:focus-visible { outline: 2px solid var(--ag-primary); }
+.ag-code-file { font: 12px "JetBrains Mono", Consolas, monospace; color: var(--ag-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ag-code-copy { margin-left: auto; }
+.ag-code-body pre, .ag-prose .ag-code-body pre {
+  margin: 0; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.55 "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  tab-size: 4; background: transparent !important; border: 0; border-radius: 0;
+}
+.ag-code-body code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* shiki dual themes: switch token colours with the site theme (shiki.style: Dual Themes, class-based) */
+:root[data-theme="dark"] .ag-code .shiki,
+:root[data-theme="dark"] .ag-code .shiki span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}

@@ -1,0 +1,246 @@
+---
+title: How lessons are built
+---
+
+import skillLoad from "./demo/player-skill-load.json";
+import contextSession from "./demo/player-context-session.json";
+import loopPhases from "./demo/player-loop-phases.json";
+import toolLoop from "./demo/figure-tool-loop.json";
+
+This page shows every building block a lesson can use — each one live, with the code that produces it. Use it as the
+reference when you write or review a lesson. A lesson is two files: `src/content/lessons/<slug>/en.mdx` and `ru.mdx`.
+They are Markdown with a few components; everything below works without importing anything.
+
+## Headings and links [#headings]
+
+A heading ends with an id in square brackets. Give the same id in both languages, so a link to the section works
+whichever language the reader picked. Without it, the id is made from the heading text.
+
+```markdown file=en.mdx notab
+## How it works [#flow]
+
+See [the skills lesson](/learn/skills#flow) or [the docs](https://code.claude.com/docs/en/skills).
+```
+
+Links that start with `/` stay inside the site; other links open in a new tab.
+
+## Step-by-step animation [#player]
+
+The player shows a mechanism one step at a time. **Next** and **Back** wrap around, **Play** stops on the last step,
+the numbers jump to a step, and the arrow keys work once the player has focus.
+
+<Player spec={skillLoad} />
+
+The stage is a markup tree in a JSON file, written once for both languages. Every element can carry step rules:
+`data-from` / `data-to` show it only on those steps, `data-lit` highlights it, `data-dim` strikes it through, and a
+context bar adds up the tokens of its visible segments.
+
+```markdown file=en.mdx notab
+import skillLoad from "./players/skill-load.json";
+
+<Player spec={skillLoad} />
+```
+
+```json file=players/skill-load.json notab
+{
+  "label": "How a skill loads",
+  "speed": 3800,
+  "stage": [
+    { "t": "div", "a": { "class": "ctx", "id": "ctx-skill", "data-scale": "3200" }, "c": [
+      { "t": "i", "a": { "class": "k-ins", "data-w": "1730" } },
+      { "t": "i", "a": { "class": "k-ins", "data-w": "230", "data-from": "2", "data-to": "4" } }
+    ] }
+  ],
+  "caps": [
+    [{ "t": "b", "c": [{ "t": "span", "a": { "lang": "en" }, "c": ["1. Launch"] }, { "t": "span", "a": { "lang": "ru" }, "c": ["1. Запуск"] }] }]
+  ]
+}
+```
+
+Two windows side by side — the main conversation and a subagent — and an event log:
+
+<Player spec={contextSession} />
+
+A drawing that lights up its parts step by step:
+
+<Player spec={loopPhases} />
+
+## Static figure [#figure]
+
+A drawing without steps uses the same markup tree.
+
+<Figure tree={toolLoop.tree} />
+
+```markdown file=en.mdx notab
+import toolLoop from "./figures/tool-loop.json";
+
+<Figure tree={toolLoop.tree} />
+```
+
+## Code in Python and JavaScript [#code]
+
+Put a Python and a JavaScript fence inside `<CodeTabs>`: the reader sees the language picked in the header, and the
+tabs switch it for the whole site. `file=` names the file; `notab` makes a block show regardless of the switch.
+
+<CodeTabs>
+
+```python file=hello.py
+import anthropic
+
+client = anthropic.Anthropic()
+message = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Hello, Claude"}],
+)
+print("".join(block.text for block in message.content if block.type == "text"))
+```
+
+```js file=hello.mjs
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+const message = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 1024,
+  messages: [{ role: "user", content: "Hello, Claude" }],
+});
+console.log(message.content.filter((block) => block.type === "text").map((block) => block.text).join(""));
+```
+
+</CodeTabs>
+
+The answer is read from the text blocks rather than from the first block: a reply can start with a thinking block.
+
+```powershell file=terminal notab
+python hello.py
+```
+
+## Text blocks [#text-blocks]
+
+<Callout>
+
+**A callout** holds the one thing the reader must not miss in a section.
+
+</Callout>
+
+<Note>
+
+A note is for asides: versions, limits, where a number comes from.
+
+</Note>
+
+<DoDont>
+<Do>
+
+- One task per skill or subagent.
+- A description that says what and when.
+
+</Do>
+<Dont>
+
+- “Helps with code” as a description.
+- Rules that must always hold written only as text.
+
+</Dont>
+</DoDont>
+
+<Steps>
+
+1. Do the task with Claude once, without a skill.
+2. Ask Claude to capture it as a skill.
+3. Test it in a fresh session.
+
+</Steps>
+
+Labels after a heading or in text: <Pill kind="cc">Claude Code</Pill> <Pill kind="gen">API</Pill>
+
+```markdown file=en.mdx notab
+<Callout>
+
+**A callout** holds the one thing the reader must not miss.
+
+</Callout>
+
+<DoDont>
+<Do>
+
+- One task per skill or subagent.
+
+</Do>
+<Dont>
+
+- “Helps with code” as a description.
+
+</Dont>
+</DoDont>
+```
+
+## Sources [#sources]
+
+Every fact carries its source. The marker opens a small window with the page, its publisher, the date it was checked
+and what it says. Claude Code keeps the list of skill descriptions within a budget that scales with the context
+window<Cite id="cc-skills">The listing budget scales at 1% of the model’s context window; descriptions of the skills used least are dropped first.</Cite>.
+
+```markdown file=en.mdx notab
+…within a budget that scales with the context window<Cite id="cc-skills">The listing budget scales at 1% of the
+model’s context window; descriptions of the skills used least are dropped first.</Cite>.
+```
+
+Sources are registered once in `src/content/sources.js`; a lesson ends with its list:
+
+<SourceList ids={["cc-skills", "skills-best-practices", "agent-skills-spec"]} />
+
+## Recipe for Claude [#recipe]
+
+A recipe is a brief the reader copies, fills in and gives to Claude.
+
+<Recipe>
+
+```text file="prompt: new skill"
+Create a skill for Claude Code.
+
+Task: [the one task the skill handles]
+When to use: [situations and the words the user will come with]
+Prompts that should trigger it:
+- [prompt 1]
+- [prompt 2]
+
+When done: show the file tree and give three prompts to test it in a fresh session.
+```
+
+</Recipe>
+
+## Interactive widgets [#widgets]
+
+Calculators and small simulations, moved from the earlier handbook with the same formulas.
+
+<ImageCalc />
+
+<CacheCalc />
+
+<AttentionWidget />
+
+## In short and examples [#inshort]
+
+Every topic lesson opens with two blocks, so a reader understands the topic at once and sees how to do it and how not to.
+
+- <b>`<InShort>`</b> right after `</Intro>`: **In one sentence** what it is; **Use it** when / **Not** for; **The smallest** working example (`code=py` / `code=js` fences where both languages apply). The block links to the examples below.
+- <b>`## Examples: how to and how not to [#examples]`</b> after the first section: five to seven pairs. Each pair is `### N. Title [#ex-…]`, then `<DoDont>` with a `<Dont title=…>` (code, what it breaks, a `<Cite>`) and a `<Do title=…>` (code, why it works, a `<Cite>`). A Don’t without a source is allowed only when the harm is shown by the code itself.
+
+<Note>
+
+`node scripts/lessons/insert-examples.mjs <slug> <lang> <snippet.mdx>` inserts both into an existing lesson. It refuses `${…}` outside backticks: MDX reads `{…}` in prose as JavaScript, and the page crashes at runtime while the build still passes.
+
+</Note>
+
+## Checklist for a new lesson [#checklist]
+
+- An `<InShort>` block and an Examples section with five to seven sourced pairs.
+- Facts only from official sources, each with a `<Cite>`; a number the source marks as approximate stays approximate.
+- `en.mdx` and `ru.mdx` say the same thing and use the same section ids.
+- The mechanism is shown with a player or a figure, not only described.
+- Code follows the SDK documentation and runs against the mock API before it is published.
+- Both ways where they apply: by hand, and with Markdown files — plus a recipe for Claude.
+- `npm run build` passes, and the lesson is checked in the browser in both languages, both code languages, light and
+  dark, and on a narrow screen.

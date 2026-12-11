@@ -1,0 +1,958 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "A dynamic workflow run, step by step",
+   "ru": "Прогон dynamic workflow по шагам"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tu"
+        },
+        "c": [
+         "main"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " основной разговор"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the main conversation"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk sy"
+        },
+        "c": [
+         "script"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " среда выполнения workflow"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the workflow runtime"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tr"
+        },
+        "c": [
+         "agent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " агент workflow"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " a workflow agent"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk th"
+        },
+        "c": [
+         "notice"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " что добавляет Claude Code"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " what Claude Code adds"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Используй workflow: проверь код с деньгами в shop/ и перепроверь каждую находку."
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Use a workflow to review the money code in shop/ and verify each finding."
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "явная просьба, которой требует инструмент"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the explicit opt-in the tool asks for"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Workflow {script: meta + parallel(review ×3) + pipeline(verify)}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "script"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "Workflow launched in background. Task ID: ws0lvcccr"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "Script file: …/workflows/scripts/money-review-wf_….js"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ход основного разговора закончен; прогон идёт дальше"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the main turn ends; the run goes on"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "agent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "review shop/cart.py"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "review shop/prices.py"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "review shop/tax.py"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "три запроса за 0,15 с"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "three requests within 0.15 s"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "agent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "system: You are a subagent spawned by a workflow orchestration script… your final text is returned verbatim to the calling script"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ни Agent, ни Workflow: без вложенности"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "no Agent, no Workflow: no nesting"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "agent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "verify ← review 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "verify ← review 2"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "verify ← review 3"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "каждая стартует, как только готово её ревью"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "each starts when its review returns"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "notice"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "<task-notification> … <status>completed</status> <result>…the script’s return value…</result>"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "main"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Итог для вас — из одного результата"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "The summary for you, from one result"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "промежуточные результаты остались в переменных скрипта"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "intermediate results stayed in script variables"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Явная просьба"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. An explicit request"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Описание инструмента Workflow велит Claude запускать его, только если вы явно попросили: «ultracode», «use a workflow», workflow по имени. Задача, которой просто пошло бы на пользу много агентов, не в счёт: Claude должен сначала спросить."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The Workflow tool’s description tells Claude to run it only when you opt in: “ultracode”, “use a workflow”, a named workflow. A task that would merely benefit from many agents doesn’t count: Claude has to ask first."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Claude пишет план кодом"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Claude writes the plan as code"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude передаёт скрипт на JavaScript: блок ",
+      {
+       "t": "code",
+       "c": [
+        "meta"
+       ]
+      },
+      ", затем ",
+      {
+       "t": "code",
+       "c": [
+        "agent()"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "parallel()"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "pipeline()"
+       ]
+      },
+      ". Инструмент сразу возвращает ID задачи и путь к сохранённому скрипту; прогон идёт в фоне."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude passes a JavaScript script: a ",
+      {
+       "t": "code",
+       "c": [
+        "meta"
+       ]
+      },
+      " block, then ",
+      {
+       "t": "code",
+       "c": [
+        "agent()"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "parallel()"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "pipeline()"
+       ]
+      },
+      ". The tool returns at once with a task ID and the path where the script was saved; the run continues in the background."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Агенты параллельно"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Agents in parallel"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Среда выполнения запускает три ревью вместе. Каждое — subagent со своим контекстом и system prompt, где сказано: его последний текст — это значение, которое получит скрипт. Инструментов Agent и Workflow у них нет, поэтому порождать новых агентов они не могут."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The runtime starts the three reviewers together. Each is a subagent with its own context and a system prompt saying its final text is the script’s return value. They have no Agent or Workflow tool, so they can’t spawn more."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Конвейер"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. A pipeline"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "pipeline()"
+       ]
+      },
+      " запускает каждую проверку, как только вернулось её ревью, не дожидаясь остальных. Здесь и живёт перекрёстная проверка: независимый агент проверяет то, что нашёл другой."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "pipeline()"
+       ]
+      },
+      " starts each verification as soon as its review returns, without waiting for the others. This is where a cross-check lives: an independent agent checks what another one found."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Результат приходит"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. The result arrives"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Когда скрипт вернул значение, Claude Code добавляет в основной разговор уведомление о задаче со статусом и этим значением. Результаты отдельных агентов лежат в файле, а не в контексте."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "When the script returns, Claude Code adds a task notification to the main conversation, with the status and the script’s return value. The per-agent results are in a file, not in the context."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Один ответ"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. One answer"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Основной разговор увидел две вещи: запуск и итог. Чтение и рассуждения шести агентов остались в их окнах и в переменных скрипта."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The main conversation saw two things: the launch and the final result. Six agents’ worth of reading and reasoning stayed in their own windows and in the script’s variables."
+     ]
+    }
+   ]
+  ]
+ }
+}

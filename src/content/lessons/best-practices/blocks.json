@@ -1,0 +1,1564 @@
+{
+ "ten-principles:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "#"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Принцип"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Principle"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Почему"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Why"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "1"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Начинайте с одного запроса, агента стройте последним"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Start with one request; build an agent last"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "проще код, дешевле, легче отлаживать"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "simpler code, cheaper, easier to debug"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "2"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Меряйте промпт eval-ом, а не на глаз"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Measure prompts with evals, not by eye"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "видно регрессии, есть число для сравнения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "regressions show, you get a number to compare"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "3"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Одно изменение за итерацию"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "One change per iteration"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "понятно, что именно помогло"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "you know what helped"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "4"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Структура: задача первой строкой, данные в XML, пример"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Structure: task first, data in XML, an example"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Claude не путает данные с инструкциями"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Claude doesn’t mix data with instructions"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Формат гарантирует API, а не просьба"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Let the API guarantee format, not a request"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "structured outputs не ломают парсер"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "structured outputs never break the parser"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "6"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Вывод модели — недоверенные данные"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Treat model output as untrusted data"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "экранировать в HTML, проверять пути и аргументы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "escape in HTML, validate paths and arguments"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "7"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "У каждого цикла есть предел"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Every loop has a cap"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "зацикленный агент тратит деньги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a looping agent burns money"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "8"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Ошибки инструментов возвращайте Claude"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Return tool errors to Claude"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "он исправит аргументы сам"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "it will fix its own arguments"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "9"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Секреты — только в окружении"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Secrets live only in the environment"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                ".env"
+               ]
+              },
+              " в ",
+              {
+               "t": "code",
+               "c": [
+                ".gitignore"
+               ]
+              },
+              ", не в логах"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                ".env"
+               ]
+              },
+              " in ",
+              {
+               "t": "code",
+               "c": [
+                ".gitignore"
+               ]
+              },
+              ", never in logs"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "10"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Закрепляйте версии SDK и моделей"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Pin SDK and model versions"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "новая версия API меняет правила параметров"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a new API version changes parameter rules"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mistakes-in-the-course-code:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Где"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Where"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Ошибка"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Mistake"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Последствие"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Effect"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Как правильно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Fix"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_3 generate_unique_ideas"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в шаблоне ",
+              {
+               "t": "code",
+               "c": [
+                "{prompt_inputs_spec}"
+               ]
+              },
+              ", а передаётся ключ ",
+              {
+               "t": "code",
+               "c": [
+                "prompt_inputs"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "template has ",
+              {
+               "t": "code",
+               "c": [
+                "{prompt_inputs_spec}"
+               ]
+              },
+              " but the key passed is ",
+              {
+               "t": "code",
+               "c": [
+                "prompt_inputs"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Claude видит плейсхолдер вместо описания входов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Claude sees the placeholder instead of the input spec"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "падать на незаполненных плейсхолдерах"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "fail on unfilled placeholders"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_3 ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "HTML-отчёт"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "HTML report"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "<pre>{output}</pre>"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "без экранирования"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "unescaped"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ответ модели с ",
+              {
+               "t": "code",
+               "c": [
+                "<script>"
+               ]
+              },
+              " выполнится"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "model output with ",
+              {
+               "t": "code",
+               "c": [
+                "<script>"
+               ]
+              },
+              " would run"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "html.escape()"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_4 TextEditorTool"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "abs_path.startswith(base_dir)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "доступ к соседней папке ",
+              {
+               "t": "code",
+               "c": [
+                "app-old"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "access to the sibling folder ",
+              {
+               "t": "code",
+               "c": [
+                "app-old"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Path.is_relative_to"
+             ]
+            },
+            " / ",
+            {
+             "t": "code",
+             "c": [
+              "path.relative"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_4 run_conversation"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "while True"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "без предела"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "with no cap"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "бесконечные платные запросы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "endless paid requests"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "максимум итераций"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "an iteration limit"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_5 chunk_by_char / chunk_by_sentence"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет проверки overlap < size"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no check that overlap < size"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "бесконечный цикл"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "infinite loop"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "assert overlap < size"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_5 ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "эмбеддинги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "embeddings"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "input_type=\"query\""
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "для документов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "for documents"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "хуже качество поиска"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "worse retrieval"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "\"document\""
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_5 ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "чтение report.md"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reading report.md"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "open(path)"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "без encoding"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "with no encoding"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "на Windows cp1252: ",
+              {
+               "t": "code",
+               "c": [
+                "±"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "Â±"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "cp1252 on Windows: ",
+              {
+               "t": "code",
+               "c": [
+                "±"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "Â±"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "encoding=\"utf-8\""
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "part_4 001_tools"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "run_conversasion"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "опечатка в имени"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a typo in the name"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "линтер, ревью"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a linter, review"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

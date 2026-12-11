@@ -1,0 +1,2194 @@
+{
+ "request-and-response:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 300",
+        "role": "img",
+        "aria-label": "Request fields on the left, response fields on the right"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-b",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "10",
+          "y": "10",
+          "width": "440",
+          "height": "280",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "28",
+          "y": "40",
+          "lang": "ru"
+         },
+         "c": [
+          "Запрос"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "28",
+          "y": "40",
+          "lang": "en"
+         },
+         "c": [
+          "Request"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "120",
+          "y": "40"
+         },
+         "c": [
+          "POST /v1/messages"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "28",
+          "y": "72",
+          "lang": "ru"
+         },
+         "c": [
+          "ОБЯЗАТЕЛЬНО"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "28",
+          "y": "72",
+          "lang": "en"
+         },
+         "c": [
+          "REQUIRED"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "28",
+          "y": "96"
+         },
+         "c": [
+          "model"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "28",
+          "y": "120"
+         },
+         "c": [
+          "max_tokens"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "28",
+          "y": "144"
+         },
+         "c": [
+          "messages: ["
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "40",
+          "y": "166"
+         },
+         "c": [
+          "{role:\"user\", content}"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "40",
+          "y": "188"
+         },
+         "c": [
+          "{role:\"assistant\", …}"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "28",
+          "y": "210"
+         },
+         "c": [
+          "]"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "250",
+          "y": "72",
+          "lang": "ru"
+         },
+         "c": [
+          "ПО ЖЕЛАНИЮ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "250",
+          "y": "72",
+          "lang": "en"
+         },
+         "c": [
+          "OPTIONAL"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "96"
+         },
+         "c": [
+          "system"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "120"
+         },
+         "c": [
+          "temperature 0…1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "144"
+         },
+         "c": [
+          "stop_sequences"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "166"
+         },
+         "c": [
+          "stream"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "188"
+         },
+         "c": [
+          "tools · tool_choice"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "250",
+          "y": "210"
+         },
+         "c": [
+          "output_config"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "28",
+          "y": "262",
+          "lang": "ru"
+         },
+         "c": [
+          "вся история каждый раз — сервер ничего не помнит"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "28",
+          "y": "262",
+          "lang": "en"
+         },
+         "c": [
+          "the whole history every time — the server remembers nothing"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c flow",
+          "d": "M456 150H544",
+          "marker-end": "url(#m-b)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "500",
+          "y": "140",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "Claude"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "550",
+          "y": "10",
+          "width": "440",
+          "height": "280",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "568",
+          "y": "40",
+          "lang": "ru"
+         },
+         "c": [
+          "Ответ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "568",
+          "y": "40",
+          "lang": "en"
+         },
+         "c": [
+          "Response"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "568",
+          "y": "76"
+         },
+         "c": [
+          "role: \"assistant\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "568",
+          "y": "100"
+         },
+         "c": [
+          "content: ["
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "580",
+          "y": "122"
+         },
+         "c": [
+          "{type:\"text\", text}"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "580",
+          "y": "144"
+         },
+         "c": [
+          "{type:\"tool_use\", id, name, input}"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "568",
+          "y": "166"
+         },
+         "c": [
+          "]"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "568",
+          "y": "196"
+         },
+         "c": [
+          "stop_reason:"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "580",
+          "y": "218"
+         },
+         "c": [
+          "end_turn · max_tokens · stop_sequence · tool_use"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "568",
+          "y": "250"
+         },
+         "c": [
+          "usage: {input_tokens, output_tokens}"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Анатомия одного вызова. Платите вы за ",
+        {
+         "t": "code",
+         "c": [
+          "input_tokens"
+         ]
+        },
+        " + ",
+        {
+         "t": "code",
+         "c": [
+          "output_tokens"
+         ]
+        },
+        "."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Anatomy of one call. You pay for ",
+        {
+         "t": "code",
+         "c": [
+          "input_tokens"
+         ]
+        },
+        " + ",
+        {
+         "t": "code",
+         "c": [
+          "output_tokens"
+         ]
+        },
+        "."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "multi-turn-conversation:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 850 232",
+        "role": "img",
+        "aria-label": "Each request resends the full history, so input grows every turn"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-d",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "42",
+          "lang": "ru"
+         },
+         "c": [
+          "Ход 1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "42",
+          "lang": "en"
+         },
+         "c": [
+          "Turn 1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "112",
+          "lang": "ru"
+         },
+         "c": [
+          "Ход 2"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "112",
+          "lang": "en"
+         },
+         "c": [
+          "Turn 2"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "182",
+          "lang": "ru"
+         },
+         "c": [
+          "Ход 3"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "10",
+          "y": "182",
+          "lang": "en"
+         },
+         "c": [
+          "Turn 3"
+         ]
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "k"
+         },
+         "c": [
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "110",
+            "y": "18",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "124",
+            "y": "41"
+           },
+           "c": [
+            "user 1"
+           ]
+          },
+          {
+           "t": "path",
+           "a": {
+            "class": "arr c",
+            "d": "M222 36H276",
+            "marker-end": "url(#m-d)"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "hot",
+            "x": "282",
+            "y": "18",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "292",
+            "y": "41"
+           },
+           "c": [
+            "assistant 1"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "110",
+            "y": "88",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "124",
+            "y": "111"
+           },
+           "c": [
+            "user 1"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "soft",
+            "x": "222",
+            "y": "88",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "232",
+            "y": "111"
+           },
+           "c": [
+            "assistant 1"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "334",
+            "y": "88",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "348",
+            "y": "111"
+           },
+           "c": [
+            "user 2"
+           ]
+          },
+          {
+           "t": "path",
+           "a": {
+            "class": "arr c",
+            "d": "M446 106H500",
+            "marker-end": "url(#m-d)"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "hot",
+            "x": "506",
+            "y": "88",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "516",
+            "y": "111"
+           },
+           "c": [
+            "assistant 2"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "110",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "124",
+            "y": "181"
+           },
+           "c": [
+            "user 1"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "soft",
+            "x": "222",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "232",
+            "y": "181"
+           },
+           "c": [
+            "assistant 1"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "334",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "348",
+            "y": "181"
+           },
+           "c": [
+            "user 2"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "soft",
+            "x": "446",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "456",
+            "y": "181"
+           },
+           "c": [
+            "assistant 2"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "558",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "572",
+            "y": "181"
+           },
+           "c": [
+            "user 3"
+           ]
+          },
+          {
+           "t": "path",
+           "a": {
+            "class": "arr c",
+            "d": "M670 176H724",
+            "marker-end": "url(#m-d)"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "hot",
+            "x": "730",
+            "y": "158",
+            "width": "104",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "740",
+            "y": "181"
+           },
+           "c": [
+            "assistant 3"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "110",
+          "y": "222",
+          "lang": "ru"
+         },
+         "c": [
+          "всё слева от стрелки уходит в запрос — это input_tokens"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "110",
+          "y": "222",
+          "lang": "en"
+         },
+         "c": [
+          "everything left of an arrow is sent — that is input_tokens"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "История растёт: третий ход отправляет пять сообщений, чтобы получить одно."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "History grows: turn three sends five messages to get one back."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "system-prompt-and-temperature:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Задача"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Task"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "temperature"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Где в курсе"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Where in the course"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "оценка, извлечение данных, код"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "grading, extraction, code"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "0.0"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "part_3 grade_output"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "тестовые данные"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "test data"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "0.7"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "part_3 generate_test_case"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "идеи, мозговой штурм"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "ideas, brainstorming"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "1.0"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "part_3 generate_unique_ideas"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "system-prompt-and-temperature:html2": [
+  {
+   "t": "div",
+   "a": {
+    "class": "panel"
+   },
+   "c": [
+    " ",
+    {
+     "t": "h4",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Как temperature меняет выбор слова после «The sky is…»"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "How temperature changes the next word after “The sky is…”"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "grid2",
+      "style": "gap:18px 28px"
+     },
+     "c": [
+      " ",
+      {
+       "t": "div",
+       "c": [
+        " ",
+        {
+         "t": "p",
+         "a": {
+          "class": "note",
+          "style": "margin-bottom:8px"
+         },
+         "c": [
+          "temperature 1.0"
+         ]
+        },
+        " ",
+        {
+         "t": "div",
+         "a": {
+          "class": "bars"
+         },
+         "c": [
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "blue: 60%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "blue"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:60%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "60%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "clear: 22%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "clear"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:22%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "22%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "grey: 13%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "grey"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:13%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "13%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "falling: 5%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "falling"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:5%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "5%"
+             ]
+            }
+           ]
+          },
+          " "
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "c": [
+        " ",
+        {
+         "t": "p",
+         "a": {
+          "class": "note",
+          "style": "margin-bottom:8px"
+         },
+         "c": [
+          "temperature 0.5"
+         ]
+        },
+        " ",
+        {
+         "t": "div",
+         "a": {
+          "class": "bars"
+         },
+         "c": [
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "blue: 84%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "blue"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:84%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "84%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "clear: 11%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "clear"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:11%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "11%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "grey: 4%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "grey"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:4%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "4%"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "falling: under 1%"
+           },
+           "c": [
+            {
+             "t": "span",
+             "c": [
+              "falling"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:1%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "<1%"
+             ]
+            }
+           ]
+          },
+          " "
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "style": "margin:12px 0 0"
+     },
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Иллюстрация с условными числами (softmax по логитам 3 / 2 / 1.5 / 0.5). При 0 почти всегда выбирается «blue»."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Illustration with made-up numbers (softmax over logits 3 / 2 / 1.5 / 0.5). At 0, “blue” is picked almost every time."
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "streaming:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 170",
+        "role": "img",
+        "aria-label": "Stream events in order: message_start, content_block_start, many content_block_delta, content_block_stop, message_delta, message_stop"
+       },
+       "c": [
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M20 64H980"
+         }
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "k"
+         },
+         "c": [
+          {
+           "t": "circle",
+           "a": {
+            "cx": "40",
+            "cy": "64",
+            "r": "7",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "40",
+            "y": "40",
+            "text-anchor": "middle"
+           },
+           "c": [
+            "message_start"
+           ]
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "200",
+            "cy": "64",
+            "r": "7",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "200",
+            "y": "100",
+            "text-anchor": "middle"
+           },
+           "c": [
+            "content_block_start"
+           ]
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "330",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "380",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "430",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "480",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "530",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "580",
+            "cy": "64",
+            "r": "5",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "455",
+            "y": "40",
+            "text-anchor": "middle"
+           },
+           "c": [
+            "content_block_delta × N"
+           ]
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "690",
+            "cy": "64",
+            "r": "7",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "690",
+            "y": "100",
+            "text-anchor": "middle"
+           },
+           "c": [
+            "content_block_stop"
+           ]
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "830",
+            "cy": "64",
+            "r": "7",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "830",
+            "y": "40",
+            "text-anchor": "middle"
+           },
+           "c": [
+            "message_delta"
+           ]
+          },
+          {
+           "t": "circle",
+           "a": {
+            "cx": "960",
+            "cy": "64",
+            "r": "7",
+            "class": "cob"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "960",
+            "y": "100",
+            "text-anchor": "end"
+           },
+           "c": [
+            "message_stop"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "455",
+          "y": "126",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "delta.type = \"text_delta\" → кусок текста; \"input_json_delta\" → кусок аргументов инструмента"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "455",
+          "y": "126",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "delta.type = \"text_delta\" → a piece of text; \"input_json_delta\" → a piece of tool arguments"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "830",
+          "y": "152",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "stop_reason и usage"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "830",
+          "y": "152",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "stop_reason and usage"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "События одного потокового ответа. Блоков может быть несколько: тогда start / delta / stop повторяются для каждого."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Events of one streamed reply. With several blocks, start / delta / stop repeat per block."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "controlling-the-output-format:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Подход"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Approach"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Как"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "How"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Гарантия"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Guarantee"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Просьба в промпте"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Ask in the prompt"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "«Respond only with JSON»"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "“Respond only with JSON”"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "none"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Prefill + stop"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "последнее сообщение ",
+              {
+               "t": "code",
+               "c": [
+                "assistant: \"```json\""
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "stop_sequences=[\"```\"]"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "last message ",
+              {
+               "t": "code",
+               "c": [
+                "assistant: \"```json\""
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "stop_sequences=[\"```\"]"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "на практике высокая; модели до 4.6"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "high in practice; models before 4.6"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Structured outputs"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "output_config.format"
+             ]
+            },
+            " = JSON Schema"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "валидный JSON по схеме"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "valid JSON matching the schema"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Принудительный инструмент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Forced tool"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tools"
+             ]
+            },
+            " + ",
+            {
+             "t": "code",
+             "c": [
+              "tool_choice: {type: \"tool\"}"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "аргументы по ",
+              {
+               "t": "code",
+               "c": [
+                "input_schema"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "arguments follow ",
+              {
+               "t": "code",
+               "c": [
+                "input_schema"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

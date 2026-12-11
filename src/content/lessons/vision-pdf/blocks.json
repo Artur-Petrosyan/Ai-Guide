@@ -1,0 +1,1816 @@
+{
+ "source-types:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "source.type"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Когда"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "When"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Учесть"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Keep in mind"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "base64"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "файл у вас на диске или без URL"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the file is on your disk or has no URL"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "работает везде, включая Amazon Bedrock и Google Cloud (Google managed), где других вариантов нет. Только его принимает подсчёт токенов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "works everywhere, including Amazon Bedrock and Google Cloud (Google managed), where it’s the only option. Token counting accepts only this one"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "url"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "файл лежит в интернете"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the file is hosted online"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в блоке только ссылка, файл не нужно кодировать"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the block holds just the link; no encoding needed"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "file"
+             ]
+            },
+            " + ",
+            {
+             "t": "code",
+             "c": [
+              "file_id"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "большой файл или нужен много раз"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a large file, or one you reuse"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "загрузить один раз через Files API (",
+              {
+               "t": "code",
+               "c": [
+                "client.files.upload"
+               ]
+              },
+              ", без beta-заголовка). До 500 МБ на файл, 1 ТБ на организацию. Файл живёт, пока его не удалят или не истечёт ",
+              {
+               "t": "code",
+               "c": [
+                "expires_in_seconds"
+               ]
+              },
+              " (от 1 часа до 90 дней). Доступен всему workspace: не принимайте ",
+              {
+               "t": "code",
+               "c": [
+                "file_id"
+               ]
+              },
+              " из чужих источников"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "upload once with the Files API (",
+              {
+               "t": "code",
+               "c": [
+                "client.files.upload"
+               ]
+              },
+              ", no beta header). Up to 500 MB per file, 1 TB per organization. A file lives until deleted or until ",
+              {
+               "t": "code",
+               "c": [
+                "expires_in_seconds"
+               ]
+              },
+              " runs out (1 hour to 90 days). The whole workspace can use it: never accept a ",
+              {
+               "t": "code",
+               "c": [
+                "file_id"
+               ]
+              },
+              " from an untrusted source"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Подробно Files API — в уроке ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/code-execution"
+       },
+       "c": [
+        "«Code execution и Files API»"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "More on the Files API in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/code-execution"
+       },
+       "c": [
+        "Code execution and Files API"
+       ]
+      },
+      "."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "pdf:figure1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "fig scroll"
+   },
+   "c": [
+    " ",
+    {
+     "t": "svg",
+     "a": {
+      "viewBox": "0 0 640 260",
+      "role": "img",
+      "aria-label": "A PDF page becomes an image and extracted text"
+     },
+     "c": [
+      {
+       "t": "rect",
+       "a": {
+        "x": "20",
+        "y": "40",
+        "width": "120",
+        "height": "160",
+        "rx": "6",
+        "fill": "none",
+        "stroke": "var(--line)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "38",
+        "y": "62",
+        "width": "84",
+        "height": "8",
+        "rx": "3",
+        "class": "soft"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "38",
+        "y": "80",
+        "width": "70",
+        "height": "6",
+        "rx": "3",
+        "class": "soft"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "38",
+        "y": "94",
+        "width": "78",
+        "height": "6",
+        "rx": "3",
+        "class": "soft"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "38",
+        "y": "112",
+        "width": "84",
+        "height": "44",
+        "rx": "4",
+        "fill": "none",
+        "stroke": "var(--k-out)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "polyline",
+       "a": {
+        "points": "44,150 60,132 76,140 96,120 116,126",
+        "fill": "none",
+        "stroke": "var(--k-out)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "38",
+        "y": "166",
+        "width": "64",
+        "height": "6",
+        "rx": "3",
+        "class": "soft"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "226",
+        "lang": "ru"
+       },
+       "c": [
+        "страница PDF"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "226",
+        "lang": "en"
+       },
+       "c": [
+        "a PDF page"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M150 120 C 200 120, 200 70, 250 70",
+        "fill": "none",
+        "stroke": "var(--cob)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M150 120 C 200 120, 200 170, 250 170",
+        "fill": "none",
+        "stroke": "var(--cob)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "256",
+        "y": "40",
+        "width": "364",
+        "height": "60",
+        "rx": "8",
+        "fill": "none",
+        "stroke": "var(--k-out)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "272",
+        "y": "66",
+        "lang": "ru"
+       },
+       "c": [
+        "картинка страницы"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "272",
+        "y": "66",
+        "lang": "en"
+       },
+       "c": [
+        "page image"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "272",
+        "y": "88",
+        "lang": "ru"
+       },
+       "c": [
+        "до 1 568 токенов на любой модели (вписана в стандартный уровень)"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "272",
+        "y": "88",
+        "lang": "en"
+       },
+       "c": [
+        "up to 1,568 tokens on every model (fit to the standard tier)"
+       ]
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "256",
+        "y": "140",
+        "width": "364",
+        "height": "60",
+        "rx": "8",
+        "fill": "none",
+        "stroke": "var(--k-file)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "272",
+        "y": "166",
+        "lang": "ru"
+       },
+       "c": [
+        "извлечённый текст"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "272",
+        "y": "166",
+        "lang": "en"
+       },
+       "c": [
+        "extracted text"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "272",
+        "y": "188",
+        "lang": "ru"
+       },
+       "c": [
+        "обычно 1 500–3 000 токенов на страницу"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "272",
+        "y": "188",
+        "lang": "en"
+       },
+       "c": [
+        "typically 1,500–3,000 tokens per page"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "256",
+        "y": "236",
+        "lang": "ru"
+       },
+       "c": [
+        "Цитаты берутся только из текста: скан без текстового слоя процитировать нельзя."
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "256",
+        "y": "236",
+        "lang": "en"
+       },
+       "c": [
+        "Citations come only from the text: a scan with no text layer can’t be cited."
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Точное число для своего PDF даёт бесплатный подсчёт токенов (",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window"
+       },
+       "c": [
+        "урок «Контекстное окно»"
+       ]
+      },
+      "), если отправить PDF в base64. 4-страничный ",
+      {
+       "t": "code",
+       "c": [
+        "earth.pdf"
+       ]
+      },
+      " из курса — порядка 6–18 тыс. токенов по этим цифрам."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Free token counting (",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window"
+       },
+       "c": [
+        "The context window"
+       ]
+      },
+      ") gives the exact number for your PDF if you send it as base64. The course’s 4-page ",
+      {
+       "t": "code",
+       "c": [
+        "earth.pdf"
+       ]
+      },
+      " is roughly 6k–18k tokens by these figures."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "flow:player1": {
+  "label": "How citations flow from a document to footnotes, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "document · \"My Document\" · citations ✓"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "text «Какого цвета трава и небо?»"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "text “What color is the grass and sky?”"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "API"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "0–20 · \"The grass is green. \""
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "20–36 · \"The sky is blue.\""
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "документ разрезан на предложения"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "document split into sentences"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "text «По документу, »"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "text “According to the document, ”"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "data-lit": "4",
+           "lang": "ru"
+          },
+          "c": [
+           "text «трава зелёная» + citations"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "data-lit": "4",
+           "lang": "en"
+          },
+          "c": [
+           "text “the grass is green” + citations"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "text « и »"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "text “ and ”"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "text «небо голубое» + citations"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "text “the sky is blue” + citations"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: end_turn"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "citation"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "code",
+          "c": [
+           "{\"type\": \"char_location\", \"cited_text\": \"The grass is green. \", \"document_index\": 0, \"document_title\": \"My Document\", \"start_char_index\": 0, \"end_char_index\": 20}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "ваш код"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "your code"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "По документу, трава зелёная",
+         {
+          "t": "sup",
+          "c": [
+           "[1]"
+          ]
+         },
+         " и небо голубое",
+         {
+          "t": "sup",
+          "c": [
+           "[2]"
+          ]
+         },
+         ". [1] «The grass is green.» — My Document"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "According to the document, the grass is green",
+         {
+          "t": "sup",
+          "c": [
+           "[1]"
+          ]
+         },
+         " and the sky is blue",
+         {
+          "t": "sup",
+          "c": [
+           "[2]"
+          ]
+         },
+         ". [1] “The grass is green.” — My Document"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "ru"
+      },
+      "c": [
+       "кусок документа"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "en"
+      },
+      "c": [
+       "document chunk"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu"
+      },
+      "c": [
+       "text + citations"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk"
+      },
+      "c": [
+       "text"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Документ с включёнными цитатами"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. A document with citations on"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Цитаты включают на каждом документе запроса. Смешивать в одном запросе документы с цитатами и без нельзя. ",
+      {
+       "t": "code",
+       "c": [
+        "title"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "context"
+       ]
+      },
+      " модель видит, но не цитирует."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Citations are turned on for each document in the request. One request can’t mix documents with and without citations. The model sees ",
+      {
+       "t": "code",
+       "c": [
+        "title"
+       ]
+      },
+      " and ",
+      {
+       "t": "code",
+       "c": [
+        "context"
+       ]
+      },
+      " but doesn’t cite them."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. API режет документ на куски"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. The API splits the document"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Текст и PDF режутся на предложения — это наименьшая единица цитаты. Модель может процитировать одно предложение или несколько подряд. Свои куски задаёт документ с ",
+      {
+       "t": "code",
+       "c": [
+        "source.type: \"content\""
+       ]
+      },
+      ", его API не режет."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Text and PDFs are split into sentences — the smallest unit a citation can point to. The model can cite one sentence or several in a row. A document with ",
+      {
+       "t": "code",
+       "c": [
+        "source.type: \"content\""
+       ]
+      },
+      " defines its own chunks, and the API doesn’t split them."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Ответ приходит кусками"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. The answer comes in pieces"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Вместо одного текстового блока — несколько подряд. У блока с утверждением из документа есть список ",
+      {
+       "t": "code",
+       "c": [
+        "citations"
+       ]
+      },
+      ", у связок вроде «и» — нет. Поэтому код, который берёт только ",
+      {
+       "t": "code",
+       "c": [
+        "content[0].text"
+       ]
+      },
+      ", потеряет почти весь ответ."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Instead of one text block, several in a row. A block with a claim from the document has a ",
+      {
+       "t": "code",
+       "c": [
+        "citations"
+       ]
+      },
+      " list; connectors like “and” don’t. Code that reads only ",
+      {
+       "t": "code",
+       "c": [
+        "content[0].text"
+       ]
+      },
+      " loses most of the answer."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Что внутри цитаты"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Inside a citation"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "cited_text"
+       ]
+      },
+      " — точный текст из документа; за него не платят ни на выходе, ни на входе, когда ответ возвращается в историю. Место указывает диапазон, конец в него не входит. ",
+      {
+       "t": "code",
+       "c": [
+        "document_index"
+       ]
+      },
+      " — номер документа среди всех документов запроса, с 0."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "cited_text"
+       ]
+      },
+      " is the exact text from the document; it costs nothing on output, or on input when the answer goes back into the history. A range gives the location, with the end excluded. ",
+      {
+       "t": "code",
+       "c": [
+        "document_index"
+       ]
+      },
+      " is the document’s number among all documents in the request, from 0."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Ваш код рисует сноски"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Your code renders footnotes"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Склеить текстовые блоки по порядку и ставить сноску после блока с цитатами. API гарантирует, что каждая цитата указывает на настоящее место в документе, но не гарантирует, что цитата есть у каждого утверждения. Это проверяет ваш код."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Join the text blocks in order and put a footnote after each block with citations. The API guarantees every citation points to a real place in the document, but not that every claim has one. Your code checks that."
+     ]
+    }
+   ]
+  ]
+ },
+ "citations:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Документ"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Document"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Режется"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Split into"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Место цитаты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Citation location"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "текст"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "text"
+             ]
+            },
+            " (",
+            {
+             "t": "code",
+             "c": [
+              "source.type: \"text\""
+             ]
+            },
+            ")"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предложения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "sentences"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "char_location"
+             ]
+            },
+            ": ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "символы с 0, конец не входит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "characters from 0, end excluded"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "PDF"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предложения текста страниц"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "sentences of the page text"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "page_location"
+             ]
+            },
+            ": ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "страницы с 1, конец не входит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "pages from 1, end excluded"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "свои блоки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "custom content"
+             ]
+            },
+            " (",
+            {
+             "t": "code",
+             "c": [
+              "\"content\""
+             ]
+            },
+            ")"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "не режется: каждый ваш блок — кусок"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "not split: each of your blocks is a chunk"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "content_block_location"
+             ]
+            },
+            ": ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "блоки с 0, конец не входит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "blocks from 0, end excluded"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Пример: ",
+      {
+       "t": "code",
+       "c": [
+        "page_location"
+       ]
+      },
+      " со страницами 5–6 значит «страница 5». Картинки (и картинки внутри PDF) цитировать нельзя."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Example: a ",
+      {
+       "t": "code",
+       "c": [
+        "page_location"
+       ]
+      },
+      " with pages 5–6 means “page 5”. Images (including images inside PDFs) can’t be cited."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

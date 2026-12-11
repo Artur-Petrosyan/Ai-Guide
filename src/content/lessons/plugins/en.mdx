@@ -1,0 +1,557 @@
+---
+title: "Plugins"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Plugins: skills, subagents, hooks and MCP in one package"}>
+
+A Claude Code plugin is a folder of skills, agents, hooks, MCP servers and other components that Claude Code installs and loads as one unit. Plugins come from marketplaces — catalogs you add once — or straight from a folder. This lesson covers when a plugin is worth it, the folder layout, development, marketplaces and install scopes, what a plugin costs in every session, security, and plugins in the Agent SDK. Example 16 packs the skill, subagent and hook from the earlier lessons into one plugin; it was validated, installed and run in Claude Code 2.1.340 and through the Agent SDK, with a mock in place of the model.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** a plugin is a folder that packs skills, agents, hooks and MCP servers under one name and version, so a setup can be installed in other projects or by other people from a marketplace. <Cite id="cc-plugins-overview" />
+
+**Use it** when you want to share a setup, use it in several projects, or publish versioned releases. **Not** while it serves one project or only you: standalone skills, agents and hooks already work there. <Cite id="cc-plugins-create" />
+
+**The smallest plugin:** a manifest and one skill, tried locally.
+
+```text file="my-first-plugin/" notab
+my-first-plugin/
+├── .claude-plugin/
+│   └── plugin.json        { "name": "my-first-plugin", "description": "Greets the user" }
+└── skills/
+    └── hello/SKILL.md
+```
+
+```bash file="terminal" notab
+claude plugin validate ./my-first-plugin
+claude --plugin-dir ./my-first-plugin
+```
+
+</InShort>
+
+## What a plugin is and when you need one [#what]
+
+A plugin is a directory of components, usually with a manifest at `.claude-plugin/plugin.json` that gives it a name, version and description. The components are what it adds: skills, agents, hooks, a hooks module (a plugin with one is called a mod), MCP servers. <Cite id="cc-plugins-overview" />
+
+- <b>You don’t need a plugin</b> for one project or only yourself: skills, subagents, hooks and MCP servers all work on their own, in a project’s `.claude/` or in `~/.claude/`. <Cite id="cc-plugins-overview" /> <Cite id="cc-plugins-create" />
+- <b>Make a plugin</b> to share a setup, install it in many projects, or publish versioned releases. <b>Install one</b> to get someone’s setup with one command and updates from its marketplace. <Cite id="cc-plugins-overview" />
+
+<Callout>
+
+<b>An enabled plugin is part of every session,</b> not only the ones where you use it. The names and descriptions of its skills, agents and commands are in Claude’s context on every turn; its MCP servers run beside each session and its hooks fire at their events; and what it runs, it runs as you. Check the footprint before installing and turn off what you don’t use. <Cite id="cc-plugins-overview" />
+
+</Callout>
+
+## Examples: how to and how not to [#examples]
+
+Six plugin mistakes, each next to what the plugin docs say.
+
+### 1. A plugin when someone else needs it [#ex-when]
+
+<DoDont>
+<Dont title={"Packaging a personal setup"}>
+
+```text
+.claude/skills/my-notes  →  my-notes-plugin/ + marketplace.json + versioning
+```
+
+A plugin changes component locations and names (skills get the plugin’s prefix) and adds a release process — for no gain if only you use it. <Cite id="cc-plugins-create" />
+
+</Dont>
+<Do title={"Standalone first, a plugin to share"}>
+
+```text
+.claude/skills/review/  — while it's yours
+review-plugin/          — when the team or other projects need it
+```
+
+The docs: keep the standalone setup while it serves one project or only you; make a plugin to share, reuse across projects or publish versions. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 2. Only the manifest goes in .claude-plugin/ [#ex-layout]
+
+<DoDont>
+<Dont title={"Components inside .claude-plugin/"}>
+
+```text
+my-plugin/.claude-plugin/plugin.json
+my-plugin/.claude-plugin/skills/review/SKILL.md     ← never loads
+```
+
+Components saved in `.claude-plugin/` don’t load. <Cite id="cc-plugins-create" />
+
+</Dont>
+<Do title={"Components at the plugin root"}>
+
+```text
+my-plugin/.claude-plugin/plugin.json
+my-plugin/skills/review/SKILL.md
+my-plugin/hooks/hooks.json
+```
+
+Only `plugin.json` goes inside `.claude-plugin/`; skills, agents and hooks sit next to it. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 3. Paths through `${CLAUDE_PLUGIN_ROOT}` [#ex-root]
+
+<DoDont>
+<Dont title={"A path that works on your machine"}>
+
+```json
+{ "type": "command", "command": "node", "args": ["./scripts/format.mjs"] }
+```
+
+An installed plugin runs from its own install directory — a cache directory per version — not from where you wrote it; a relative path resolves against the user’s project. <Cite id="cc-plugins-components" />
+
+</Dont>
+<Do title={"The plugin root variable"}>
+
+```json
+{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/format.mjs"] }
+```
+
+`${CLAUDE_PLUGIN_ROOT}` is the plugin’s install directory; the docs’ examples point every script and server through it. <Cite id="cc-plugins-components" />
+
+</Do>
+</DoDont>
+
+### 4. A plugin’s MCP tools have long names [#ex-mcp-names]
+
+<DoDont>
+<Dont title={"Matching the server name"}>
+
+```json
+{ "matcher": "db", "hooks": [ … ] }
+```
+
+A matcher on the server name alone never fires. <Cite id="cc-plugins-components" />
+
+</Dont>
+<Do title={"The full tool name"}>
+
+```json
+{ "matcher": "mcp__plugin_my-plugin_db__query", "hooks": [ … ] }
+```
+
+A tool from a server the plugin declares is named `mcp__plugin_<plugin>_<server>__<tool>`; write that in the matcher. <Cite id="cc-plugins-components" />
+
+</Do>
+</DoDont>
+
+### 5. Validate and try before publishing [#ex-validate]
+
+<DoDont>
+<Dont title={"Pushing straight to the marketplace"}>
+
+```bash
+git push   # users install it; a typo in plugin.json breaks it for all of them
+```
+
+Problems in the manifest surface on every user’s machine instead of yours.
+
+</Dont>
+<Do title={"validate, then --plugin-dir"}>
+
+```bash
+claude plugin validate ./my-plugin       # ✔ Validation passed
+claude --plugin-dir ./my-plugin          # load it for one session, without installing
+```
+
+The docs’ walkthrough: validate the manifest, then run the plugin with `--plugin-dir` before anyone installs it. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 6. Know what you install, and what it costs [#ex-trust]
+
+<DoDont>
+<Dont title={"Install anything, keep everything on"}>
+
+```bash
+claude plugin install cool-stuff@some-marketplace    # never opened; auto-update on
+```
+
+A plugin runs code with your user privileges and adds instructions to Claude’s context; with auto-update on, the files you reviewed can change on disk. <Cite id="cc-plugins-security" />
+
+</Dont>
+<Do title={"Review it, measure it, turn off what you don’t use"}>
+
+```bash
+claude plugin details formatter     # Always-on: ~146 tok added to every session
+```
+
+The docs: review a plugin before installing; every enabled plugin’s skill and agent descriptions cost tokens in every session, used or not. <Cite id="cc-plugins-security" /> <Cite id="cc-plugins-measure" />
+
+</Do>
+</DoDont>
+
+## From loose files to a plugin, step by step <Pill kind="cc">Claude Code</Pill> [#flow]
+
+Example 16: the money checklist skill, the `money-reviewer` subagent and the `.env` guard hook, packed as `money-tools`. Rows are commands and what Claude Code printed or sent, shortened. <Cite id="cc-plugins-create" />
+
+<Player spec={B["flow:player1"]} />
+
+## The folder and the manifest [#layout]
+
+| Where | What |
+| --- | --- |
+| `.claude-plugin/plugin.json` | the manifest; only it goes into `.claude-plugin/` |
+| `skills/<name>/SKILL.md` | skills, one folder each |
+| `commands/` | flat Markdown files, the older form of skills |
+| `agents/<name>.md` | subagents |
+| `hooks/hooks.json` | hooks: a top-level `"hooks"` key, the same shape as in a settings file |
+| `.mcp.json` | MCP servers |
+
+<Cite id="cc-plugins-create" />
+
+```json file="examples/16-plugins/money-tools/.claude-plugin/plugin.json" notab
+{
+  "name": "money-tools",
+  "description": "Checks code that handles money: the team's checklist as a skill, a reviewer subagent, and a hook that keeps .env files out of reach.",
+  "version": "1.0.0",
+  "author": {
+    "name": "AI Guide examples"
+  },
+  "keywords": ["review", "money", "hooks"]
+}
+```
+
+- **`name`** is required and has no spaces; it becomes the prefix of every skill and agent: `/money-tools:money-checklist`, `money-tools:money-reviewer`. Two plugins can each have a `hello` skill without colliding. **`version`** keeps users on that version until you change it. <Cite id="cc-plugins-create" />
+- **Paths inside the plugin:** `${CLAUDE_PLUGIN_ROOT}` is the plugin’s folder, `${CLAUDE_PLUGIN_DATA}` a persistent data folder that survives updates. In the experiment the hook’s command came to Claude with the real path substituted. <Cite id="cc-plugins-components" />
+- **A plugin’s MCP tools** are named `mcp__plugin_<plugin>_<server>__<tool>`; use that full name in permission rules and hook matchers. <Cite id="cc-plugins-components" />
+- **Other components:** LSP servers, a `bin/` folder added to the Bash tool’s `PATH`, themes and output styles, channels, monitors, and settings the user fills in on install (`userConfig`). <Cite id="cc-plugins-components" />
+
+```json file="examples/16-plugins/money-tools/hooks/hooks.json" notab
+{
+  "description": "Keeps .env files and .git out of reach of Write and Edit",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/protect-files.mjs"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Develop and test [#develop]
+
+<Steps>
+
+1. **Validate:** `claude plugin validate ./money-tools` checks the manifest and the skills’ frontmatter and lists what the plugin provides. In the experiment it printed the hook, `money-tools:money-checklist` and `money-tools:money-reviewer`, then `✔ Validation passed`. <Cite id="cc-plugins-create" />
+2. **Load it for one session:** `claude --plugin-dir ./money-tools`, without installing. Repeat the flag for several plugins; a folder of plugins works too. After editing, `/reload-plugins`. <Cite id="cc-plugins-create" />
+3. **Run what it adds:** `/money-tools:money-checklist`, or a task that should make Claude use it on its own.
+4. **Convert an existing setup:** move `.claude/skills`, `.claude/agents`, the hooks from `settings.json` and `.mcp.json` under the plugin folder; their names gain the prefix. <Cite id="cc-plugins-create" />
+
+</Steps>
+
+<Note>
+
+`--plugin-url` loads a `.zip` from a URL for one session; `CLAUDE_CODE_PLUGIN_DIRS` lists plugin folders when you can’t pass a flag; `claude plugin init` scaffolds a plugin under `~/.claude/skills/` that loads in every session. Anthropic’s `plugin-dev` plugin adds skills and agents that help write plugin components. <Cite id="cc-plugins-create" />
+
+</Note>
+
+## Marketplaces and install scopes [#marketplace]
+
+A marketplace is a repository or folder with `.claude-plugin/marketplace.json` that lists plugins and where to fetch each one. It’s a catalog, not a hosted store: add it once, then install plugins by name, such as `money-tools@ai-guide-examples`. Claude Code adds Anthropic’s official marketplace the first time you start an interactive session. <Cite id="cc-plugins-overview" />
+
+```json file="examples/16-plugins/.claude-plugin/marketplace.json" notab
+{
+  "name": "ai-guide-examples",
+  "description": "Plugins from the AI Guide examples",
+  "owner": {
+    "name": "AI Guide examples"
+  },
+  "plugins": [
+    {
+      "name": "money-tools",
+      "source": "./money-tools",
+      "description": "The team's money checklist, a reviewer subagent and a hook that guards .env"
+    }
+  ]
+}
+```
+
+```powershell file="PowerShell — add the marketplace and install (from the experiment)" notab
+claude plugin marketplace add .\examples\16-plugins
+# ✔ Successfully added marketplace: ai-guide-examples (declared in user settings)
+claude plugin install money-tools@ai-guide-examples --scope user
+# ✔ Successfully installed plugin: money-tools@ai-guide-examples (scope: user)
+claude plugin list
+# money-tools@ai-guide-examples · Version: 1.0.0 · Scope: user · Status: ✔ enabled
+```
+
+| Scope | Who gets it | Where it’s recorded |
+| --- | --- | --- |
+| user | you, in every project on this machine | `enabledPlugins` in `~/.claude/settings.json` |
+| project | everyone in the repository | `.claude/settings.json`, which you commit |
+| local | you, in this repository only | `.claude/settings.local.json` |
+
+<Cite id="cc-plugins-install" />
+
+- <b>Project scope turns a plugin on, it doesn’t download it:</b> each collaborator still installs it. The more specific scope wins: local over project over user. <Cite id="cc-plugins-install" />
+- **A plugin source** can be a relative path inside the marketplace (it must start with `./`), a GitHub repository, any git repository or one subfolder of it, an npm package, a zip archive over HTTPS, or a folder printed by a command. <Cite id="cc-plugins-marketplace-reference" />
+- **Updates:** plugins from a marketplace with auto-update on update themselves; it’s on by default for Anthropic’s official marketplaces and off for third-party and local ones. `/reload-plugins` applies an update in a running session. <Cite id="cc-plugins-install" />
+- <b>Without a terminal:</b> `claude -p` doesn’t run `/plugin`, but installed plugins load; install from your shell with `claude plugin install`, `enable`, `disable`, `uninstall`. <Cite id="cc-plugins-install" />
+
+## What a plugin costs [#cost]
+
+Every session where a plugin is on carries the names and descriptions of its skills, agents and commands, used or not. `claude plugin details <name>` shows the estimate. <Cite id="cc-plugins-measure" />
+
+```text file="claude plugin details money-tools@ai-guide-examples (from the experiment)" notab
+Component inventory
+  Skills (1)  money-checklist
+  Agents (1)  money-reviewer
+  Hooks (1)  PreToolUse  (harness-only — no model context cost)
+  MCP servers (0)
+
+Projected token cost
+  Always-on:   ~103 tok   added to every session
+
+  component        always-on  on-invoke
+  money-checklist        ~50       ~100
+  money-reviewer         ~50       ~110
+```
+
+<Note>
+
+In the experiment the request of a session with the plugin had `- money-tools:money-checklist: …` in the skills list of the Skill tool and `- money-tools:money-reviewer: …` in the agent types of the Agent tool. Plugins in Anthropic’s official marketplace show a **Context cost** in `/plugin` before you install; the **Installed** tab’s **Not used recently** group lists plugins you could turn off. <Cite id="cc-plugins-overview" />
+
+</Note>
+
+## Security [#security]
+
+A plugin you install can run arbitrary code on your machine with your user’s privileges. <Cite id="cc-plugins-security" />
+
+- **What runs:** hooks as shell commands; monitors in the background; a mod’s JavaScript inside Claude Code; stdio MCP servers and language servers as processes; anything in its `bin/` folder through Claude’s Bash. <Cite id="cc-plugins-security" />
+- **What steers Claude:** skills, commands and agents enter the context as instructions. <Cite id="cc-plugins-security" />
+- **Updates change files** you already reviewed, when auto-update is on. <Cite id="cc-plugins-security" />
+- <b>A marketplace’s name says nothing</b> about what each plugin does; some names are reserved for Anthropic’s own marketplaces, all others are third-party. Read the plugin before installing it. <Cite id="cc-plugins-security" />
+
+## Plugins in the Agent SDK [#sdk]
+
+The SDK loads plugins by local path: `plugins=[{"type": "local", "path": "./money-tools"}]` in Python, `plugins: [{ type: "local", path }]` in TypeScript. A plugin from a marketplace has to be downloaded first. The init message lists the plugins, skills and agents that loaded. <Cite id="cc-agent-sdk-plugins" /> <Cite id="cc-agent-sdk-python" />
+
+<Note>
+
+In the experiment the init message listed `money-tools` together with Claude Code’s built-in plugins, even with `setting_sources=[]`; the plugin’s hook blocked a write to `.env` and Claude Code named it `money-tools@inline`.
+
+</Note>
+
+## Example: one plugin from three lessons [#code]
+
+[examples/16-plugins](/examples/16-plugins/use_plugin.py) — a plugin and a marketplace, plus a script in Python and JS. `money-tools` holds the checklist skill, the `money-reviewer` subagent from [Subagents](/learn/subagents) and the `.env` guard from [Hooks](/learn/hooks). The script loads the plugin through the Agent SDK, prints what loaded and asks to add a line to `.env`; the plugin’s hook refuses. Tested with Claude Code 2.1.340 (`validate`, `marketplace add`, `install`, `details`, a session with the plugin) and with the Agent SDK in Python and JS against the mock.
+
+<CodeTabs>
+
+```python file="use_plugin.py  …"
+options = ClaudeAgentOptions(
+    model="claude-opus-5-5",
+    cwd=str(cwd),
+    system_prompt={"type": "preset", "preset": "claude_code"},
+    plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
+    setting_sources=[],  # nothing from ~/.claude: only the plugin
+    allowed_tools=["Read", "Write", "Edit"],
+    permission_mode="dontAsk",
+    max_turns=4,
+)
+async for message in query(prompt=prompt, options=options):
+    if isinstance(message, SystemMessage) and message.subtype == "init":
+        d = message.data
+        ours = lambda items: [x for x in items if str(x).startswith("money-tools:")]
+        print("Loaded plugins:", ", ".join(p["name"] for p in d.get("plugins", [])))
+        print("  its skills:", ", ".join(ours(d.get("skills", []))) or "—")
+        print("  its agents:", ", ".join(ours(d.get("agents", []))) or "—")
+    …
+
+# python use_plugin.py
+# Loaded plugins: money-tools, cc-plugin-agents-md, cc-plugin-privacy, cc-plugin-plugin-authoring, cc-plugin-verbs
+#   its skills: money-tools:money-checklist
+#   its agents: money-tools:money-reviewer
+#
+# [claude] I will add the line to .env.
+# [tool] Write C:\Users\<you>\AppData\Local\Temp\plugin-…\.env
+# [claude] Mock: the write was blocked. Claude Code said: PreToolUse:Write hook error: [node …\16-plugins\money-tools/scripts/protect-files.mjs]: Blocked: .env is protected, secrets stay out of reach. Put settings in config/ instead. This hook comes from the money-tools@inline plugin.
+#
+# [result] success: 2 turns
+# .env: unchanged — the plugin hook kept it
+```
+
+```javascript file="use_plugin.mjs  …"
+const options = {
+  model: "claude-opus-5-5",
+  cwd,
+  systemPrompt: { type: "preset", preset: "claude_code" },
+  plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
+  settingSources: [], // nothing from ~/.claude: only the plugin
+  allowedTools: ["Read", "Write", "Edit"],
+  permissionMode: "dontAsk",
+  maxTurns: 4,
+};
+for await (const message of query({ prompt, options })) {
+  if (message.type === "system" && message.subtype === "init") {
+    const ours = (items = []) => items.filter((x) => String(x).startsWith("money-tools:"));
+    console.log("Loaded plugins:", message.plugins.map((p) => p.name).join(", "));
+    console.log("  its skills:", ours(message.skills).join(", ") || "—");
+    console.log("  its agents:", ours(message.agents).join(", ") || "—");
+  } …
+}
+
+// node use_plugin.mjs
+//   its skills: money-tools:money-checklist
+//   its agents: money-tools:money-reviewer
+// [claude] Mock: the write was blocked. … This hook comes from the money-tools@inline plugin.
+// .env: unchanged — the plugin hook kept it
+```
+
+</CodeTabs>
+
+## Recipe: have Claude turn your setup into a plugin [#recipe]
+
+The template adds what a shareable plugin needs: the right layout, paths through `${CLAUDE_PLUGIN_ROOT}`, short descriptions (they cost tokens in every session), a marketplace, and checks. Copy it, fill in the brackets, send it to Claude, then check the result.
+
+<Steps>
+
+1. <b>Pack only what belongs together:</b> one plugin, one purpose.
+2. **`claude plugin validate`** — clean, and the list of what it provides is what you expect?
+3. **`claude --plugin-dir`** — do the skills and agents run under the plugin’s name, do the hooks fire?
+4. **`claude plugin details`** — is the always-on cost reasonable?
+5. **Publish** through your marketplace; for a team, turn it on at project scope.
+
+</Steps>
+
+<Recipe>
+
+```text file="prompt: a plugin from my .claude setup" notab
+Turn these parts of this project's .claude/ into a Claude Code plugin:
+[skills: …; agents: …; hooks from settings.json: …; MCP servers: …]
+
+Plugin name: [lowercase-with-hyphens]
+What it is for, one sentence: […]
+Who will use it: [me in several projects / the team / everyone]
+
+Requirements:
+1. Layout: .claude-plugin/plugin.json (name, description, version,
+   author) and only it in .claude-plugin/; skills/<name>/SKILL.md;
+   agents/<name>.md; hooks/hooks.json; .mcp.json.
+2. Every path in hooks and MCP config goes through ${CLAUDE_PLUGIN_ROOT};
+   hooks run their scripts in exec form ("command" + "args").
+3. Keep skill and agent descriptions short and specific: they are in the
+   context of every session where the plugin is on.
+4. Add a .claude-plugin/marketplace.json next to the plugin folder with a
+   relative source ("./<plugin>").
+5. Remember the new names: /<plugin>:<skill>, <plugin>:<agent>,
+   mcp__plugin_<plugin>_<server>__<tool>; update hook matchers and
+   permission rules that used the old names.
+
+When done: show the tree and the files, run claude plugin validate on the
+plugin and the marketplace, and tell me the commands to try it with
+--plugin-dir and to install it from the marketplace.
+```
+
+</Recipe>
+
+## The course: where plugins fit [#course]
+
+The course has no plugins, but the earlier lessons proposed three pieces for `part_8`: the `register-mcp-tool` skill ([Skills](/learn/skills#course)), the `test-runner` subagent ([Subagents](/learn/subagents#course)) and the Stop hook that runs the tests ([Hooks](/learn/hooks#course)). Together they fit one plugin for MCP server projects like `part_7` and `part_8`.
+
+```text file="mcp-server-dev/ — a proposal" notab
+mcp-server-dev/
+├── .claude-plugin/plugin.json      name: mcp-server-dev
+├── skills/register-mcp-tool/SKILL.md
+├── agents/test-runner.md
+├── hooks/hooks.json                Stop → uv run python ${CLAUDE_PLUGIN_ROOT}/scripts/tests_before_stop.py
+└── scripts/tests_before_stop.py
+```
+
+<Note>
+
+This is a proposal, not an edit to the course: the course files stay as they are. Load it with `claude --plugin-dir ./mcp-server-dev` in a copy of `part_8`; in the plugin the skill becomes `/mcp-server-dev:register-mcp-tool`.
+
+</Note>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Keep things standalone until someone else needs them.
+- One plugin, one purpose; short descriptions.
+- Validate, then try with `--plugin-dir` before you publish.
+- Use `${CLAUDE_PLUGIN_ROOT}` for every path inside the plugin.
+- Check `claude plugin details` for the always-on cost.
+- Read a plugin before you install it; turn off what you don’t use.
+- For a team: your own marketplace and project scope.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Putting skills or hooks inside `.claude-plugin/`: they won’t load.
+- Matching a plugin’s MCP tools by the bare server name.
+- Long skill descriptions in a plugin everyone runs.
+- Installing plugins from marketplaces you know nothing about.
+- Leaving auto-update on for a plugin you reviewed once and must trust.
+- Expecting project scope to download the plugin for your colleagues.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Steps 1–4 are free; step 5 uses the mock; step 6 uses an API key.
+
+<Steps>
+
+1. `claude plugin validate .\examples\16-plugins\money-tools` and `claude plugin validate .\examples\16-plugins`. What does the plugin provide?
+2. In a copy of `examples/15-agent-sdk/sample`, start `claude --plugin-dir <path>\money-tools` and run `/money-tools:money-checklist`. Then ask Claude to check the money code: did it call `money-tools:money-reviewer`?
+3. Ask Claude to add a line to `.env`. What did it get back, and which plugin did Claude Code name?
+4. `claude plugin marketplace add`, `claude plugin install … --scope local`, then `claude plugin details`. Where was the plugin recorded?
+5. Example 16 on the mock: `python use_plugin.py`. Which plugins loaded besides yours?
+6. Against the API: does the real model use the checklist skill on its own when you ask for a money review?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10. `claude plugin validate` (plugin and marketplace), `marketplace add`, `install`, `list`, `details`, a `claude -p` session with the installed plugin (the skill and agent lists, the plugin’s hook) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API; example 16 ran with `claude-agent-sdk` 0.2.190 and `@anthropic-ai/claude-agent-sdk` 0.3.341 against the mock. The course was only read.
+
+</Note>
+
+- [Plugins overview](https://code.claude.com/docs/en/plugins/overview) — what a plugin is, when you need one, what an enabled plugin adds, marketplaces
+- [Create a plugin](https://code.claude.com/docs/en/plugins/create) — the first plugin, the layout, `--plugin-dir`, validation, converting a `.claude/` setup
+- [Plugin components](https://code.claude.com/docs/en/plugins/components) · [Manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) — skills, agents, hooks, MCP, LSP, `bin/`, paths, `userConfig`
+- [Install and manage plugins](https://code.claude.com/docs/en/plugins/install) — scopes, the shell commands, updates
+- [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) · [Marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference) — `marketplace.json`, plugin sources
+- [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure) — `claude plugin details`, the always-on cost
+- [Plugin security and trust](https://code.claude.com/docs/en/plugins/security) — what a plugin can run, reviewing one
+- [Plugins in the SDK](https://code.claude.com/docs/en/agent-sdk/plugins) — loading by path, the init message
+- The course: `part_7`, `part_8` (read only)
+- [Agent SDK reference: Python](https://code.claude.com/docs/en/agent-sdk/python) — the `plugins` option

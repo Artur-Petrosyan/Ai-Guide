@@ -1,0 +1,3497 @@
+{
+ "flow:player1": {
+  "label": "Thinking blocks in a tool-use conversation, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system · tools"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "code",
+          "c": [
+           "get_weather"
+          ]
+         },
+         " · ",
+         {
+          "t": "code",
+          "c": [
+           "thinking: {type: \"adaptive\"}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "«Какая погода в Париже?»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "“What’s the weather in Paris?”"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "1",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "data-lit": "2"
+          },
+          "c": [
+           "thinking · \"\" · signature"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "tool_use get_weather {\"city\": \"Paris\"}"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: tool_use"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result · \"20°C, sunny\""
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "thinking · \"\" · signature"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "text «В Париже 20°C и солнечно»"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "text “It’s 20°C and sunny in Paris”"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: end_turn"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "«Спасибо!»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "“Thanks!”"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "text «Пожалуйста!»"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "text “You’re welcome!”"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "thinking-блока нет"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "no thinking block"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th"
+      },
+      "c": [
+       "thinking"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu"
+      },
+      "c": [
+       "tool_use"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr"
+      },
+      "c": [
+       "tool_result"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk"
+      },
+      "c": [
+       "text"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Ответ 1: подумать и вызвать инструмент"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Reply 1: think, then call a tool"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Блок ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      " идёт перед вызовом. На Claude Opus 5.5 его поле ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      " по умолчанию пустое, а всё рассуждение лежит зашифрованным в ",
+      {
+       "t": "code",
+       "c": [
+        "signature"
+       ]
+      },
+      ". С простыми запросами модель может не думать вовсе — тогда блока нет."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      " block comes before the call. On Claude Opus 5.5 its ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      " field is empty by default, and the whole reasoning sits encrypted in ",
+      {
+       "t": "code",
+       "c": [
+        "signature"
+       ]
+      },
+      ". On simple requests the model may not think at all — then there is no block."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Вернуть ответ целиком, с thinking"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Send the reply back whole, thinking included"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ваш код добавляет ответ модели в историю как есть — вместе с блоком ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      ", даже пустым, — и потом ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      ". Модель продолжает тот же ответ и должна видеть, почему она вызвала инструмент. Изменённый блок API отклоняет ошибкой 400. Выброшенный блок может пройти без ошибки, но рассуждение в нём пропадёт."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Your code appends the model’s reply to the history as is — with the ",
+      {
+       "t": "code",
+       "c": [
+        "thinking"
+       ]
+      },
+      " block, even an empty one — then the ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      ". The model is continuing the same reply and must see why it called the tool. The API rejects a modified block with a 400 error. A dropped block may pass without an error, but its reasoning is lost."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Ответ 2: подумать над результатом"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Reply 2: think about the result"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Это interleaved thinking: модель может снова подумать между вызовами инструментов. В режиме adaptive он включается сам. Весь цикл с инструментами — один ход ассистента, и настройку thinking внутри хода менять нельзя."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "This is interleaved thinking: the model can think again between tool calls. In adaptive mode it turns on by itself. The whole tool loop is one assistant turn, and the thinking setting can’t change inside a turn."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Новое сообщение — новый ход"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. A new message, a new turn"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Между ходами настройки менять можно, но это может сбросить кеш промпта. На Claude Opus 5.5 и других новых моделях прошлые thinking-блоки остаются в контексте и оплачиваются как входные токены. Отправляйте их все: какие из них показать модели, API решит сам."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Between turns you can change settings, though it can reset the prompt cache. On Claude Opus 5.5 and other recent models, earlier thinking blocks stay in context and are billed as input tokens. Send them all: the API decides which ones the model sees."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Простой вопрос — без рассуждения"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. A simple question, no reasoning"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Adaptive thinking решает заново на каждом запросе. На «Спасибо!» модель отвечает сразу, и thinking-блока нет. Не пишите код, который ждёт thinking в начале каждого ответа."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Adaptive thinking decides afresh on every request. To “Thanks!” the model answers directly, with no thinking block. Don’t write code that expects thinking at the start of every reply."
+     ]
+    }
+   ]
+  ]
+ },
+ "modes:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Model"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Без поля ",
+              {
+               "t": "code",
+               "c": [
+                "thinking"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "No ",
+              {
+               "t": "code",
+               "c": [
+                "thinking"
+               ]
+              },
+              " field"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "adaptive"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "enabled"
+             ]
+            },
+            " + ",
+            {
+             "t": "code",
+             "c": [
+              "budget_tokens"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "disabled"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 5.5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Sonnet 5.5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "400; вместо него ",
+              {
+               "t": "code",
+               "c": [
+                "between_tools"
+               ]
+              },
+              "¹"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "400; use ",
+              {
+               "t": "code",
+               "c": [
+                "between_tools"
+               ]
+              },
+              "¹"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Haiku 5.5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен¹"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off¹"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Fable 5.2"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен¹"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off¹"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Sonnet 5"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 4.8, 4.7"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 4.6, Sonnet 4.6"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "adaptive"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "работает, устарел"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "works, deprecated"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Claude Haiku 4.5 (курс)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Claude Haiku 4.5 (course)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "400"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "работает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "works"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выключен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "off"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "¹ Только при effort ",
+      {
+       "t": "code",
+       "c": [
+        "high"
+       ]
+      },
+      " и ниже; с ",
+      {
+       "t": "code",
+       "c": [
+        "xhigh"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "max"
+       ]
+      },
+      " — ошибка 400. На Claude Opus 5.5 и Fable 5.2 thinking выключить нельзя совсем: думать меньше заставляет только более низкий effort. Проверить заранее, что модель принимает, можно через Models API: ",
+      {
+       "t": "code",
+       "c": [
+        "capabilities.thinking.types"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "¹ Only at effort ",
+      {
+       "t": "code",
+       "c": [
+        "high"
+       ]
+      },
+      " or below; with ",
+      {
+       "t": "code",
+       "c": [
+        "xhigh"
+       ]
+      },
+      " and ",
+      {
+       "t": "code",
+       "c": [
+        "max"
+       ]
+      },
+      " it’s a 400 error. On Claude Opus 5.5 and Fable 5.2 thinking can’t be turned off at all: only a lower effort makes the model think less. To check what a model accepts up front, read ",
+      {
+       "t": "code",
+       "c": [
+        "capabilities.thinking.types"
+       ]
+      },
+      " from the Models API."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "effort:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "cards"
+   },
+   "c": [
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Дешевле и быстрее"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Cheaper and faster"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "сначала снизить effort"
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "lower effort first"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Думает мало или мелко"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Thinks too rarely or shallowly"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "поднять effort или попросить в промпте"
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "raise effort or ask in the prompt"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Нужен жёсткий потолок"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Need a hard ceiling"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        {
+         "t": "code",
+         "c": [
+          "max_tokens"
+         ]
+        },
+        ": effort — мягкая подсказка"
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        {
+         "t": "code",
+         "c": [
+          "max_tokens"
+         ]
+        },
+        ": effort is soft guidance"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Совсем без thinking"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "No thinking at all"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        {
+         "t": "code",
+         "c": [
+          "disabled"
+         ]
+        },
+        ", где модель позволяет"
+       ]
+      },
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        {
+         "t": "code",
+         "c": [
+          "disabled"
+         ]
+        },
+        " where the model allows it"
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "display:figure1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "fig"
+   },
+   "c": [
+    " ",
+    {
+     "t": "svg",
+     "a": {
+      "viewBox": "0 0 640 250",
+      "role": "img",
+      "aria-label": "Billed output tokens versus visible thinking text"
+     },
+     "c": [
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "20",
+        "y": "24",
+        "lang": "ru"
+       },
+       "c": [
+        "Оплачено: output_tokens = 348"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "20",
+        "y": "24",
+        "lang": "en"
+       },
+       "c": [
+        "Billed: output_tokens = 348"
+       ]
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "20",
+        "y": "36",
+        "width": "538",
+        "height": "34",
+        "rx": "6",
+        "fill": "var(--k-ins)",
+        "opacity": ".85"
+       }
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "558",
+        "y": "36",
+        "width": "62",
+        "height": "34",
+        "rx": "6",
+        "fill": "var(--k-you)"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s on-fill",
+        "x": "32",
+        "y": "58",
+        "lang": "ru"
+       },
+       "c": [
+        "рассуждение: thinking_tokens = 312"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s on-fill",
+        "x": "32",
+        "y": "58",
+        "lang": "en"
+       },
+       "c": [
+        "reasoning: thinking_tokens = 312"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "548",
+        "y": "90",
+        "lang": "ru"
+       },
+       "c": [
+        "ответ ≈ 36"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "548",
+        "y": "90",
+        "lang": "en"
+       },
+       "c": [
+        "text ≈ 36"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "20",
+        "y": "128",
+        "lang": "ru"
+       },
+       "c": [
+        "Видно в ответе"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "t",
+        "x": "20",
+        "y": "128",
+        "lang": "en"
+       },
+       "c": [
+        "Visible in the response"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "156"
+       },
+       "c": [
+        "summarized"
+       ]
+      },
+      {
+       "t": "rect",
+       "a": {
+        "x": "120",
+        "y": "142",
+        "width": "150",
+        "height": "22",
+        "rx": "5",
+        "fill": "none",
+        "stroke": "var(--k-ins)",
+        "stroke-dasharray": "5 4"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "282",
+        "y": "158",
+        "lang": "ru"
+       },
+       "c": [
+        "краткое изложение, короче рассуждения"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "282",
+        "y": "158",
+        "lang": "en"
+       },
+       "c": [
+        "a summary, shorter than the reasoning"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "192"
+       },
+       "c": [
+        "omitted"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "120",
+        "y": "192",
+        "lang": "ru"
+       },
+       "c": [
+        "\"\" — пусто, рассуждение только в signature"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "120",
+        "y": "192",
+        "lang": "en"
+       },
+       "c": [
+        "\"\" — empty, reasoning only in signature"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "232",
+        "lang": "ru"
+       },
+       "c": [
+        "Числа — из примера usage в документации."
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "20",
+        "y": "232",
+        "lang": "en"
+       },
+       "c": [
+        "Numbers from the usage example in the docs."
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "preserved:player1": {
+  "label": "Which thinking blocks stay valid after an edit, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system · tools"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "инструкции и инструменты"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "instructions and tools"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "1"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "сообщение 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "message 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "data-dim": "4"
+          },
+          "c": [
+           "thinking 1"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "2"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "сообщение 2"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "message 2"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "data-dim": "3,4"
+          },
+          "c": [
+           "thinking 2"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "3"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "сообщение 3"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "message 3"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th",
+           "data-dim": "3,4"
+          },
+          "c": [
+           "thinking 3"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "4"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "сообщение 4: новое"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "message 4: new"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "thinking 4"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th"
+      },
+      "c": [
+       "thinking"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "действителен"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "valid"
+      ]
+     },
+     " · ",
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "style": "color:var(--dont);border-color:var(--dont);text-decoration:line-through"
+      },
+      "c": [
+       "thinking"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "не прошёл проверку префикса"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "failed the prefix check"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Разговор как есть"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The conversation as it is"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Три хода, у каждого ответа свой thinking-блок. Каждый блок рассуждал ровно о том, что было до него."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Three turns, each reply with its own thinking block. Each block reasoned about exactly what came before it."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Дописать в конец — правильно"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Append at the end — correct"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Новая информация (дата, новое правило, результат) пришла сообщением в конце. Всё, что было раньше, не изменилось, поэтому все блоки действительны."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "New information (a date, a new rule, a result) arrives as a message at the end. Nothing earlier changed, so every block stays valid."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Изменить сообщение 2"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Change message 2"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Код отредактировал старое сообщение. Блоки после изменения — thinking 2 и 3 — недействительны. Блок до него и блоки, которые модель напишет позже, остаются в силе."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The code edited an old message. The blocks after the change — thinking 2 and 3 — are invalid. The block before it, and the blocks the model writes later, stay valid."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Изменить system или tools"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Change system or tools"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Изменение в самом начале делает недействительными все прошлые рассуждения. Новые инструкции добавляйте сообщением с ",
+      {
+       "t": "code",
+       "c": [
+        "role: \"system\""
+       ]
+      },
+      " в ",
+      {
+       "t": "code",
+       "c": [
+        "messages"
+       ]
+      },
+      ", а инструменты — добавляйте и убирайте тоже через такое сообщение."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A change at the very start invalidates all earlier reasoning. Add new instructions as a ",
+      {
+       "t": "code",
+       "c": [
+        "role: \"system\""
+       ]
+      },
+      " message in ",
+      {
+       "t": "code",
+       "c": [
+        "messages"
+       ]
+      },
+      ", and add or remove tools through such a message too."
+     ]
+    }
+   ]
+  ]
+ },
+ "cost:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Как устроено"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "How it works"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "max_tokens"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "жёсткий потолок на рассуждение и ответ вместе. Если пришёл ",
+              {
+               "t": "code",
+               "c": [
+                "stop_reason: \"max_tokens\""
+               ]
+              },
+              " — поднять лимит или снизить effort. В цикле у каждого запроса свой лимит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a hard cap on reasoning and answer together. On ",
+              {
+               "t": "code",
+               "c": [
+                "stop_reason: \"max_tokens\""
+               ]
+              },
+              ", raise the cap or lower effort. In a loop each request has its own cap"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Контекстное окно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Context window"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "прошлые thinking-блоки занимают окно, как обычная история; в долгой сессии они копятся. Освободить место — стратегия ",
+              {
+               "t": "code",
+               "c": [
+                "clear_thinking_20251015"
+               ]
+              },
+              " (context editing)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "earlier thinking blocks take up the window like ordinary history; they pile up in long sessions. To free space: the ",
+              {
+               "t": "code",
+               "c": [
+                "clear_thinking_20251015"
+               ]
+              },
+              " strategy (context editing)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Кеш промпта"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Prompt cache"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "настройка thinking и уровень effort входят в промпт. Сменили — кеш, считайте, сброшен. Выберите их на весь разговор; менять effort по ходу без сброса позволяет per-message effort (beta)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the thinking setting and effort level are part of the prompt. Change them and treat the cache as reset. Pick them for the whole conversation; per-message effort (beta) changes effort mid-conversation without a reset"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Долгое рассуждение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Long reasoning"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "с большим ",
+              {
+               "t": "code",
+               "c": [
+                "max_tokens"
+               ]
+              },
+              " используйте потоковую передачу: SDK не пускает обычный запрос, который может идти дольше 10 минут. В SDK есть помощник, который сам собирает поток в итоговое сообщение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "with a large ",
+              {
+               "t": "code",
+               "c": [
+                "max_tokens"
+               ]
+              },
+              ", stream: the SDK refuses a non-streaming request expected to run past 10 minutes. The SDK has a helper that collects the stream into the final message for you"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Подробнее: окно — в уроке ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window"
+       },
+       "c": [
+        "«Контекстное окно»"
+       ]
+      },
+      ", кеш — в ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/caching"
+       },
+       "c": [
+        "«Prompt caching»"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "More: the window in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window"
+       },
+       "c": [
+        "The context window"
+       ]
+      },
+      ", the cache in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/caching"
+       },
+       "c": [
+        "Prompt caching"
+       ]
+      },
+      "."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "claude-code:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что сделать"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "To do"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Как"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "How"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Сменить effort"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Change effort"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "/effort"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "(ползунок или уровень), стрелки в"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "(slider or a level), arrow keys in"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "/model"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "claude --effort high"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Effort по умолчанию"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Default effort"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "уровень, выбранный в"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a level picked in"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "/effort"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "клавишей Enter, сохраняется для модели; в настройках —"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "with Enter is saved for the model; in settings,"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "modelSettings"
+             ]
+            },
+            "; ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "переменная"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "CLAUDE_CODE_EFFORT_LEVEL"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "главнее всего"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "variable outranks everything"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Свой effort у skill или subagent"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "A skill’s or subagent’s own effort"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "поле"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "effort"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "во frontmatter — см."
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "frontmatter field — see"
+             ]
+            },
+            " ",
+            {
+             "t": "a",
+             "a": {
+              "href": "/learn/skills"
+             },
+             "c": [
+              "Skills"
+             ]
+            },
+            ", ",
+            {
+             "t": "a",
+             "a": {
+              "href": "/learn/subagents"
+             },
+             "c": [
+              "Subagents"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Глубже на один ход"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Deeper for one turn"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "слово"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the word"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "ultrathink"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в промпте"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "in the prompt"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Увидеть рассуждение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "See the reasoning"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "kbd",
+             "c": [
+              "Ctrl"
+             ]
+            },
+            "+",
+            {
+             "t": "kbd",
+             "c": [
+              "O"
+             ]
+            },
+            "; ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "для полных изложений —"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "for full summaries,"
+             ]
+            },
+            " ",
+            {
+             "t": "code",
+             "c": [
+              "\"showThinkingSummaries\": true"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Выключить thinking (где можно)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Turn thinking off (where allowed)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "kbd",
+             "c": [
+              "Alt"
+             ]
+            },
+            "+",
+            {
+             "t": "kbd",
+             "c": [
+              "T"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "(macOS:"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "(macOS:"
+             ]
+            },
+            " ",
+            {
+             "t": "kbd",
+             "c": [
+              "Option"
+             ]
+            },
+            "+",
+            {
+             "t": "kbd",
+             "c": [
+              "T"
+             ]
+            },
+            "), ",
+            {
+             "t": "code",
+             "c": [
+              "/config"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "MAX_THINKING_TOKENS=0"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Рассуждение в Claude Code свёрнуто, но оплачивается целиком."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Reasoning is collapsed in Claude Code but billed in full."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

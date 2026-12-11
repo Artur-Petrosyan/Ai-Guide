@@ -1,0 +1,523 @@
+---
+title: "Паттерны: workflows и агенты"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Паттерны: workflows и агенты — сколько свободы нужно задаче"}>
+
+LLM-системы, которые лучше всего работают в продакшене, редко строят на сложных фреймворках: их собирают из нескольких простых паттернов, которые сочетаются. Anthropic делит их на два вида. В workflow путь задаёт ваш код, а модель делает каждый шаг; в агенте путь выбирает сама модель. В этом уроке — строительный блок (LLM с поиском, инструментами и памятью), пять workflows — prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer, — затем агенты, как выбирать и сочетать паттерны, и пример 18, который проводит один тикет поддержки через три из них.
+
+<Pill kind="gen">общее для любого LLM-приложения</Pill> <Pill>проверено 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** workflow — фиксированный путь, записанный в коде, где каждый вызов модели делает одну небольшую работу; агент — модель, которая сама решает следующий шаг в цикле. Пять workflows покрывают большинство задач, а шаг или самостоятельность добавляют, только когда это измеримо помогает. <Cite id="art-building-effective-agents" />
+
+**Нужно,** чтобы решить, как строить LLM-функцию: начните с одного хорошо написанного вызова, потом берите паттерн под задачу — последовательность, категории, независимые части, заранее неизвестные подзадачи или черновик, которому нужна критика. **Не** повод строить агента: многим приложениям хватает одного вызова с поиском и примерами. <Cite id="art-building-effective-agents" />
+
+**Самый маленький workflow:** два вызова и проверка в коде между ними.
+
+```python file="chain.py" code=py notab
+outline = ask("Write an outline for a post about prompt caching.")
+if outline.count("\n- ") < 3:                       # the gate: plain code, no model
+    raise ValueError("outline too short")
+post = ask(f"Write the post from this outline only:\n{outline}")
+```
+
+```javascript file="chain.mjs" code=js notab
+const outline = await ask("Write an outline for a post about prompt caching.");
+if (outline.split("\n- ").length - 1 < 3) throw new Error("outline too short"); // the gate: plain code
+const post = await ask(`Write the post from this outline only:\n${outline}`);
+```
+
+</InShort>
+
+## Workflow или агент [#what]
+
+Anthropic называет все такие системы *агентными* и проводит через них одну архитектурную границу: <Cite id="art-building-effective-agents" />
+
+| | Workflow | Агент |
+| --- | --- | --- |
+| Кто решает следующий шаг | ваш код, по заранее заданному пути | модель, по тому, что вернули инструменты |
+| Подходит для | чётко определённых задач: предсказуемо, стабильно | открытых задач, где число шагов нельзя знать заранее |
+| Цена и риск | известны заранее | больше вызовов, больше задержка, ошибки могут накапливаться |
+| Где вы это видели | пример 17 (план — это код), пример 18 | [Агентный цикл](/learn/agent-loop), Claude Code |
+
+<b>Начинайте с самого простого.</b> Совет статьи: ищите самое простое решение, которое работает, и усложняйте только при необходимости — иногда это значит вовсе обойтись без агентной системы. Многим приложениям хватает одного вызова, улучшенного поиском и примерами в контексте. <Cite id="art-building-effective-agents" />
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь ошибок проектирования — рядом с тем, что советует Anthropic.
+
+### 1. Фиксированному пути агент не нужен [#ex-agent]
+
+<DoDont>
+<Dont title={"Агент для известной последовательности"}>
+
+```text
+Agent with tools: translate, check_tone, publish — "translate this marketing copy and publish it"
+```
+
+Шаги никогда не меняются, а модели приходится каждый раз открывать их заново — больше вызовов, больше задержка и место для накопления ошибок. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"Цепочка в коде"}>
+
+```python
+copy = ask(f"Write marketing copy for: {product}")
+spanish = ask(f"Translate into Spanish, keep the tone:\n{copy}")
+```
+
+Собственный пример prompt chaining из статьи: написать рекламный текст, потом перевести. Workflows дают предсказуемость и стабильность в чётко определённых задачах. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 2. Gate — это код [#ex-gate]
+
+<DoDont>
+<Dont title={"Слепо доверять шагу 1"}>
+
+```python
+facts = extract(ticket)
+reply = write(facts)          # facts.order_id may be None — the reply invents one
+```
+
+Ошибка раннего шага перетекает во все следующие.
+
+</Dont>
+<Do title={"Программная проверка между шагами"}>
+
+```python
+facts = extract(ticket)
+if facts["order_id"] is None:
+    return ask_customer_for_order_id()
+reply = write(facts)
+```
+
+Статья: добавляйте программные проверки — «gate» — на промежуточных шагах, чтобы процесс не сбился с пути. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 3. Разным входам — разные промпты [#ex-routing]
+
+<DoDont>
+<Dont title={"Один промпт для всех видов тикетов"}>
+
+```text
+You answer refunds (policy: …), technical problems (steps: …), and general questions (…).
+```
+
+Подстройка промпта под один вид входа может ухудшить его работу на остальных. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"Классифицировать, потом — к специализированному промпту"}>
+
+```python
+category = classify(ticket)            # a small, fast model
+reply = ask(PROMPTS[category], ticket)  # one prompt per category
+```
+
+Routing разделяет ответственность и позволяет каждому промпту специализироваться; он подходит, когда категории чётко различаются, а классификация точна. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 4. Ограничитель — в отдельном вызове [#ex-guardrail]
+
+<DoDont>
+<Dont title={"Ответить и проверить одним промптом"}>
+
+```text
+Answer the user's question. Also, if the request is inappropriate, refuse.
+```
+
+Одному вызову приходится делать две работы с разными целями.
+
+</Dont>
+<Do title={"Sectioning: два вызова параллельно"}>
+
+```python
+answer, verdict = run_parallel(lambda: ask(question), lambda: screen(question))
+return answer if verdict["ok"] else REFUSAL
+```
+
+Статья: отдельный экземпляр модели, проверяющий запрос, обычно работает лучше, чем один вызов, который и проверяет, и отвечает. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 5. Оценщику нужны критерии и предел [#ex-evaluator]
+
+<DoDont>
+<Dont title={"«Сделай лучше», пока не станет хорошо"}>
+
+```python
+while not good_enough(draft):
+    draft = ask(f"Improve this:\n{draft}")
+```
+
+Критериев нет — «лучше» плывёт; предела нет — цикл может не кончиться.
+
+</Dont>
+<Do title={"Заданные критерии, конкретные замечания, предел"}>
+
+```python
+for rnd in range(MAX_ROUNDS):
+    grade = evaluate(draft, CRITERIA)          # passed + problems
+    if grade["passed"]: break
+    draft = revise(draft, grade["problems"])   # exactly that feedback
+```
+
+Паттерн подходит, когда есть ясные критерии оценки, а доработка даёт измеримую пользу; условия остановки сохраняют контроль. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 6. Между шагами — данные [#ex-data]
+
+<DoDont>
+<Dont title={"Принудительный инструмент на Opus 5.5"}>
+
+```python
+client.messages.create(model="claude-opus-5-5", tools=[GRADE], tool_choice={"type": "tool", "name": "grade"}, …)
+```
+
+Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1 отвечают на принудительный вызов инструмента ошибкой 400 на любом запросе. <Cite id="api-thinking" />
+
+</Dont>
+<Do title={"Там — structured outputs; принудительный инструмент — где его принимают"}>
+
+```python
+client.messages.create(model="claude-opus-5-5",
+                       output_config={"format": {"type": "json_schema", "schema": GRADE_SCHEMA}}, …)
+```
+
+На этих моделях используйте structured outputs (или `tool_choice: auto` со strict-инструментами); другие модели, например Haiku 5.5, принимают принудительный инструмент. <Cite id="api-thinking" /> <Cite id="api-structured-outputs" />
+
+</Do>
+</DoDont>
+
+### 7. Знайте, что работает под фреймворком [#ex-framework]
+
+<DoDont>
+<Dont title={"Фреймворк, внутрь которого не заглянуть"}>
+
+```text
+chain = Framework.auto_agent(goal="handle tickets")   # which prompts? how many calls?
+```
+
+Лишние слои абстракции могут спрятать промпты и ответы, усложнить отладку и подтолкнуть к ненужной сложности. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"API напрямую, по несколько строк на паттерн"}>
+
+```python
+route = call(ROUTER_MODEL, ROUTER_PROMPT, ticket, tool=ROUTE_TICKET)   # you see every request
+```
+
+Статья советует начинать с API напрямую — многие паттерны занимают несколько строк, — а если берёте фреймворк, понимать код под ним. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+## Строительный блок: дополненная LLM [#augmented]
+
+Каждый паттерн ниже собран из одного кирпича: модели с поиском, инструментами и памятью. Современные модели пользуются ими активно — сами пишут поисковые запросы, выбирают инструменты и решают, что запомнить. <Cite id="art-building-effective-agents" />
+
+- <b>Поиск:</b> [RAG](/learn/rag) и [RAG для агентов](/learn/rag-for-agents).
+- <b>Инструменты:</b> [Tool use](/learn/tool-use); один из способов подключить многие сразу — [MCP](/learn/mcp).
+- <b>Память:</b> [CLAUDE.md и память](/learn/memory).
+
+Важнее всего две вещи: подстроить эти возможности под свою задачу и дать модели простой, хорошо описанный интерфейс к ним. <Cite id="art-building-effective-agents" />
+
+## Один тикет через три workflow, по шагам [#flow]
+
+Пример 18 с тикетом о возврате, на заглушке: routing, потом цепочка с gate, потом evaluator-optimizer. Строки — запросы, сокращённо; строки с меткой `code` — решения, которые ваш код принимает без модели.
+
+<Player spec={B["flow:player1"]} />
+
+## Prompt chaining [#chaining]
+
+Задача делится на последовательность шагов; каждый вызов обрабатывает результат предыдущего. Между шагами можно ставить программные проверки — gates, — чтобы процесс не сбился. <Cite id="art-building-effective-agents" />
+
+- <b>Когда:</b> задача чисто делится на фиксированные подзадачи. Вы меняете задержку на точность: каждый вызов получает более простую работу.
+- <b>Примеры из статьи:</b> написать рекламный текст, потом перевести его; написать план документа, проверить, что он отвечает критериям, потом написать документ по плану.
+
+<Callout>
+
+<b>Gate — это `if`, а не модель.</b> В примере 18 gate проверяет, что у возврата есть номер заказа; без него цепочка останавливается и просит номер у клиента, и новых запросов не делается.
+
+</Callout>
+
+## Routing [#routing]
+
+Routing классифицирует вход и отправляет его на специализированную обработку: свой промпт, свои инструменты или свой процесс. Без него подстройка под один вид входа может ухудшить остальные. <Cite id="art-building-effective-agents" />
+
+- <b>Когда:</b> есть чётко различимые категории, которые лучше обрабатывать отдельно, и классификация точна — моделью или классическим классификатором.
+- <b>Примеры из статьи:</b> общие вопросы, запросы на возврат и техподдержка уходят в разные процессы; лёгкие частые вопросы — меньшей и дешёвой модели, трудные необычные — более способной.
+
+В примере 18 маршрутизатор — Claude Haiku 5.5 с принудительным инструментом, поэтому он возвращает категорию и уверенность; при уверенности ниже 0,6 тикет уходит человеку.
+
+## Parallelization: sectioning и voting [#parallel]
+
+Несколько вызовов работают над задачей одновременно, а код сводит их результаты. Две формы: <Cite id="art-building-effective-agents" />
+
+| | Sectioning | Voting |
+| --- | --- | --- |
+| Что | независимые подзадачи параллельно | одна и та же задача несколько раз, ради разных ответов |
+| Примеры из статьи | проверяющий вызов рядом с отвечающим; автоматические evals, по вызову на аспект | несколько промптов ищут уязвимости в коде; несколько проверок, неуместен ли контент, с разными порогами голосов |
+
+<b>Когда:</b> части можно выполнять параллельно ради скорости или нужны несколько взглядов ради уверенности. Когда соображений много, отдельный вызов на каждое позволяет сосредоточиться. <Cite id="art-building-effective-agents" />
+
+На практике это в уроке [Параллельные агенты](/learn/parallel-agents): пример 17 делит ревью по файлам и проверяет каждую находку независимым проверяющим.
+
+## Orchestrator-workers [#orchestrator]
+
+Центральная модель по ходу дела разбивает задачу, раздаёт части моделям-исполнителям и сводит результаты. Похоже на parallelization; разница в том, что подзадачи не заданы заранее — оркестратор выбирает их по входу. <Cite id="art-building-effective-agents" />
+
+- <b>Когда:</b> подзадачи нельзя предсказать — в программировании сколько файлов меняется и как, зависит от задачи.
+- <b>Примеры из статьи:</b> продукты для кода, которые делают сложные изменения во многих файлах; поисковые задачи, собирающие и анализирующие информацию из многих источников.
+
+Так устроен Research в Anthropic: ведущий агент координирует работу и поручает её специализированным субагентам, работающим параллельно. <Cite id="art-multi-agent-research-system" /> В вашем коде это пример 12 ([Субагенты](/learn/subagents)); в Claude Code — субагенты и dynamic workflows. <Cite id="cc-sub-agents" />
+
+## Evaluator-optimizer [#evaluator]
+
+Один вызов пишет ответ, другой его оценивает и даёт замечания — по кругу. <Cite id="art-building-effective-agents" />
+
+- <b>Когда:</b> есть ясные критерии оценки, а доработка даёт измеримую пользу. Два признака подходящей задачи: ответы заметно лучше, когда человек даёт замечания, и модель сама может давать такие замечания.
+- <b>Примеры из статьи:</b> художественный перевод, где оценщик ловит оттенки, упущенные переводчиком; сложный поиск, где оценщик решает, нужен ли ещё один круг.
+
+<Callout>
+
+<b>Цикл безопасным делают две вещи.</b> Критерии, зафиксированные в коде, чтобы оценщик не судил о «качестве вообще»; и предел раундов, чтобы черновик, который никак не проходит, ушёл человеку. В примере 18 есть и то и другое: три критерия и `MAX_ROUNDS = 3`.
+
+</Callout>
+
+## Агенты [#agents]
+
+Агент начинает с команды человека или разговора; когда задача ясна, он планирует и работает сам, возвращаясь за информацией или решением, когда это нужно. На каждом шаге ему нужна «правда от среды» — результаты инструментов, выполненный код, — чтобы судить о продвижении. Он может остановиться для обратной связи в контрольных точках или при препятствии; обычно заканчивает, когда задача сделана, а условия остановки — например, максимум итераций — сохраняют контроль. <Cite id="art-building-effective-agents" />
+
+- <b>Когда:</b> открытые задачи, где число шагов не предсказать и путь не зашить в код, в среде, которой вы доверяете.
+- <b>Цена:</b> выше расходы, и ошибки могут накапливаться. Статья советует много тестировать в песочнице, с ограничителями.
+- <b>Реализация обычно проста:</b> модель, использующая инструменты в цикле по тому, что возвращает среда, — поэтому больше всего заботы требуют инструменты и их описания. См. [Агентный цикл](/learn/agent-loop).
+
+## Выбрать и сочетать [#combine]
+
+| Задача | Паттерн |
+| --- | --- |
+| Фиксированные шаги один за другим | Prompt chaining с gates |
+| Чётко различимые виды входа | Routing |
+| Независимые части или несколько мнений | Parallelization |
+| Части, которые видны только после чтения входа | Orchestrator-workers |
+| Черновик, который можно улучшить по ясным критериям | Evaluator-optimizer |
+| Открытая цель, заранее неизвестное число шагов | Агент |
+
+Паттерны не догма: подгоняйте и сочетайте их — пример 18 это routing, потом цепочка, потом цикл с оценщиком. Главное, как и в любой LLM-функции, — измерять и улучшать; добавляйте сложность, только когда она доказуемо улучшает результат ([Оценка промптов](/learn/prompt-evals)). <Cite id="art-building-effective-agents" />
+
+Три принципа, которым статья следует для агентов: простой дизайн; прозрачность — показывать шаги планирования агента; продуманный интерфейс агента с компьютером через подробную документацию и тестирование инструментов. <Cite id="art-building-effective-agents" />
+
+## Фреймворки [#frameworks]
+
+Фреймворки вроде Claude Agent SDK облегчают старт: берут на себя вызовы моделей, описание и разбор инструментов, сцепление вызовов. Цена: лишние слои абстракции могут спрятать промпты и ответы, усложнить отладку и подтолкнуть к лишней сложности. <Cite id="art-building-effective-agents" />
+
+Статья советует начинать с API напрямую — многие паттерны занимают несколько строк кода, — а если фреймворк всё же нужен, понимать, что он делает внутри: неверные предположения об этом — частый источник ошибок. <Cite id="art-building-effective-agents" /> Цикл Claude Code как библиотека — в уроке [Agent SDK](/learn/agent-sdk).
+
+## Инструменты — это интерфейс (ACI) [#aci]
+
+Инструменты есть почти в каждом паттерне, и их описания заслуживают столько же промпт-инжиниринга, сколько сам промпт. Советы статьи о форматах инструментов: <Cite id="art-building-effective-agents" />
+
+- Дайте модели достаточно токенов, чтобы подумать, прежде чем она загонит себя в угол.
+- Держите форматы близкими к тексту, который модель естественно встречала в интернете.
+- Избегайте форматных накладок: подсчёта тысяч строк, экранирования кода внутри JSON.
+
+И об интерфейсе агента с компьютером: поставьте себя на место модели; пишите описания как хороший docstring для младшего разработчика — с примерами, краевыми случаями и ясными границами от других инструментов; проверяйте, как модель пользуется инструментами, и улучшайте; делайте ошибки трудными — poka-yoke. Строя агента для SWE-bench, Anthropic потратили на инструменты больше времени, чем на общий промпт; требование абсолютных путей к файлам убрало целый класс ошибок. <Cite id="art-building-effective-agents" /> Подробнее — в уроке [Tool use](/learn/tool-use).
+
+## Результаты между шагами: данные, а не текст [#data]
+
+Каждый паттерн передаёт вывод одного вызова коду или следующему вызову, поэтому делайте его данными. <Cite id="api-structured-outputs" />
+
+- <b>Structured outputs</b> (`output_config.format` со схемой JSON): ответ — JSON по схеме.
+- <b>Принудительный инструмент</b> (`tool_choice` с именем инструмента): ответ — вход этого инструмента. Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1 отклоняют принудительный вызов инструмента ошибкой 400 на любом запросе; другие модели, например Haiku 5.5, его принимают и для такого ответа не думают. <Cite id="api-thinking" />
+
+В примере 18 есть оба: принудительные инструменты у маршрутизатора и извлечения фактов на Haiku, structured outputs у оценщика на Opus.
+
+## Пример: один тикет, три workflow <Pill kind="gen">API</Pill> [#code]
+
+[examples/18-patterns](/examples/18-patterns/support_workflows.py) — на Python и JS. Тикет поддержки проходит routing (Claude Haiku 5.5), цепочку с gate (Haiku извлекает факты, код их проверяет, Claude Sonnet 5.5 пишет ответ) и цикл evaluator-optimizer (Claude Opus 5.5 оценивает по трём критериям, не больше трёх раундов). Проверено на заглушке с тремя тикетами: возврат, который проходит со второго раунда; возврат без номера заказа, который останавливает gate; проблема со входом, которая уходит по техническому маршруту.
+
+<CodeTabs>
+
+```python file="support_workflows.py  …"
+def call(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None):
+    """One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
+    (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either."""
+    kwargs = dict(model=model, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}])
+    if tool:
+        kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
+    if schema:
+        kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+    …
+
+# 1. Routing
+route = call(ROUTER_MODEL, "You route support tickets.", ticket, ROUTE_TICKET)
+category = route["category"]
+if route["confidence"] < MIN_CONFIDENCE:
+    finish("(sent to a person: the router isn't sure)", category=category, handed_to="person")
+
+# 2. Prompt chaining: step 1 → gate (code) → step 2
+facts = call(ROUTER_MODEL, "You extract facts from support tickets. Copy ids exactly; don't guess.", ticket, EXTRACT_FACTS)
+if category == "refund" and not facts["order_id"]:  # the gate: a check in code, no model needed
+    finish("Hi, sorry to hear that. Could you send the order number (it looks like A-1234)? Then we'll sort it out.",
+           category=category, stopped_at="gate")
+draft = call(WRITER_MODEL, PROMPTS[category], f"Write the reply from these facts only.\n{brief}")
+
+# 3. Evaluator-optimizer: grade → revise with the feedback → grade, with a hard stop
+for rnd in range(1, MAX_ROUNDS + 1):
+    grade = call(EVALUATOR_MODEL, "You grade customer replies against the criteria. You didn't write the draft.",
+                 f"{brief}\nCriteria:\n{CRITERIA}\n<draft>\n{draft}\n</draft>", schema=GRADE)
+    if grade["passed"]:
+        finish(draft, category=category, rounds=rnd, passed=True)
+    …
+    draft = call(WRITER_MODEL, PROMPTS[category],
+                 f"Revise the reply. Fix exactly these problems and change nothing else.\n{brief}\n"
+                 f"Reviewer feedback: {'; '.join(grade['problems'])}\n<draft>\n{draft}\n</draft>")
+
+# python support_workflows.py
+# [route]   claude-haiku-5-5 → refund (confidence 0.93)
+# [chain 1] facts: order A-1042, the item arrived damaged, wants: refund
+# [gate]    facts complete → continue
+# [chain 2] draft 1 (claude-sonnet-5-5), 32 words
+# [eval 1]  claude-opus-5-5 → fail: the reply doesn't say when the next step happens (for a refund: when the money arrives)
+# [revise]  draft 2, 39 words
+# [eval 2]  claude-opus-5-5 → pass
+# Requests: 6; tokens: 994 in, 265 out.
+```
+
+```javascript file="support_workflows.mjs  …"
+// One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
+// (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either.
+async function call(model, system, prompt, { tool, schema } = {}) {
+  const params = { model, max_tokens: 1000, system, messages: [{ role: "user", content: prompt }] };
+  if (tool) Object.assign(params, { tools: [tool], tool_choice: { type: "tool", name: tool.name } });
+  if (schema) params.output_config = { format: { type: "json_schema", schema } };
+  …
+}
+
+// node support_workflows.mjs tickets/no_order.txt
+// [route]   claude-haiku-5-5 → refund (confidence 0.93)
+// [chain 1] facts: order —, the item arrived damaged, wants: refund
+// [gate]    no order id → stop; ask the customer
+// Requests: 2; …
+```
+
+</CodeTabs>
+
+<Note>
+
+На заглушке первый черновик ответа о возврате нарочно не говорит, когда придут деньги, — чтобы было видно, как оценщик это ловит. Ещё заглушка, как и API, отвечает ошибкой 400 на принудительный инструмент для Opus 5.5 и Sonnet 5.5.
+
+</Note>
+
+## Рецепт: пусть Claude построит workflow [#recipe]
+
+Шаблон, чтобы попросить Claude Code построить один из этих паттернов в вашем коде. В нём названы паттерн, шаги и что между ними передаётся, gates, критерии и пределы — то, что делает workflow предсказуемым.
+
+<Steps>
+
+1. <b>Сначала выберите паттерн</b> по таблице в разделе [Выбрать и сочетать](#combine); если не получается — начните с одного вызова.
+2. <b>Критерии и пределы пишите сами:</b> это решения о продукте, а не задача модели.
+3. **Попросите прогон на заглушке** до платного и прочитайте запросы, которые он печатает.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: workflow в моём коде" notab
+Build a [prompt chaining / routing / evaluator-optimizer] workflow in [file],
+using the Claude API directly (no framework).
+
+Input: [e.g. a support ticket as text]
+Steps: [1. classify into refund / technical / general (claude-haiku-5-5)
+        2. extract facts: order_id, problem, wants
+        3. write the reply from the facts (claude-sonnet-5-5)
+        4. grade against the criteria below (claude-opus-5-5), revise]
+Gates (plain code between steps): [a refund without order_id → ask the customer]
+Criteria for the evaluator: [≤ 120 words; names the order id; says when]
+Limits: at most [3] evaluator rounds, then hand over to a person.
+
+Requirements:
+1. Every result passed between steps is data: structured outputs (JSON schema)
+   on Opus 5.5 / Sonnet 5.5, a forced tool only on models that accept it.
+2. One function per step; print each step's model and result in one line.
+3. Count requests and tokens; print them at the end.
+4. No retries hidden inside steps; a failed call stops the run with a message.
+
+Show me the step list and the schemas first; then write the code.
+```
+
+</Recipe>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Начинать с одного хорошо написанного вызова; добавлять шаг, только когда eval показывает пользу.
+- Писать путь в коде, когда он известен; давать модели выбирать только то, что заранее не знать.
+- Проверять промежуточные результаты gates в коде.
+- Отправлять разные виды входа к специализированным промптам или моделям.
+- Давать оценщику заданные критерии и предел раундов.
+- Передавать между шагами данные: structured outputs или принудительный инструмент там, где модель его принимает.
+- Печатать каждый шаг, чтобы видеть, где прогон пошёл не так.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Агент для пути, который можно записать.
+- Один промпт, растянутый на все виды входа.
+- Текст, передаваемый от шага к шагу и разбираемый регулярками.
+- Принудительный инструмент на Opus 5.5 или Sonnet 5.5: это 400.
+- Циклы «улучши» без критериев и предела.
+- Фреймворк, промпты и вызовы которого не видны.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–3 бесплатны (заглушка); шагу 4 нужен ключ API.
+
+<Steps>
+
+1. Запустите пример 18 на заглушке со всеми тремя тикетами. Какой паттерн остановил тикет `no_order` и сколько запросов это сэкономило?
+2. Напишите свой тикет, который маршрутизатор должен отправить в `general`. Что оценщик сказал о первом черновике?
+3. Поставьте `MAX_ROUNDS` равным 1 и запустите тикет о возврате. Что стало с ответом и почему это правильный исход?
+4. На API: согласны ли настоящие маршрутизатор и оценщик с заглушкой? Сравните токены шагов на Haiku и шага на Opus.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-11. Пример 18 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
+
+</Note>
+
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — workflows и агенты, дополненная LLM, пять workflows, когда нужны агенты, фреймворки, приложение об инструментах
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — архитектура orchestrator-worker в продакшене
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — JSON между шагами; какие модели отклоняют принудительный инструмент
+- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers в Claude Code

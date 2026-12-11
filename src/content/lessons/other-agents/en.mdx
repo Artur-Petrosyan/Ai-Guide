@@ -1,0 +1,232 @@
+---
+title: "What carries over to other agents"
+source: "Claude AI System Guide/source/g10_harnesses.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"The same ideas in Claude Code and OpenCode"}>
+
+The course teaches building everything yourself on the API. Coding agents (Claude Code, OpenCode) are a ready-made harness: the loop, tools and context are already written. The principles hold; what changes is where you apply them.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** a coding agent such as Claude Code or OpenCode is a ready-made harness — the loop, the tools and context management from the course are already written — so the principles carry over and move from your code into configuration: instruction files, agent definitions, MCP servers. <Cite id="cc-how-claude-code-works" />
+
+**Use it** when you switch from building on the API to working in a harness, or use several agents on one project. **Not** a reason to rebuild in a harness what it already does — the loop, history, compaction.
+
+**The smallest shared setup:** one instruction file that both agents read.
+
+```markdown file="AGENTS.md" notab
+# Project instructions
+- Run `bun typecheck` after changing TypeScript.
+- API handlers live in src/api/handlers/.
+```
+
+</InShort>
+
+
+## Do the approaches differ much? [#do-the-approaches-differ-much]
+
+<b>The principles don’t.</b> A good prompt, clear tool descriptions, checking results and finding the right context work everywhere.
+
+<b>The mechanics do.</b> In a harness you don’t write the `while stop_reason == "tool_use"` loop or pick `temperature` per request. Instead of code you write instructions (CLAUDE.md, AGENTS.md), agent definitions, and plug in tools through MCP.
+
+<Figure tree={B["do-the-approaches-differ-much:figure1"]} />
+
+## Where each idea goes [#where-each-idea-goes]
+
+Every part of the course has a counterpart in a harness.
+
+<Note>
+
+OpenCode changes fast: check file and field names against the docs at opencode.ai/docs.
+
+</Note>
+
+<Html tree={B["where-each-idea-goes:html1"]} />
+
+## What carries over [#what-carries-over]
+
+Knowing how the loop works helps you see why an agent behaves as it does, and fix it through configuration.
+
+<DoDont>
+<Do title={"Carries over as is"}>
+
+- Tool descriptions: in MCP they still decide whether the agent calls a tool
+- Prompt techniques: CLAUDE.md / AGENTS.md is the project’s system prompt
+- Editing files by replacing a unique string
+- Evals: a task dataset + grader, now for the whole agent
+- Returning tool errors, checking paths
+
+</Do>
+<Dont title={"Changes or goes away"}>
+
+- Your own `while` loop — the harness has it
+- Manual message history — the harness compacts context itself
+- Per-request `temperature` and prefill
+- Vector RAG over code — grep and file reads are often enough
+- Permissions: a harness asks before acting; in your own code that is on you
+
+</Dont>
+</DoDont>
+
+## Examples: how to and how not to [#examples]
+
+Six ways to carry the course over to a harness, each next to what the docs say.
+
+### 1. The harness already has the loop [#ex-loop]
+
+<DoDont>
+<Dont title={"Your own loop around the agent"}>
+
+```python
+while not done:
+    out = subprocess.run(["claude", "-p", next_prompt(history)], capture_output=True)
+    history.append(out.stdout)
+```
+
+You rebuild the history and the loop the harness already runs — and lose its compaction, permissions and sessions.
+
+</Dont>
+<Do title={"One call; the harness runs the loop"}>
+
+```bash
+claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --output-format json
+```
+
+From a script, call the CLI with `-p`; from Python or TypeScript, the Agent SDK gives you the same loop as a library. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
+
+</Do>
+</DoDont>
+
+### 2. One instruction file for several agents [#ex-agents-md]
+
+<DoDont>
+<Dont title={"Two files kept in sync by hand"}>
+
+```text
+CLAUDE.md   — "use pnpm"
+AGENTS.md   — "use npm"     (updated last month, CLAUDE.md wasn't)
+```
+
+Two copies drift apart, and each agent follows a different version of the rules.
+
+</Dont>
+<Do title={"AGENTS.md shared; CLAUDE.md imports it"}>
+
+```markdown
+# CLAUDE.md
+@AGENTS.md
+- Claude-only lines go here.
+```
+
+OpenCode reads AGENTS.md as project guidance; Claude Code reads it through the import (or directly, when there’s no CLAUDE.md). <Cite id="opencode-docs-rules" /> <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 3. A tool once, as an MCP server [#ex-mcp]
+
+<DoDont>
+<Dont title={"The same tool written per harness"}>
+
+```text
+tools/claude_code_db_hook.py   tools/opencode_db_plugin.ts   tools/my_agent_db_tool.py
+```
+
+Three implementations of one capability, three places to fix every bug.
+
+</Dont>
+<Do title={"One MCP server, plugged into each"}>
+
+```bash
+claude mcp add --transport stdio db -- python db_server.py
+opencode mcp add db …        # the same server, in OpenCode's configuration
+```
+
+MCP is a shared protocol: one server serves every host that speaks it. Both docs advise adding only the servers you need — their tools cost context. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
+
+</Do>
+</DoDont>
+
+### 4. Code search without a vector index [#ex-grep]
+
+<DoDont>
+<Dont title={"Embedding the whole repository first"}>
+
+```text
+chunk every file → embeddings → vector DB → re-index on every commit
+```
+
+The index goes stale with every change, and code chunks lose their structure. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Let the agent search when it needs to"}>
+
+```text
+"Find where parse_date is called and which callers pass a timezone."   (the agent uses grep, glob, reads)
+```
+
+Anthropic’s description of Claude Code: glob and grep retrieve files just in time, bypassing stale indexing. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Do>
+</DoDont>
+
+### 5. Steer with words and effort, not sampling knobs [#ex-steer]
+
+<DoDont>
+<Dont title={"Looking for temperature in the harness"}>
+
+```text
+"set temperature to 0.2 and think step by step"
+```
+
+In a harness you don’t set sampling per request; such phrases are ordinary prompt text. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Scope in the prompt, depth through effort"}>
+
+```text
+/effort high
+"build the settings page from the mockup. be ambitious: empty and error states, keyboard navigation"
+```
+
+The docs: the main control for how hard Claude thinks is the effort level; say the scope you want in the prompt. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Evals still apply — to the whole agent [#ex-evals]
+
+<DoDont>
+<Dont title={"One good demo"}>
+
+```text
+Tried the new AGENTS.md on one task, it worked → keep it
+```
+
+One success says nothing about the next twenty tasks. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"A task set and a grader"}>
+
+```text
+20 real tasks × (old AGENTS.md, new AGENTS.md) → tests pass? diff size? → compare the numbers
+```
+
+The course’s eval method carries over: a fixed task set, an automatic grader, a number per version. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Sources [#sources]
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) · [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — the harness and its loop; `claude -p`
+- [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) — the same loop as a library
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) · [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) — AGENTS.md imports; MCP servers
+- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, the CLAUDE.md fallback; MCP configuration
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — just-in-time retrieval with glob and grep
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — effort and scope; evals

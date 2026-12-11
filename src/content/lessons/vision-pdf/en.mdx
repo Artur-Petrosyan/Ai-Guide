@@ -1,0 +1,652 @@
+---
+title: "Images, PDF, citations"
+source: "Claude AI System Guide/agents/source/pages/vision-pdf.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Images, PDFs and citations: Claude reads files and shows where an answer came from"}>
+
+Images and PDFs go into a message as separate blocks next to the text. Claude sees an image as 28×28-pixel patches, and gets every PDF page both as an image and as extracted text. For documents you can turn on citations: the answer then comes in pieces, and each claim carries an exact quote and its place in the document. For an agent this means three things: screenshots and files in tool results, documents in RAG, and answers you can check.
+
+<Pill kind="gen">image and document blocks are Claude API features</Pill> <Pill kind="cc">images and PDFs work in Claude Code too</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** Claude reads images and PDFs as content blocks — `image` and `document` — in the same Messages request as your text; every PDF page arrives as both an image and its text, and with citations on, the answer points to the exact passages it used. <Cite id="api-vision" /> <Cite id="api-pdf-support" /> <Cite id="api-citations" />
+
+**Use it** for screenshots, charts, forms, contracts and reports. **Not** for .docx or .xlsx sent as they are (convert them first), and not for exact counts of many small objects or for diagnostic scans. <Cite id="api-pdf-support" /> <Cite id="api-vision" />
+
+**The smallest request:** the document first, the question after it.
+
+```python file="ask_pdf.py" code=py notab
+message = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=2048,
+    messages=[{"role": "user", "content": [
+        {"type": "document", "source": {"type": "url", "url": "https://example.com/report.pdf"},
+         "citations": {"enabled": True}},
+        {"type": "text", "text": "What are the three key findings?"},
+    ]}],
+)
+```
+
+```javascript file="ask_pdf.mjs" code=js notab
+const message = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 2048,
+  messages: [{ role: "user", content: [
+    { type: "document", source: { type: "url", url: "https://example.com/report.pdf" },
+      citations: { enabled: true } },
+    { type: "text", text: "What are the three key findings?" },
+  ] }],
+});
+```
+
+</InShort>
+
+## Two blocks: image and document <Pill kind="gen">API</Pill> [#blocks]
+
+A user message can be a list of blocks instead of a string. An image is an `image` block; a PDF or a text file is a `document` block. The question is an ordinary `text` block after them. <Cite id="api-vision" />
+
+- <b>File first, question second.</b> As with long text, Claude answers better when images and PDFs come before the question. Other orders still work well, but put the file first when you can.
+- **Label several images**: `Image 1:`, `Image 2:` — so you can refer to them in the question and in later turns.
+- **Images from earlier turns** stay visible to the model: you can ask “is this one like the first two?” without sending them again.
+- A `document` has optional `title` and `context` (metadata). The model sees them but can’t cite them.
+
+<CodeTabs>
+
+```python file="an image and a PDF in a message"
+import base64
+from pathlib import Path
+
+def b64(path):
+    return base64.standard_b64encode(Path(path).read_bytes()).decode()
+
+messages = [{
+    "role": "user",
+    "content": [
+        {"type": "text", "text": "Image 1:"},
+        {"type": "image", "source": {
+            "type": "base64", "media_type": "image/png", "data": b64("plan.png")}},
+        {"type": "document", "source": {
+            "type": "base64", "media_type": "application/pdf", "data": b64("report.pdf")},
+         "title": "report.pdf",
+         "citations": {"enabled": True}},          # citations: optional
+        {"type": "text", "text": "Does the plan in Image 1 match the report?"},
+    ],
+}]
+response = client.messages.create(model="claude-opus-5-5", max_tokens=4000,
+                                  messages=messages)
+```
+
+```javascript file="an image and a PDF in a message"
+import { readFileSync } from "node:fs";
+
+const b64 = (path) => readFileSync(path).toString("base64");
+
+const messages = [{
+  role: "user",
+  content: [
+    { type: "text", text: "Image 1:" },
+    { type: "image", source: {
+      type: "base64", media_type: "image/png", data: b64("plan.png") } },
+    { type: "document", source: {
+      type: "base64", media_type: "application/pdf", data: b64("report.pdf") },
+      title: "report.pdf",
+      citations: { enabled: true } },             // citations: optional
+    { type: "text", text: "Does the plan in Image 1 match the report?" },
+  ],
+}];
+const response = await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000, messages });
+```
+
+</CodeTabs>
+
+## Examples: how to and how not to [#examples]
+
+Six mistakes with images and documents, each next to what the docs say.
+
+### 1. The image first, each one labelled [#ex-order]
+
+<DoDont>
+<Dont title={"The question first, images unnamed"}>
+
+```python
+content = [{"type": "text", "text": "Which chart shows higher churn?"}, img_a, img_b]
+```
+
+It still works, but Claude does best with images before the text, and without labels you can’t refer to “the second chart” reliably. <Cite id="api-vision" />
+
+</Dont>
+<Do title={"Image 1:, Image 2:, then the question"}>
+
+```python
+content = [{"type": "text", "text": "Image 1:"}, img_a,
+           {"type": "text", "text": "Image 2:"}, img_b,
+           {"type": "text", "text": "Which image shows higher churn?"}]
+```
+
+The docs: prefer an image-then-text structure, and introduce each of several images with a short label. <Cite id="api-vision" />
+
+</Do>
+</DoDont>
+
+### 2. Formats a document block accepts [#ex-formats]
+
+<DoDont>
+<Dont title={"A Word file as a document"}>
+
+```python
+{"type": "document", "source": {"type": "base64", "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "data": docx_b64}}
+```
+
+Binary formats such as .docx and .xlsx are not supported in document blocks. <Cite id="api-pdf-support" />
+
+</Dont>
+<Do title={"PDF, or the text itself"}>
+
+```python
+text = docx_to_text("contract.docx")        # or export it to PDF
+{"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": text}}
+```
+
+Convert unsupported files to plain text or PDF; .txt, .csv and .md can go in as plain text directly. <Cite id="api-pdf-support" /> <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 3. A file you reuse is uploaded once [#ex-files]
+
+<DoDont>
+<Dont title={"The same 80-page PDF as base64 every turn"}>
+
+```python
+for question in questions:
+    ask([{"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}}, question])
+```
+
+The whole file travels in every request, and large PDFs can hit the request size limit. <Cite id="api-pdf-support" />
+
+</Dont>
+<Do title={"Files API and file_id"}>
+
+```python
+file_id = client.files.upload(file=("report.pdf", open("report.pdf", "rb"), "application/pdf")).id
+ask([{"type": "document", "source": {"type": "file", "file_id": file_id}}, question])
+```
+
+The docs: a large PDF, or one you’ll use repeatedly — upload it with the Files API and reference it by `file_id`. <Cite id="api-pdf-support" /> <Cite id="api-files" />
+
+</Do>
+</DoDont>
+
+### 4. A cited answer is several text blocks [#ex-cited-blocks]
+
+<DoDont>
+<Dont title={"Only the first block"}>
+
+```python
+answer = message.content[0].text
+```
+
+With citations on, the answer comes as several text blocks, each a claim with its own citations; the first one is often just an intro. <Cite id="api-citations" />
+
+</Dont>
+<Do title={"Every text block, with its sources"}>
+
+```python
+for block in message.content:
+    if block.type == "text":
+        print(block.text, [c.cited_text for c in (block.citations or [])])
+```
+
+The docs: a response may contain multiple text blocks, each a claim plus the citations that support it. <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 5. Citations and a JSON schema don’t mix [#ex-citations-json]
+
+<DoDont>
+<Dont title={"Both in one request"}>
+
+```python
+citations={"enabled": True}  # on the document
+output_config={"format": {"type": "json_schema", "schema": schema}}
+```
+
+Citations and structured outputs are incompatible: citations interleave with the text, which strict JSON can’t do. <Cite id="api-citations" />
+
+</Dont>
+<Do title={"One request cites, the next one structures"}>
+
+```python
+cited = ask_with_citations(pdf, question)          # text + citations
+data = ask_structured(cited_text_of(cited), schema)  # output_config.format, no citations
+```
+
+Pick per request: checkable quotes, or a guaranteed schema. The lesson’s “Citations and structured data” section shows the two-step way. <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 6. Know what vision can’t do [#ex-limits]
+
+<DoDont>
+<Dont title={"Trusting an exact count or a scan reading"}>
+
+```text
+How many screws are in this photo of the bin?   ·   What does this MRI show?
+```
+
+Claude gives approximate counts that may be off with many small objects, and it isn’t designed to interpret CTs or MRIs. <Cite id="api-vision" />
+
+</Dont>
+<Do title={"Tasks within its strengths, checks where it matters"}>
+
+```text
+Read the totals from this invoice and list each line item.   ·   Describe this chart’s trend.
+```
+
+Use it for reading text, tables and charts; for counts or medical decisions keep a person or a dedicated tool in the loop. <Cite id="api-vision" />
+
+</Do>
+</DoDont>
+
+## Where the file comes from: base64, URL or file\_id <Pill kind="gen">API</Pill> [#source-types]
+
+The `image` and `document` blocks share the same three kinds of `source`. Choose by where the file lives and how often you need it. <Cite id="api-vision" /> <Cite id="api-files" />
+
+<Note>
+
+An agent resends the whole history on every request. A base64 image travels in full every time, and the payload grows with every screenshot. A `file_id` keeps the payload small however many images pile up. <Cite id="api-vision" />
+
+</Note>
+
+<Html tree={B["source-types:html1"]} />
+
+## What an image costs <Pill kind="gen">API</Pill> [#tokens]
+
+Claude sees an image not as pixels but as 28×28-pixel patches. One patch is one visual token, so an image costs `⌈width / 28⌉ × ⌈height / 28⌉` input tokens. The model gets no image metadata (EXIF and the like). <Cite id="api-vision" /> <Cite id="vision-coordinates" />
+
+The API shrinks a large image, keeping its proportions, until it fits both of the model’s limits: on the long edge and on the token count. The token limit almost always decides, so a 1920×1080 screenshot becomes 1456×819 on the standard tier, not 1568×882. Newer models see in more detail — that’s automatic, no headers. <Cite id="api-vision" />
+
+| Tier | Models | Long edge | Max tokens |
+| --- | --- | --- | --- |
+| high-res | Claude 4.7 and later (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable…) | 2,576 px | 4,784 |
+| standard | the rest, such as the course’s Claude Haiku 4.5 | 1,568 px | 1,568 |
+
+<Note>
+
+High-res can cost about three times the tokens of the same image on the standard tier. If you don’t need fine detail, downsample before sending. It also cuts latency and simplifies coordinates: Claude returns them in pixels of the resized image (see “Coordinates and bounding boxes” in the sources).
+
+</Note>
+
+<ImageCalc />
+
+## Image limits <Pill kind="gen">API</Pill> [#limits]
+
+Formats: JPEG, PNG, GIF and WebP. An animation contributes only its first frame. Claude only understands images: it can’t create or edit them. <Cite id="api-vision" />
+
+<Note>
+
+In an agent, images pile up: screenshots in tool results and earlier images you resend count toward the same limits.
+
+</Note>
+
+| What | Limit |
+| --- | --- |
+| Images per API request | 600; 100 for models with a 200k-token window |
+| More than 20 images in a request | a stricter per-image size limit applies. Safe: at most 3000 px per side, or at most 20 image and document blocks |
+| Image dimensions | 8000 × 8000 px |
+| Image size | 10 MB base64-encoded (Amazon Bedrock: 5 MB) |
+| Whole request | 128 MB on the Claude API; can be hit before the image count |
+| Screenshots for computer use and browser use | oversized ones are rejected, not downscaled — resize them yourself |
+| claude.ai | 20 images per message, 10 MB each |
+
+## Getting a good answer from an image <Pill kind="gen">API</Pill> [#quality]
+
+- <b>Clarity.</b> A blurry, pixelated, rotated or very small (under 200 px) image produces mistakes and made-up details. <Cite id="api-vision" />
+- **Text in the image** must be legible. But don’t crop away key context just to enlarge the text.
+- <b>Size.</b> A large image will be shrunk, and small text may become unreadable. Resize or crop to the region you need yourself.
+- <b>Compression.</b> Heavy JPEG compression, especially repeated, damages text. Look at the image you actually send.
+- <b>A step-by-step prompt.</b> As in the course notebook: listing what to look for and in what order works for images too.
+
+<Callout>
+
+**What not to expect from images**
+
+- Claude won’t name people in photos.
+- Counts of many small objects and coordinates are approximate; verify them.
+- Claude can’t tell whether an image is AI-generated.
+- Complex diagnostic scans (CT, MRI) are not for diagnosis.
+- High-stakes uses need a human check.
+
+</Callout>
+
+## PDF: every page is both an image and text <Pill kind="gen">API</Pill> [#pdf]
+
+The API turns each page into an image and separately extracts its text. Claude gets both, so it can answer from the text and from charts, diagrams and tables. Hence the cost: each page is paid for twice. <Cite id="api-pdf-support" />
+
+- <b>Limits:</b> 600 pages per request (100 when the request’s window is under 1M tokens), 128 MB for the whole request, no passwords or encryption. <Cite id="api-pdf-support" />
+- **A dense PDF** (small fonts, complex tables, heavy graphics) can fill the context window before the page limit. Split it then.
+- <b>Other formats:</b> .txt, .csv, .md go in a `document` block as text; the block doesn’t take .docx or .xlsx — convert to text or PDF first.
+- <b>Tips:</b> PDF before the question; standard fonts; upright pages; in the question, page numbers as the PDF viewer shows them.
+- <b>Many documents:</b> prompt caching for repeat questions about one PDF, the Message Batches API for a pile of PDFs.
+
+<Figure tree={B["pdf:figure1"]} />
+
+## Citations, step by step <Pill kind="gen">API</Pill> [#flow]
+
+The docs’ example: a two-sentence text document and a question about colors. Citations are turned on with `citations: {enabled: true}` on the document. <Cite id="api-citations" />
+
+<Player spec={B["flow:player1"]} />
+
+## Three kinds of documents and locations <Pill kind="gen">API</Pill> [#citations]
+
+The document type decides how it’s split and what a citation’s location looks like. <Cite id="api-citations" />
+
+Why not just prompt “cite your sources”: built-in citations always point to a real place in the document, in Anthropic’s evaluations they pick the relevant passage more reliably, and `cited_text` isn’t billed as output. Turning citations on adds a few input tokens (system additions and chunking).
+
+<Html tree={B["citations:html1"]} />
+
+## Citations and structured data <Pill kind="gen">API</Pill> [#citations-data]
+
+Citations can’t be combined with structured outputs: with citations on a document and `output_config.format` in the request, the API returns a 400 error. A “return only JSON” prompt doesn’t break the request, but the answer will have few citations or none. <Cite id="api-citations" />
+
+The docs’ approach — one line per field, parsed in your own code:
+
+1. Read the text blocks in order, adding each to the current line; start a new line at each newline. <Cite id="api-citations" />
+2. Attach a block’s citations to every line that holds part of its text. <Cite id="api-citations" />
+3. Skip lines with no colon; split the rest at the first colon into field and value.
+4. Check each field has a value and at least one citation: the API doesn’t guarantee either.
+
+<CodeTabs>
+
+```python file="a prompt from the docs"
+"Extract these fields from the document: grass_color, sky_color.
+Answer with one line per field in the form \"field: value\", and cite
+the document for each line. After the colon, write only the value,
+with no explanation or quotation."
+
+# the reply is text blocks; values carry their own citations:
+#   "grass_color: " | "green" [cite] | "\nsky_color: " | "blue" [cite]
+```
+
+```javascript file="a prompt from the docs"
+"Extract these fields from the document: grass_color, sky_color.\n" +
+  "Answer with one line per field in the form \"field: value\", and cite " +
+  "the document for each line. After the colon, write only the value, " +
+  "with no explanation or quotation."
+
+// the reply is text blocks; values carry their own citations:
+//   "grass_color: " | "green" [cite] | "\nsky_color: " | "blue" [cite]
+```
+
+</CodeTabs>
+
+## RAG chunks: custom content and search\_result <Pill kind="gen">API</Pill> [#chunks]
+
+When your own retrieval finds the documents, you want control over what can be cited: <Cite id="api-search-results" />
+
+- **Each chunk as its own text document** if the model may cite single sentences in it.
+- **A custom content document** (`source.type: "content"`) if no further splitting is wanted: lists, transcripts, table rows.
+- <b>`search_result` blocks</b> for tool-based RAG: your search tool returns them in a `tool_result`, and each citation carries your `source` and `title`. More in [RAG and retrieval for agents](/learn/rag-for-agents).
+- **Repeat questions about one document**: `cache_control` on the document block (see [Prompt caching](/learn/caching)). The citations in the answer aren’t cached.
+- **Streaming**: citations arrive one at a time as `content_block_delta` events of type `citations_delta`.
+
+<CodeTabs>
+
+```python file="a document with its own blocks"
+{
+    "type": "document",
+    "source": {
+        "type": "content",
+        "content": [                          # each block is one chunk
+            {"type": "text", "text": "First chunk"},
+            {"type": "text", "text": "Second chunk"},
+        ],
+    },
+    "title": "Document Title",
+    "context": "Context about the document that will not be cited from",
+    "citations": {"enabled": True},
+}
+```
+
+```javascript file="a document with its own blocks"
+{
+  type: "document",
+  source: {
+    type: "content",
+    content: [                                // each block is one chunk
+      { type: "text", text: "First chunk" },
+      { type: "text", text: "Second chunk" },
+    ],
+  },
+  title: "Document Title",
+  context: "Context about the document that will not be cited from",
+  citations: { enabled: true },
+}
+```
+
+</CodeTabs>
+
+## Images and documents in the agent loop <Pill kind="gen">API</Pill> [#agents]
+
+A tool result isn’t just a string. `tool_result.content` can hold a list of `text`, `image`, `document` and `search_result` blocks. That’s how a “take a screenshot” tool returns an image and a “read file” tool returns a PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
+
+- Screenshots in results count toward the request’s image limits.
+- For computer use and browser use, an oversized screenshot is rejected, not downscaled — resize it in your code.
+- Keep outside content (web pages, email, uploads) inside a `tool_result`, not in `system` or user text: it may carry injected instructions.
+- Many images in the history are a reason to switch to `file_id` and drop old tool results: server-side, context editing does it with the `clear_tool_uses_20250919` strategy.
+
+<CodeTabs>
+
+```python file="a tool_result with an image"
+{
+    "type": "tool_result",
+    "tool_use_id": block.id,
+    "content": [
+        {"type": "text", "text": "A screenshot of the sign-in page"},
+        {"type": "image", "source": {
+            "type": "base64", "media_type": "image/png", "data": png_b64}},
+    ],
+}
+```
+
+```javascript file="a tool_result with an image"
+{
+  type: "tool_result",
+  tool_use_id: block.id,
+  content: [
+    { type: "text", text: "A screenshot of the sign-in page" },
+    { type: "image", source: {
+      type: "base64", media_type: "image/png", data: pngB64 } },
+  ],
+}
+```
+
+</CodeTabs>
+
+## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code builds the `image` and `document` blocks for you. Three ways to give it an image: <Cite id="cc-common-workflows" />
+
+- drag the file into the Claude Code window;
+- copy an image and paste it: <kbd>Ctrl</kbd>+<kbd>V</kbd>, or <kbd>Alt</kbd>+<kbd>V</kbd> on Windows and WSL;
+- give a path: “Look at this screenshot: C:\\shots\\error.png”.
+
+A reference like `[Image #1]` in a reply opens with <kbd>Ctrl</kbd>+click (<kbd>Cmd</kbd>+click on Mac).
+
+| File | How the Read tool reads it |
+| --- | --- |
+| PNG, JPEG, GIF, WebP | as an image. Claude Code shrinks and recompresses a large one itself, so fine detail can be lost: ask Claude to crop the region (say, with ImageMagick) and read the crop. Read refuses an image over 128 MB |
+| PDF | a short one whole; one over 10 pages in ranges via the `pages` parameter (such as `"1-5"`), up to 20 pages at a time. Page-range reads need `pdftoppm` from poppler; on Windows install a poppler build and put it on `PATH`, or you get “pdftoppm is not installed” |
+
+## The course code and today’s API [#course]
+
+The `part_6/002_images.ipynb` and `004_pdf.ipynb` notebooks build the blocks the same way as today: a base64 image before the prompt, a PDF as a `document` block with a `title` and citations on. What changed around them:
+
+- The course model is Claude Haiku 4.5, the standard image tier. The `prop7.png` shot (934×1256) costs 1,530 tokens on either tier, while `prop4.png` (1256×1790) is shrunk to 923×1316 on Haiku 4.5 (1,551 tokens) but not on Claude Opus 5.5 (2,880 tokens). Check it in the calculator above.
+- The course’s `chat()` passes `temperature`: with API version `2026-10-21` (SDK Python 2.x, JS 1.x) that’s a 400 error (see [Thinking and effort](/learn/thinking#course)).
+- `text_from_message` joins the text blocks and drops `citations`. It turns a cited answer into plain text with no sources. For footnotes, walk the blocks as in the example below.
+
+<CodeTabs>
+
+```python file="a reply with citations → text with footnotes"
+def text_with_footnotes(message):
+    notes, parts = [], []
+    for block in message.content:
+        if block.type != "text":          # thinking blocks and the rest
+            continue
+        parts.append(block.text)
+        for c in block.citations or []:
+            notes.append(c)
+            parts.append(f"[{len(notes)}]")
+    lines = [f"[{i}] {c.cited_text.strip()}" for i, c in enumerate(notes, 1)]
+    return "".join(parts) + "\n\n" + "\n".join(lines)
+```
+
+```javascript file="a reply with citations → text with footnotes"
+function textWithFootnotes(message) {
+  const notes = [];
+  let text = "";
+  for (const block of message.content) {
+    if (block.type !== "text") continue;  // thinking blocks and the rest
+    text += block.text;
+    for (const c of block.citations ?? []) {
+      notes.push(c);
+      text += `[${notes.length}]`;
+    }
+  }
+  const lines = notes.map((c, i) => `[${i + 1}] ${c.cited_text.trim()}`);
+  return text + "\n\n" + lines.join("\n");
+}
+```
+
+</CodeTabs>
+
+## Example: ask a file a question, with citations [#code]
+
+The script takes an image, a PDF or a text file, counts the request’s tokens for free, asks Claude and prints the answer with footnotes: the quote and its page or characters. With no arguments it asks about the bundled `sample.txt` notice. The full version is in [examples/05-documents](/examples/05-documents/documents.py), with JS next to it. One paid request.
+
+<CodeTabs>
+
+```python file="documents.py  …"
+messages = [{"role": "user", "content": [file_block(path), {"type": "text", "text": question}]}]
+
+tokens = client.messages.count_tokens(model=MODEL, messages=messages).input_tokens
+print(f"File: {path.name}; the request takes about {tokens} input tokens")
+
+response = client.beta.messages.create(
+    model=MODEL, max_tokens=4000, messages=messages,
+    betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+)
+
+notes, answer = [], []
+for block in response.content:
+    if block.type != "text":
+        continue
+    answer.append(block.text)
+    for c in block.citations or []:
+        notes.append(c)
+        answer.append(f"[{len(notes)}]")
+print("".join(answer))
+for i, c in enumerate(notes, 1):
+    print(f"  [{i}] “{c.cited_text.strip()}” — {where(c)}")   # p. 3 or characters 25–107
+```
+
+```javascript file="documents.mjs  …"
+const messages = [{ role: "user", content: [fileBlock(path), { type: "text", text: question }] }];
+
+const { input_tokens } = await client.messages.countTokens({ model: MODEL, messages });
+console.log(`File: ${basename(path)}; the request takes about ${input_tokens} input tokens`);
+
+const response = await client.beta.messages.create({
+  model: MODEL, max_tokens: 4000, messages,
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+
+const notes = [];
+let answer = "";
+for (const block of response.content) {
+  if (block.type !== "text") continue;
+  answer += block.text;
+  for (const c of block.citations ?? []) {
+    notes.push(c);
+    answer += `[${notes.length}]`;
+  }
+}
+console.log(answer);
+notes.forEach((c, i) => console.log(`  [${i + 1}] “${c.cited_text.trim()}” — ${where(c)}`));
+```
+
+</CodeTabs>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Put images and PDFs before the question; label images “Image 1:”, “Image 2:”.
+- Resize and crop images before sending if fine detail isn’t needed.
+- Use the Files API and `file_id` for reused files and long agent sessions.
+- Price it up front: free token counting with the file as base64.
+- Turn citations on when the answer must be checkable; read every text block of the answer.
+- Check in code that the claims you care about carry a citation.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Send .docx or .xlsx as a `document` block: convert to text or PDF first.
+- Expect citations from a scan with no text layer, or from an image.
+- Mix documents with and without citations in one request; combine citations with `output_config.format`.
+- Read only `content[0].text` from a cited answer.
+- Send computer-use screenshots over the model’s limit — they get rejected.
+- Accept a `file_id` from an untrusted source; rely on Claude for counts of small objects or medical scans.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 15 minutes. Steps 2–4 cost money (cents). You can first check the code for free on the mock API — see [examples/README.md](/examples/README.md).
+
+<Steps>
+
+1. Enter your monitor’s size in the calculator above. What does one full-screen screenshot cost on Claude Opus 5.5?
+2. Run `examples/05-documents` with no arguments. Find the footnoted characters in `sample.txt` — do they match the quote?
+3. Run it with the course’s `earth.pdf` (`part_6/documents`). Which pages do the citations point to? Compare the token count with the estimate above.
+4. Give the script an image from `part_6/images` with the course notebook’s question. Does the answer have citations?
+5. In Claude Code, paste a screenshot of an error (<kbd>Alt</kbd>+<kbd>V</kbd> on Windows) and ask what caused it.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10.
+
+</Note>
+
+- [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) — blocks, limits, image cost, limitations
+- [Coordinates and bounding boxes](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates) — the resize rule and reference code
+- [PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support)
+- [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) · [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results)
+- [Files API](https://platform.claude.com/docs/en/build-with-claude/files) · [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) — clearing old tool results
+- [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) — images and documents in tool\_result
+- [Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)

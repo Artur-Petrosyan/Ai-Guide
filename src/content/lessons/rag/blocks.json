@@ -1,0 +1,2370 @@
+{
+ "the-pipeline:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 286",
+        "role": "img",
+        "aria-label": "RAG pipeline: report.md is chunked, indexed by vectors and BM25, a retriever merges results with RRF, chunks go into a prompt for Claude"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-r",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          },
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-r2",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "20",
+          "lang": "ru"
+         },
+         "c": [
+          "ИНДЕКСАЦИЯ · ОДИН РАЗ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "20",
+          "lang": "en"
+         },
+         "c": [
+          "INDEXING · ONCE"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "640",
+          "y": "20",
+          "lang": "ru"
+         },
+         "c": [
+          "ПОИСК · НА КАЖДЫЙ ВОПРОС"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "640",
+          "y": "20",
+          "lang": "en"
+         },
+         "c": [
+          "SEARCH · PER QUESTION"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "10",
+          "y": "112",
+          "width": "140",
+          "height": "72",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "24",
+          "y": "140"
+         },
+         "c": [
+          "report.md"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "24",
+          "y": "164",
+          "lang": "ru"
+         },
+         "c": [
+          "документ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "24",
+          "y": "164",
+          "lang": "en"
+         },
+         "c": [
+          "document"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "186",
+          "y": "112",
+          "width": "160",
+          "height": "72",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "200",
+          "y": "140",
+          "lang": "ru"
+         },
+         "c": [
+          "Куски"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "200",
+          "y": "140",
+          "lang": "en"
+         },
+         "c": [
+          "Chunks"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "200",
+          "y": "164"
+         },
+         "c": [
+          "chunk_by_section"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "392",
+          "y": "36",
+          "width": "200",
+          "height": "84",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "406",
+          "y": "62"
+         },
+         "c": [
+          "VectorIndex"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "84"
+         },
+         "c": [
+          "Voyage · voyage-4-large"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "104",
+          "lang": "ru"
+         },
+         "c": [
+          "по смыслу · cosine"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "104",
+          "lang": "en"
+         },
+         "c": [
+          "by meaning · cosine"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "392",
+          "y": "176",
+          "width": "200",
+          "height": "84",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "406",
+          "y": "202"
+         },
+         "c": [
+          "BM25Index"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "224"
+         },
+         "c": [
+          "k1 = 1.5 · b = 0.75"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "244",
+          "lang": "ru"
+         },
+         "c": [
+          "по точным словам"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "406",
+          "y": "244",
+          "lang": "en"
+         },
+         "c": [
+          "by exact words"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "640",
+          "y": "108",
+          "width": "160",
+          "height": "80",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "654",
+          "y": "136"
+         },
+         "c": [
+          "Retriever"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "654",
+          "y": "158"
+         },
+         "c": [
+          "RRF · k_rrf = 60"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "654",
+          "y": "176"
+         },
+         "c": [
+          "top-k"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "840",
+          "y": "108",
+          "width": "150",
+          "height": "80",
+          "rx": "10",
+          "stroke-dasharray": "5 4"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "854",
+          "y": "136"
+         },
+         "c": [
+          "Claude"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "854",
+          "y": "158"
+         },
+         "c": [
+          "<context>"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "854",
+          "y": "176",
+          "lang": "ru"
+         },
+         "c": [
+          "следующий шаг"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "854",
+          "y": "176",
+          "lang": "en"
+         },
+         "c": [
+          "next step"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M150 148H180",
+          "marker-end": "url(#m-r)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M346 136L386 86",
+          "marker-end": "url(#m-r)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M346 160L386 210",
+          "marker-end": "url(#m-r)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M592 82L636 128",
+          "marker-end": "url(#m-r2)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M592 214L636 170",
+          "marker-end": "url(#m-r2)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M800 148H834",
+          "marker-end": "url(#m-r)",
+          "stroke-dasharray": "5 4"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c flow",
+          "d": "M720 40V102",
+          "marker-end": "url(#m-r2)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "728",
+          "y": "66",
+          "lang": "ru"
+         },
+         "c": [
+          "вопрос"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "728",
+          "y": "66",
+          "lang": "en"
+         },
+         "c": [
+          "question"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "614",
+          "y": "112",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "k·5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "614",
+          "y": "200",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "k·5"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Каждый индекс отдаёт k·5 кандидатов, Retriever оставляет k лучших."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Each index returns k·5 candidates; the Retriever keeps the best k."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "chunking:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Стратегия"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Strategy"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Плюс"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Pro"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Минус"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Con"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Когда"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "When"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "По символам"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "By character"
+             ]
+            },
+            {
+             "t": "br"
+            },
+            {
+             "t": "code",
+             "c": [
+              "150 / 20"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "просто, ровный размер"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "simple, even size"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "режет слова и предложения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "cuts words and sentences"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сплошной текст без структуры"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "plain text with no structure"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "По предложениям"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "By sentence"
+             ]
+            },
+            {
+             "t": "br"
+            },
+            {
+             "t": "code",
+             "c": [
+              "5 / 1"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "границы по смыслу"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "natural boundaries"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "размер плавает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "size varies"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "статьи, письма"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "articles, email"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "По разделам"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "By section"
+             ]
+            },
+            {
+             "t": "br"
+            },
+            {
+             "t": "code",
+             "c": [
+              "\\n## "
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "целые разделы с заголовком"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "whole sections with their heading"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "от 70 до 2185 символов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "70 to 2,185 characters"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Markdown, документация, отчёты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Markdown, docs, reports"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "chunking:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "class": "panel"
+   },
+   "c": [
+    {
+     "t": "h4",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "report.md тремя способами"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "report.md cut three ways"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "div",
+     "a": {
+      "class": "grid2",
+      "style": "gap:18px 28px"
+     },
+     "c": [
+      " ",
+      {
+       "t": "div",
+       "c": [
+        " ",
+        {
+         "t": "p",
+         "a": {
+          "class": "note",
+          "style": "margin-bottom:8px"
+         },
+         "c": [
+          {
+           "t": "span",
+           "a": {
+            "lang": "ru"
+           },
+           "c": [
+            "Сколько кусков"
+           ]
+          },
+          {
+           "t": "span",
+           "a": {
+            "lang": "en"
+           },
+           "c": [
+            "Number of chunks"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "t": "div",
+         "a": {
+          "class": "bars"
+         },
+         "c": [
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by character: 141 chunks"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "символы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "character"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:100%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "141"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by sentence: 33 chunks"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предложения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "sentence"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:23.4%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "33"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by section: 15 chunks"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "разделы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "section"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:10.6%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "15"
+             ]
+            }
+           ]
+          },
+          " "
+         ]
+        },
+        " "
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "c": [
+        " ",
+        {
+         "t": "p",
+         "a": {
+          "class": "note",
+          "style": "margin-bottom:8px"
+         },
+         "c": [
+          {
+           "t": "span",
+           "a": {
+            "lang": "ru"
+           },
+           "c": [
+            "Средний размер, символов"
+           ]
+          },
+          {
+           "t": "span",
+           "a": {
+            "lang": "en"
+           },
+           "c": [
+            "Average size, characters"
+           ]
+          }
+         ]
+        },
+        " ",
+        {
+         "t": "div",
+         "a": {
+          "class": "bars"
+         },
+         "c": [
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by character: 150 characters on average"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "символы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "character"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:12.3%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "150"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by sentence: 701 characters on average"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предложения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "sentence"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:57.6%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "701"
+             ]
+            }
+           ]
+          },
+          " ",
+          {
+           "t": "div",
+           "a": {
+            "class": "bar",
+            "title": "by section: 1217 characters on average"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "разделы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "section"
+             ]
+            },
+            {
+             "t": "i",
+             "a": {
+              "style": "width:100%"
+             }
+            },
+            {
+             "t": "b",
+             "c": [
+              "1 217"
+             ]
+            }
+           ]
+          },
+          " "
+         ]
+        },
+        " "
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Посчитано на report.md из курса. Чем меньше кусков, тем они крупнее."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Measured on the course’s report.md. Fewer chunks means bigger chunks."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "embeddings-and-vector-search:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "class": "panel"
+   },
+   "c": [
+    {
+     "t": "svg",
+     "a": {
+      "viewBox": "0 0 520 250",
+      "style": "width:100%;height:auto;display:block",
+      "role": "img",
+      "aria-label": "Query vector with a nearby document vector at a small angle and a distant document vector at a large angle"
+     },
+     "c": [
+      {
+       "t": "defs",
+       "c": [
+        {
+         "t": "marker",
+         "a": {
+          "id": "m-v",
+          "viewBox": "0 0 10 10",
+          "refX": "9",
+          "refY": "5",
+          "markerWidth": "7",
+          "markerHeight": "7",
+          "orient": "auto"
+         },
+         "c": [
+          {
+           "t": "path",
+           "a": {
+            "d": "M0 0L10 5L0 10z",
+            "fill": "currentColor"
+           }
+          }
+         ]
+        },
+        {
+         "t": "marker",
+         "a": {
+          "id": "m-v2",
+          "viewBox": "0 0 10 10",
+          "refX": "9",
+          "refY": "5",
+          "markerWidth": "7",
+          "markerHeight": "7",
+          "orient": "auto"
+         },
+         "c": [
+          {
+           "t": "path",
+           "a": {
+            "d": "M0 0L10 5L0 10z",
+            "class": "cob"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M60 222H500M60 222V14",
+        "stroke": "currentColor",
+        "stroke-opacity": ".3"
+       }
+      },
+      {
+       "t": "path",
+       "a": {
+        "class": "arr c",
+        "d": "M60 222L418 92",
+        "marker-end": "url(#m-v2)"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k cob",
+        "x": "428",
+        "y": "94",
+        "lang": "ru"
+       },
+       "c": [
+        "вопрос"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k cob",
+        "x": "428",
+        "y": "94",
+        "lang": "en"
+       },
+       "c": [
+        "question"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "class": "arr",
+        "d": "M60 222L438 46",
+        "marker-end": "url(#m-v)"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "300",
+        "y": "38",
+        "lang": "ru"
+       },
+       "c": [
+        "кусок A: 0.004"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "300",
+        "y": "38",
+        "lang": "en"
+       },
+       "c": [
+        "chunk A: 0.004"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "class": "arr",
+        "d": "M60 222L150 44",
+        "marker-end": "url(#m-v)"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "72",
+        "y": "36",
+        "lang": "ru"
+       },
+       "c": [
+        "кусок B: 0.27"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "72",
+        "y": "36",
+        "lang": "en"
+       },
+       "c": [
+        "chunk B: 0.27"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M126 198A70 70 0 0 0 91 159",
+        "fill": "none",
+        "stroke": "currentColor",
+        "stroke-width": "1.5"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "132",
+        "y": "170"
+       },
+       "c": [
+        "θ"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "290",
+        "y": "244",
+        "lang": "ru"
+       },
+       "c": [
+        "cosine distance = 1 − cos θ"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "290",
+        "y": "244",
+        "lang": "en"
+       },
+       "c": [
+        "cosine distance = 1 − cos θ"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Двумерная иллюстрация (настоящие векторы — тысячи измерений). Кусок A ближе к вопросу."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "A 2-D illustration (real vectors have thousands of dimensions). Chunk A is closer to the question."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bm25-lexical-search:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "class": "panel"
+   },
+   "c": [
+    {
+     "t": "h4",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Насыщение: вклад слова от числа повторов (k1 = 1.5, длина = средней)"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Saturation: a word’s contribution by repeat count (k1 = 1.5, average length)"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "svg",
+     "a": {
+      "viewBox": "0 0 520 270",
+      "style": "width:100%;height:auto;display:block",
+      "role": "img",
+      "aria-label": "BM25 term frequency curve rises fast then flattens toward 2.5; a plain count keeps growing"
+     },
+     "c": [
+      {
+       "t": "g",
+       "a": {
+        "stroke": "currentColor",
+        "stroke-opacity": ".14"
+       },
+       "c": [
+        {
+         "t": "path",
+         "a": {
+          "d": "M60 40H470M60 76H470M60 112H470M60 148H470M60 184H470"
+         }
+        }
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M60 220H470M60 220V30",
+        "stroke": "currentColor",
+        "stroke-opacity": ".5"
+       }
+      },
+      {
+       "t": "g",
+       "a": {
+        "class": "s",
+        "text-anchor": "end"
+       },
+       "c": [
+        {
+         "t": "text",
+         "a": {
+          "x": "52",
+          "y": "224"
+         },
+         "c": [
+          "0"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "52",
+          "y": "152"
+         },
+         "c": [
+          "1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "52",
+          "y": "80"
+         },
+         "c": [
+          "2"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "52",
+          "y": "44"
+         },
+         "c": [
+          "2.5"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "g",
+       "a": {
+        "class": "s",
+        "text-anchor": "middle"
+       },
+       "c": [
+        {
+         "t": "text",
+         "a": {
+          "x": "60",
+          "y": "238"
+         },
+         "c": [
+          "0"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "160",
+          "y": "238"
+         },
+         "c": [
+          "2.5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "260",
+          "y": "238"
+         },
+         "c": [
+          "5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "360",
+          "y": "238"
+         },
+         "c": [
+          "7.5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "x": "460",
+          "y": "238"
+         },
+         "c": [
+          "10"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "265",
+        "y": "262",
+        "text-anchor": "middle",
+        "lang": "ru"
+       },
+       "c": [
+        "tf — сколько раз слово встречается в куске"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "265",
+        "y": "262",
+        "text-anchor": "middle",
+        "lang": "en"
+       },
+       "c": [
+        "tf — how many times the word appears in the chunk"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M60 40H470",
+        "stroke": "var(--cob)",
+        "stroke-dasharray": "4 4",
+        "stroke-opacity": ".7"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "466",
+        "y": "34",
+        "text-anchor": "end",
+        "lang": "ru"
+       },
+       "c": [
+        "предел k1 + 1 = 2.5"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "466",
+        "y": "34",
+        "text-anchor": "end",
+        "lang": "en"
+       },
+       "c": [
+        "limit k1 + 1 = 2.5"
+       ]
+      },
+      {
+       "t": "path",
+       "a": {
+        "d": "M60 220L160 40",
+        "stroke": "currentColor",
+        "stroke-width": "2",
+        "stroke-dasharray": "6 5",
+        "fill": "none"
+       }
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "168",
+        "y": "58",
+        "lang": "ru"
+       },
+       "c": [
+        "просто считать tf"
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "s",
+        "x": "168",
+        "y": "58",
+        "lang": "en"
+       },
+       "c": [
+        "plain tf count"
+       ]
+      },
+      {
+       "t": "polyline",
+       "a": {
+        "points": "60,220 100,148 140,117.1 180,100 220,89.1 260,81.5 300,76 340,71.8 380,68.4 420,65.7 460,63.5",
+        "fill": "none",
+        "stroke": "var(--cob)",
+        "stroke-width": "2"
+       }
+      },
+      {
+       "t": "g",
+       "a": {
+        "class": "cob"
+       },
+       "c": [
+        {
+         "t": "circle",
+         "a": {
+          "cx": "100",
+          "cy": "148",
+          "r": "4"
+         },
+         "c": [
+          {
+           "t": "title",
+           "c": [
+            "tf 1 → 1.00"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "circle",
+         "a": {
+          "cx": "140",
+          "cy": "117.1",
+          "r": "4"
+         },
+         "c": [
+          {
+           "t": "title",
+           "c": [
+            "tf 2 → 1.43"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "circle",
+         "a": {
+          "cx": "180",
+          "cy": "100",
+          "r": "4"
+         },
+         "c": [
+          {
+           "t": "title",
+           "c": [
+            "tf 3 → 1.67"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "circle",
+         "a": {
+          "cx": "260",
+          "cy": "81.5",
+          "r": "4"
+         },
+         "c": [
+          {
+           "t": "title",
+           "c": [
+            "tf 5 → 1.92"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "circle",
+         "a": {
+          "cx": "460",
+          "cy": "63.5",
+          "r": "4"
+         },
+         "c": [
+          {
+           "t": "title",
+           "c": [
+            "tf 10 → 2.17"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "text",
+       "a": {
+        "class": "k",
+        "x": "300",
+        "y": "96"
+       },
+       "c": [
+        "BM25"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Третье повторение добавляет меньше второго: «спам» одним словом не выводит кусок наверх."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The third repeat adds less than the second: stuffing one word doesn’t push a chunk to the top."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "hybrid-search-and-rrf:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 312",
+        "role": "img",
+        "aria-label": "RRF merges BM25 and vector rankings: chunk 13 ranks 2nd and 1st and wins; chunk 5 ranks 1st and 6th and comes second"
+       },
+       "c": [
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "20",
+          "y": "28"
+         },
+         "c": [
+          "BM25"
+         ]
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "k"
+         },
+         "c": [
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "20",
+            "y": "42",
+            "width": "310",
+            "height": "32",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "63"
+           },
+           "c": [
+            "1 · #5 Section 2"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "20",
+            "y": "80",
+            "width": "310",
+            "height": "32",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "101"
+           },
+           "c": [
+            "2 · #13 Section 10"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "20",
+            "y": "118",
+            "width": "310",
+            "height": "32",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "139"
+           },
+           "c": [
+            "3 · #3 Methodology"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "20",
+          "y": "188",
+          "lang": "ru"
+         },
+         "c": [
+          "Векторы"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "20",
+          "y": "188",
+          "lang": "en"
+         },
+         "c": [
+          "Vectors"
+         ]
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "k"
+         },
+         "c": [
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "20",
+            "y": "200",
+            "width": "310",
+            "height": "32",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "221"
+           },
+           "c": [
+            "1 · #13 Section 10"
+           ]
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "256",
+            "class": "s",
+            "lang": "ru"
+           },
+           "c": [
+            "2–5 · …"
+           ]
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "256",
+            "class": "s",
+            "lang": "en"
+           },
+           "c": [
+            "2–5 · …"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "20",
+            "y": "266",
+            "width": "310",
+            "height": "32",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "32",
+            "y": "287"
+           },
+           "c": [
+            "6 · #5 Section 2"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "d": "M330 96C480 96 480 146 640 146M330 216C480 216 480 146 640 146",
+          "fill": "none",
+          "stroke": "var(--cob)",
+          "stroke-width": "2"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "d": "M330 58C480 58 480 186 640 186M330 282C480 282 480 186 640 186",
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-width": "1.5",
+          "stroke-opacity": ".7"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "640",
+          "y": "110"
+         },
+         "c": [
+          "RRF top-3"
+         ]
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "k"
+         },
+         "c": [
+          {
+           "t": "rect",
+           "a": {
+            "class": "hot",
+            "x": "640",
+            "y": "128",
+            "width": "340",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "652",
+            "y": "151"
+           },
+           "c": [
+            "#13 · 1/62 + 1/61 = 0.0325"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "640",
+            "y": "170",
+            "width": "340",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "652",
+            "y": "193"
+           },
+           "c": [
+            "#5 · 1/61 + 1/66 = 0.0315"
+           ]
+          },
+          {
+           "t": "rect",
+           "a": {
+            "class": "box",
+            "x": "640",
+            "y": "212",
+            "width": "340",
+            "height": "36",
+            "rx": "6"
+           }
+          },
+          {
+           "t": "text",
+           "a": {
+            "x": "652",
+            "y": "235"
+           },
+           "c": [
+            "#14 Future Directions · 0.0315"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Вопрос «What happend with INC-2023-Q4-011?», числа из урока. Места #13 и #5 в векторном индексе восстановлены по их баллам RRF."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The question “What happend with INC-2023-Q4-011?”, numbers from the lesson. The vector ranks of #13 and #5 are worked back from their RRF scores."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

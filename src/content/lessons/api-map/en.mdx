@@ -1,0 +1,24 @@
+---
+title: "Claude API at a glance"
+source: "Claude AI System Guide/source/g01_head.html + g11_foot.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"One request and four extensions: prompt, evals, tools, retrieval"}>
+
+Claude’s API keeps no memory between requests: every time, your app sends the whole history and gets a reply with a stop reason. Everything else in the course improves that one request: phrase it better (parts 1 and 3), measure quality (parts 2–3), let Claude act through your functions (part 4) and supply the right pieces of your documents (part 5).
+
+</Intro>
+
+<Figure tree={B["intro:figure1"]} />
+
+<Html tree={B["intro:html1"]} />
+
+## About this part of the guide [#about]
+
+**Claude AI System Guide** · based on the “Building with the Claude API” course (academy.claude.com), parts 1–5: requests, prompt evals, prompt engineering, tools, RAG up to the multi-index pipeline.
+
+<OnlyCode code="py">Code comes from the notebooks of the “Anthropic course full agent system” project (Python), shortened in the examples. December 2026.</OnlyCode><OnlyCode code="js">Code comes from the “Anthropic course full agent system js” project (the course’s JavaScript port), shortened in the examples. Full files and tests are in the project folder. December 2026.</OnlyCode>
+
+Keys: <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.

@@ -1,0 +1,342 @@
+---
+title: "Промпт-инжиниринг"
+source: "Claude AI System Guide/source/g04_prompting.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Промпт-инжиниринг"}>
+
+Улучшение промпта — не угадывание, а итерации с измерением. Курс собирает eval из части 2 в класс `PromptEvaluator` и улучшает промпт «план питания для спортсмена» четырьмя приёмами.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** промпт-инжиниринг — улучшение промпта по шагам с измерением каждого шага через eval: ясные указания, контекст, примеры и структура остаются, только если оценка растёт. <Cite id="api-prompt-engineering-claude-prompting-best-practices" /> <Cite id="api-develop-tests" />
+
+**Нужен,** когда результаты промпта неровные или не такие, как вы задумали. **Не** поиск волшебных слов: проверка из документации — сможет ли новый коллега без контекста выполнить ваш промпт.
+
+**Самое маленькое улучшение:** скажите точно, что нужно и зачем.
+
+```text file="prompt" notab
+Summarize this support ticket for the on-call engineer, who reads it on a phone at night:
+three short lines — what broke, who is affected, what was already tried.
+```
+
+</InShort>
+
+## PromptEvaluator: генерация и оценка [#promptevaluator-generate-and-grade]
+
+Две фазы. **Генерация**: из описания задачи и списка входных полей Claude придумывает разные идеи тестов (temperature 1.0), затем по каждой идее пишет тест-кейс с входными данными и критериями (0.7, параллельно). **Оценка**: ваш промпт запускается на каждом кейсе, грейдер ставит балл по критериям (0.0), результат — JSON и HTML-отчёт. <Cite id="api-develop-tests" />
+
+Аргументы запуска: `generate` — только датасет, `eval` — только оценка, без аргумента — обе фазы.
+
+<Note>
+
+part\_3/001\_prompting · `npm run p3:prompting -- eval`
+
+</Note>
+
+<Figure tree={B["promptevaluator-generate-and-grade:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_3/001_prompting.ipynb"
+evaluator = PromptEvaluator(max_concurrent_tasks=1)   # more risks a 429
+
+dataset = evaluator.generate_dataset(
+    task_description="Write a compact, concise 1 day meal plan for a single athlete",
+    prompt_inputs_spec={
+        "height": "Athlete's height in cm",
+        "weight": "Athlete's weight in kg",
+        "goal": "Goal of the athlete",
+        "restrictions": "Dietary restrictions of the athlete",
+    },
+    output_file="dataset.json",
+    num_cases=3,
+)
+
+results = evaluator.run_evaluation(
+    run_prompt_function=run_prompt,
+    dataset_file="dataset.json",
+    extra_criteria=extra_criteria,
+)
+```
+
+```javascript file="part_3/001_prompting.js"
+const evaluator = new PromptEvaluator({ maxConcurrentTasks: 1 }); // more risks a 429
+
+const dataset = await evaluator.generateDataset({
+  taskDescription: "Write a compact, concise 1 day meal plan for a single athlete",
+  promptInputsSpec: {
+    height: "Athlete's height in cm",
+    weight: "Athlete's weight in kg",
+    goal: "Goal of the athlete",
+    restrictions: "Dietary restrictions of the athlete",
+  },
+  outputFile: "dataset.json",
+  numCases: 3,
+});
+
+const results = await evaluator.runEvaluation({
+  runPromptFunction: runPrompt,
+  datasetFile: "dataset.json",
+  extraCriteria,
+});
+```
+
+</CodeTabs>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок в промптах — у каждой исправление из best practices Anthropic по промптам.
+
+### 1. Ясно и прямо [#ex-clear]
+
+<DoDont>
+<Dont title={"Расплывчато"}>
+
+```text
+Create an analytics dashboard
+```
+
+Claude делает то, что сказано, и не больше; всё сверх голой задачи нужно просить явно. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Явно про результат"}>
+
+```text
+Create an analytics dashboard. Include as many relevant features and interactions as possible.
+Go beyond the basics to create a fully-featured implementation.
+```
+
+Пара из самой документации. Её проверка: покажите промпт коллеге, почти не знающему задачи, — если он запутается, запутается и Claude. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. Причина за правилом [#ex-why]
+
+<DoDont>
+<Dont title={"Голое правило"}>
+
+```text
+NEVER use ellipses
+```
+
+Claude его выполнит, но не поймёт, что правило защищает, и не сможет применить ту же мысль к случаям, которые правило не называет. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Правило с причиной"}>
+
+```text
+Your response will be read aloud by a text-to-speech engine, so never use ellipses
+since the text-to-speech engine will not know how to pronounce them.
+```
+
+Документация: контекст и мотивация показывают Claude вашу цель, и он обобщает из объяснения. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. Говорите, что делать, а не чего не делать [#ex-positive]
+
+<DoDont>
+<Dont title={"Запрет"}>
+
+```text
+Do not use markdown in your response.
+```
+
+Запрет говорит, чего избегать, но не каким должен быть ответ. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Цель"}>
+
+```text
+Your response should be composed of smoothly flowing prose paragraphs.
+```
+
+Первый из способов управлять форматом в документации: говорите Claude, что делать, а не чего не делать. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 4. Примеры, которые учат формату [#ex-examples]
+
+<DoDont>
+<Dont title={"Один пример без разметки"}>
+
+```text
+Classify the review. For example: "Great product" is positive.
+Review: {review}
+```
+
+Один пример посреди текста можно принять за указание, а Claude может скопировать его странности. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"3–5 разных примеров в тегах"}>
+
+```text
+<examples>
+<example>Review: "Great product, fast delivery" → positive</example>
+<example>Review: "Broke after a day" → negative</example>
+<example>Review: "Oh great, another delay" → negative</example>
+</examples>
+Review: {review}
+```
+
+Документация: примеры — один из самых надёжных способов задать формат и тон; они должны быть уместными, разнообразными и в тегах `<example>`; лучше всего 3–5. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Длинные документы — в начало, вопрос — в конец [#ex-long-context]
+
+<DoDont>
+<Dont title={"Вопрос перед 40 страницами"}>
+
+```text
+What are the termination clauses? Here is the contract: <40 pages>
+```
+
+При длинном вводе порядок имеет значение. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Документы наверху, в тегах; запрос в конце"}>
+
+```text
+<documents><document><source>contract.pdf</source><document_content>…</document_content></document></documents>
+What are the termination clauses? Quote them first, then summarize.
+```
+
+Документация: ставьте длинные данные выше запроса; запрос в конце улучшал качество ответа до 30% в их тестах. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Измеряйте каждое изменение [#ex-measure]
+
+<DoDont>
+<Dont title={"Выглядит лучше"}>
+
+```text
+v2 reads nicer on the two examples I tried → ship it
+```
+
+Правка, которая чинит один случай, может тихо сломать другой; два примера этого не покажут. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Тот же eval до и после"}>
+
+```text
+v1: 6.4 → + XML tags: 7.1 → + examples: 7.8 → + output guidelines: 8.3   (same 20 cases)
+```
+
+Метод этого урока: одна техника за итерацию и тот же eval после каждой. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Четыре приёма [#four-techniques]
+
+Финальный промпт из урока. Каждый блок добавлен отдельной итерацией, и после каждой — новый прогон eval. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+<Html tree={B["four-techniques:html1"]} />
+
+<Figure tree={B["four-techniques:figure1"]} />
+
+## Критерии и отчёт [#criteria-and-the-report]
+
+Грейдер получает описание задачи, входные данные, ответ и критерии в XML-тегах. Критерии двух видов: `solution_criteria` (1–4 пункта, их пишет генератор для каждого кейса) и `extra_criteria` (ваши обязательные требования ко всем кейсам). Нарушение обязательного требования — балл 3 или ниже. <Cite id="api-develop-tests" />
+
+<Html tree={B["criteria-and-the-report:html1"]} />
+
+<CodeTabs>
+
+```python file="part_3/001_prompting.ipynb"
+extra_criteria = """
+The output should include:
+- Daily caloric total
+- Macronutrient breakdown
+- Meals with exact foods, portions, and timing
+"""
+
+def run_prompt(prompt_inputs):
+    prompt = f"""
+Generate a one-day meal plan for an athlete that meets their dietary restrictions.
+
+<athlete_information>
+- Height: {prompt_inputs["height"]}
+...
+"""
+    messages = []
+    add_user_messages(messages, prompt)
+    return chat(messages)
+```
+
+```javascript file="part_3/001_prompting.js"
+const extraCriteria = `
+The output should include:
+- Daily caloric total
+- Macronutrient breakdown
+- Meals with exact foods, portions, and timing
+`;
+
+async function runPrompt(promptInputs) {
+  const prompt = `
+Generate a one-day meal plan for an athlete that meets their dietary restrictions.
+
+<athlete_information>
+- Height: ${promptInputs["height"]}
+...
+`;
+  const messages = [];
+  addUserMessages(messages, prompt);
+  return chat(messages);
+}
+```
+
+</CodeTabs>
+
+<Figure tree={B["criteria-and-the-report:figure1"]} />
+
+## Параллельность и лимиты [#concurrency-and-rate-limits]
+
+Тест-кейсы независимы, поэтому их генерируют и оценивают параллельно: в Python через `ThreadPoolExecutor` + `as_completed`, в JS через пул промисов `runPool`. Число одновременных задач — `max_concurrent_tasks`. Слишком много — и API вернёт 429 (rate limit).
+
+<DoDont>
+<Do title={"Так"}>
+
+- Одно изменение промпта — один прогон eval
+- Первая строка промпта — сама задача
+- Входные данные — в XML-тегах с понятными именами
+- Пример + объяснение, чем он хорош
+- Обязательные требования — в `extra_criteria`
+- Начинать с 1–3 параллельных задач
+
+</Do>
+<Dont title={"Не так"}>
+
+- Добавлять несколько приёмов сразу: не поймёте, что помогло
+- Смешивать данные и инструкции без разделителей
+- Давать пример, слишком похожий на тесты: модель подстроится под него
+- Вставлять ответ модели в HTML без экранирования (так делает отчёт курса)
+- Оставлять плейсхолдер без значения: `{prompt_inputs_spec}` уходит в Claude как есть
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Запустите PromptEvaluator на задаче курса с исходным промптом и запишите оценку.
+2. Добавляйте по одному приёму — понятные инструкции, конкретные требования, XML-теги, примеры — и запускайте снова после каждого. Какой сдвинул оценку сильнее всего?
+3. Если запросы начинают падать на лимитах, уменьшите параллельность и запустите снова.
+
+## Источники [#sources]
+
+- [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) — с чего начать
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) — приёмы для современных моделей
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — как измерить промпт
+- Курс: ноутбуки `part_3` (только чтение)

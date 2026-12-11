@@ -1,0 +1,523 @@
+---
+title: "Patterns: workflows and agents"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Patterns: workflows and agents — how much freedom a task needs"}>
+
+The LLM systems that work best in production are rarely built on complex frameworks: they’re built from a few simple patterns that combine. Anthropic splits them into two kinds. In a workflow your code fixes the path and the model does each step; in an agent the model chooses the path itself. This lesson covers the building block (an LLM with retrieval, tools and memory), the five workflows — prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer — then agents, how to choose and combine them, and example 18, which sends one support ticket through three of them.
+
+<Pill kind="gen">common to every LLM application</Pill> <Pill>checked 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** a workflow is a fixed path written in code, where each model call does one small job; an agent is a model that decides its own next step in a loop. Five workflows cover most needs, and you add a step, or autonomy, only when it measurably helps. <Cite id="art-building-effective-agents" />
+
+**Use it** to decide how to build an LLM feature: start from one well-prompted call, then reach for the pattern that matches the problem — a sequence, categories, independent parts, unknown subtasks, or a draft that needs critique. **Not** a reason to build an agent: for many applications one call with retrieval and examples is enough. <Cite id="art-building-effective-agents" />
+
+**The smallest workflow:** two calls and a check in code between them.
+
+```python file="chain.py" code=py notab
+outline = ask("Write an outline for a post about prompt caching.")
+if outline.count("\n- ") < 3:                       # the gate: plain code, no model
+    raise ValueError("outline too short")
+post = ask(f"Write the post from this outline only:\n{outline}")
+```
+
+```javascript file="chain.mjs" code=js notab
+const outline = await ask("Write an outline for a post about prompt caching.");
+if (outline.split("\n- ").length - 1 < 3) throw new Error("outline too short"); // the gate: plain code
+const post = await ask(`Write the post from this outline only:\n${outline}`);
+```
+
+</InShort>
+
+## Workflow or agent [#what]
+
+Anthropic calls all these systems *agentic* and draws one architectural line through them: <Cite id="art-building-effective-agents" />
+
+| | Workflow | Agent |
+| --- | --- | --- |
+| Who decides the next step | your code, on a predefined path | the model, from what the tools return |
+| Good for | well-defined tasks: predictable, consistent | open-ended tasks where the number of steps can’t be known |
+| Cost and risk | known in advance | more calls, more latency, errors can compound |
+| Where you’ve seen it | example 17 (the plan is code), example 18 | [The agent loop](/learn/agent-loop), Claude Code |
+
+<b>Start with the simplest thing.</b> The article’s advice: find the simplest solution that works and add complexity only when needed — which can mean no agentic system at all. For many applications, one call optimized with retrieval and in-context examples is enough. <Cite id="art-building-effective-agents" />
+
+## Examples: how to and how not to [#examples]
+
+Seven design mistakes, each next to what Anthropic recommends.
+
+### 1. A fixed path doesn’t need an agent [#ex-agent]
+
+<DoDont>
+<Dont title={"An agent for a known sequence"}>
+
+```text
+Agent with tools: translate, check_tone, publish — "translate this marketing copy and publish it"
+```
+
+The steps never change, yet the model has to rediscover them each time — more calls, more latency, and room for errors that compound. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"A chain in code"}>
+
+```python
+copy = ask(f"Write marketing copy for: {product}")
+spanish = ask(f"Translate into Spanish, keep the tone:\n{copy}")
+```
+
+The article’s own example of prompt chaining: generate the copy, then translate it. Workflows give predictability and consistency for well-defined tasks. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 2. A gate is code [#ex-gate]
+
+<DoDont>
+<Dont title={"Trusting step 1 blindly"}>
+
+```python
+facts = extract(ticket)
+reply = write(facts)          # facts.order_id may be None — the reply invents one
+```
+
+A mistake in an early step flows into every later one.
+
+</Dont>
+<Do title={"A programmatic check between steps"}>
+
+```python
+facts = extract(ticket)
+if facts["order_id"] is None:
+    return ask_customer_for_order_id()
+reply = write(facts)
+```
+
+The article: add programmatic checks — a “gate” — on intermediate steps to keep the process on track. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 3. Different inputs, different prompts [#ex-routing]
+
+<DoDont>
+<Dont title={"One prompt for every kind of ticket"}>
+
+```text
+You answer refunds (policy: …), technical problems (steps: …), and general questions (…).
+```
+
+Tuning a prompt for one kind of input can hurt its performance on the others. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"Classify, then send to a specialized prompt"}>
+
+```python
+category = classify(ticket)            # a small, fast model
+reply = ask(PROMPTS[category], ticket)  # one prompt per category
+```
+
+Routing separates concerns and lets each prompt specialize; it fits when categories are distinct and classification is accurate. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 4. A guardrail in its own call [#ex-guardrail]
+
+<DoDont>
+<Dont title={"Answer and screen in one prompt"}>
+
+```text
+Answer the user's question. Also, if the request is inappropriate, refuse.
+```
+
+One call has to do two jobs with different goals.
+
+</Dont>
+<Do title={"Sectioning: two calls in parallel"}>
+
+```python
+answer, verdict = run_parallel(lambda: ask(question), lambda: screen(question))
+return answer if verdict["ok"] else REFUSAL
+```
+
+The article: a separate instance screening the query tends to perform better than one call handling both the guardrail and the core response. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 5. An evaluator needs criteria and a limit [#ex-evaluator]
+
+<DoDont>
+<Dont title={"“Make it better” until it’s good"}>
+
+```python
+while not good_enough(draft):
+    draft = ask(f"Improve this:\n{draft}")
+```
+
+No criteria, so “better” drifts; no limit, so it can loop forever.
+
+</Dont>
+<Do title={"Fixed criteria, specific feedback, a cap"}>
+
+```python
+for rnd in range(MAX_ROUNDS):
+    grade = evaluate(draft, CRITERIA)          # passed + problems
+    if grade["passed"]: break
+    draft = revise(draft, grade["problems"])   # exactly that feedback
+```
+
+The pattern fits when there are clear evaluation criteria and iterative refinement adds measurable value; stopping conditions keep control. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 6. Results between steps are data [#ex-data]
+
+<DoDont>
+<Dont title={"A forced tool on Opus 5.5"}>
+
+```python
+client.messages.create(model="claude-opus-5-5", tools=[GRADE], tool_choice={"type": "tool", "name": "grade"}, …)
+```
+
+Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and 5.1, Mythos 5.2 and 5.1 reject forced tool use on every request with a 400. <Cite id="api-thinking" />
+
+</Dont>
+<Do title={"Structured outputs there; a forced tool where it’s accepted"}>
+
+```python
+client.messages.create(model="claude-opus-5-5",
+                       output_config={"format": {"type": "json_schema", "schema": GRADE_SCHEMA}}, …)
+```
+
+On those models use structured outputs (or `tool_choice: auto` with strict tools); other models, such as Haiku 5.5, accept a forced tool. <Cite id="api-thinking" /> <Cite id="api-structured-outputs" />
+
+</Do>
+</DoDont>
+
+### 7. Know what runs under a framework [#ex-framework]
+
+<DoDont>
+<Dont title={"A framework you can’t see into"}>
+
+```text
+chain = Framework.auto_agent(goal="handle tickets")   # which prompts? how many calls?
+```
+
+Extra abstraction layers can hide the prompts and responses, make debugging harder, and tempt you to add complexity you don’t need. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"The API directly, a few lines per pattern"}>
+
+```python
+route = call(ROUTER_MODEL, ROUTER_PROMPT, ticket, tool=ROUTE_TICKET)   # you see every request
+```
+
+The article suggests starting with LLM APIs directly — many patterns take a few lines — and, if you use a framework, understanding the code underneath. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+## The building block: the augmented LLM [#augmented]
+
+Every pattern below is built from the same brick: a model with retrieval, tools and memory. Current models use them actively — they write their own search queries, pick tools and decide what to keep. <Cite id="art-building-effective-agents" />
+
+- <b>Retrieval:</b> [RAG](/learn/rag) and [RAG for agents](/learn/rag-for-agents).
+- <b>Tools:</b> [Tool use](/learn/tool-use); one way to plug in many is [MCP](/learn/mcp).
+- <b>Memory:</b> [CLAUDE.md and memory](/learn/memory).
+
+Two things matter most: tailor these capabilities to your use case, and give the model an easy, well-documented interface to them. <Cite id="art-building-effective-agents" />
+
+## One ticket through three workflows, step by step [#flow]
+
+Example 18 with the refund ticket, against the mock: routing, then a chain with a gate, then evaluator-optimizer. Rows are the requests, shortened; rows marked `code` are decisions your code makes without a model.
+
+<Player spec={B["flow:player1"]} />
+
+## Prompt chaining [#chaining]
+
+A task is split into a sequence of steps; each call processes the previous call’s output. Between steps you can add programmatic checks — gates — to keep the process on track. <Cite id="art-building-effective-agents" />
+
+- <b>When:</b> the task splits cleanly into fixed subtasks. You trade latency for accuracy: each call gets an easier job.
+- <b>Examples from the article:</b> write marketing copy, then translate it; write an outline, check it meets the criteria, then write the document from it.
+
+<Callout>
+
+<b>A gate is an `if`, not a model.</b> In example 18 the gate checks that a refund has an order id; without one the chain stops and asks the customer, and no more requests are made.
+
+</Callout>
+
+## Routing [#routing]
+
+Routing classifies the input and sends it to a specialized follow-up: its own prompt, tools or process. Without it, tuning for one kind of input can hurt the others. <Cite id="art-building-effective-agents" />
+
+- <b>When:</b> there are distinct categories that are better handled apart, and the classification is accurate — by a model or by a classic classifier.
+- <b>Examples from the article:</b> general questions, refund requests and technical support going to different processes; easy, common questions to a smaller, cheaper model and hard, unusual ones to a more capable one.
+
+In example 18 the router is Claude Haiku 5.5 with a forced tool, so it returns a category and a confidence; a confidence under 0.6 goes to a person.
+
+## Parallelization: sectioning and voting [#parallel]
+
+Several calls work on the task at once, and code merges their outputs. Two forms: <Cite id="art-building-effective-agents" />
+
+| | Sectioning | Voting |
+| --- | --- | --- |
+| What | independent subtasks in parallel | the same task several times, for different outputs |
+| Article examples | a guardrail call next to the answering call; automated evals, one call per aspect | several prompts reviewing code for vulnerabilities; several checks of whether content is inappropriate, with different vote thresholds |
+
+<b>When:</b> the parts can run in parallel for speed, or you need several perspectives for confidence. With many considerations, a separate call per consideration lets each one focus. <Cite id="art-building-effective-agents" />
+
+[Parallel agents](/learn/parallel-agents) shows it in practice: example 17 splits the review by file and checks every finding with an independent verifier.
+
+## Orchestrator-workers [#orchestrator]
+
+A central model breaks the task down as it goes, hands the parts to worker models and merges their results. It looks like parallelization; the difference is that the subtasks aren’t defined in advance — the orchestrator chooses them from the input. <Cite id="art-building-effective-agents" />
+
+- <b>When:</b> you can’t predict the subtasks — in coding, how many files change and how depends on the task.
+- <b>Examples from the article:</b> coding products that make complex changes across many files; search tasks that gather and analyze information from many sources.
+
+Anthropic’s Research feature is built this way: a lead agent coordinates and delegates to specialized subagents working in parallel. <Cite id="art-multi-agent-research-system" /> In your own code it is example 12 ([Subagents](/learn/subagents)); in Claude Code, subagents and dynamic workflows. <Cite id="cc-sub-agents" />
+
+## Evaluator-optimizer [#evaluator]
+
+One call generates an answer; another evaluates it and gives feedback, in a loop. <Cite id="art-building-effective-agents" />
+
+- <b>When:</b> there are clear evaluation criteria and iterating adds measurable value. Two signs of a good fit: answers clearly improve when a person gives feedback, and the model can give that kind of feedback itself.
+- <b>Examples from the article:</b> literary translation, where an evaluator catches nuances the translator missed; complex search, where the evaluator decides whether more searching is needed.
+
+<Callout>
+
+<b>Two things make the loop safe.</b> Criteria fixed in code, so the evaluator isn’t judging “quality” in general; and a cap on rounds, so a draft that never passes goes to a person. Example 18 has both: three criteria and `MAX_ROUNDS = 3`.
+
+</Callout>
+
+## Agents [#agents]
+
+An agent starts from a person’s command or a conversation; once the task is clear, it plans and works on its own, coming back for information or judgement when needed. At each step it needs “ground truth” from the environment — tool results, code that ran — to judge its progress. It can pause for feedback at checkpoints or when blocked; it usually ends when the task is done, and stopping conditions such as a maximum number of iterations keep control. <Cite id="art-building-effective-agents" />
+
+- <b>When:</b> open-ended problems where the number of steps can’t be predicted and the path can’t be hardcoded, in an environment you trust.
+- <b>The price:</b> higher costs and errors that can compound. The article recommends extensive testing in sandboxed environments, with guardrails.
+- <b>The implementation is usually simple:</b> a model using tools in a loop, based on what the environment returns — which is why the tools and their documentation deserve the most care. See [The agent loop](/learn/agent-loop).
+
+## Choose and combine [#combine]
+
+| The task | Pattern |
+| --- | --- |
+| Fixed steps, one after another | Prompt chaining, with gates |
+| Distinct kinds of input | Routing |
+| Independent parts, or several opinions | Parallelization |
+| Parts you only know after reading the input | Orchestrator-workers |
+| A draft that clear criteria can improve | Evaluator-optimizer |
+| An open-ended goal, an unknown number of steps | An agent |
+
+The patterns aren’t prescriptive: shape and combine them — example 18 is routing, then a chain, then an evaluator loop. The key, as with any LLM feature, is measuring and iterating; add complexity only when it demonstrably improves the outcome ([Prompt evaluation](/learn/prompt-evals)). <Cite id="art-building-effective-agents" />
+
+Three principles the article follows for agents: keep the design simple; make it transparent by showing the agent’s planning steps; and craft the agent-computer interface through thorough tool documentation and testing. <Cite id="art-building-effective-agents" />
+
+## Frameworks [#frameworks]
+
+Frameworks such as the Claude Agent SDK make it easy to start: they take care of calling models, defining and parsing tools and chaining calls. The cost: extra abstraction layers can hide the prompts and responses, make debugging harder, and tempt you to add complexity. <Cite id="art-building-effective-agents" />
+
+The article suggests starting with the API directly — many patterns take a few lines of code — and, if you do use a framework, understanding what it does underneath: wrong assumptions about that are a common source of errors. <Cite id="art-building-effective-agents" /> For the Claude Code loop as a library, see [Agent SDK](/learn/agent-sdk).
+
+## Tools are the interface (ACI) [#aci]
+
+Tools are part of almost every pattern, and their definitions deserve as much prompt engineering as the prompt itself. The article’s advice on tool formats: <Cite id="art-building-effective-agents" />
+
+- Give the model enough tokens to think before it writes itself into a corner.
+- Keep formats close to text the model has seen naturally on the internet.
+- Avoid formatting overhead: counting thousands of lines, escaping code inside JSON.
+
+And on the agent-computer interface: put yourself in the model’s shoes; write descriptions like a good docstring for a junior developer, with example usage, edge cases and clear boundaries from other tools; test how the model uses the tools and iterate; and make mistakes hard — poka-yoke. When building their SWE-bench agent, Anthropic spent more time on the tools than on the overall prompt; requiring absolute file paths removed a whole class of mistakes. <Cite id="art-building-effective-agents" /> More in [Tool use](/learn/tool-use).
+
+## Results between steps: data, not prose [#data]
+
+Every pattern hands one call’s output to code or to the next call, so make it data. <Cite id="api-structured-outputs" />
+
+- <b>Structured outputs</b> (`output_config.format` with a JSON schema): the answer is JSON that matches the schema.
+- <b>A forced tool</b> (`tool_choice` with a tool name): the answer is that tool’s input. Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and 5.1, Mythos 5.2 and 5.1 reject forced tool use with a 400 on every request; other models, such as Haiku 5.5, accept it and skip thinking for that answer. <Cite id="api-thinking" />
+
+Example 18 uses both: forced tools on the Haiku router and fact extractor, structured outputs on the Opus evaluator.
+
+## Example: one ticket, three workflows <Pill kind="gen">API</Pill> [#code]
+
+[examples/18-patterns](/examples/18-patterns/support_workflows.py) — in Python and JS. A support ticket goes through routing (Claude Haiku 5.5), a chain with a gate (Haiku extracts the facts, code checks them, Claude Sonnet 5.5 writes the reply) and an evaluator-optimizer loop (Claude Opus 5.5 grades against three criteria, at most three rounds). Tested on the mock with three tickets: a refund that passes on the second round, a refund without an order id that the gate stops, and a login problem that takes the technical route.
+
+<CodeTabs>
+
+```python file="support_workflows.py  …"
+def call(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None):
+    """One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
+    (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either."""
+    kwargs = dict(model=model, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}])
+    if tool:
+        kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
+    if schema:
+        kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+    …
+
+# 1. Routing
+route = call(ROUTER_MODEL, "You route support tickets.", ticket, ROUTE_TICKET)
+category = route["category"]
+if route["confidence"] < MIN_CONFIDENCE:
+    finish("(sent to a person: the router isn't sure)", category=category, handed_to="person")
+
+# 2. Prompt chaining: step 1 → gate (code) → step 2
+facts = call(ROUTER_MODEL, "You extract facts from support tickets. Copy ids exactly; don't guess.", ticket, EXTRACT_FACTS)
+if category == "refund" and not facts["order_id"]:  # the gate: a check in code, no model needed
+    finish("Hi, sorry to hear that. Could you send the order number (it looks like A-1234)? Then we'll sort it out.",
+           category=category, stopped_at="gate")
+draft = call(WRITER_MODEL, PROMPTS[category], f"Write the reply from these facts only.\n{brief}")
+
+# 3. Evaluator-optimizer: grade → revise with the feedback → grade, with a hard stop
+for rnd in range(1, MAX_ROUNDS + 1):
+    grade = call(EVALUATOR_MODEL, "You grade customer replies against the criteria. You didn't write the draft.",
+                 f"{brief}\nCriteria:\n{CRITERIA}\n<draft>\n{draft}\n</draft>", schema=GRADE)
+    if grade["passed"]:
+        finish(draft, category=category, rounds=rnd, passed=True)
+    …
+    draft = call(WRITER_MODEL, PROMPTS[category],
+                 f"Revise the reply. Fix exactly these problems and change nothing else.\n{brief}\n"
+                 f"Reviewer feedback: {'; '.join(grade['problems'])}\n<draft>\n{draft}\n</draft>")
+
+# python support_workflows.py
+# [route]   claude-haiku-5-5 → refund (confidence 0.93)
+# [chain 1] facts: order A-1042, the item arrived damaged, wants: refund
+# [gate]    facts complete → continue
+# [chain 2] draft 1 (claude-sonnet-5-5), 32 words
+# [eval 1]  claude-opus-5-5 → fail: the reply doesn't say when the next step happens (for a refund: when the money arrives)
+# [revise]  draft 2, 39 words
+# [eval 2]  claude-opus-5-5 → pass
+# Requests: 6; tokens: 994 in, 265 out.
+```
+
+```javascript file="support_workflows.mjs  …"
+// One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
+// (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either.
+async function call(model, system, prompt, { tool, schema } = {}) {
+  const params = { model, max_tokens: 1000, system, messages: [{ role: "user", content: prompt }] };
+  if (tool) Object.assign(params, { tools: [tool], tool_choice: { type: "tool", name: tool.name } });
+  if (schema) params.output_config = { format: { type: "json_schema", schema } };
+  …
+}
+
+// node support_workflows.mjs tickets/no_order.txt
+// [route]   claude-haiku-5-5 → refund (confidence 0.93)
+// [chain 1] facts: order —, the item arrived damaged, wants: refund
+// [gate]    no order id → stop; ask the customer
+// Requests: 2; …
+```
+
+</CodeTabs>
+
+<Note>
+
+On the mock the writer’s first refund draft leaves out when the money arrives on purpose, so you can watch the evaluator catch it. The mock also answers a forced tool on Opus 5.5 or Sonnet 5.5 with a 400, as the API does.
+
+</Note>
+
+## Recipe: have Claude build a workflow [#recipe]
+
+A template for asking Claude Code to build one of these patterns in your own code. It names the pattern, the steps and what passes between them, the gates, the criteria and the limits — what keeps a workflow predictable.
+
+<Steps>
+
+1. <b>Pick the pattern first</b> from the table in [Choose and combine](#combine); if you can’t, start with one call.
+2. <b>Write the criteria and limits yourself:</b> they are product decisions, not the model’s.
+3. **Ask for a mock run** before any paid one, and read the requests it prints.
+
+</Steps>
+
+<Recipe>
+
+```text file="prompt: a workflow in my code" notab
+Build a [prompt chaining / routing / evaluator-optimizer] workflow in [file],
+using the Claude API directly (no framework).
+
+Input: [e.g. a support ticket as text]
+Steps: [1. classify into refund / technical / general (claude-haiku-5-5)
+        2. extract facts: order_id, problem, wants
+        3. write the reply from the facts (claude-sonnet-5-5)
+        4. grade against the criteria below (claude-opus-5-5), revise]
+Gates (plain code between steps): [a refund without order_id → ask the customer]
+Criteria for the evaluator: [≤ 120 words; names the order id; says when]
+Limits: at most [3] evaluator rounds, then hand over to a person.
+
+Requirements:
+1. Every result passed between steps is data: structured outputs (JSON schema)
+   on Opus 5.5 / Sonnet 5.5, a forced tool only on models that accept it.
+2. One function per step; print each step's model and result in one line.
+3. Count requests and tokens; print them at the end.
+4. No retries hidden inside steps; a failed call stops the run with a message.
+
+Show me the step list and the schemas first; then write the code.
+```
+
+</Recipe>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Start with one well-prompted call; add a step only when an eval shows it helps.
+- Put the path in code when it’s known; let a model choose only what can’t be known in advance.
+- Check intermediate results with gates in code.
+- Route distinct kinds of input to specialized prompts or models.
+- Give an evaluator fixed criteria and a round cap.
+- Pass data between steps: structured outputs, or a forced tool where the model accepts it.
+- Print every step so you can see where a run went wrong.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- An agent for a path you could write down.
+- One prompt stretched over every kind of input.
+- Prose handed from one step to the next and parsed with regexes.
+- A forced tool on Opus 5.5 or Sonnet 5.5: it’s a 400.
+- “Improve it” loops without criteria or a limit.
+- A framework whose prompts and calls you can’t see.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Steps 1–3 are free (the mock); step 4 uses an API key.
+
+<Steps>
+
+1. Run example 18 on the mock with all three tickets. Which pattern stopped the `no_order` ticket, and how many requests did it save?
+2. Write your own ticket that the router should send to `general`. What did the evaluator say about the first draft?
+3. Change `MAX_ROUNDS` to 1 and run the refund ticket. What happens to the reply, and why is that the right outcome?
+4. Against the API: do the real router and evaluator agree with the mock? Compare the tokens of the Haiku steps with the Opus step.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-11. Example 18 was run on the mock with three SDK versions in Python and three in JavaScript.
+
+</Note>
+
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — workflows and agents, the augmented LLM, the five workflows, when to use agents, frameworks, appendix on tools
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — the orchestrator-worker architecture in production
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — JSON between steps; which models reject a forced tool
+- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers in Claude Code

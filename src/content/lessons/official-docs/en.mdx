@@ -1,0 +1,100 @@
+---
+title: "Official guides and docs"
+---
+
+<Intro title={"Where every fact on this site comes from"}>
+
+The official sources behind the lessons, by topic: documentation pages (the reference, always current), Anthropic guides (longer PDFs with patterns and checklists) and Anthropic articles (how Anthropic’s own teams build). Every link was opened on 2026-12-10. When a guide and the docs disagree, the docs win: guides carry their own date.
+
+</Intro>
+
+## Start [#start]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Get started with Claude](https://platform.claude.com/docs/en/get-started) | account, sign-in, the first request in each language | [Getting started](/learn/getting-started) |
+| [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication) | CLI sign-in, Workload Identity Federation, API keys, which credential wins | [Getting started](/learn/getting-started) |
+| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | the course this site follows | [Claude API at a glance](/learn/api-map) |
+
+## Messages, prompting, evaluation [#messages]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | conversations, system prompts, core patterns | [Messages API](/learn/messages-api) |
+| [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) | stream events and SDK helpers | [Messages API](/learn/messages-api) |
+| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON that always matches a schema | [Messages API](/learn/messages-api) |
+| [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) | every `stop_reason` and what to do | [The agent loop](/learn/agent-loop) |
+| [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | how to write prompts for current models | [Prompt engineering](/learn/prompt-engineering) |
+| [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) | success criteria, test sets, graders | [Prompt evaluation](/learn/prompt-evals) |
+
+## Tools and retrieval [#tools]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) | schemas, the loop, `tool_result`, errors | [Tool use](/learn/tool-use) |
+| [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) | the SDK runs the loop for you | [The agent loop](/learn/agent-loop) |
+| [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool) · [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) | built-in client and server tools | [Tool use](/learn/tool-use) |
+| [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) (article) | how to design tools a model uses well | [Tool use](/learn/tool-use), [MCP](/learn/mcp) |
+| [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) · [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) (article) | embeddings, hybrid search, contextual retrieval | [RAG](/learn/rag) |
+
+## Model capabilities [#capabilities]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) | thinking blocks, modes, effort | [Thinking and effort](/learn/thinking) |
+| [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) · [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) | images, PDFs, answers that point to their source | [Images, PDF, citations](/learn/vision-pdf) |
+| [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | breakpoints, lifetimes, prices, diagnostics | [Prompt caching](/learn/caching) |
+| [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) · [Files API](https://platform.claude.com/docs/en/build-with-claude/files) | Claude runs code in a sandbox; files by reference | [Code execution and Files API](/learn/code-execution) |
+
+## Agents [#agents]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Building effective AI agents](https://www.anthropic.com/research/building-effective-agents) (article) | workflows vs agents, the basic patterns | [The agent loop](/learn/agent-loop) |
+| [Building Effective AI Agents: Architecture Patterns](https://claude.com/resources/guides/building-effective-ai-agents) (guide, PDF) | single vs multi-agent, hierarchical, parallel, evaluator-optimizer, how to choose | [Subagents](/learn/subagents) |
+| [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) (article) | keeping the context small and useful | [The context window](/learn/context-window) |
+| [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (article) | an orchestrator with parallel subagents in production | [Subagents](/learn/subagents) |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (article) | work that spans many sessions | [CLAUDE.md and memory](/learn/memory) |
+| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (guide, PDF) | least agency, permissions, prompt injection, tool access, credentials | [Claude Code in action](/learn/claude-code), [MCP](/learn/mcp) |
+
+## Claude Code [#claude-code]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) | how to work with it day to day | [Claude Code in action](/learn/claude-code) |
+| [How Claude remembers your project](https://code.claude.com/docs/en/memory) | CLAUDE.md, rules, auto memory | [CLAUDE.md and memory](/learn/memory) |
+| [Settings files and precedence](https://code.claude.com/docs/en/settings) · [Configure permissions](https://code.claude.com/docs/en/permissions) | allow, ask, deny; which settings win | [Claude Code in action](/learn/claude-code) |
+| [Hooks reference](https://code.claude.com/docs/en/hooks) | scripts on loop events | [Hooks](/learn/hooks) |
+| [Plugins overview](https://code.claude.com/docs/en/plugins/overview) | packaging skills, subagents, hooks and MCP | [Plugins](/learn/plugins) |
+| [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) (guide, PDF) | rollout, shared CLAUDE.md, security, managed settings | [CLAUDE.md and memory](/learn/memory) |
+
+## Skills [#skills]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Extend Claude with skills](https://code.claude.com/docs/en/skills) | skills in Claude Code: locations, frontmatter, invocation | [Skills](/learn/skills) |
+| [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) · [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | loading levels, rules, how to write skills | [Skills](/learn/skills) |
+| [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) | upload, versions, `container.skills` | [Skills](/learn/skills) |
+| [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (guide, PDF, January 2026) | planning, tests, success criteria, patterns, troubleshooting, sharing | [Skills](/learn/skills) |
+| [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills) (article) · [Agent Skills specification](https://agentskills.io/specification) | why skills exist; the open standard | [Skills](/learn/skills) |
+
+## MCP [#mcp]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [MCP architecture](https://modelcontextprotocol.io/docs/learn/architecture) | hosts, clients, servers, primitives, transports | [MCP](/learn/mcp) |
+| [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector) | the API connects to a remote server for you | [MCP](/learn/mcp) |
+| [Code execution with MCP](https://www.anthropic.com/research/code-execution-with-mcp) (article) | calling many MCP tools from code to save context | [MCP](/learn/mcp) |
+
+## Agent SDK and Managed Agents [#sdk]
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (article) | the Claude Code harness as a library | [Agent SDK](/learn/agent-sdk) |
+| [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) | Anthropic’s hosted harness: agent, environment, session | [Managed Agents](/learn/managed-agents) |
+
+<Note>
+
+Guides are PDFs; each guide’s page links to its file. Lessons cite a guide only where it adds something the docs don’t, and mark its date.
+
+</Note>

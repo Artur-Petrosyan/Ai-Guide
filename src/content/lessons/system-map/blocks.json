@@ -1,0 +1,1618 @@
+{
+ "map:player1": {
+  "label": "System map, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "svg",
+    "a": {
+     "viewBox": "0 0 1000 560",
+     "role": "img",
+     "aria-label": "Layers of an agent system: model, tools and loop, harness and context window, CLAUDE.md, skills, subagents, hooks, MCP, plugins"
+    },
+    "c": [
+     {
+      "t": "defs",
+      "c": [
+       {
+        "t": "marker",
+        "a": {
+         "id": "mp-a",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "fill": "currentColor"
+          }
+         }
+        ]
+       },
+       {
+        "t": "marker",
+        "a": {
+         "id": "mp-c",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "class": "cob"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "3"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "dash",
+         "x": "200",
+         "y": "150",
+         "width": "590",
+         "height": "300",
+         "rx": "16"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "part",
+         "x": "216",
+         "y": "172"
+        },
+        "c": [
+         "CLAUDE CODE — HARNESS"
+        ]
+       },
+       {
+        "t": "rect",
+        "a": {
+         "class": "hot",
+         "x": "230",
+         "y": "210",
+         "width": "290",
+         "height": "210",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "246",
+         "y": "238",
+         "lang": "ru"
+        },
+        "c": [
+         "Контекстное окно"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "246",
+         "y": "238",
+         "lang": "en"
+        },
+        "c": [
+         "Context window"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "246",
+         "y": "264",
+         "lang": "ru"
+        },
+        "c": [
+         "▪ system prompt и список инструментов"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "246",
+         "y": "264",
+         "lang": "en"
+        },
+        "c": [
+         "▪ system prompt and the tool list"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "246",
+         "y": "330",
+         "lang": "ru"
+        },
+        "c": [
+         "▪ сообщения и результаты инструментов"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "246",
+         "y": "330",
+         "lang": "en"
+        },
+        "c": [
+         "▪ messages and tool results"
+        ]
+       },
+       {
+        "t": "path",
+        "a": {
+         "class": "arr",
+         "d": "M170 284H224",
+         "marker-end": "url(#mp-a)"
+        }
+       },
+       {
+        "t": "path",
+        "a": {
+         "class": "arr c flow",
+         "d": "M520 242H554",
+         "marker-end": "url(#mp-c)"
+        }
+       }
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "286",
+       "data-from": "4",
+       "lang": "ru"
+      },
+      "c": [
+       "▪ CLAUDE.md — всегда"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "286",
+       "data-from": "4",
+       "lang": "en"
+      },
+      "c": [
+       "▪ CLAUDE.md — always"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "308",
+       "data-from": "5",
+       "lang": "ru"
+      },
+      "c": [
+       "▪ имена и описания skills"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "308",
+       "data-from": "5",
+       "lang": "en"
+      },
+      "c": [
+       "▪ skill names and descriptions"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "352",
+       "data-from": "5",
+       "lang": "ru"
+      },
+      "c": [
+       "▪ тело skill — когда он нужен"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "352",
+       "data-from": "5",
+       "lang": "en"
+      },
+      "c": [
+       "▪ a skill body — when it is used"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "374",
+       "data-from": "6",
+       "lang": "ru"
+      },
+      "c": [
+       "▪ короткая сводка от subagent"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "374",
+       "data-from": "6",
+       "lang": "en"
+      },
+      "c": [
+       "▪ a short summary from a subagent"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "396",
+       "data-from": "8",
+       "lang": "ru"
+      },
+      "c": [
+       "▪ имена MCP-инструментов"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "246",
+       "y": "396",
+       "data-from": "8",
+       "lang": "en"
+      },
+      "c": [
+       "▪ MCP tool names"
+      ]
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "20",
+       "y": "230",
+       "width": "150",
+       "height": "96",
+       "rx": "10"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "36",
+       "y": "262",
+       "lang": "ru"
+      },
+      "c": [
+       "Ты"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "36",
+       "y": "262",
+       "lang": "en"
+      },
+      "c": [
+       "You"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "284",
+       "lang": "ru"
+      },
+      "c": [
+       "промпт, Esc,"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "284",
+       "lang": "en"
+      },
+      "c": [
+       "prompt, Esc,"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "302",
+       "lang": "ru"
+      },
+      "c": [
+       "ответы на вопросы"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "302",
+       "lang": "en"
+      },
+      "c": [
+       "answers"
+      ]
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "560",
+       "y": "200",
+       "width": "200",
+       "height": "84",
+       "rx": "10",
+       "data-lit": "1"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "576",
+       "y": "230",
+       "lang": "ru"
+      },
+      "c": [
+       "Claude — модель"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "576",
+       "y": "230",
+       "lang": "en"
+      },
+      "c": [
+       "Claude — the model"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "252",
+       "lang": "ru"
+      },
+      "c": [
+       "читает контекст,"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "252",
+       "lang": "en"
+      },
+      "c": [
+       "reads the context,"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "270",
+       "lang": "ru"
+      },
+      "c": [
+       "решает, что делать"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "270",
+       "lang": "en"
+      },
+      "c": [
+       "decides what to do"
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-to": "2"
+      },
+      "c": [
+       {
+        "t": "path",
+        "a": {
+         "class": "arr c",
+         "d": "M170 262H554",
+         "marker-end": "url(#mp-c)"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "lbl",
+         "x": "360",
+         "y": "252",
+         "text-anchor": "middle",
+         "lang": "ru"
+        },
+        "c": [
+         "текст → текст"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "lbl",
+         "x": "360",
+         "y": "252",
+         "text-anchor": "middle",
+         "lang": "en"
+        },
+        "c": [
+         "text → text"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "2"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "560",
+         "y": "330",
+         "width": "200",
+         "height": "96",
+         "rx": "10",
+         "data-lit": "2"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "576",
+         "y": "358",
+         "lang": "ru"
+        },
+        "c": [
+         "Инструменты"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "576",
+         "y": "358",
+         "lang": "en"
+        },
+        "c": [
+         "Tools"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "576",
+         "y": "382"
+        },
+        "c": [
+         "Read · Edit · Write"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "576",
+         "y": "402"
+        },
+        "c": [
+         "Bash · Grep · Web…"
+        ]
+       },
+       {
+        "t": "path",
+        "a": {
+         "class": "arr c flow",
+         "d": "M630 286V324",
+         "marker-end": "url(#mp-c)"
+        }
+       },
+       {
+        "t": "path",
+        "a": {
+         "class": "arr c flow",
+         "d": "M690 330V292",
+         "marker-end": "url(#mp-c)"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "lbl",
+         "x": "624",
+         "y": "312",
+         "text-anchor": "end"
+        },
+        "c": [
+         "tool_use"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "lbl",
+         "x": "696",
+         "y": "312"
+        },
+        "c": [
+         "tool_result"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/memory",
+       "data-from": "4"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "200",
+         "y": "20",
+         "width": "180",
+         "height": "80",
+         "rx": "10",
+         "data-lit": "4"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "216",
+         "y": "48"
+        },
+        "c": [
+         "CLAUDE.md"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "70",
+         "lang": "ru"
+        },
+        "c": [
+         "правила проекта,"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "70",
+         "lang": "en"
+        },
+        "c": [
+         "project rules,"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "88",
+         "lang": "ru"
+        },
+        "c": [
+         "грузится всегда"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "88",
+         "lang": "en"
+        },
+        "c": [
+         "always loaded"
+        ]
+       },
+       " "
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M290 100V204",
+       "marker-end": "url(#mp-a)",
+       "data-from": "4"
+      }
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/skills",
+       "data-from": "5"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "400",
+         "y": "20",
+         "width": "180",
+         "height": "80",
+         "rx": "10",
+         "data-lit": "5"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "416",
+         "y": "48"
+        },
+        "c": [
+         "Skills"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "416",
+         "y": "70",
+         "lang": "ru"
+        },
+        "c": [
+         "описание — всегда,"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "416",
+         "y": "70",
+         "lang": "en"
+        },
+        "c": [
+         "description always,"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "416",
+         "y": "88",
+         "lang": "ru"
+        },
+        "c": [
+         "тело — по вызову"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "416",
+         "y": "88",
+         "lang": "en"
+        },
+        "c": [
+         "body when used"
+        ]
+       },
+       " "
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M470 100V204",
+       "marker-end": "url(#mp-a)",
+       "stroke-dasharray": "5 4",
+       "data-from": "5"
+      }
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/subagents",
+       "data-from": "6"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "820",
+         "y": "150",
+         "width": "160",
+         "height": "110",
+         "rx": "10",
+         "data-lit": "6"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "836",
+         "y": "178"
+        },
+        "c": [
+         "Subagents"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "200",
+         "lang": "ru"
+        },
+        "c": [
+         "своё окно"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "200",
+         "lang": "en"
+        },
+        "c": [
+         "own window"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "218",
+         "lang": "ru"
+        },
+        "c": [
+         "свой цикл"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "218",
+         "lang": "en"
+        },
+        "c": [
+         "own loop"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "236",
+         "lang": "ru"
+        },
+        "c": [
+         "назад — сводка"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "236",
+         "lang": "en"
+        },
+        "c": [
+         "returns a summary"
+        ]
+       },
+       " "
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M766 230H814",
+       "marker-start": "url(#mp-a)",
+       "marker-end": "url(#mp-a)",
+       "data-from": "6"
+      }
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/hooks",
+       "data-from": "7"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "200",
+         "y": "478",
+         "width": "300",
+         "height": "72",
+         "rx": "10",
+         "data-lit": "7"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "216",
+         "y": "506"
+        },
+        "c": [
+         "Hooks"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "528",
+         "lang": "ru"
+        },
+        "c": [
+         "скрипты на события цикла, вне контекста"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "216",
+         "y": "528",
+         "lang": "en"
+        },
+        "c": [
+         "scripts on loop events, outside the context"
+        ]
+       },
+       " "
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M350 476V456",
+       "marker-end": "url(#mp-a)",
+       "stroke-dasharray": "3 3",
+       "data-from": "7"
+      }
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/mcp",
+       "data-from": "8"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "820",
+         "y": "330",
+         "width": "160",
+         "height": "96",
+         "rx": "10",
+         "data-lit": "8"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "836",
+         "y": "358"
+        },
+        "c": [
+         "MCP"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "380",
+         "lang": "ru"
+        },
+        "c": [
+         "внешние сервисы"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "380",
+         "lang": "en"
+        },
+        "c": [
+         "external services"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "398",
+         "lang": "ru"
+        },
+        "c": [
+         "как инструменты"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "836",
+         "y": "398",
+         "lang": "en"
+        },
+        "c": [
+         "as tools"
+        ]
+       },
+       " "
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M766 378H814",
+       "marker-start": "url(#mp-a)",
+       "marker-end": "url(#mp-a)",
+       "data-from": "8"
+      }
+     },
+     {
+      "t": "a",
+      "a": {
+       "href": "/learn/plugins",
+       "data-from": "9"
+      },
+      "c": [
+       " ",
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "520",
+         "y": "478",
+         "width": "460",
+         "height": "72",
+         "rx": "10",
+         "data-lit": "9"
+        }
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "536",
+         "y": "506"
+        },
+        "c": [
+         "Plugins"
+        ]
+       },
+       " ",
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "536",
+         "y": "528",
+         "lang": "ru"
+        },
+        "c": [
+         "один пакет: skills + subagents + hooks + MCP"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "536",
+         "y": "528",
+         "lang": "en"
+        },
+        "c": [
+         "one package: skills + subagents + hooks + MCP"
+        ]
+       },
+       " "
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Модель"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The model"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Сама по себе модель — это «текст на входе, текст на выходе». Она ничего не делает в мире и не помнит прошлых запросов: каждый раз получает всё заново."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "On its own the model is “text in, text out”. It does nothing in the world and remembers no earlier request: every call gets everything again."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Инструменты и цикл — это уже агент"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Tools and a loop — now it is an agent"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Модель может попросить вызвать инструмент (",
+      {
+       "t": "code",
+       "c": [
+        "tool_use"
+       ]
+      },
+      "). Программа выполняет вызов и возвращает результат (",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      "), модель решает, что дальше. Так по кругу, пока задача не решена."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The model can ask for a tool call (",
+      {
+       "t": "code",
+       "c": [
+        "tool_use"
+       ]
+      },
+      "). The program runs it and returns the result (",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      "); the model decides what next. Round and round until the task is done."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Harness и контекстное окно"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. The harness and the context window"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Программа вокруг модели — harness, здесь это Claude Code. Она даёт инструменты, собирает контекстное окно и спрашивает разрешения. Модель видит только то, что лежит в контекстном окне."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The program around the model is the harness — here, Claude Code. It provides the tools, assembles the context window and asks for permission. The model sees only what is in the context window."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. CLAUDE.md"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. CLAUDE.md"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Файл с правилами проекта. Загружается в начале каждой сессии и потому стоит токенов в каждом запросе. Сюда — то, что нужно всегда."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A file of project rules. It loads at the start of every session, so it costs tokens on every request. Put here only what is always needed."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Skills"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Skills"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "В контексте всегда лежат только имя и описание навыка. Весь ",
+      {
+       "t": "code",
+       "c": [
+        "SKILL.md"
+       ]
+      },
+      " загружается, когда навык нужен — по решению модели или по команде ",
+      {
+       "t": "code",
+       "c": [
+        "/имя"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Only a skill’s name and description sit in context all the time. The full ",
+      {
+       "t": "code",
+       "c": [
+        "SKILL.md"
+       ]
+      },
+      " loads when the skill is used — chosen by the model or called with ",
+      {
+       "t": "code",
+       "c": [
+        "/name"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Subagents"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. Subagents"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Отдельный агент со своим контекстным окном и своим циклом. Может прочитать десятки файлов, а в основной контекст вернёт только короткую сводку."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A separate agent with its own context window and loop. It may read dozens of files and return only a short summary to the main context."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "7. Hooks"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "7. Hooks"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Скрипт, HTTP-запрос или другое действие, которое Claude Code запускает на событии цикла, например после каждой правки файла. Работает вне контекста: в контекст попадает только то, что hook вернёт."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A script, HTTP request or other action that Claude Code runs on a loop event, such as after every file edit. It runs outside the context: only what the hook returns gets in."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "8. MCP"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "8. MCP"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Открытый протокол: база данных, браузер, Slack подключаются как дополнительные инструменты. В начале сессии в контекст попадают только имена инструментов, полные схемы — по необходимости."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "An open protocol: a database, a browser, Slack connect as extra tools. At session start only the tool names enter the context; full schemas load when needed."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "9. Plugins"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "9. Plugins"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Упаковка: skills, subagents, hooks и MCP-серверы одним пакетом, который ставится в другой проект или раздаётся через marketplace."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Packaging: skills, subagents, hooks and MCP servers in one package you install in another project or share through a marketplace."
+     ]
+    }
+   ]
+  ]
+ }
+}

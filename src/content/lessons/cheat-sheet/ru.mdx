@@ -1,0 +1,78 @@
+---
+title: "Шпаргалка"
+source: "Claude AI System Guide/source/g07_cheatsheet.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Шпаргалка"}>
+
+Всё, что приходится искать в документации, на одном экране.
+
+</Intro>
+
+## Параметры запроса [#request-parameters]
+
+<Html tree={B["request-parameters:html1"]} />
+
+### stop\_reason
+
+<Html tree={B["request-parameters:html2"]} />
+
+### Типы блоков content
+
+<Html tree={B["request-parameters:html3"]} />
+
+## <OnlyCode code="py">Python SDK</OnlyCode><OnlyCode code="js">JavaScript SDK</OnlyCode> [#python-sdk]
+
+<OnlyCode code="py">
+
+<Html tree={B["python-sdk:html1"]} />
+
+</OnlyCode>
+
+<OnlyCode code="js">
+
+<Html tree={B["python-sdk:html2"]} />
+
+</OnlyCode>
+
+### Модели и temperature
+
+<Html tree={B["python-sdk:html3"]} />
+
+<Note>
+
+Перед переходом на новую модель прогоните свой eval: правила параметров меняются (на 4.6+ нет prefill, на новых версиях API другие правила для `temperature`). Поэтому SDK здесь закреплён `<1.0`.
+
+</Note>
+
+<OnlyCode code="py">
+
+### Запуск Python-проекта
+
+```text notab
+python -m venv .venv
+.venv\Scripts\activate
+pip install "anthropic<1" python-dotenv voyageai ipykernel
+# ключи — в .env: ANTHROPIC_API_KEY, VOYAGE_API_KEY
+# затем откройте .ipynb в VS Code или Jupyter, ядро — .venv
+```
+
+</OnlyCode>
+
+<OnlyCode code="js">
+
+### Команды JS-проекта
+
+```text notab
+npm install                      # Node 22.12+
+npm run p1:requests              # любой урок: p1:… p5:…
+npm run p2:evals -- generate     # generate | eval
+npm run p4:tool-streaming -- fine  # fine | forced
+npm run p5:chunking -- section   # char | section | sentence
+npm test                         # сверка с Python, без API
+npm run test:mock                # мок API: запросы Python = JS
+```
+
+</OnlyCode>

@@ -1,0 +1,24 @@
+---
+title: "Claude API с высоты"
+source: "Claude AI System Guide/source/g01_head.html + g11_foot.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Один запрос и четыре расширения: промпт, оценка, инструменты, поиск"}>
+
+API Claude ничего не помнит между запросами: каждый раз ваше приложение отправляет всю историю и получает ответ с причиной остановки. Всё остальное в курсе — способы сделать этот запрос лучше: точнее сформулировать (части 1 и 3), измерить качество (части 2–3), дать Claude действовать через ваши функции (часть 4) и подложить нужные куски документов (часть 5).
+
+</Intro>
+
+<Figure tree={B["intro:figure1"]} />
+
+<Html tree={B["intro:html1"]} />
+
+## Об этой части сайта [#about]
+
+**Claude AI System Guide** · по курсу «Building with the Claude API» (academy.claude.com), части 1–5: запросы, оценка промптов, промпт-инжиниринг, инструменты, RAG до multi-index pipeline.
+
+<OnlyCode code="py">Код — из ноутбуков проекта «Anthropic course full agent system» (Python), в примерах сокращён. Декабрь 2026.</OnlyCode><OnlyCode code="js">Код — из проекта «Anthropic course full agent system js» (JavaScript-версия курса), в примерах сокращён. Полные файлы и тесты — в папке проекта. Декабрь 2026.</OnlyCode>
+
+Клавиши: <kbd>/</kbd> — поиск, <kbd>Esc</kbd> — сбросить.

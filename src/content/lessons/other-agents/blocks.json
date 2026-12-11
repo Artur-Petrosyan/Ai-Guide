@@ -1,0 +1,1396 @@
+{
+ "do-the-approaches-differ-much:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 214",
+        "role": "img",
+        "aria-label": "Spectrum from the raw Messages API, where you own the loop, through the SDK tool runner and Agent SDK, to Claude Code and OpenCode, where the harness owns it"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-h",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto-start-reverse"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M30 30H970",
+          "marker-start": "url(#m-h)",
+          "marker-end": "url(#m-h)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "40",
+          "y": "20",
+          "lang": "ru"
+         },
+         "c": [
+          "больше контроля, больше кода"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "40",
+          "y": "20",
+          "lang": "en"
+         },
+         "c": [
+          "more control, more code"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "960",
+          "y": "20",
+          "text-anchor": "end",
+          "lang": "ru"
+         },
+         "c": [
+          "меньше кода, решения за harness"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "960",
+          "y": "20",
+          "text-anchor": "end",
+          "lang": "en"
+         },
+         "c": [
+          "less code, the harness decides"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "10",
+          "y": "54",
+          "width": "230",
+          "height": "132",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "26",
+          "y": "82"
+         },
+         "c": [
+          "Messages API"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "26",
+          "y": "106",
+          "lang": "ru"
+         },
+         "c": [
+          "этот курс"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "26",
+          "y": "106",
+          "lang": "en"
+         },
+         "c": [
+          "this course"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "134",
+          "lang": "ru"
+         },
+         "c": [
+          "цикл, схемы,"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "134",
+          "lang": "en"
+         },
+         "c": [
+          "loop, schemas,"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "156",
+          "lang": "ru"
+         },
+         "c": [
+          "RAG, evals — ваши"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "156",
+          "lang": "en"
+         },
+         "c": [
+          "RAG, evals — yours"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "260",
+          "y": "54",
+          "width": "230",
+          "height": "132",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "276",
+          "y": "82"
+         },
+         "c": [
+          "SDK Tool Runner"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "276",
+          "y": "106"
+         },
+         "c": [
+          "client.beta.messages"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "134",
+          "lang": "ru"
+         },
+         "c": [
+          "цикл делает SDK,"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "134",
+          "lang": "en"
+         },
+         "c": [
+          "SDK runs the loop,"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "156",
+          "lang": "ru"
+         },
+         "c": [
+          "функции — ваши"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "156",
+          "lang": "en"
+         },
+         "c": [
+          "functions are yours"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "510",
+          "y": "54",
+          "width": "230",
+          "height": "132",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "526",
+          "y": "82"
+         },
+         "c": [
+          "Claude Agent SDK"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "106",
+          "lang": "ru"
+         },
+         "c": [
+          "harness как библиотека"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "106",
+          "lang": "en"
+         },
+         "c": [
+          "a harness as a library"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "134",
+          "lang": "ru"
+         },
+         "c": [
+          "файлы, bash, MCP"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "134",
+          "lang": "en"
+         },
+         "c": [
+          "files, bash, MCP"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "156",
+          "lang": "ru"
+         },
+         "c": [
+          "в вашем приложении"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "156",
+          "lang": "en"
+         },
+         "c": [
+          "inside your app"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "760",
+          "y": "54",
+          "width": "230",
+          "height": "132",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "776",
+          "y": "82"
+         },
+         "c": [
+          "Claude Code"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "776",
+          "y": "106"
+         },
+         "c": [
+          "OpenCode"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "134",
+          "lang": "ru"
+         },
+         "c": [
+          "готовый агент:"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "134",
+          "lang": "en"
+         },
+         "c": [
+          "a finished agent:"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "156",
+          "lang": "ru"
+         },
+         "c": [
+          "вы пишете настройки"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "156",
+          "lang": "en"
+         },
+         "c": [
+          "you write config"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Кто владеет циклом tool use. Чем правее, тем меньше вашего кода и тем больше решений принимает harness."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Who owns the tool-use loop. The further right, the less of your code and the more the harness decides."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "where-each-idea-goes:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th"
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Свой код на API (курс)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Your code on the API (course)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "Claude Code"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "OpenCode"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Цикл tool use"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Tool-use loop"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "пишете сами"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "you write it"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "встроен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "built in"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "встроен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "built in"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Инструкции"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Instructions"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "system"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "CLAUDE.md"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "AGENTS.md"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Свои инструменты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Your own tools"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "JSON Schema + run_tool"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "MCP-серверы, skills, hooks"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "MCP servers, skills, hooks"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "MCP-серверы, плагины"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "MCP servers, plugins"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Правка файлов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "File editing"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "text editor tool, свой ",
+              {
+               "t": "code",
+               "c": [
+                "TextEditorTool"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "text editor tool, your ",
+              {
+               "t": "code",
+               "c": [
+                "TextEditorTool"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Edit: ",
+              {
+               "t": "code",
+               "c": [
+                "old_string"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "new_string"
+               ]
+              },
+              ", совпадение одно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Edit: ",
+              {
+               "t": "code",
+               "c": [
+                "old_string"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "new_string"
+               ]
+              },
+              ", one match"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "edit: ",
+              {
+               "t": "code",
+               "c": [
+                "oldString"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "newString"
+               ]
+              },
+              ", тот же принцип"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "edit: ",
+              {
+               "t": "code",
+               "c": [
+                "oldString"
+               ]
+              },
+              " → ",
+              {
+               "t": "code",
+               "c": [
+                "newString"
+               ]
+              },
+              ", same idea"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Роли"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Roles"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "разные промпты в коде"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "separate prompts in code"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "subagents: ",
+              {
+               "t": "code",
+               "c": [
+                ".claude/agents/*.md"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "subagents: ",
+              {
+               "t": "code",
+               "c": [
+                ".claude/agents/*.md"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "агенты: ",
+              {
+               "t": "code",
+               "c": [
+                ".opencode/agents/*.md"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "agents: ",
+              {
+               "t": "code",
+               "c": [
+                ".opencode/agents/*.md"
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "RAG"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "свой Retriever"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "your Retriever"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "агентный поиск: Grep, Glob, Read; свой индекс — через MCP"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "agentic search: Grep, Glob, Read; your index via MCP"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "то же: grep, glob, read; индекс через MCP"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "same: grep, glob, read; index via MCP"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "Evals"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "PromptEvaluator"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "прогон датасета через ",
+              {
+               "t": "code",
+               "c": [
+                "claude -p"
+               ]
+              },
+              " + ваш грейдер"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "run the dataset through ",
+              {
+               "t": "code",
+               "c": [
+                "claude -p"
+               ]
+              },
+              " + your grader"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "прогон через ",
+              {
+               "t": "code",
+               "c": [
+                "opencode run"
+               ]
+              },
+              " + ваш грейдер"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "run through ",
+              {
+               "t": "code",
+               "c": [
+                "opencode run"
+               ]
+              },
+              " + your grader"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "temperature, prefill, structured outputs"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "задаёте сами"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "you set them"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "решает harness"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the harness decides"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "решает harness / конфиг"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "harness / config decides"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Модели"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Models"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Claude и другие провайдеры"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Claude and other providers"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+---
+title: "Python ↔ JS pitfalls"
+source: "Claude AI System Guide/source/g09_pyjs.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Python ↔ JS: pitfalls"}>
+
+Porting SDK calls is easy. Making JS send the API the same bytes as Python is the hard part. Here is what it took.
+
+</Intro>
+
+## What differs [#what-differs]
+
+Each row is a real mismatch the tests caught. The fixes live in the JS project’s `lib/` folder.
+
+<Figure tree={B["what-differs:figure1"]} />
+
+<Html tree={B["what-differs:html1"]} />

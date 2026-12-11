@@ -1,0 +1,176 @@
+# Which official sources back each lesson section. scripts/place-cites.mjs puts a <Cite id="…" /> marker after
+# the section's first paragraph (all ids) and after up to two more paragraphs with numbers (the first id), in both
+# languages. Format: "lesson section: id, id". Ids are in src/content/sources.js (sources-lessons.js is generated).
+
+agent-loop what: art-building-effective-agents
+agent-loop phases: cc-how-claude-code-works
+agent-loop api: api-tool-use-handle-tool-calls
+agent-loop stop: api-handling-stop-reasons, api-refusals-and-fallback
+agent-loop runner: api-tool-use-tool-runner, api-message-threads
+agent-loop harness: cc-how-claude-code-works, art-effective-context-engineering-for-ai-agents
+agent-loop tools: cc-tools-reference
+agent-loop permissions: cc-permission-modes
+agent-loop sessions: cc-how-claude-code-works
+agent-loop when: art-building-effective-agents
+
+caching how: api-prompt-caching
+caching flow: api-prompt-caching
+caching pricing: api-prompt-caching, pricing
+caching usage: api-prompt-caching
+caching breakpoints: api-prompt-caching
+caching minimum: api-prompt-caching
+caching invalidate: api-prompt-caching
+caching ttl: api-prompt-caching
+caching diagnostics: api-cache-diagnostics
+caching agents: api-tool-use-tool-use-with-prompt-caching
+caching claude-code: cc-prompt-caching
+caching claude-code-ttl: cc-prompt-caching
+
+claude-code what: cc-how-claude-code-works
+claude-code install: cc-quickstart, cc-setup
+claude-code prompt: cc-best-practices, cc-common-workflows
+claude-code verify: cc-best-practices, cc-hooks
+claude-code modes: cc-permission-modes
+claude-code plan: cc-permission-modes, cc-common-workflows
+claude-code claude-md: cc-best-practices
+claude-code context: cc-checkpointing, cc-sessions
+claude-code keys: cc-interactive-mode
+claude-code commands: cc-commands, cc-cli-reference
+claude-code headless: cc-headless
+claude-code parallel: cc-best-practices
+claude-code costs: cc-costs
+
+code-execution what: api-tool-use-code-execution-tool
+code-execution flow: api-tool-use-code-execution-tool, api-files
+code-execution versions: api-tool-use-code-execution-tool
+code-execution container: api-tool-use-code-execution-tool
+code-execution files-api: api-files
+code-execution output: api-tool-use-code-execution-tool
+code-execution response: api-tool-use-code-execution-tool
+code-execution pricing: api-tool-use-code-execution-tool
+code-execution ptc: api-tool-use-programmatic-tool-calling
+code-execution agents: api-skills-guide
+code-execution claude-code: cc-sandboxing, cc-tools-reference
+
+context-window what: cc-context-window
+context-window rot: art-effective-context-engineering-for-ai-agents
+context-window startup: cc-context-window
+context-window session: cc-context-window
+context-window compact: cc-context-window
+context-window manage: cc-context-window, cc-how-claude-code-works
+context-window engineering: art-effective-context-engineering-for-ai-agents
+context-window costs: cc-features-overview
+context-window api: api-token-counting, api-compaction
+
+mcp what: mcp-learn-architecture
+mcp primitives: mcp-learn-architecture
+mcp flow: mcp-learn-architecture
+mcp transports: mcp-learn-architecture, modelcontextprotocol-v2
+mcp protocol: mcp-changelog, mcp-deprecated
+mcp server: mcp-develop-build-server, modelcontextprotocol-home
+mcp errors: mcp-server-tools
+mcp client: mcp-develop-build-client
+mcp helpers: api-mcp-connector
+mcp connector: api-mcp-connector
+mcp claude-code: cc-mcp, cc-permissions
+mcp security: mcp-tutorials-security-security-best-practices, mcp-tutorials-security-local-server-security
+mcp inspector: mcp-develop-build-server
+
+memory what: cc-memory
+memory where: cc-memory
+memory load: cc-memory
+memory seen: cc-memory
+memory write: cc-memory, cc-best-practices
+memory imports: cc-memory
+memory rules: cc-memory
+memory agents-md: cc-memory
+memory auto-memory: cc-memory, cc-settings-reference
+memory limits: cc-memory
+memory team: cc-memory, cc-settings-reference
+memory debug: cc-memory, cc-cli-reference
+memory api-memory: api-tool-use-memory-tool
+
+messages-api request-and-response: api-working-with-messages
+messages-api multi-turn-conversation: api-working-with-messages
+messages-api system-prompt-and-temperature: api-working-with-messages
+messages-api streaming: api-streaming
+messages-api controlling-the-output-format: api-structured-outputs
+
+prompt-engineering promptevaluator-generate-and-grade: api-develop-tests
+prompt-engineering four-techniques: api-prompt-engineering-claude-prompting-best-practices
+prompt-engineering criteria-and-the-report: api-develop-tests
+
+prompt-evals the-eval-loop: api-develop-tests
+prompt-evals dataset-let-claude-write-the-tests: api-develop-tests
+prompt-evals three-kinds-of-graders: api-develop-tests
+
+rag the-pipeline: art-contextual-retrieval
+rag embeddings-and-vector-search: api-embeddings
+rag bm25-lexical-search: art-contextual-retrieval
+rag hybrid-search-and-rrf: art-contextual-retrieval
+
+skills what: cc-skills
+skills anatomy: api-agent-skills-overview, skills-best-practices
+skills levels: api-agent-skills-overview
+skills flow: cc-skills
+skills where: cc-skills
+skills frontmatter: cc-skills, agent-skills-spec
+skills invoke: cc-skills
+skills args: cc-skills
+skills dynamic: cc-skills
+skills permissions: cc-skills, cc-permissions
+skills fork: cc-skills, cc-sub-agents
+skills lifecycle: cc-skills, cc-changelog
+skills standard: agent-skills-spec
+skills api: api-skills-guide
+skills write: skills-best-practices
+skills eval: skills-best-practices, cc-skills
+
+subagents what: cc-sub-agents
+subagents flow: cc-sub-agents
+subagents builtin: cc-sub-agents
+subagents define: cc-sub-agents
+subagents frontmatter: cc-sub-agents
+subagents context: cc-sub-agents
+subagents tools: cc-sub-agents, cc-tools-reference
+subagents model: cc-sub-agents, pricing
+subagents permissions: cc-sub-agents
+subagents run: cc-sub-agents, cc-agents
+subagents fork: cc-sub-agents
+subagents resume: cc-sub-agents
+subagents memory: cc-sub-agents
+subagents hooks: cc-sub-agents
+subagents api: cc-agent-sdk-subagents, api-mid-conversation-effort-example
+
+system-map map: cc-how-claude-code-works, cc-features-overview
+system-map load: cc-context-window, cc-features-overview
+system-map general: agent-skills-spec, art-building-effective-agents
+
+thinking what: api-thinking
+thinking modes: api-thinking
+thinking effort: api-effort
+thinking steer: api-thinking-steering-and-cost
+thinking display: api-thinking
+thinking tools: api-thinking-tool-workflows
+thinking preserved: api-preserved-thinking
+thinking cost: api-thinking-steering-and-cost
+thinking claude-code: cc-model-config
+
+tool-use the-tool-use-loop: api-tool-use-handle-tool-calls
+tool-use tool-schema: api-tool-use-overview
+tool-use several-tools-and-tool_choice: api-tool-use-overview
+tool-use text-editor-tool: api-text-editor
+tool-use web-search--a-server-tool: api-tool-use-web-search-tool
+
+vision-pdf blocks: api-vision
+vision-pdf source-types: api-vision, api-files
+vision-pdf tokens: api-vision, vision-coordinates
+vision-pdf limits: api-vision
+vision-pdf quality: api-vision
+vision-pdf pdf: api-pdf-support
+vision-pdf flow: api-citations
+vision-pdf citations: api-citations
+vision-pdf citations-data: api-citations
+vision-pdf chunks: api-search-results
+vision-pdf agents: api-tool-use-handle-tool-calls, api-context-editing
+vision-pdf claude-code: cc-common-workflows

@@ -1,0 +1,938 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "From loose files to a plugin in a session",
+   "ru": "От отдельных файлов к плагину в сессии"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tr"
+        },
+        "c": [
+         "file"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " файл"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " a file"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk sy"
+        },
+        "c": [
+         "shell"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " команда в терминале"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " a command in your shell"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk th"
+        },
+        "c": [
+         "context"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " что попадает к Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " what reaches Claude"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk wr"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " ответ hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the hook’s answer"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "before"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           ".claude/skills/money-checklist/SKILL.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           ".claude/agents/money-reviewer.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           ".claude/settings.json → hooks"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "работает в одном проекте, под своими именами"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "works in one project, under your own names"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "plugin"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "money-tools/.claude-plugin/plugin.json"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "skills/money-checklist/SKILL.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "agents/money-reviewer.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "hooks/hooks.json + scripts/protect-files.mjs"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "в .claude-plugin/ — только plugin.json"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "only plugin.json goes in .claude-plugin/"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "shell"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "claude plugin validate ./money-tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "skills: money-tools:money-checklist · agents: money-tools:money-reviewer · ✔"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "shell"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "claude plugin marketplace add ./16-plugins"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "claude plugin install money-tools@ai-guide-examples"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "enabledPlugins в settings.json (уровень user)"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "enabledPlugins in settings.json (user scope)"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "context"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "Skill: - money-tools:money-checklist: The team's checklist…"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "Agent: - money-tools:money-reviewer: Reviews code that handles money…"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "≈103 токена в каждой сессии"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "≈103 tokens in every session"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write .env  DEBUG=1"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "[node …/money-tools/scripts/protect-files.mjs]: Blocked: .env is protected…"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "This hook comes from the money-tools@ai-guide-examples plugin."
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. До: отдельные файлы"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Before: loose files"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Skill, subagent и hook из прошлых уроков сами по себе работают в ",
+      {
+       "t": "code",
+       "c": [
+        ".claude/"
+       ]
+      },
+      " проекта. Этого хватает, пока они нужны одному проекту или только вам."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The skill, the subagent and the hook from earlier lessons work on their own in a project’s ",
+      {
+       "t": "code",
+       "c": [
+        ".claude/"
+       ]
+      },
+      ". That’s enough while they serve one project or only you."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Одна папка, один манифест"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. One folder, one manifest"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Плагин — это папка: манифест в ",
+      {
+       "t": "code",
+       "c": [
+        ".claude-plugin/plugin.json"
+       ]
+      },
+      ", а компоненты рядом, в положенных местах. Hooks — в ",
+      {
+       "t": "code",
+       "c": [
+        "hooks/hooks.json"
+       ]
+      },
+      ", путь к скрипту — через ",
+      {
+       "t": "code",
+       "c": [
+        "${CLAUDE_PLUGIN_ROOT}"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A plugin is a folder: the manifest in ",
+      {
+       "t": "code",
+       "c": [
+        ".claude-plugin/plugin.json"
+       ]
+      },
+      ", and the components next to it in fixed places. Hooks go to ",
+      {
+       "t": "code",
+       "c": [
+        "hooks/hooks.json"
+       ]
+      },
+      " and point at their script through ",
+      {
+       "t": "code",
+       "c": [
+        "${CLAUDE_PLUGIN_ROOT}"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Проверка"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Validate"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "claude plugin validate"
+       ]
+      },
+      " проверяет манифест и frontmatter и показывает, что даёт плагин. У skill и агента теперь приставка с именем плагина — два плагина не столкнутся."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "claude plugin validate"
+       ]
+      },
+      " checks the manifest and the frontmatter and lists what the plugin provides. The skill and the agent now carry the plugin’s name as a prefix, so two plugins can’t collide."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Marketplace и установка"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. A marketplace and an install"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Marketplace — каталог: ",
+      {
+       "t": "code",
+       "c": [
+        ".claude-plugin/marketplace.json"
+       ]
+      },
+      " перечисляет плагины и откуда их брать. Его добавляют один раз, а плагины ставят по имени. Установка пишет ",
+      {
+       "t": "code",
+       "c": [
+        "enabledPlugins"
+       ]
+      },
+      " в настройки выбранного уровня."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A marketplace is a catalog: ",
+      {
+       "t": "code",
+       "c": [
+        ".claude-plugin/marketplace.json"
+       ]
+      },
+      " that lists plugins and where to fetch them. Add it once, then install by name. The install writes ",
+      {
+       "t": "code",
+       "c": [
+        "enabledPlugins"
+       ]
+      },
+      " into the settings of the chosen scope."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Что видит Claude"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. What Claude sees"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "В каждой сессии, где плагин включён, имена и описания его skill и агента лежат в списках Claude — здесь около 103 токенов, даже если плагин не используется. Hook места в контексте не занимает."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "In every session the plugin is on, the names and descriptions of its skill and agent are in Claude’s lists — about 103 tokens here, whether or not it’s used. The hook costs no context."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Hook плагина в работе"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. The plugin’s hook at work"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude пытается записать ",
+      {
+       "t": "code",
+       "c": [
+        ".env"
+       ]
+      },
+      "; hook плагина его останавливает. Claude Code подставляет в команду путь плагина и добавляет строку о том, из какого плагина пришёл hook."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude tries to write ",
+      {
+       "t": "code",
+       "c": [
+        ".env"
+       ]
+      },
+      "; the plugin’s hook blocks it. Claude Code substitutes the plugin’s path into the command and adds a line saying which plugin the hook came from."
+     ]
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+# files the examples write when they run (see examples/README.md)
+examples/**/out/
+examples/**/.skill.json
+examples/10-memory/memory/
+__pycache__/
+.idea/
+src/generated/
+# the server database (users, sessions, uploaded lessons): never commit it
+data/

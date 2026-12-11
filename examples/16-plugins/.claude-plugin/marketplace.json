@@ -1,0 +1,14 @@
+{
+  "name": "ai-guide-examples",
+  "description": "Plugins from the AI Guide examples",
+  "owner": {
+    "name": "AI Guide examples"
+  },
+  "plugins": [
+    {
+      "name": "money-tools",
+      "source": "./money-tools",
+      "description": "The team's money checklist, a reviewer subagent and a hook that guards .env"
+    }
+  ]
+}

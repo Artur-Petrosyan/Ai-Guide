@@ -1,0 +1,1531 @@
+{
+ "flow:player1": {
+  "label": "How a file travels through the Files API, the container and back",
+  "speed": 2800,
+  "stageClass": "stage scroll",
+  "stage": [
+   {
+    "t": "svg",
+    "a": {
+     "viewBox": "0 30 760 325",
+     "role": "img",
+     "aria-label": "Your code, Messages API, the container and Files API storage"
+    },
+    "c": [
+     {
+      "t": "defs",
+      "c": [
+       {
+        "t": "marker",
+        "a": {
+         "id": "ce-a",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "fill": "currentColor"
+          }
+         }
+        ]
+       },
+       {
+        "t": "marker",
+        "a": {
+         "id": "ce-c",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "class": "cob"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "20",
+         "y": "110",
+         "width": "160",
+         "height": "120",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "36",
+         "y": "138",
+         "lang": "ru"
+        },
+        "c": [
+         "Ваш код"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "36",
+         "y": "138",
+         "lang": "en"
+        },
+        "c": [
+         "Your code"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "160",
+         "lang": "ru"
+        },
+        "c": [
+         "скрипт на вашем"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "160",
+         "lang": "en"
+        },
+        "c": [
+         "a script on your"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "178",
+         "lang": "ru"
+        },
+        "c": [
+         "компьютере"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "178",
+         "lang": "en"
+        },
+        "c": [
+         "computer"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "2,3,4"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "290",
+         "y": "110",
+         "width": "170",
+         "height": "120",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "306",
+         "y": "138"
+        },
+        "c": [
+         "Messages API"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "306",
+         "y": "160",
+         "lang": "ru"
+        },
+        "c": [
+         "Claude решает,"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "306",
+         "y": "160",
+         "lang": "en"
+        },
+        "c": [
+         "Claude decides"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "306",
+         "y": "178",
+         "lang": "ru"
+        },
+        "c": [
+         "какой код запустить"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "306",
+         "y": "178",
+         "lang": "en"
+        },
+        "c": [
+         "what code to run"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "2,3,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "560",
+         "y": "40",
+         "width": "180",
+         "height": "270",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "576",
+         "y": "68",
+         "lang": "ru"
+        },
+        "c": [
+         "Контейнер"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "576",
+         "y": "68",
+         "lang": "en"
+        },
+        "c": [
+         "Container"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "576",
+         "y": "88"
+        },
+        "c": [
+         "Linux · Python 3.11"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "576",
+         "y": "106",
+         "lang": "ru"
+        },
+        "c": [
+         "без интернета"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "576",
+         "y": "106",
+         "lang": "en"
+        },
+        "c": [
+         "no internet"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "290",
+         "y": "280",
+         "width": "170",
+         "height": "64",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "306",
+         "y": "306",
+         "lang": "ru"
+        },
+        "c": [
+         "Хранилище"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "306",
+         "y": "306",
+         "lang": "en"
+        },
+        "c": [
+         "Storage"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "306",
+         "y": "326"
+        },
+        "c": [
+         "Files API · file_id"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M60 230V300H284",
+       "marker-end": "url(#ce-c)",
+       "data-from": "1"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "70",
+       "y": "292",
+       "data-from": "1"
+      },
+      "c": [
+       "files.upload"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M180 150H284",
+       "marker-end": "url(#ce-c)",
+       "data-from": "2"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "188",
+       "y": "142",
+       "data-from": "2"
+      },
+      "c": [
+       "container_upload"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M460 296L554 262",
+       "marker-end": "url(#ce-a)",
+       "data-from": "2"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl s",
+       "x": "478",
+       "y": "298",
+       "data-from": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "копия"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl s",
+       "x": "478",
+       "y": "298",
+       "data-from": "2",
+       "lang": "en"
+      },
+      "c": [
+       "copy"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "576",
+       "y": "140",
+       "data-from": "2"
+      },
+      "c": [
+       "orders.csv"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c flow",
+       "d": "M460 170H554",
+       "marker-start": "url(#ce-c)",
+       "marker-end": "url(#ce-c)",
+       "data-from": "3"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "576",
+       "y": "166",
+       "data-from": "3"
+      },
+      "c": [
+       "▶ head orders.csv"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "576",
+       "y": "186",
+       "data-from": "3"
+      },
+      "c": [
+       "▶ python analyze.py"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "206",
+       "data-from": "3",
+       "lang": "ru"
+      },
+      "c": [
+       "вывод → Claude"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "576",
+       "y": "206",
+       "data-from": "3",
+       "lang": "en"
+      },
+      "c": [
+       "output → Claude"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M284 200H186",
+       "marker-start": "url(#ce-a)",
+       "marker-end": "url(#ce-a)",
+       "data-from": "4"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "190",
+       "y": "220",
+       "data-from": "4"
+      },
+      "c": [
+       "pause_turn · container"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "576",
+       "y": "236",
+       "data-from": "5"
+      },
+      "c": [
+       "$OUTPUT_DIR/"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "590",
+       "y": "254",
+       "data-from": "5"
+      },
+      "c": [
+       "chart.png"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M600 310V332H466",
+       "marker-end": "url(#ce-c)",
+       "data-from": "5"
+      }
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M284 330H120V236",
+       "marker-end": "url(#ce-c)",
+       "data-from": "5"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "132",
+       "y": "324",
+       "data-from": "5"
+      },
+      "c": [
+       "files.download"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Загрузить файл"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Upload the file"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "client.files.upload"
+       ]
+      },
+      " кладёт файл в хранилище и возвращает ",
+      {
+       "t": "code",
+       "c": [
+        "file_id"
+       ]
+      },
+      ". Файл виден всему workspace и лежит, пока его не удалят (или до ",
+      {
+       "t": "code",
+       "c": [
+        "expires_at"
+       ]
+      },
+      ", если задан срок). Загрузка, скачивание, список и удаление бесплатны."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "client.files.upload"
+       ]
+      },
+      " stores the file and returns a ",
+      {
+       "t": "code",
+       "c": [
+        "file_id"
+       ]
+      },
+      ". The file is visible to the whole workspace and stays until deleted (or until ",
+      {
+       "t": "code",
+       "c": [
+        "expires_at"
+       ]
+      },
+      ", if you set a lifetime). Upload, download, list and delete are free."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Запрос с container_upload"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. A request with container_upload"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "В сообщении — блок ",
+      {
+       "t": "code",
+       "c": [
+        "{\"type\": \"container_upload\", \"file_id\": …}"
+       ]
+      },
+      ", в ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " — code execution. API создаёт контейнер и копирует туда файл. Время контейнера оплачивается, даже если Claude так и не запустит код: файлы загружаются заранее."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The message holds a ",
+      {
+       "t": "code",
+       "c": [
+        "{\"type\": \"container_upload\", \"file_id\": …}"
+       ]
+      },
+      " block, and ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " holds code execution. The API creates a container and copies the file in. Container time is billed even if Claude never runs code: the files are preloaded."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Claude запускает код"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Claude runs code"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude смотрит файл, пишет скрипт, запускает, читает вывод и ошибки и пробует снова — всё на сервере, в одном запросе. Ваш код этих шагов не выполняет и ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " не шлёт; в ответе он видит пары ",
+      {
+       "t": "code",
+       "c": [
+        "server_tool_use"
+       ]
+      },
+      " и результат."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude looks at the file, writes a script, runs it, reads the output and errors, and tries again — all server-side in one request. Your code runs none of these steps and sends no ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      "; the response shows ",
+      {
+       "t": "code",
+       "c": [
+        "server_tool_use"
+       ]
+      },
+      " and result pairs."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Долгий ход: pause_turn"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. A long turn: pause_turn"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Если ход затянулся, API может его прервать: ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"pause_turn\""
+       ]
+      },
+      ". Верните ответ как есть следующим сообщением и передайте ",
+      {
+       "t": "code",
+       "c": [
+        "container"
+       ]
+      },
+      " с id из ответа. Без него запрос попадёт в новый контейнер, и файлы этого хода пропадут."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "If a turn runs long, the API may pause it: ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"pause_turn\""
+       ]
+      },
+      ". Send the response back as is in the next message and pass ",
+      {
+       "t": "code",
+       "c": [
+        "container"
+       ]
+      },
+      " with the id from the response. Without it the request lands in a new container and the turn’s files are lost."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Забрать результат"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Collect the result"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Что Claude положил в ",
+      {
+       "t": "code",
+       "c": [
+        "$OUTPUT_DIR"
+       ]
+      },
+      " команды, попадает в хранилище; ",
+      {
+       "t": "code",
+       "c": [
+        "file_id"
+       ]
+      },
+      " — в результате этой команды. Скачать можно только такие файлы, свои загруженные — нельзя. Созданные файлы тоже лежат, пока их не удалят, поэтому пример удаляет и их, и исходный CSV."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "What Claude put in the command’s ",
+      {
+       "t": "code",
+       "c": [
+        "$OUTPUT_DIR"
+       ]
+      },
+      " lands in storage; the ",
+      {
+       "t": "code",
+       "c": [
+        "file_id"
+       ]
+      },
+      " is in that command’s result. Only such files can be downloaded, never your own uploads. Created files also stay until deleted, so the example deletes them and the source CSV."
+     ]
+    }
+   ]
+  ]
+ },
+ "versions:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "type"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что умеет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What it does"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "code_execution_20250825"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Bash и операции с файлами. Python запускается командой bash, поэтому переменные между запусками не сохраняются, а файлы в контейнере — сохраняются"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Bash and file operations. Python runs through a bash command, so variables don’t carry between runs, while files in the container do"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "code_execution_20260120"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "+ programmatic tool calling и сохранение состояния Python-REPL между запросами в одном контейнере"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "+ programmatic tool calling and Python REPL state kept across requests in one container"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "code_execution_20260521"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "та же среда; описание инструмента сообщает Claude о пределе 90 секунд на одну ячейку REPL"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the same runtime; the tool description tells Claude about the 90-second limit per REPL cell"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "code_execution_20250522"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "устаревшая, только Python, beta-заголовок ",
+              {
+               "t": "code",
+               "c": [
+                "code-execution-2025-05-22"
+               ]
+              },
+              "; переход — сменить ",
+              {
+               "t": "code",
+               "c": [
+                "type"
+               ]
+              },
+              " и разбор ответа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "legacy, Python only, beta header ",
+              {
+               "t": "code",
+               "c": [
+                "code-execution-2025-05-22"
+               ]
+              },
+              "; to migrate, change ",
+              {
+               "t": "code",
+               "c": [
+                "type"
+               ]
+              },
+              " and the response parsing"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Проверить заранее, принимает ли модель инструмент: поле ",
+      {
+       "t": "code",
+       "c": [
+        "capabilities.server_tools.code_execution.supported"
+       ]
+      },
+      " в Models API."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "To check in advance whether a model accepts the tool: the ",
+      {
+       "t": "code",
+       "c": [
+        "capabilities.server_tools.code_execution.supported"
+       ]
+      },
+      " field in the Models API."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "container:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Ресурс"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Resource"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Лимит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Limit"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Система"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "System"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Linux, x86_64, Python 3.11"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Память"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Memory"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "5 GiB"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Диск"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Disk"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "5 GiB"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "CPU"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "1"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Время"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Time"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предел на вызов (ошибка ",
+              {
+               "t": "code",
+               "c": [
+                "execution_time_exceeded"
+               ]
+              },
+              "); ячейка REPL — 90 с"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a per-call cap (",
+              {
+               "t": "code",
+               "c": [
+                "execution_time_exceeded"
+               ]
+              },
+              " error); a REPL cell — 90 s"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Платформы: Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry (hosted on Anthropic)."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Platforms: the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry (hosted on Anthropic)."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

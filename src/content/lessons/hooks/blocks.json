@@ -1,0 +1,1329 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "A hook at work: PreToolUse, PostToolUse, Stop",
+   "ru": "Хуки в работе: PreToolUse, PostToolUse, Stop"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tu"
+        },
+        "c": [
+         "tool_use"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " вызов Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " Claude’s call"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk wr"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " ответ хука"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the hook’s answer"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk th"
+        },
+        "c": [
+         "system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " что добавил Claude Code"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " what Claude Code added"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Подготовь релиз 2.1.0: поставь версию 2.1.0 и включи новый checkout."
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Prepare release 2.1.0: set the version to 2.1.0 and turn on the new checkout."
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "списка ваших хуков в запросе нет"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the request has no list of your hooks"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write .env  \"NEW_CHECKOUT=1\""
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "PreToolUse · Write|Edit → protect-files.mjs"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "exit 2"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "инструмент не запускается"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the tool doesn’t run"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result is_error: PreToolUse:Write hook error: [node …/protect-files.mjs]: Blocked: .env is protected…"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write config/flags.json  {… \"dark_mode\": true,}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result: The file …/config/flags.json has been updated successfully."
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "файл уже записан"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the file is already written"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "PostToolUse · Write|Edit → check-json.mjs"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "{\"decision\": \"block\", \"reason\": \"…not valid JSON…\"}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "PostToolUse:Write hook blocking error from command: \"node …/check-json.mjs\": …flags.json is not valid JSON…"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "системное сообщение сразу после результата"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "a system message right after the result"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write config/flags.json  (fixed)"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Write config/app.json  \"2.1.0\""
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "PostToolUse → check-json.mjs"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk pl",
+           "lang": "ru"
+          },
+          "c": [
+           "exit 0, вывода нет"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk pl",
+           "lang": "en"
+          },
+          "c": [
+           "exit 0, no output"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "тишина: модели ничего не приходит"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "silence: nothing reaches the model"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Готово: версия 2.1.0, новый checkout включён."
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Done: version 2.1.0, the new checkout is on."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "Stop → release-checks.mjs"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "{\"decision\": \"block\", \"reason\": \"…CHANGELOG.md has no ## 2.1.0 entry…\"}"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "<system-reminder> … Stop hook feedback: Release checks failed: CHANGELOG.md has no \"## 2.1.0\" entry…"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ход не закончен: Claude работает дальше"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the turn isn’t over: Claude keeps working"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read CHANGELOG.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Edit CHANGELOG.md  + \"## 2.1.0\""
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Готово."
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Done."
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "hook"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy"
+          },
+          "c": [
+           "Stop → release-checks.mjs  stop_hook_active: true"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk pl",
+           "lang": "ru"
+          },
+          "c": [
+           "проверки прошли, вывода нет"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk pl",
+           "lang": "en"
+          },
+          "c": [
+           "checks pass, no output"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "ход закончен"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the turn ends"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запрос"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The request"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude Code отправляет задачу. Ваших хуков в запросе нет: в system prompt только общая строка о том, что хуки могут перехватывать вызовы инструментов, а их вывод считается обратной связью от пользователя. О конкретном хуке Claude узнаёт, только когда тот ответит."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude Code sends the task. Your hooks aren’t in the request: the system prompt only has a general line saying hooks may intercept tool calls and their output counts as user feedback. Claude learns about a hook only when one answers."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. PreToolUse не пускает"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. PreToolUse blocks"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude хочет записать ",
+      {
+       "t": "code",
+       "c": [
+        ".env"
+       ]
+      },
+      ". До вызова Claude Code запускает ",
+      {
+       "t": "code",
+       "c": [
+        "protect-files.mjs"
+       ]
+      },
+      " и подаёт JSON вызова на stdin. Скрипт выходит с кодом 2: инструмент не запускается, а Claude получает stderr как результат с ошибкой; перед текстом — событие, инструмент и команда."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude wants to write ",
+      {
+       "t": "code",
+       "c": [
+        ".env"
+       ]
+      },
+      ". Before the call, Claude Code runs ",
+      {
+       "t": "code",
+       "c": [
+        "protect-files.mjs"
+       ]
+      },
+      " with the call’s JSON on stdin. The script exits with 2: the tool doesn’t run, and Claude gets stderr as an error result, with the event, the tool and the command in front."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. PostToolUse возражает"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. PostToolUse objects"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude пишет ",
+      {
+       "t": "code",
+       "c": [
+        "config/flags.json"
+       ]
+      },
+      " с лишней запятой. Файл уже записан: хук PostToolUse это не отменит. ",
+      {
+       "t": "code",
+       "c": [
+        "check-json.mjs"
+       ]
+      },
+      " печатает ",
+      {
+       "t": "code",
+       "c": [
+        "{\"decision\": \"block\"}"
+       ]
+      },
+      ", и причина приходит системным сообщением сразу после результата инструмента."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude writes ",
+      {
+       "t": "code",
+       "c": [
+        "config/flags.json"
+       ]
+      },
+      " with a trailing comma. The file is already written: a PostToolUse hook can’t undo that. ",
+      {
+       "t": "code",
+       "c": [
+        "check-json.mjs"
+       ]
+      },
+      " prints ",
+      {
+       "t": "code",
+       "c": [
+        "{\"decision\": \"block\"}"
+       ]
+      },
+      ", and the reason arrives as a system message right after the tool result."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Тишина"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Silence"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude исправляет файл и ставит версию. Хук ничего не находит и выходит с кодом 0 без вывода: модели ничего не приходит, вы тоже ничего не видите."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude fixes the file and sets the version. The hook finds nothing and exits with 0 and no output: nothing reaches the model, and you see nothing either."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Stop возвращает к работе"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Stop sends Claude back"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude говорит «готово». До конца хода запускается ",
+      {
+       "t": "code",
+       "c": [
+        "release-checks.mjs"
+       ]
+      },
+      ": в CHANGELOG.md нет записи 2.1.0. ",
+      {
+       "t": "code",
+       "c": [
+        "decision: \"block\""
+       ]
+      },
+      " кладёт причину в сообщение ",
+      {
+       "t": "code",
+       "c": [
+        "<system-reminder>"
+       ]
+      },
+      ", и Claude продолжает работу."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude says it’s done. Before the turn ends, ",
+      {
+       "t": "code",
+       "c": [
+        "release-checks.mjs"
+       ]
+      },
+      " runs: CHANGELOG.md has no 2.1.0 entry. ",
+      {
+       "t": "code",
+       "c": [
+        "decision: \"block\""
+       ]
+      },
+      " puts the reason into a ",
+      {
+       "t": "code",
+       "c": [
+        "<system-reminder>"
+       ]
+      },
+      " message, and Claude keeps working."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Вторая остановка"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. The second stop"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude добавляет запись и снова останавливается. Теперь ",
+      {
+       "t": "code",
+       "c": [
+        "stop_hook_active"
+       ]
+      },
+      " равно true: хук знает, что уже один раз вернул Claude к работе. Проверки проходят, хук молчит, ход закончен. Если бы они снова не прошли, хук предупредил бы вас через ",
+      {
+       "t": "code",
+       "c": [
+        "systemMessage"
+       ]
+      },
+      " и отпустил Claude, а не гонял бы его по кругу."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude adds the entry and stops again. ",
+      {
+       "t": "code",
+       "c": [
+        "stop_hook_active"
+       ]
+      },
+      " is true now: the hook knows it already sent Claude back once. The checks pass, so it says nothing and the turn ends. Had they failed, the hook would warn you with ",
+      {
+       "t": "code",
+       "c": [
+        "systemMessage"
+       ]
+      },
+      " and let Claude stop instead of looping."
+     ]
+    }
+   ]
+  ]
+ }
+}

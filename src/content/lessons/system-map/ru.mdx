@@ -1,0 +1,101 @@
+---
+title: "Карта системы"
+source: "Claude AI System Guide/agents/source/pages/index.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Агент — это модель, инструменты и цикл вокруг них"}>
+
+Модель Claude сама по себе только превращает текст в текст. Агентом её делает программа вокруг: она даёт модели инструменты, выполняет их вызовы и возвращает результаты, пока задача не решена. Anthropic сейчас определяет агента просто: модель, которая сама использует инструменты в цикле. Всё остальное — CLAUDE.md, skills, subagents, hooks, MCP, plugins — способы решить, что именно попадёт в контекст модели и что произойдёт вокруг цикла.
+
+<Pill kind="gen">общее для всех агентов</Pill> <Pill kind="cc">только в Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+
+</Intro>
+
+## Система по слоям [#map]
+
+Нажимайте «Дальше» или стрелки на клавиатуре: картинка собирается от голой модели до полной системы. Блоки расширений — ссылки на их главы. <Cite id="cc-how-claude-code-works" /> <Cite id="cc-features-overview" />
+
+<Player spec={B["map:player1"]} />
+
+## Как читать урок [#read]
+
+Каждая глава устроена одинаково, поэтому её удобно открывать по одному вопросу:
+
+- **Суть** — абзац в начале главы.
+- **Коротко** — одно предложение, когда нужно и когда нет, самый маленький пример.
+- **Примеры: как надо и как не надо** — пары «ошибка и исправление», у каждой — источник.
+- **Как работает** — схема или пошаговая анимация.
+- **Анатомия** — файлы, поля, параметры.
+- **Пример** — код Python или JS (переключатель вверху) и готовые файлы в папке `examples/`.
+- **Так и не так** — хорошие и плохие практики.
+- **Практика** — что сделать руками за 10–15 минут.
+- **Мои вопросы** — ответы на ваши вопросы по теме.
+- **Источники** — откуда факты и когда проверены.
+
+<Callout>
+
+<b>Метки.</b> <Pill kind="gen">общее для всех агентов</Pill> — идея или стандарт, который работает и в других инструментах (Cursor, Codex, Gemini CLI и т. д.). <Pill kind="cc">только в Claude Code</Pill> — конкретные пути, команды и настройки Claude Code.
+
+</Callout>
+
+<Note>
+
+Клавиши: <kbd>/</kbd> — поиск по всем урокам, <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> — выбор результата, <kbd>←</kbd> <kbd>→</kbd> — шаги анимации (сначала щёлкните по ней). Язык, язык кода и тема запоминаются в этом браузере.
+
+</Note>
+
+## Когда что попадает в контекст <Pill kind="cc">Claude Code</Pill> [#load]
+
+Главное, что отличает механизмы друг от друга, — момент загрузки и цена в токенах. Это сводка из документации Claude Code; подробно — в главе [«Контекстное окно»](/learn/context-window). <Cite id="cc-context-window" /> <Cite id="cc-features-overview" />
+
+| Механизм | Когда | Что загружается | Цена |
+| --- | --- | --- | --- |
+| CLAUDE.md | старт сессии | содержимое файлов | в каждом запросе |
+| Skills | старт + при вызове | описания на старте, полный текст при вызове | низкая |
+| MCP | старт сессии | имена инструментов; схемы — по требованию | низкая, пока не вызван |
+| Subagents | при запуске | свой свежий контекст | отдельно от основной сессии |
+| Hooks | на событии | ничего (работают снаружи) | ноль, если hook не вернул текст |
+
+## Что из этого есть в других агентах [#general]
+
+Идеи — цикл, контекст, инструменты, загрузка по частям — общие для всех агентов. Форматы файлов и настройки у каждого инструмента свои. Два формата стали открытыми стандартами и работают за пределами Claude. <Cite id="agent-skills-spec" /> <Cite id="art-building-effective-agents" />
+
+<Note>
+
+Подробно — в главе [«Что работает в других агентах»](/learn/other-agents).
+
+</Note>
+
+| Уровень | Что |
+| --- | --- |
+| <Pill kind="gen">открытый стандарт</Pill> | **Agent Skills** — формат `SKILL.md`; на agentskills.io/clients перечислено 46 продуктов, среди них ChatGPT и Codex, Gemini CLI, GitHub Copilot, Cursor. **MCP** — протокол; MCP-сервер не привязан к Claude. |
+| <Pill>идея общая, формат свой</Pill> | Файл инструкций проекта (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), subagents, hooks. Файл из `.claude/agents/` в другом агенте без переделки не заработает. |
+| <Pill kind="cc">только Claude Code</Pill> | `settings.json`, формат hooks, plugins, команды `/init` и `/agents`, Claude Agent SDK. |
+
+## Все уроки [#roadmap]
+
+Уроки добавляются по одному. Готовые открываются, у остальных указан статус. Метка «часть курса» показывает, какую часть курса *Building with the Claude API* покрывает урок.
+
+<LessonMap />
+
+## Что читать в оригинале [#sources]
+
+Документация Claude Code есть на русском: замените `/en/` на `/ru/` в адресе. Статьи Anthropic — на английском. Все ссылки открыты и проверены 09.12.2026.
+
+#### Как устроен Claude Code
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)
+- [Explore the context window](https://code.claude.com/docs/en/context-window)
+- [Extend Claude Code](https://code.claude.com/docs/en/features-overview)
+- [Memory (CLAUDE.md)](https://code.claude.com/docs/en/memory) · [Skills](https://code.claude.com/docs/en/skills) · [Subagents](https://code.claude.com/docs/en/sub-agents)
+- [Hooks](https://code.claude.com/docs/en/hooks-guide) · [MCP](https://code.claude.com/docs/en/mcp) · [Plugins](https://code.claude.com/docs/en/plugins/overview) · [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)
+
+#### Skills как стандарт и статьи Anthropic
+
+- [Agent Skills specification](https://agentskills.io/specification) · [anthropics/skills](https://github.com/anthropics/skills)
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) <span className="note">2024; паттерны актуальны</span>
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system)

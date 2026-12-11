@@ -1,0 +1,1198 @@
+{
+ "what-differs:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "class": "panel",
+    "style": "margin-top:18px"
+   },
+   "c": [
+    {
+     "t": "h4",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Как проверено совпадение"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "How parity was checked"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "div",
+     "a": {
+      "class": "bars"
+     },
+     "c": [
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "mock API scenarios: 12 of 12 match"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "мок API, уроки"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "mock API, lessons"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:100%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "12 / 12"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "regex cases: 134 of 134 match"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "регулярки"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "regexes"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:100%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "134 / 134"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "Python syntax edge cases: 83 of 87 match"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Python-синтаксис"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Python syntax"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:95.4%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "83 / 87"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "JSON and strip cases: 31 of 31 match"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "JSON + strip"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "JSON + strip"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:100%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "31 / 31"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Мок API сравнил 44 HTTP-запроса Python и JS — совпали все. Четыре расхождения синтаксиса — редкие формы, описаны в README."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The mock API compared 44 HTTP requests from Python and JS — all matched. The four syntax misses are rare forms listed in the README."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "what-differs:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            "Python"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Наивный JS"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Naive JS"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Проблема"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Problem"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Решение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Fix"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "json.dumps"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "JSON.stringify"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Python пишет ",
+              {
+               "t": "code",
+               "c": [
+                "\"café\""
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "{\"a\": 1}"
+               ]
+              },
+              " с пробелами, ",
+              {
+               "t": "code",
+               "c": [
+                "8.0"
+               ]
+              },
+              ", NaN"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Python writes ",
+              {
+               "t": "code",
+               "c": [
+                "\"café\""
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "{\"a\": 1}"
+               ]
+              },
+              " with spaces, ",
+              {
+               "t": "code",
+               "c": [
+                "8.0"
+               ]
+              },
+              ", NaN"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "pyJsonDumps"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "open().read()"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "fs.readFileSync"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Python превращает ",
+              {
+               "t": "code",
+               "c": [
+                "\\r\\n"
+               ]
+              },
+              " в ",
+              {
+               "t": "code",
+               "c": [
+                "\\n"
+               ]
+              },
+              ", а при записи на Windows — обратно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Python turns ",
+              {
+               "t": "code",
+               "c": [
+                "\\r\\n"
+               ]
+              },
+              " into ",
+              {
+               "t": "code",
+               "c": [
+                "\\n"
+               ]
+              },
+              " on read, and back on write on Windows"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "readText"
+             ]
+            },
+            " / ",
+            {
+             "t": "code",
+             "c": [
+              "writeText"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "str.strip()"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "trim()"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "разные наборы пробелов: JS срезает U+FEFF, Python — ",
+              {
+               "t": "code",
+               "c": [
+                "\\x1c"
+               ]
+              },
+              "–",
+              {
+               "t": "code",
+               "c": [
+                "\\x1f"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "\\x85"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "different whitespace sets: JS strips U+FEFF, Python strips ",
+              {
+               "t": "code",
+               "c": [
+                "\\x1c"
+               ]
+              },
+              "–",
+              {
+               "t": "code",
+               "c": [
+                "\\x1f"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "\\x85"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "pyStrip"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "sum()"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "reduce(+)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Python 3.12+ суммирует с компенсацией ошибок округления"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Python 3.12+ sums with rounding compensation"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "pySum"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "math.exp"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Math.exp"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "V8 иногда ошибается на 1 ulp"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "V8 can be 1 ulp off"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "допуск 2 ulp в тесте"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "2 ulp tolerance in tests"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "ast.parse"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "—"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в JS нет парсера Python"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "JS has no Python parser"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "isValidPython"
+             ]
+            },
+            " (@lezer/python + ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "проверки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "checks"
+             ]
+            },
+            ")"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "re.compile"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "new RegExp"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "другой синтаксис: ",
+              {
+               "t": "code",
+               "c": [
+                "(?P<n>)"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "\\Z"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "$"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "different syntax: ",
+              {
+               "t": "code",
+               "c": [
+                "(?P<n>)"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "\\Z"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "$"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "compilePythonRegex"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "ThreadPoolExecutor"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Promise.all"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нужен предел параллельности"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "needs a concurrency cap"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "runPool"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "id(doc)"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "dict"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "объект как ключ"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "object as key"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ключи обычного объекта — строки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "plain object keys are strings"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Map"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "strftime / strptime"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Date"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет форматов ",
+              {
+               "t": "code",
+               "c": [
+                "%Y-%m-%d"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no ",
+              {
+               "t": "code",
+               "c": [
+                "%Y-%m-%d"
+               ]
+              },
+              " formats"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "lib/py-datetime.js"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "load_dotenv()"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "dotenv"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "лишняя зависимость"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "an extra dependency"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "process.loadEnvFile"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

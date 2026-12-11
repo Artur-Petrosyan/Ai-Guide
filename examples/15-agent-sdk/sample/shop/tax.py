@@ -1,0 +1,1 @@
+TAX_RATE = 0.2  # VAT 20%

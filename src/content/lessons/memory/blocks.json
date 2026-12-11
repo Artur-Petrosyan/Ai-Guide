@@ -1,0 +1,1177 @@
+{
+ "load:player1": {
+  "label": "What enters the context and when: at launch, after reading a file in a subfolder, after reading a memory topic file, after /compact, and after the next read",
+  "speed": 3600,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "ждут на диске"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "waiting on disk"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "1"
+          },
+          "c": [
+           "rules/api.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "1"
+          },
+          "c": [
+           "api/CLAUDE.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-from": "4",
+           "data-to": "4"
+          },
+          "c": [
+           "rules/api.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-from": "4",
+           "data-to": "4"
+          },
+          "c": [
+           "api/CLAUDE.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "2",
+           "lang": "ru"
+          },
+          "c": [
+           "темы памяти"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "2",
+           "lang": "en"
+          },
+          "c": [
+           "memory topics"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-dim": "1-5"
+          },
+          "c": [
+           "AGENTS.md"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "system prompt Claude Code"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "Claude Code’s system prompt"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-lit": "1,4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "~/.claude/CLAUDE.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "CLAUDE.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "@docs/git.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "rules/style.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "CLAUDE.local.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "MEMORY.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "3",
+           "lang": "ru"
+          },
+          "c": [
+           "промпт"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "data-to": "3",
+           "lang": "en"
+          },
+          "c": [
+           "prompt"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "один <system-reminder> перед промптом"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "one <system-reminder> before the prompt"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "2",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read api/orders.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-to": "3",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "rules/api.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "api/CLAUDE.md"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read memory/testing.md"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-to": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "тема памяти — обычное чтение файла"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "a memory topic is an ordinary file read"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "сводка"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "summary"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "ru"
+          },
+          "c": [
+           "сводка разговора вместо истории"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk sy",
+           "lang": "en"
+          },
+          "c": [
+           "a conversation summary replaces the history"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu"
+          },
+          "c": [
+           "Read api/orders.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tr"
+          },
+          "c": [
+           "tool_result"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "rules/api.md"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk th"
+          },
+          "c": [
+           "api/CLAUDE.md"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "ru"
+      },
+      "c": [
+       "инструкции"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk th",
+       "lang": "en"
+      },
+      "c": [
+       "instructions"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "ru"
+      },
+      "c": [
+       "вызов инструмента"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tu",
+       "lang": "en"
+      },
+      "c": [
+       "tool call"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "ru"
+      },
+      "c": [
+       "результат"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk tr",
+       "lang": "en"
+      },
+      "c": [
+       "result"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запуск в shop/"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Launch in shop/"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "До промпта в первое сообщение попадают: ",
+      {
+       "t": "code",
+       "c": [
+        "~/.claude/CLAUDE.md"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.md"
+       ]
+      },
+      " проекта, сразу за ним файл, который он импортирует через ",
+      {
+       "t": "code",
+       "c": [
+        "@docs/git.md"
+       ]
+      },
+      ", правило без ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.local.md"
+       ]
+      },
+      " и первые 200 строк ",
+      {
+       "t": "code",
+       "c": [
+        "MEMORY.md"
+       ]
+      },
+      ". Правило с ",
+      {
+       "t": "code",
+       "c": [
+        "paths: api/**"
+       ]
+      },
+      ", CLAUDE.md подпапки и темы памяти ещё ждут. ",
+      {
+       "t": "code",
+       "c": [
+        "AGENTS.md"
+       ]
+      },
+      " не читается: в проекте есть CLAUDE.md."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Before the prompt, the first message gets ",
+      {
+       "t": "code",
+       "c": [
+        "~/.claude/CLAUDE.md"
+       ]
+      },
+      ", the project ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.md"
+       ]
+      },
+      ", right after it the file it imports with ",
+      {
+       "t": "code",
+       "c": [
+        "@docs/git.md"
+       ]
+      },
+      ", the rule without ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      ", ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.local.md"
+       ]
+      },
+      " and the first 200 lines of ",
+      {
+       "t": "code",
+       "c": [
+        "MEMORY.md"
+       ]
+      },
+      ". The rule with ",
+      {
+       "t": "code",
+       "c": [
+        "paths: api/**"
+       ]
+      },
+      ", the subfolder’s CLAUDE.md and the memory topics wait. ",
+      {
+       "t": "code",
+       "c": [
+        "AGENTS.md"
+       ]
+      },
+      " isn’t read: the project has a CLAUDE.md."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Чтение файла в api/"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Reading a file in api/"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude читает ",
+      {
+       "t": "code",
+       "c": [
+        "api/orders.py"
+       ]
+      },
+      ". Рядом с результатом Read Claude Code кладёт два напоминания: правило, чей ",
+      {
+       "t": "code",
+       "c": [
+        "paths"
+       ]
+      },
+      " совпал с файлом, и ",
+      {
+       "t": "code",
+       "c": [
+        "api/CLAUDE.md"
+       ]
+      },
+      ". Они остаются в истории до конца сессии или до компактизации."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude reads ",
+      {
+       "t": "code",
+       "c": [
+        "api/orders.py"
+       ]
+      },
+      ". Next to the Read result, Claude Code adds two reminders: the rule whose ",
+      {
+       "t": "code",
+       "c": [
+        "paths"
+       ]
+      },
+      " matched the file, and ",
+      {
+       "t": "code",
+       "c": [
+        "api/CLAUDE.md"
+       ]
+      },
+      ". They stay in the history until the session ends or the conversation is compacted."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Тема из памяти"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. A memory topic"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "MEMORY.md"
+       ]
+      },
+      " — только оглавление. Подробности лежат в отдельных файлах, и Claude читает их обычным Read, когда решит, что нужно. Сам Claude Code их не подгружает."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "MEMORY.md"
+       ]
+      },
+      " is only the index. Details live in separate files, and Claude reads them with an ordinary Read when it decides it needs them. Claude Code doesn’t load them itself."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. После /compact"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. After /compact"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "История заменяется сводкой. CLAUDE.md корня, правила без ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      " и память Claude Code заново читает с диска. Правило для ",
+      {
+       "t": "code",
+       "c": [
+        "api/"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "api/CLAUDE.md"
+       ]
+      },
+      " пропали — они были в истории. Что ещё переживает компактизацию — в ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window#compact"
+       },
+       "c": [
+        "уроке «Контекстное окно»"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The history is replaced by a summary. Claude Code re-reads the root CLAUDE.md, the rules without ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      " and memory from disk. The ",
+      {
+       "t": "code",
+       "c": [
+        "api/"
+       ]
+      },
+      " rule and ",
+      {
+       "t": "code",
+       "c": [
+        "api/CLAUDE.md"
+       ]
+      },
+      " are gone — they lived in the history. What else survives compaction is in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/context-window#compact"
+       },
+       "c": [
+        "The context window"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Следующее чтение в api/"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. The next read in api/"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude снова читает файл в ",
+      {
+       "t": "code",
+       "c": [
+        "api/"
+       ]
+      },
+      " — правило и CLAUDE.md подпапки загружаются заново. Отсюда совет: то, что нужно всегда, держать в корневом CLAUDE.md или в правиле без ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude reads a file in ",
+      {
+       "t": "code",
+       "c": [
+        "api/"
+       ]
+      },
+      " again — the rule and the subfolder’s CLAUDE.md load again. Hence the advice: whatever must always be there belongs in the root CLAUDE.md or in a rule without ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      "."
+     ]
+    }
+   ]
+  ]
+ }
+}

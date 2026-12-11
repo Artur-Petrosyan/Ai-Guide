@@ -1,0 +1,2288 @@
+{
+ "session:player1": {
+  "label": "Context window through a session, step by step",
+  "speed": 3400,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx-head"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "lang": "ru"
+      },
+      "c": [
+       "Контекст основной сессии, токенов"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "lang": "en"
+      },
+      "c": [
+       "Main session context, tokens"
+      ]
+     },
+     {
+      "t": "b",
+      "a": {
+       "data-sum-of": "ctx-main"
+      },
+      "c": [
+       "0"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx",
+     "id": "ctx-main",
+     "data-scale": "25000"
+    },
+    "c": [
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-sys",
+       "data-w": "4200",
+       "title": "System prompt"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-sys",
+       "data-w": "280",
+       "title": "Environment"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-sys",
+       "data-w": "120",
+       "title": "MCP tool names"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "680",
+       "title": "Auto memory"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "450",
+       "title": "Skill descriptions"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "320",
+       "title": "~/.claude/CLAUDE.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "1800",
+       "title": "Project CLAUDE.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-you",
+       "data-w": "45",
+       "data-from": "2",
+       "data-to": "9",
+       "title": "Prompt"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-file",
+       "data-w": "2400",
+       "data-from": "3",
+       "title": "Read src/api/auth.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-file",
+       "data-w": "1100",
+       "data-from": "3",
+       "title": "Read src/lib/tokens.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "380",
+       "data-from": "3",
+       "data-to": "9",
+       "title": "Rule api-conventions.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-file",
+       "data-w": "1800",
+       "data-from": "4",
+       "title": "Read middleware.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-file",
+       "data-w": "1600",
+       "data-from": "4",
+       "title": "Read auth.test.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "290",
+       "data-from": "4",
+       "data-to": "9",
+       "title": "Rule testing.md"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "600",
+       "data-from": "4",
+       "data-to": "9",
+       "title": "Search refreshToken"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "800",
+       "data-from": "5",
+       "data-to": "9",
+       "title": "Analysis"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "400",
+       "data-from": "6",
+       "data-to": "9",
+       "title": "Edit auth.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "120",
+       "data-from": "6",
+       "data-to": "9",
+       "title": "Prettier hook"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "600",
+       "data-from": "6",
+       "data-to": "9",
+       "title": "Edit auth.test.ts"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "100",
+       "data-from": "6",
+       "data-to": "9",
+       "title": "Prettier hook"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "1200",
+       "data-from": "7",
+       "data-to": "9",
+       "title": "npm test"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "400",
+       "data-from": "7",
+       "data-to": "9",
+       "title": "Summary of changes"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-you",
+       "data-w": "40",
+       "data-from": "8",
+       "data-to": "9",
+       "title": "Follow-up prompt"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "80",
+       "data-from": "8",
+       "data-to": "9",
+       "title": "Call to subagent"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "420",
+       "data-from": "8",
+       "data-to": "9",
+       "title": "Subagent summary"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-cl",
+       "data-w": "1200",
+       "data-from": "8",
+       "data-to": "9",
+       "title": "Response"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-out",
+       "data-w": "180",
+       "data-from": "9",
+       "data-to": "9",
+       "title": "!git status"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-ins",
+       "data-w": "620",
+       "data-from": "9",
+       "title": "/commit-push skill body"
+      }
+     },
+     " ",
+     {
+      "t": "i",
+      "a": {
+       "class": "k-sum",
+       "data-w": "1725",
+       "data-from": "10",
+       "title": "Compaction summary"
+      }
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sys"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "система"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "system"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "инструкции: CLAUDE.md, память, skills, правила"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "instructions: CLAUDE.md, memory, skills, rules"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "ты"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "you"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "файлы"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "files"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вывод инструментов и hooks"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "tool and hook output"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "Claude: текст и вызовы"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude: text and calls"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sum"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "сводка"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "summary"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "ctx-sub",
+     "data-from": "8"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "ctx-head"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "Отдельное окно subagent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "The subagent’s own window"
+        ]
+       },
+       {
+        "t": "b",
+        "a": {
+         "data-sum-of": "ctx-sub"
+        },
+        "c": [
+         "0"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "ctx",
+       "id": "ctx-sub",
+       "data-scale": "25000"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sys",
+         "data-w": "9890",
+         "data-from": "8",
+         "title": "Subagent context"
+        }
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "ul",
+    "a": {
+     "class": "evlog"
+    },
+    "c": [
+     {
+      "t": "li",
+      "a": {
+       "data-to": "1"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sys"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "system prompt, среда, имена MCP"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "system prompt, environment, MCP names"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "4 600"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-to": "1"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "память, описания skills, два CLAUDE.md"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "memory, skill descriptions, two CLAUDE.md"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "3 250"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "промпт"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "your prompt"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+45"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "c": [
+         "Read src/api/auth.ts"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+2 400"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "c": [
+         "Read src/lib/tokens.ts"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+1 100"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "правило api-conventions.md (по пути файла)"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "rule api-conventions.md (path-scoped)"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+380"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "c": [
+         "Read middleware.ts · Read auth.test.ts"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+3 400"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "правило testing.md"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "rule testing.md"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+290"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "поиск refreshToken"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "search for refreshToken"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+600"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "5",
+       "data-to": "5"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "анализ Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude’s analysis"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+800"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "6",
+       "data-to": "6"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "c": [
+         "Edit auth.ts · Edit auth.test.ts"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+1 000"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "6",
+       "data-to": "6"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вывод hook Prettier после каждой правки"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Prettier hook output after each edit"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+220"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "7",
+       "data-to": "7"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вывод npm test"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "npm test output"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+1 200"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "7",
+       "data-to": "7"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "итог Claude по изменениям"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude’s summary of changes"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+400"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "8",
+       "data-to": "8"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-you"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "новый вопрос"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "your follow-up"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+40"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "8",
+       "data-to": "8"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "вызов subagent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "the call to the subagent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+80"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "8",
+       "data-to": "8"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "сводка от subagent"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "the subagent’s summary"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+420"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "8",
+       "data-to": "8"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-cl"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "ответ Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "Claude’s response"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+1 200"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "9",
+       "data-to": "9"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-out"
+        }
+       },
+       {
+        "t": "span",
+        "c": [
+         "!git status"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+180"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "9",
+       "data-to": "9"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "тело skill /commit-push"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "/commit-push skill body"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "+620"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "10"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-sum"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "сводка разговора вместо истории"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "a conversation summary replaces the history"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "1 725"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "10"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-file"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "четыре файла прочитаны заново"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "four files read again"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "6 900"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "li",
+      "a": {
+       "data-from": "10"
+      },
+      "c": [
+       {
+        "t": "i",
+        "a": {
+         "class": "k-ins"
+        }
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "стартовое содержимое и тело skill — снова с диска"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "startup content and the skill body — again from disk"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "n"
+        },
+        "c": [
+         "8 470"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. До первого сообщения — 7 850"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Before you type — 7,850"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ещё ничего не спросили, а контекст уже занят: system prompt, память, описания skills, имена MCP-инструментов, CLAUDE.md. Всё это уходит в каждом запросе."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Nothing asked yet, and the context is already in use: the system prompt, memory, skill descriptions, MCP tool names, CLAUDE.md. All of it goes out with every request."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Промпт — 7 895"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. The prompt — 7,895"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Сам вопрос — 45 токенов. Мелочь на фоне того, что Claude прочитает, чтобы на него ответить."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The question itself is 45 tokens. Tiny next to what Claude will read to answer it."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Первые файлы — 11 775"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. First files — 11,775"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Два файла и правило ",
+      {
+       "t": "code",
+       "c": [
+        "api-conventions.md"
+       ]
+      },
+      ". Правило загрузилось само, потому что у него есть ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      ", совпавший с прочитанным файлом."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Two files and the ",
+      {
+       "t": "code",
+       "c": [
+        "api-conventions.md"
+       ]
+      },
+      " rule. The rule loaded on its own because its ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      " matched a file Claude read."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Ещё файлы и поиск — 16 065"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. More files and a search — 16,065"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ещё два файла, правило для тестов и результат поиска. Файлы — самая крупная статья расхода."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Two more files, the testing rule and a search result. Files are the biggest line item."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Анализ — 16 865"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Analysis — 16,865"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Рассуждения Claude тоже остаются в истории и занимают место."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude’s own reasoning text also stays in the history and takes space."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Правки и hooks — 18 085"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. Edits and hooks — 18,085"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Две правки. После каждой hook PostToolUse запускает Prettier, и его вывод попадает в контекст. Hook без вывода не стоил бы ничего."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Two edits. After each, a PostToolUse hook runs Prettier, and its output enters the context. A hook with no output would cost nothing."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "7. Тесты — 19 685"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "7. Tests — 19,685"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Вывод ",
+      {
+       "t": "code",
+       "c": [
+        "npm test"
+       ]
+      },
+      " и итог Claude. Длинный вывод команд — частая причина быстрого роста контекста."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The ",
+      {
+       "t": "code",
+       "c": [
+        "npm test"
+       ]
+      },
+      " output and Claude’s summary. Long command output is a common reason the context grows fast."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "8. Subagent — 21 425"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "8. A subagent — 21,425"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Исследование ушло в subagent. Он потратил 9 890 токенов в своём окне, а в основное вернулись только вызов и сводка на 420 токенов."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The research went to a subagent. It used 9,890 tokens in its own window; only the call and a 420-token summary came back to the main one."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "9. Коммит — 22 225"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "9. The commit — 22,225"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "!git status"
+       ]
+      },
+      " и вызов skill ",
+      {
+       "t": "code",
+       "c": [
+        "/commit-push"
+       ]
+      },
+      ": его полный текст загрузился только сейчас, когда skill понадобился."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "!git status"
+       ]
+      },
+      " and the ",
+      {
+       "t": "code",
+       "c": [
+        "/commit-push"
+       ]
+      },
+      " skill: its full body loaded only now, when it was needed."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "10. После /compact — 17 095"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "10. After /compact — 17,095"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "История заменена сводкой на 1 725 токенов. Стартовое содержимое и тело skill вернулись с диска, четыре файла прочитаны заново. Правила с ",
+      {
+       "t": "code",
+       "c": [
+        "paths:"
+       ]
+      },
+      ", вывод команд и тексты Claude ушли в сводку."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The history is replaced by a 1,725-token summary. Startup content and the skill body came back from disk; four files were read again. Path-scoped rules, command output and Claude’s text went into the summary."
+     ]
+    }
+   ]
+  ]
+ },
+ "engineering:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "cards"
+   },
+   "c": [
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "1 · Загрузка по требованию"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "1 · Just-in-time retrieval"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Агент держит лёгкие ссылки — пути, запросы, адреса — и загружает данные инструментами, когда они нужны. Так он раскрывает контекст постепенно. Claude Code совмещает два подхода: CLAUDE.md кладётся в контекст сразу, а файлы он находит через glob и grep по ходу работы."
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The agent keeps lightweight references — paths, queries, links — and loads data with tools when needed, discovering context progressively. Claude Code is a hybrid: CLAUDE.md goes in up front, while files are found with glob and grep as it works."
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "2 · Компактизация"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "2 · Compaction"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Когда окно подходит к пределу, история сжимается в сводку, и работа продолжается в новом окне. Самое безопасное и лёгкое сжатие — очистка старых результатов инструментов: сырой вывод давнего вызова агенту обычно больше не нужен."
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Near the limit, the history is summarized and work continues in a fresh window. The safest, lightest form is clearing old tool results: an agent rarely needs the raw output of a call deep in the history."
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "3 · Заметки вне контекста"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "3 · Structured note-taking"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Агент регулярно пишет заметки в память вне окна и потом читает их обратно: список задач в Claude Code, файл ",
+        {
+         "t": "code",
+         "c": [
+          "NOTES.md"
+         ]
+        },
+        " в своём агенте. Так не теряется ход длинной работы."
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The agent regularly writes notes to memory outside the window and reads them back later: Claude Code’s to-do list, a ",
+        {
+         "t": "code",
+         "c": [
+          "NOTES.md"
+         ]
+        },
+        " in your own agent. Long work keeps its thread."
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "a": {
+      "class": "card"
+     },
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "4 · Subagents"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "4 · Sub-agent architectures"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Подагент с чистым окном может потратить десятки тысяч токенов на поиск, а вернуть сжатую сводку, часто на 1 000–2 000 токенов. Подробности поиска остаются у него."
+       ]
+      },
+      " ",
+      {
+       "t": "p",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "A subagent with a clean window may spend tens of thousands of tokens exploring and return a condensed summary, often 1,000–2,000 tokens. The search details stay with it."
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

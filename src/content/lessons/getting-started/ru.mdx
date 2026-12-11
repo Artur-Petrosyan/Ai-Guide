@@ -1,0 +1,299 @@
+---
+title: "С чего начать: ключ, SDK, заглушка"
+---
+
+<Intro title={"С нуля до первого ответа: аккаунт, учётные данные, SDK"}>
+
+Чтобы вызывать Claude из кода, нужны три вещи: аккаунт в Claude Console, учётные данные, которые предъявит ваш код, и SDK для вашего языка. В этом уроке мы всё это настроим, отправим один запрос и покажем, как запускать любой пример сайта без ключа — на локальной заглушке.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** чтобы вызвать Claude из кода, нужны аккаунт Claude Console, учётные данные, которые код может предъявить, и SDK; дальше один запрос — один ответ. <Cite id="api-get-started" />
+
+**Берите** вход через CLI `ant` на своём компьютере, Workload Identity Federation в CI и на серверах, а Developer API-ключ — только там, где первые два не подходят. **Не** вставляйте ключ в код и никогда не кладите его в веб-страницу. <Cite id="api-authentication" />
+
+**Самая маленькая программа:** клиент, созданный без аргументов, сам находит вход через CLI или `ANTHROPIC_API_KEY`.
+
+```python file="first.py" code=py notab
+import anthropic
+
+client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
+r = client.messages.create(model="claude-opus-5-5", max_tokens=300,
+                           messages=[{"role": "user", "content": "Say hello in one sentence."}])
+print(r.content[0].text)
+```
+
+```javascript file="first.mjs" code=js notab
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
+const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 300,
+  messages: [{ role: "user", content: "Say hello in one sentence." }] });
+console.log(r.content[0].text);
+```
+
+</InShort>
+
+## Что нужно [#what]
+
+| Что | Варианты |
+| --- | --- |
+| Аккаунт | Аккаунт Claude Console на platform.claude.com |
+| Учётные данные | На своём компьютере — вход через CLI `ant` (ключ не нужно создавать, копировать и менять). В CI или на сервере с провайдером идентификации — Workload Identity Federation. В остальных случаях — Developer API key |
+| SDK | Python: `pip install anthropic`. JavaScript или TypeScript: `npm install @anthropic-ai/sdk` |
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять способов ошибиться при первой настройке — рядом с тем, что советует документация.
+
+### 1. Учётные данные — не в коде [#ex-key-in-code]
+
+<DoDont>
+<Dont title={"Ключ прямо в коде"}>
+
+```python
+client = anthropic.Anthropic(api_key="sk-ant-api03-…")
+```
+
+Ключ уезжает с каждой копией файла и каждым коммитом, и после утечки его приходится менять. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"В коде ключа нет вовсе"}>
+
+```python
+client = anthropic.Anthropic()  # after `ant auth login`, or with ANTHROPIC_API_KEY set
+```
+
+На своём компьютере документация советует вход через CLI: он даёт короткоживущий токен, и никакой ключ не нужно создавать, копировать и менять. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 2. Браузер говорит с вашим сервером [#ex-browser]
+
+<DoDont>
+<Dont title={"Ключ в коде страницы"}>
+
+```javascript
+// in a web page
+const client = new Anthropic({ apiKey: "sk-ant-…", dangerouslyAllowBrowser: true });
+```
+
+Любой, кто открыл страницу, может прочитать учётные данные из её кода. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Учётные данные — на сервере"}>
+
+```text
+браузер  →  ваш сервер (хранит учётные данные)  →  Claude API
+```
+
+Документация: вызывайте Claude API со своего сервера, а не из кода, который работает в браузере пользователей. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 3. Ключ нужного вида [#ex-admin-key]
+
+<DoDont>
+<Dont title={"Admin API-ключ"}>
+
+```text
+ANTHROPIC_API_KEY=sk-ant-admin01-…
+```
+
+Admin API-ключ — для управления организацией: Admin API, Compliance API. Вызывать Claude он не может. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Developer API-ключ"}>
+
+```text
+ANTHROPIC_API_KEY=sk-ant-api03-…
+```
+
+Developer API-ключ работает с API, которые вызывают Claude: Messages, Files, Managed Agents. В Console он называется просто «API key». <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 4. CI без хранимого секрета [#ex-ci]
+
+<DoDont>
+<Dont title={"Долгоживущий ключ в секретах CI"}>
+
+```yaml
+env:
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+Работает, но это долгоживущий секрет, который нужно хранить, менять и защищать. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Workload Identity Federation"}>
+
+```text
+GitHub Actions / AWS / Google Cloud → подписанный токен личности → короткоживущий токен на один workspace
+```
+
+В CI или на сервере с поставщиком удостоверений WIF позволяет коду вызывать API как сервисный аккаунт, без хранимого секрета. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 5. Знайте, какие учётные данные в ходу [#ex-which]
+
+<DoDont>
+<Dont title={"Забытая переменная"}>
+
+```powershell
+ant auth login      # signed in…
+python first.py     # …but an old ANTHROPIC_API_KEY is still set
+```
+
+Если задан `ANTHROPIC_API_KEY`, SDK и CLI берут его и не ищут вход через CLI. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Убрать и проверить"}>
+
+```powershell
+Remove-Item Env:ANTHROPIC_API_KEY
+ant auth status
+```
+
+Порядок из документации: убрать переменную везде, где работает код, затем проверить командой `ant auth status`. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+## По шагам [#steps]
+
+<Steps>
+
+1. **Создайте аккаунт Claude Console** или войдите в существующий.<Cite id="api-get-started">Быстрый старт начинается с аккаунта Claude Console, затем — вход через CLI ant или ключ API.</Cite>
+2. **Выберите учётные данные по тому, где работает код.** Для локальной разработки документация рекомендует вход через CLI.<Cite id="api-authentication">Вход через CLI — для своего компьютера, Workload Identity Federation — для CI и серверов с провайдером идентификации, App Attest — для приложений iOS и macOS, Developer API key — в остальных случаях.</Cite>
+3. **Войдите:** `ant auth login` открывает браузер; в первый раз выберите организацию и workspace. CLI сохраняет короткоживущий токен, и клиент, созданный без аргументов, находит его сам. В Windows CLI ставится внутри WSL — тогда и код запускайте там, чтобы он нашёл вход.
+4. **Или используйте ключ:** создайте Developer API key в Console и положите его в переменную окружения `ANTHROPIC_API_KEY`. Если она задана, SDK и CLI берут её и вход через CLI не ищут; учётные данные, переданные в коде, важнее переменной. Что используется сейчас, показывает `ant auth status`.
+5. **Установите SDK и отправьте первый запрос** (ниже).
+
+</Steps>
+
+## Первый запрос [#first]
+
+Клиент создаётся без аргументов: вход через CLI или ключ он находит сам.
+
+<CodeTabs>
+
+```python file="quickstart.py"
+import anthropic
+
+client = anthropic.Anthropic()  # finds the CLI sign-in or ANTHROPIC_API_KEY itself
+
+message = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1000,
+    messages=[{"role": "user", "content": "What is quantum computing? Answer in one sentence."}],
+)
+for block in message.content:  # read every text block, not just content[0]
+    if block.type == "text":
+        print(block.text)
+```
+
+```javascript file="quickstart.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds the CLI sign-in or ANTHROPIC_API_KEY itself
+
+const message = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 1000,
+  messages: [{ role: "user", content: "What is quantum computing? Answer in one sentence." }],
+});
+for (const block of message.content) { // read every text block, not just content[0]
+  if (block.type === "text") console.log(block.text);
+}
+```
+
+</CodeTabs>
+
+<CodeTabs>
+
+```powershell file="PowerShell: Python" code=py
+python -m venv .venv
+.venv\Scripts\activate
+pip install anthropic
+python quickstart.py
+```
+
+```powershell file="PowerShell: JavaScript" code=js
+npm init -y
+npm install @anthropic-ai/sdk
+node quickstart.mjs
+```
+
+</CodeTabs>
+
+<Note>
+
+Почему цикл по блокам: ответ — это массив блоков `content`, и при включённом thinking первым может прийти thinking-блок. Подробнее — в уроке [Messages API](/learn/messages-api).
+
+</Note>
+
+## Как в курсе: файл .env [#course]
+
+Ноутбуки курса хранят ключ в файле `.env` и загружают его через `python-dotenv` (`pip install "anthropic<1" python-dotenv`, затем `load_dotenv()`). Для ключа это работает и сейчас. Важна привязка `<1`: новые SDK (Python 2.x, JS 1.x) работают с версией API `2026-10-21`, где часть старых параметров — ошибка, например `temperature` в `chat()` курса ([урок «Thinking и effort»](/learn/thinking#course)). Если держите `.env`, добавьте его в `.gitignore`.
+
+## Примеры без ключа [#mock]
+
+Любой пример сайта работает и с локальной заглушкой Messages API — без ключа и без затрат. Заглушка отвечает заранее написанным сценарием, поэтому проверяет код цикла, а не модель; числа токенов в ней выдуманы.
+
+<Steps>
+
+1. Запустите заглушку: `node examples\mock-api\server.cjs` (порт 8787; другой — аргументом).
+2. В другом терминале направьте SDK на неё: `$env:ANTHROPIC_BASE_URL = "http://127.0.0.1:8787"` и `$env:ANTHROPIC_API_KEY = "test"`.
+3. Запустите пример: `python examples\01-agent-loop\agent_loop.py "What is here?" .` В окне заглушки виден каждый запрос.
+4. Потом удалите переменные: `Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_API_KEY`.
+
+</Steps>
+
+<Callout>
+
+**Тестовый ключ важнее вашего входа.** Пока задана `ANTHROPIC_API_KEY` — даже со значением `test`, — SDK берёт её, а не вход через CLI. Удалите её, прежде чем обращаться к настоящему API.
+
+</Callout>
+
+Все примеры и что показывает каждый: [Примеры](/examples).
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- На своём компьютере входите через CLI `ant`.
+- Ключ — в переменной окружения или хранилище секретов; `.env` — в `.gitignore`.
+- Вызывайте API со своего сервера; браузер обращается к вашему серверу.
+- Проверяйте, какие учётные данные используются: `ant auth status`.
+- Новый цикл сначала пробуйте на заглушке.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Ключ в коде или в коммите.
+- Учётные данные в коде, который работает в браузере пользователей: их может прочитать любой.
+- Admin API key для вызова Claude: он этого не умеет.
+- Оставленная `ANTHROPIC_API_KEY`, когда вы хотите работать через вход в CLI.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Войдите через `ant auth login` (или задайте ключ) и выполните первый запрос на Python и на JavaScript.
+2. Выполните `ant auth status`: какие учётные данные использует CLI?
+3. Запустите заглушку и пример 01; посмотрите, как запросы приходят в окно заглушки.
+4. Выведите `message.usage` после первого запроса: сколько входных и выходных токенов стоил один вопрос?
+
+## Источники [#sources]
+
+<SourceList ids={["api-get-started", "api-authentication"]} />

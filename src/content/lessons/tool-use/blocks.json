@@ -1,0 +1,1725 @@
+{
+ "the-tool-use-loop:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 420",
+        "role": "img",
+        "aria-label": "Sequence: app sends messages and tools, Claude replies tool_use, app runs the function, sends tool_result, Claude answers with end_turn"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-t",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          },
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-t2",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "60",
+          "y": "14",
+          "width": "180",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "150",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваш код"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "150",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "Your code"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "440",
+          "y": "14",
+          "width": "180",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "530",
+          "y": "40",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "Claude"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "780",
+          "y": "14",
+          "width": "200",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "880",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваша функция"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "880",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "Your function"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "d": "M150 54V404M530 54V404M880 54V404",
+          "stroke": "currentColor",
+          "stroke-opacity": ".35",
+          "stroke-dasharray": "3 5"
+         }
+        },
+        {
+         "t": "rect",
+         "a": {
+          "x": "20",
+          "y": "72",
+          "width": "960",
+          "height": "262",
+          "rx": "10",
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-opacity": ".5",
+          "stroke-dasharray": "6 5"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "32",
+          "y": "92"
+         },
+         "c": [
+          "while stop_reason == \"tool_use\""
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M150 112H524",
+          "marker-end": "url(#m-t2)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "104",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "messages + tools[ ]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M530 166H156",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "148",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "stop_reason: \"tool_use\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "186",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "content: [text, tool_use {id, name, input}]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M150 220H874",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "700",
+          "y": "212",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "run_tool(name, input)"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M880 252H156",
+          "marker-end": "url(#m-t)",
+          "stroke-dasharray": "5 4"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "700",
+          "y": "270",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "результат или исключение"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "700",
+          "y": "270",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "result or exception"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M150 306H524",
+          "marker-end": "url(#m-t2)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "298",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "user: [tool_result {tool_use_id, content, is_error}]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M530 370H156",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "362",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "stop_reason: \"end_turn\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "390",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "финальный текст — цикл закончен"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "390",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "final text — loop ends"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Синие стрелки — запросы к API. Функцию вызывает ваш код, а не Claude."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Blue arrows are API requests. Your code calls the function, not Claude."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "several-tools-and-tool_choice:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            "tool_choice"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Поведение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Behaviour"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "{\"type\": \"auto\"}"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "по умолчанию: Claude сам решает, нужен ли инструмент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "default: Claude decides whether to use a tool"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "{\"type\": \"any\"}"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательно какой-то инструмент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "must use some tool"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "{\"type\": \"tool\", \"name\": \"…\"}"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательно этот инструмент (в part_4/003 — ",
+              {
+               "t": "code",
+               "c": [
+                "save_article"
+               ]
+              },
+              ")"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "must use this tool (",
+              {
+               "t": "code",
+               "c": [
+                "save_article"
+               ]
+              },
+              " in part_4/003)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "{\"type\": \"none\"}"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "инструменты запрещены"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no tools"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "several-tools-and-tool_choice:html2": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th"
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Клиентский"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Client"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Серверный"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Server"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Примеры"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Examples"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "set_reminder, text editor"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "web_search"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Кто выполняет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Who runs it"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ваш код"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "your code"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Anthropic"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Цикл на вашей стороне"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Loop on your side"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нужен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "required"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "не нужен"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "not needed"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Схема"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Schema"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ваша JSON Schema (text editor — встроенная)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "your JSON Schema (text editor is built in)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "type"
+             ]
+            },
+            " + ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "настройки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "settings"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Блоки ответа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Reply blocks"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "tool_use"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "server_tool_use, web_search_tool_result"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "streaming-tool-calls:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide narrow"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 176",
+        "role": "img",
+        "aria-label": "Default streaming sends tool JSON in a few delayed bursts; fine-grained sends many small pieces immediately"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-t3",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "10",
+          "y": "52",
+          "lang": "ru"
+         },
+         "c": [
+          "обычный"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "10",
+          "y": "52",
+          "lang": "en"
+         },
+         "c": [
+          "default"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "10",
+          "y": "118"
+         },
+         "c": [
+          "fine-grained"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "d": "M160 48H980M160 114H980",
+          "stroke": "currentColor",
+          "stroke-opacity": ".3"
+         }
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "soft",
+          "x": "380",
+          "y": "34",
+          "width": "120",
+          "height": "28",
+          "rx": "4",
+          "stroke": "var(--cob)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "390",
+          "y": "53"
+         },
+         "c": [
+          "{\"title\": \"…\","
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "soft",
+          "x": "610",
+          "y": "34",
+          "width": "150",
+          "height": "28",
+          "rx": "4",
+          "stroke": "var(--cob)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "620",
+          "y": "53"
+         },
+         "c": [
+          "\"content\": \"…\","
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "soft",
+          "x": "840",
+          "y": "34",
+          "width": "120",
+          "height": "28",
+          "rx": "4",
+          "stroke": "var(--cob)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "850",
+          "y": "53"
+         },
+         "c": [
+          "\"author\": …}"
+         ]
+        },
+        {
+         "t": "g",
+         "a": {
+          "class": "cob"
+         },
+         "c": [
+          {
+           "t": "rect",
+           "a": {
+            "x": "170",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "204",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "238",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "272",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "306",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "340",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "374",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "408",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "442",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "476",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "510",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "544",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "578",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "612",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          },
+          {
+           "t": "rect",
+           "a": {
+            "x": "646",
+            "y": "102",
+            "width": "26",
+            "height": "24",
+            "rx": "3"
+           }
+          }
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M160 156H970",
+          "marker-end": "url(#m-t3)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "160",
+          "y": "172",
+          "lang": "ru"
+         },
+         "c": [
+          "время →"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "160",
+          "y": "172",
+          "lang": "en"
+         },
+         "c": [
+          "time →"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Схематично: fine-grained начинает раньше и идёт мелкими кусками."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Schematic: fine-grained starts sooner and comes in small pieces."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "text-editor-tool:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            "command"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Аргументы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Arguments"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что делает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What it does"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "view"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "path, view_range"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "файл с номерами строк или список папки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "file with line numbers, or a folder listing"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "str_replace"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "path, old_str, new_str"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "замена; ",
+              {
+               "t": "code",
+               "c": [
+                "old_str"
+               ]
+              },
+              " должен встретиться ровно 1 раз"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "replace; ",
+              {
+               "t": "code",
+               "c": [
+                "old_str"
+               ]
+              },
+              " must occur exactly once"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "create"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "path, file_text"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "новый файл"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "new file"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "insert"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "path, insert_line, new_str"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "вставка после строки"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "insert after a line"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "undo_edit"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "path"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "откат из ",
+              {
+               "t": "code",
+               "c": [
+                ".backups"
+               ]
+              },
+              "; в версии 20250728 Claude её не вызывает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "restore from ",
+              {
+               "t": "code",
+               "c": [
+                ".backups"
+               ]
+              },
+              "; Claude doesn’t call it in the 20250728 version"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

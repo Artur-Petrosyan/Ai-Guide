@@ -1,0 +1,232 @@
+---
+title: "Что переносится в другие агенты"
+source: "Claude AI System Guide/source/g10_harnesses.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Те же идеи в Claude Code и OpenCode"}>
+
+Курс учит строить всё самому поверх API. Агенты для программирования (Claude Code, OpenCode) — готовый «harness»: цикл, инструменты и контекст уже написаны. Принципы те же, меняется то, где вы их применяете.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** агент для кода вроде Claude Code или OpenCode — готовая обвязка: цикл, инструменты и управление контекстом из курса уже написаны, поэтому принципы переносятся и переезжают из вашего кода в настройки: файлы инструкций, описания агентов, MCP-серверы. <Cite id="cc-how-claude-code-works" />
+
+**Нужно,** когда переходите от разработки на API к работе в готовом агенте или используете несколько агентов в одном проекте. **Не** повод пересобирать в обвязке то, что она уже делает: цикл, историю, сжатие.
+
+**Самая маленькая общая настройка:** один файл инструкций, который читают оба агента.
+
+```markdown file="AGENTS.md" notab
+# Project instructions
+- Run `bun typecheck` after changing TypeScript.
+- API handlers live in src/api/handlers/.
+```
+
+</InShort>
+
+
+## Сильно ли отличаются подходы? [#do-the-approaches-differ-much]
+
+<b>Принципы — нет.</b> Хороший промпт, понятные описания инструментов, проверка результата, поиск нужного контекста работают везде.
+
+<b>Механика — да.</b> В harness вы не пишете цикл `while stop_reason == "tool_use"` и не выбираете `temperature` на каждый запрос. Вместо кода вы пишете инструкции (CLAUDE.md, AGENTS.md), описания агентов и подключаете инструменты через MCP.
+
+<Figure tree={B["do-the-approaches-differ-much:figure1"]} />
+
+## Что куда переезжает [#where-each-idea-goes]
+
+Каждая часть курса имеет аналог в harness.
+
+<Note>
+
+OpenCode быстро меняется: имена файлов и полей сверяйте с документацией на opencode.ai/docs.
+
+</Note>
+
+<Html tree={B["where-each-idea-goes:html1"]} />
+
+## Что из курса пригодится [#what-carries-over]
+
+Знание того, как устроен цикл, помогает понимать, почему агент поступает так, а не иначе, и чинить его настройками.
+
+<DoDont>
+<Do title={"Переносится как есть"}>
+
+- Описания инструментов: в MCP они так же решают, вызовет ли агент инструмент
+- Приёмы промптов: CLAUDE.md / AGENTS.md — это system prompt проекта
+- Правка файлов заменой уникальной строки
+- Eval: датасет задач + грейдер, теперь для агента целиком
+- Возврат ошибок инструмента, проверка путей
+
+</Do>
+<Dont title={"Меняется или исчезает"}>
+
+- Свой цикл `while` — его пишет harness
+- Ручная история сообщений — harness сам сжимает контекст
+- `temperature` и prefill на каждый запрос
+- Векторный RAG по коду — чаще хватает grep и чтения файлов
+- Права: harness спрашивает разрешение на действия, в своём коде это ваша забота
+
+</Dont>
+</DoDont>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть способов перенести курс в готовую обвязку — рядом с тем, что говорит документация.
+
+### 1. Цикл в обвязке уже есть [#ex-loop]
+
+<DoDont>
+<Dont title={"Свой цикл вокруг агента"}>
+
+```python
+while not done:
+    out = subprocess.run(["claude", "-p", next_prompt(history)], capture_output=True)
+    history.append(out.stdout)
+```
+
+Вы заново строите историю и цикл, которые обвязка уже ведёт, — и теряете её сжатие, разрешения и сессии.
+
+</Dont>
+<Do title={"Один вызов; цикл ведёт обвязка"}>
+
+```bash
+claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --output-format json
+```
+
+Из скрипта вызывайте CLI с `-p`; из Python или TypeScript тот же цикл даёт Agent SDK как библиотека. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
+
+</Do>
+</DoDont>
+
+### 2. Один файл инструкций для нескольких агентов [#ex-agents-md]
+
+<DoDont>
+<Dont title={"Два файла, синхронизируемых вручную"}>
+
+```text
+CLAUDE.md   — "use pnpm"
+AGENTS.md   — "use npm"     (updated last month, CLAUDE.md wasn't)
+```
+
+Две копии расходятся, и каждый агент следует своей версии правил.
+
+</Dont>
+<Do title={"Общий AGENTS.md; CLAUDE.md его импортирует"}>
+
+```markdown
+# CLAUDE.md
+@AGENTS.md
+- Claude-only lines go here.
+```
+
+OpenCode читает AGENTS.md как инструкции проекта; Claude Code читает его через импорт (или напрямую, если CLAUDE.md нет). <Cite id="opencode-docs-rules" /> <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 3. Инструмент — один раз, как MCP-сервер [#ex-mcp]
+
+<DoDont>
+<Dont title={"Один и тот же инструмент под каждую обвязку"}>
+
+```text
+tools/claude_code_db_hook.py   tools/opencode_db_plugin.ts   tools/my_agent_db_tool.py
+```
+
+Три реализации одной возможности — три места, где чинить каждую ошибку.
+
+</Dont>
+<Do title={"Один MCP-сервер, подключённый к каждой"}>
+
+```bash
+claude mcp add --transport stdio db -- python db_server.py
+opencode mcp add db …        # the same server, in OpenCode's configuration
+```
+
+MCP — общий протокол: один сервер работает в любом хосте, который на нём говорит. Обе документации советуют подключать только нужные серверы — их инструменты занимают контекст. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
+
+</Do>
+</DoDont>
+
+### 4. Поиск по коду без векторного индекса [#ex-grep]
+
+<DoDont>
+<Dont title={"Сначала превратить весь репозиторий в эмбеддинги"}>
+
+```text
+chunk every file → embeddings → vector DB → re-index on every commit
+```
+
+Индекс устаревает с каждой правкой, а куски кода теряют структуру. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Пусть агент ищет, когда нужно"}>
+
+```text
+"Find where parse_date is called and which callers pass a timezone."   (the agent uses grep, glob, reads)
+```
+
+Как Anthropic описывает Claude Code: glob и grep достают файлы точно вовремя, обходя проблему устаревших индексов. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Do>
+</DoDont>
+
+### 5. Управляйте словами и effort, а не ручками сэмплинга [#ex-steer]
+
+<DoDont>
+<Dont title={"Искать temperature в обвязке"}>
+
+```text
+"set temperature to 0.2 and think step by step"
+```
+
+В обвязке сэмплинг на запрос не задают; такие фразы — обычный текст промпта. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Объём — в промпте, глубина — через effort"}>
+
+```text
+/effort high
+"build the settings page from the mockup. be ambitious: empty and error states, keyboard navigation"
+```
+
+Документация: главный рычаг того, насколько усердно думает Claude, — уровень effort; нужный объём работы скажите в промпте. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Evals по-прежнему нужны — для всего агента [#ex-evals]
+
+<DoDont>
+<Dont title={"Одна удачная демонстрация"}>
+
+```text
+Tried the new AGENTS.md on one task, it worked → keep it
+```
+
+Один успех ничего не говорит о следующих двадцати задачах. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Набор задач и оценщик"}>
+
+```text
+20 real tasks × (old AGENTS.md, new AGENTS.md) → tests pass? diff size? → compare the numbers
+```
+
+Метод eval из курса переносится: фиксированный набор задач, автоматический оценщик, число на каждую версию. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Источники [#sources]
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) · [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — обвязка и её цикл; `claude -p`
+- [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) — тот же цикл как библиотека
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) · [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) — импорт AGENTS.md; MCP-серверы
+- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, запасной CLAUDE.md; настройка MCP
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — поиск точно вовремя через glob и grep
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — effort и объём; evals

@@ -1,0 +1,1618 @@
+{
+ "promptevaluator-generate-and-grade:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 290",
+        "role": "img",
+        "aria-label": "PromptEvaluator pipeline: ideas, test cases, dataset, run prompt, grade, score, report"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-p",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "14",
+          "lang": "ru"
+         },
+         "c": [
+          "ГЕНЕРАЦИЯ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "14",
+          "lang": "en"
+         },
+         "c": [
+          "GENERATE"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "10",
+          "y": "24",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "26",
+          "y": "50",
+          "lang": "ru"
+         },
+         "c": [
+          "Описание задачи"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "26",
+          "y": "50",
+          "lang": "en"
+         },
+         "c": [
+          "Task description"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "76"
+         },
+         "c": [
+          "task_description"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "98"
+         },
+         "c": [
+          "prompt_inputs_spec"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "260",
+          "y": "24",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "276",
+          "y": "50",
+          "lang": "ru"
+         },
+         "c": [
+          "Идеи тестов"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "276",
+          "y": "50",
+          "lang": "en"
+         },
+         "c": [
+          "Test ideas"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "76"
+         },
+         "c": [
+          "generate_unique_ideas"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "276",
+          "y": "98"
+         },
+         "c": [
+          "temperature 1.0"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "510",
+          "y": "24",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "526",
+          "y": "50",
+          "lang": "ru"
+         },
+         "c": [
+          "Тест-кейсы × N"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "526",
+          "y": "50",
+          "lang": "en"
+         },
+         "c": [
+          "Test cases × N"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "76"
+         },
+         "c": [
+          "generate_test_case"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "98",
+          "lang": "ru"
+         },
+         "c": [
+          "0.7 · параллельно"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "98",
+          "lang": "en"
+         },
+         "c": [
+          "0.7 · in parallel"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "760",
+          "y": "24",
+          "width": "230",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "776",
+          "y": "50"
+         },
+         "c": [
+          "dataset.json"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "76"
+         },
+         "c": [
+          "prompt_inputs"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "98"
+         },
+         "c": [
+          "solution_criteria"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M220 72H254",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M470 72H504",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M720 72H754",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M875 120V162",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "160",
+          "lang": "ru"
+         },
+         "c": [
+          "ОЦЕНКА"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "10",
+          "y": "160",
+          "lang": "en"
+         },
+         "c": [
+          "EVALUATE"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "760",
+          "y": "170",
+          "width": "230",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "776",
+          "y": "196",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваш промпт"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "776",
+          "y": "196",
+          "lang": "en"
+         },
+         "c": [
+          "Your prompt"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "776",
+          "y": "222"
+         },
+         "c": [
+          "run_prompt(inputs)"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "776",
+          "y": "244",
+          "lang": "ru"
+         },
+         "c": [
+          "то, что улучшаем"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "776",
+          "y": "244",
+          "lang": "en"
+         },
+         "c": [
+          "the thing you improve"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "510",
+          "y": "170",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "526",
+          "y": "196",
+          "lang": "ru"
+         },
+         "c": [
+          "Грейдер"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "526",
+          "y": "196",
+          "lang": "en"
+         },
+         "c": [
+          "Grader"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "526",
+          "y": "222"
+         },
+         "c": [
+          "grade_output"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "244",
+          "lang": "ru"
+         },
+         "c": [
+          "0.0 · критерии"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "526",
+          "y": "244",
+          "lang": "en"
+         },
+         "c": [
+          "0.0 · criteria"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "260",
+          "y": "170",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "276",
+          "y": "196",
+          "lang": "ru"
+         },
+         "c": [
+          "Итог"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "276",
+          "y": "196",
+          "lang": "en"
+         },
+         "c": [
+          "Summary"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "276",
+          "y": "222"
+         },
+         "c": [
+          "Average score"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "276",
+          "y": "244"
+         },
+         "c": [
+          "pass: score ≥ 7"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "10",
+          "y": "170",
+          "width": "210",
+          "height": "96",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "26",
+          "y": "196",
+          "lang": "ru"
+         },
+         "c": [
+          "Отчёт"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "26",
+          "y": "196",
+          "lang": "en"
+         },
+         "c": [
+          "Report"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "222"
+         },
+         "c": [
+          "output.json"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "26",
+          "y": "244"
+         },
+         "c": [
+          "output.html"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M760 218H726",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M510 218H476",
+          "marker-end": "url(#m-p)"
+         }
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M260 218H226",
+          "marker-end": "url(#m-p)"
+         }
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Каждой фазе — своя temperature: идеям нужен разброс, оценке — стабильность."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Each phase gets its own temperature: ideas need variety, grading needs stability."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "four-techniques:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Приём"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Technique"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что сделать"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What to do"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "1 · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Ясно и прямо"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Clear and direct"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "первая строка — задача с глаголом действия"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "first line is the task, starting with an action verb"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "2 · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Конкретно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Specific"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "список требований к ответу или шагов рассуждения"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a list of output qualities or reasoning steps"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "3 · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "XML-теги"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "XML tags"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обернуть входные данные, чтобы не смешивались с инструкциями"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "wrap inputs so they don’t blend with instructions"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "4 · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Примеры"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Examples"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "пара вход → идеальный ответ и почему он идеален"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "an input → ideal output pair, and why it is ideal"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "four-techniques:figure1": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "anat"
+     },
+     "c": [
+      " ",
+      {
+       "t": "div",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "class": "no"
+         },
+         "c": [
+          "1"
+         ]
+        },
+        {
+         "t": "pre",
+         "c": [
+          "Generate a one-day meal plan for an athlete that meets their dietary restrictions."
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "class": "no"
+         },
+         "c": [
+          "3"
+         ]
+        },
+        {
+         "t": "pre",
+         "c": [
+          "<athlete_information>\n- Height: {height}\n- Weight: {weight}\n- Goal: {goal}\n- Dietary restrictions: {restrictions}\n</athlete_information>"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "class": "no"
+         },
+         "c": [
+          "2"
+         ]
+        },
+        {
+         "t": "pre",
+         "c": [
+          "Guidelines:\n1. Include accurate daily calorie amount\n2. Show protein, fat, and carb amounts\n3. Specify when to eat each meal\n4. Use only foods that fit restrictions\n5. List all portion sizes in grams\n6. Keep budget-friendly if mentioned"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "class": "no"
+         },
+         "c": [
+          "4"
+         ]
+        },
+        {
+         "t": "pre",
+         "c": [
+          "Here is example with a sample input with an ideal output:\n<sample_input> height: 183 cm … restrictions: Vegetarian, no dairy </sample_input>\n<ideal_output> # One-Day Vegetarian, Dairy-Free Meal Plan … </ideal_output>"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Анатомия промпта ",
+        {
+         "t": "code",
+         "c": [
+          "run_prompt"
+         ]
+        },
+        " из part_3 (сокращено). Цифры — номера приёмов в таблице."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Anatomy of the part_3 ",
+        {
+         "t": "code",
+         "c": [
+          "run_prompt"
+         ]
+        },
+        " prompt (shortened). Numbers match the techniques in the table."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "criteria-and-the-report:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    {
+     "t": "table",
+     "a": {
+      "class": "stack"
+     },
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Балл"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Score"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Значение в шкале грейдера"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Meaning on the grader scale"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "В отчёте"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "In the report"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "1–3"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нарушено обязательное требование"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a mandatory requirement is broken"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "низкий (≤ 5)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "low (≤ 5)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "4–6"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательное есть, второстепенное слабо"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "mandatory met, secondary weak"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "низкий / средний"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "low / medium"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "7–8"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "почти всё, мелкие недочёты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "nearly all, minor issues"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "pass (≥ 7), высокий от 8"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "pass (≥ 7), high from 8"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "a": {
+            "class": "n"
+           },
+           "c": [
+            "9–10"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "все критерии выполнены"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "all criteria met"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "высокий"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "high"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "criteria-and-the-report:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "class": "panel"
+   },
+   "c": [
+    {
+     "t": "h4",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Финальный промпт на реальном датасете: 3 кейса, средний балл 8.0, pass 3 из 3"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Final prompt on the real dataset: 3 cases, average 8.0, 3 of 3 pass"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "div",
+     "a": {
+      "class": "bars"
+     },
+     "c": [
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "soccer player: 9"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "футболист"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "soccer player"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:90%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "9"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "marathon runner: 8"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "марафонец"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "marathon runner"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:80%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "8"
+         ]
+        }
+       ]
+      },
+      " ",
+      {
+       "t": "div",
+       "a": {
+        "class": "bar",
+        "title": "weightlifter: 7"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "тяжелоатлет"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "weightlifter"
+         ]
+        },
+        {
+         "t": "i",
+         "a": {
+          "style": "width:70%"
+         }
+        },
+        {
+         "t": "b",
+         "c": [
+          "7"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Из part_3/output.json Python-проекта. Шкала 0–10, порог pass — 7."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "From part_3/output.json in the Python project. Scale 0–10, pass threshold 7."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

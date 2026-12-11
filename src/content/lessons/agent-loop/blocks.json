@@ -1,0 +1,3383 @@
+{
+ "what:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th"
+          },
+          {
+           "t": "th",
+           "c": [
+            "Workflow"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Агент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Agent"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Определение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Definition"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "модель и инструменты связаны заранее написанными путями в коде"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "LLMs and tools orchestrated through predefined code paths"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "модель сама направляет свой процесс и выбирает инструменты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the LLM dynamically directs its own process and tool usage"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Следующий шаг выбирает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Next step chosen by"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ваш код"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "your code"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the model"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Сильная сторона"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Strength"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "предсказуемость на чётко описанных задачах"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "predictability on well-defined tasks"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "гибкость, когда число шагов заранее неизвестно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "flexibility when the number of steps can’t be known"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Цена"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Cost"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ниже"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "lower"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выше; ошибки могут накапливаться"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "higher; errors can compound"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Пять паттернов workflow — в уроке ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/patterns"
+       },
+       "c": [
+        "«Паттерны»"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "The five workflow patterns are in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/patterns"
+       },
+       "c": [
+        "Patterns"
+       ]
+      },
+      "."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "phases:player1": {
+  "label": "Agent loop phases, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "svg",
+    "a": {
+     "viewBox": "0 0 1000 430",
+     "role": "img",
+     "aria-label": "Three phases of the agent loop with an example list of tool calls"
+    },
+    "c": [
+     {
+      "t": "defs",
+      "c": [
+       {
+        "t": "marker",
+        "a": {
+         "id": "ph-a",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "fill": "currentColor"
+          }
+         }
+        ]
+       },
+       {
+        "t": "marker",
+        "a": {
+         "id": "ph-c",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "class": "cob"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "20",
+       "y": "20",
+       "width": "460",
+       "height": "52",
+       "rx": "10"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "36",
+       "y": "52",
+       "lang": "ru"
+      },
+      "c": [
+       "Промпт: «почини падающие тесты»"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "36",
+       "y": "52",
+       "lang": "en"
+      },
+      "c": [
+       "Prompt: “fix the failing tests”"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr",
+       "d": "M88 72V104",
+       "marker-end": "url(#ph-a)"
+      }
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "20",
+       "y": "110",
+       "width": "137",
+       "height": "84",
+       "rx": "10",
+       "data-lit": "1-4"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "34",
+       "y": "144",
+       "lang": "ru"
+      },
+      "c": [
+       "Собрать"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "34",
+       "y": "166",
+       "lang": "ru"
+      },
+      "c": [
+       "контекст"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "34",
+       "y": "144",
+       "lang": "en"
+      },
+      "c": [
+       "Gather"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "34",
+       "y": "166",
+       "lang": "en"
+      },
+      "c": [
+       "context"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M157 152H175",
+       "marker-end": "url(#ph-c)"
+      }
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "181",
+       "y": "110",
+       "width": "137",
+       "height": "84",
+       "rx": "10",
+       "data-lit": "5"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "195",
+       "y": "144",
+       "lang": "ru"
+      },
+      "c": [
+       "Действовать"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "195",
+       "y": "166",
+       "lang": "ru"
+      },
+      "c": [
+       "правки, команды"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "195",
+       "y": "144",
+       "lang": "en"
+      },
+      "c": [
+       "Take action"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "195",
+       "y": "166",
+       "lang": "en"
+      },
+      "c": [
+       "edits, commands"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M318 152H336",
+       "marker-end": "url(#ph-c)"
+      }
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "342",
+       "y": "110",
+       "width": "137",
+       "height": "84",
+       "rx": "10",
+       "data-lit": "6"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "356",
+       "y": "144",
+       "lang": "ru"
+      },
+      "c": [
+       "Проверить"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "356",
+       "y": "166",
+       "lang": "ru"
+      },
+      "c": [
+       "результат"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "356",
+       "y": "144",
+       "lang": "en"
+      },
+      "c": [
+       "Verify"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "356",
+       "y": "166",
+       "lang": "en"
+      },
+      "c": [
+       "results"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c flow",
+       "d": "M410 194V236H88V200",
+       "marker-end": "url(#ph-c)"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "250",
+       "y": "256",
+       "text-anchor": "middle",
+       "lang": "ru"
+      },
+      "c": [
+       "повторять, пока задача не решена"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "250",
+       "y": "256",
+       "text-anchor": "middle",
+       "lang": "en"
+      },
+      "c": [
+       "repeat until the task is done"
+      ]
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "dash",
+       "x": "20",
+       "y": "276",
+       "width": "460",
+       "height": "54",
+       "rx": "10"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "300",
+       "lang": "ru"
+      },
+      "c": [
+       "Ты в цикле: Esc — остановить сразу;"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "300",
+       "lang": "en"
+      },
+      "c": [
+       "You’re in the loop: Esc stops at once;"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "320",
+       "lang": "ru"
+      },
+      "c": [
+       "текст + Enter — поправка, Claude прочтёт её на ходу"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "36",
+       "y": "320",
+       "lang": "en"
+      },
+      "c": [
+       "text + Enter queues a correction Claude reads mid-turn"
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "7"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "20",
+         "y": "350",
+         "width": "460",
+         "height": "60",
+         "rx": "10",
+         "data-lit": "7"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "36",
+         "y": "378",
+         "lang": "ru"
+        },
+        "c": [
+         "Вызовов больше нет → ответ"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "36",
+         "y": "378",
+         "lang": "en"
+        },
+        "c": [
+         "No more tool calls → answer"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "398",
+         "lang": "ru"
+        },
+        "c": [
+         "«Тест падал из-за …, исправил, все тесты проходят»"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "36",
+         "y": "398",
+         "lang": "en"
+        },
+        "c": [
+         "“The test failed because …; fixed, all tests pass”"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "part",
+       "x": "520",
+       "y": "40",
+       "lang": "ru"
+      },
+      "c": [
+       "ВЫЗОВЫ ИНСТРУМЕНТОВ · ПРИМЕР"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "part",
+       "x": "520",
+       "y": "40",
+       "lang": "en"
+      },
+      "c": [
+       "TOOL CALLS · EXAMPLE"
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "1"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "56",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "1"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "81",
+         "lang": "ru"
+        },
+        "c": [
+         "1 · Bash npm test → 2 теста упали"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "81",
+         "lang": "en"
+        },
+        "c": [
+         "1 · Bash npm test → 2 tests failed"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "2"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "104",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "2"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "129",
+         "lang": "ru"
+        },
+        "c": [
+         "2 · читает вывод: ошибка в auth.test.ts"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "129",
+         "lang": "en"
+        },
+        "c": [
+         "2 · reads the output: error in auth.test.ts"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "3"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "152",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "3"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "177",
+         "lang": "ru"
+        },
+        "c": [
+         "3 · Grep refreshToken → 3 файла"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "177",
+         "lang": "en"
+        },
+        "c": [
+         "3 · Grep refreshToken → 3 files"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "4"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "200",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "4"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "225"
+        },
+        "c": [
+         "4 · Read src/auth.ts"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "248",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "5"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "273"
+        },
+        "c": [
+         "5 · Edit src/auth.ts"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "6"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "296",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "6"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "321",
+         "lang": "ru"
+        },
+        "c": [
+         "6 · Bash npm test → все прошли"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "321",
+         "lang": "en"
+        },
+        "c": [
+         "6 · Bash npm test → all passed"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-from": "7"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "soft",
+         "x": "520",
+         "y": "344",
+         "width": "460",
+         "height": "40",
+         "rx": "8",
+         "data-lit": "7"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "369",
+         "lang": "ru"
+        },
+        "c": [
+         "7 · stop_reason: end_turn"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "536",
+         "y": "369",
+         "lang": "en"
+        },
+        "c": [
+         "7 · stop_reason: end_turn"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запустить тесты"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Run the tests"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Модель ещё не знает, что сломано. Первый вызов — ",
+      {
+       "t": "code",
+       "c": [
+        "Bash"
+       ]
+      },
+      " с командой тестов. Это сбор контекста: результат покажет, что именно падает."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The model doesn’t know yet what’s broken. The first call is ",
+      {
+       "t": "code",
+       "c": [
+        "Bash"
+       ]
+      },
+      " with the test command. This is context gathering: the result shows what fails."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Прочитать вывод ошибки"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Read the error output"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Вывод команды вернулся в контекст как результат инструмента. Модель читает его и решает, где искать причину."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The command output came back into the context as a tool result. The model reads it and decides where to look for the cause."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Найти нужные файлы"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Find the relevant files"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Поиск по коду. В Windows это инструменты ",
+      {
+       "t": "code",
+       "c": [
+        "Grep"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "Glob"
+       ]
+      },
+      ". В macOS, Linux и WSL Claude Code по умолчанию их не даёт: там Claude ищет командами ",
+      {
+       "t": "code",
+       "c": [
+        "grep"
+       ]
+      },
+      " и ",
+      {
+       "t": "code",
+       "c": [
+        "find"
+       ]
+      },
+      " через ",
+      {
+       "t": "code",
+       "c": [
+        "Bash"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A code search. On Windows these are the ",
+      {
+       "t": "code",
+       "c": [
+        "Grep"
+       ]
+      },
+      " and ",
+      {
+       "t": "code",
+       "c": [
+        "Glob"
+       ]
+      },
+      " tools. On macOS, Linux and WSL Claude Code leaves them out by default: there Claude searches with ",
+      {
+       "t": "code",
+       "c": [
+        "grep"
+       ]
+      },
+      " and ",
+      {
+       "t": "code",
+       "c": [
+        "find"
+       ]
+      },
+      " through ",
+      {
+       "t": "code",
+       "c": [
+        "Bash"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Прочитать код"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Read the code"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Read"
+       ]
+      },
+      " кладёт содержимое файла в контекст. Теперь у модели есть всё, чтобы понять причину."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Read"
+       ]
+      },
+      " puts the file’s contents into the context. Now the model has what it needs to see the cause."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Исправить"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Fix it"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Фаза действия: ",
+      {
+       "t": "code",
+       "c": [
+        "Edit"
+       ]
+      },
+      " меняет файл. В режиме Manual Claude Code сначала спросит разрешение; перед правкой он сохраняет снимок файла для отката."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The action phase: ",
+      {
+       "t": "code",
+       "c": [
+        "Edit"
+       ]
+      },
+      " changes the file. In Manual mode Claude Code asks first; before the edit it snapshots the file so you can roll back."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Проверить"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. Verify"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Те же тесты ещё раз. Если что-то снова упало, цикл возвращается к сбору контекста — модель не знала заранее, сколько будет кругов."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The same tests again. If something still fails, the loop goes back to gathering context — the model didn’t know in advance how many rounds it would take."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "7. Ответ"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "7. The answer"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Модель отвечает текстом без вызовов инструментов. Для API это ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"end_turn\""
+       ]
+      },
+      ", и цикл останавливается."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The model replies with text and no tool calls. To the API that is ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"end_turn\""
+       ]
+      },
+      ", and the loop stops."
+     ]
+    }
+   ]
+  ]
+ },
+ "api:player1": {
+  "label": "The messages array growing, step by step",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "system · tools"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "инструкции и схемы ",
+         {
+          "t": "code",
+          "c": [
+           "list_files"
+          ]
+         },
+         ", ",
+         {
+          "t": "code",
+          "c": [
+           "read_file"
+          ]
+         },
+         " — в каждом запросе"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "instructions and the ",
+         {
+          "t": "code",
+          "c": [
+           "list_files"
+          ]
+         },
+         ", ",
+         {
+          "t": "code",
+          "c": [
+           "read_file"
+          ]
+         },
+         " schemas — in every request"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "«Что в этой папке?»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "“What’s in this folder?”"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "code",
+          "c": [
+           "tool_use"
+          ]
+         },
+         " list_files {\"path\": \".\"} · id ",
+         {
+          "t": "code",
+          "c": [
+           "toolu_01"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: tool_use"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "code",
+          "c": [
+           "tool_result"
+          ]
+         },
+         " toolu_01 · \"README.md, src/\""
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "lang": "ru"
+          },
+          "c": [
+           "текст «Посмотрю README» +"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "lang": "en"
+          },
+          "c": [
+           "text “Let me check the README” +"
+          ]
+         },
+         " ",
+         {
+          "t": "code",
+          "c": [
+           "tool_use"
+          ]
+         },
+         " read_file {\"path\": \"README.md\"} · id ",
+         {
+          "t": "code",
+          "c": [
+           "toolu_02"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: tool_use"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "user"
+        ]
+       },
+       {
+        "t": "span",
+        "c": [
+         {
+          "t": "code",
+          "c": [
+           "tool_result"
+          ]
+         },
+         " toolu_02 · \"# Demo project …\""
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg a",
+       "data-from": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "assistant"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "текст «Это демо-проект: …»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "text “This is a demo project: …”"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "stop_reason: end_turn"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Запрос 1"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Request 1"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Модель отвечает блоком ",
+      {
+       "t": "code",
+       "c": [
+        "tool_use"
+       ]
+      },
+      ": имя инструмента, аргументы и id. ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason"
+       ]
+      },
+      " равен ",
+      {
+       "t": "code",
+       "c": [
+        "\"tool_use\""
+       ]
+      },
+      ". Ответ целиком, со всеми блоками, добавляется в ",
+      {
+       "t": "code",
+       "c": [
+        "messages"
+       ]
+      },
+      " как сообщение ",
+      {
+       "t": "code",
+       "c": [
+        "assistant"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The model replies with a ",
+      {
+       "t": "code",
+       "c": [
+        "tool_use"
+       ]
+      },
+      " block: tool name, arguments and an id. ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason"
+       ]
+      },
+      " is ",
+      {
+       "t": "code",
+       "c": [
+        "\"tool_use\""
+       ]
+      },
+      ". The whole reply, every block, goes into ",
+      {
+       "t": "code",
+       "c": [
+        "messages"
+       ]
+      },
+      " as an ",
+      {
+       "t": "code",
+       "c": [
+        "assistant"
+       ]
+      },
+      " message."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Результат инструмента"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. The tool result"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ваш код выполняет вызов и добавляет сообщение ",
+      {
+       "t": "code",
+       "c": [
+        "user"
+       ]
+      },
+      " с блоком ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      ". Его ",
+      {
+       "t": "code",
+       "c": [
+        "tool_use_id"
+       ]
+      },
+      " совпадает с id вызова. Текста после результатов в этом сообщении нет."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Your code runs the call and adds a ",
+      {
+       "t": "code",
+       "c": [
+        "user"
+       ]
+      },
+      " message with a ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " block. Its ",
+      {
+       "t": "code",
+       "c": [
+        "tool_use_id"
+       ]
+      },
+      " matches the call’s id. No text follows the results in that message."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Запрос 2"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Request 2"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Уходит вся история заново, поэтому входных токенов с каждым шагом больше. Ответ может содержать текст и вызов вместе. Если вызовов несколько, на каждый нужен свой ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      ", все в одном сообщении."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The whole history is sent again, so input tokens grow with every step. A reply can hold text and a call together. With several calls, each needs its own ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      ", all in one message."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Ещё один результат"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Another result"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Содержимое файла возвращается так же — сообщением ",
+      {
+       "t": "code",
+       "c": [
+        "user"
+       ]
+      },
+      " с ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The file’s contents come back the same way — a ",
+      {
+       "t": "code",
+       "c": [
+        "user"
+       ]
+      },
+      " message with a ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Конец"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. The end"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"end_turn\""
+       ]
+      },
+      " — модель закончила. Код выходит из цикла и показывает текст. Если человек напишет ещё, его сообщение добавится в тот же массив."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"end_turn\""
+       ]
+      },
+      " — the model is done. The code leaves the loop and shows the text. If the person writes again, the message is added to the same array."
+     ]
+    }
+   ]
+  ]
+ },
+ "harness:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "The model"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Harness (Claude Code)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "The harness (Claude Code)"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "читает контекст"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reads the context"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "собирает контекст: system prompt, CLAUDE.md, память, описания skills, историю"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "assembles it: system prompt, CLAUDE.md, memory, skill descriptions, history"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "решает, какой инструмент вызвать и с какими аргументами"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "decides which tool to call, with which arguments"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "проверяет разрешения и выполняет вызов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "checks permissions and runs the call"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "пишет ответ"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "writes the reply"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сохраняет сессию, делает снимки файлов, сжимает контекст, когда он заполняется"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "saves the session, snapshots files, compacts the context when it fills"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Свой harness можно не писать: Claude Code доступен как библиотека — ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/agent-sdk"
+       },
+       "c": [
+        "Agent SDK"
+       ]
+      },
+      ", а Anthropic запускает готовый harness у себя — ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/managed-agents"
+       },
+       "c": [
+        "Managed Agents"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "You don’t have to write a harness: Claude Code is available as a library, the ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/agent-sdk"
+       },
+       "c": [
+        "Agent SDK"
+       ]
+      },
+      ", and Anthropic runs a ready-made harness for you, ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/managed-agents"
+       },
+       "c": [
+        "Managed Agents"
+       ]
+      },
+      "."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "tools:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Инструмент"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Tool"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что делает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What it does"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Спросит?"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Asks?"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Read"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "читает файл"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reads a file"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Edit"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "Write"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "правит файл · создаёт или перезаписывает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "edits a file · creates or overwrites one"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "да"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "yes"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Glob"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "Grep"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ищут файлы по шаблону · текст по regex; в macOS, Linux и WSL по умолчанию их нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "find files by pattern · text by regex; absent by default on macOS, Linux and WSL"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Bash"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "PowerShell"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выполняют команды; набор команд только для чтения идёт без вопроса"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "run commands; a built-in set of read-only commands runs without asking"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "да"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "yes"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "WebSearch"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "WebFetch"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "поиск в интернете · чтение страницы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "web search · fetching a page"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "да"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "yes"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "LSP"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "определения, ссылки, ошибки типов через language server"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "definitions, references, type errors via a language server"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Agent"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "запускает subagent со своим контекстом"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "starts a subagent with its own context"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Skill"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "выполняет skill в основном разговоре"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "runs a skill in the main conversation"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "иногда"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "some skills"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "AskUserQuestion"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "задаёт вопрос с вариантами ответа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "asks a multiple-choice question"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "ToolSearch"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "находит и подгружает отложенные инструменты, например MCP"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "finds and loads deferred tools, such as MCP tools"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "«Спросит?» — в режиме Manual для путей внутри рабочей папки. Полный список, больше 50 инструментов, — в Tools reference."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "“Asks?” means in Manual mode, for paths inside the working directory. The full list, more than 50 tools, is in the Tools reference."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

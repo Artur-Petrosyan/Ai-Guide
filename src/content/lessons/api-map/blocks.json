@@ -1,0 +1,1135 @@
+{
+ "intro:figure1": [
+  {
+   "t": "figure",
+   "a": {
+    "style": "margin-top:24px"
+   },
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 452",
+        "role": "img",
+        "aria-label": "System map: your app sends requests to the Claude Messages API; prompt, evals, tools and retrieval extend that loop"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-a",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto-start-reverse"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          },
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-c",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto-start-reverse"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "20",
+          "y": "24",
+          "width": "270",
+          "height": "88",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "36",
+          "y": "46",
+          "lang": "ru"
+         },
+         "c": [
+          "ЧАСТИ 2–3"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "36",
+          "y": "46",
+          "lang": "en"
+         },
+         "c": [
+          "PARTS 2–3"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "36",
+          "y": "70",
+          "lang": "ru"
+         },
+         "c": [
+          "Оценка (evals)"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "36",
+          "y": "70",
+          "lang": "en"
+         },
+         "c": [
+          "Evals"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "36",
+          "y": "94"
+         },
+         "c": [
+          "dataset → run → grade → score"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "360",
+          "y": "24",
+          "width": "280",
+          "height": "88",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "376",
+          "y": "46",
+          "lang": "ru"
+         },
+         "c": [
+          "ЧАСТИ 1, 3"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "376",
+          "y": "46",
+          "lang": "en"
+         },
+         "c": [
+          "PARTS 1, 3"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "70",
+          "lang": "ru"
+         },
+         "c": [
+          "Промпт"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "70",
+          "lang": "en"
+         },
+         "c": [
+          "Prompt"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "376",
+          "y": "94"
+         },
+         "c": [
+          "system · <xml> · examples"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M290 68H354",
+          "marker-end": "url(#m-a)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "322",
+          "y": "60",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "балл"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "322",
+          "y": "60",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "score"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "360",
+          "y": "168",
+          "width": "280",
+          "height": "132",
+          "rx": "12"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "196",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваше приложение"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "196",
+          "lang": "en"
+         },
+         "c": [
+          "Your app"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "376",
+          "y": "210",
+          "width": "118",
+          "height": "74",
+          "rx": "6"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "386",
+          "y": "230"
+         },
+         "c": [
+          "messages[]"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "386",
+          "y": "250"
+         },
+         "c": [
+          "user"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "386",
+          "y": "266"
+         },
+         "c": [
+          "assistant · user"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "504",
+          "y": "210",
+          "width": "120",
+          "height": "74",
+          "rx": "6"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "514",
+          "y": "230",
+          "lang": "ru"
+         },
+         "c": [
+          "запуск"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "514",
+          "y": "230",
+          "lang": "en"
+         },
+         "c": [
+          "tool"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "514",
+          "y": "246",
+          "lang": "ru"
+         },
+         "c": [
+          "инструментов"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "514",
+          "y": "246",
+          "lang": "en"
+         },
+         "c": [
+          "runner"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "514",
+          "y": "270"
+         },
+         "c": [
+          "def / function"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M500 112V162",
+          "marker-end": "url(#m-a)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "508",
+          "y": "142",
+          "lang": "ru"
+         },
+         "c": [
+          "шаблон"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "508",
+          "y": "142",
+          "lang": "en"
+         },
+         "c": [
+          "template"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "730",
+          "y": "168",
+          "width": "250",
+          "height": "132",
+          "rx": "12"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "746",
+          "y": "190",
+          "lang": "ru"
+         },
+         "c": [
+          "ЧАСТЬ 1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "746",
+          "y": "190",
+          "lang": "en"
+         },
+         "c": [
+          "PART 1"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "746",
+          "y": "214"
+         },
+         "c": [
+          "Claude · Messages API"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "746",
+          "y": "238"
+         },
+         "c": [
+          "POST /v1/messages"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "746",
+          "y": "262",
+          "lang": "ru"
+         },
+         "c": [
+          "серверные инструменты:"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "746",
+          "y": "262",
+          "lang": "en"
+         },
+         "c": [
+          "server tools:"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "746",
+          "y": "282"
+         },
+         "c": [
+          "web_search"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c flow",
+          "d": "M640 206H724",
+          "marker-end": "url(#m-c)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "682",
+          "y": "198",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "запрос"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "682",
+          "y": "198",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "request"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c flow",
+          "d": "M730 262H646",
+          "marker-end": "url(#m-c)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "688",
+          "y": "284",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "ответ"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl",
+          "x": "688",
+          "y": "284",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "response"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "610",
+          "y": "330",
+          "lang": "ru"
+         },
+         "c": [
+          "ЧАСТЬ 4"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "610",
+          "y": "330",
+          "lang": "en"
+         },
+         "c": [
+          "PART 4"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "610",
+          "y": "350"
+         },
+         "c": [
+          "stop_reason: \"tool_use\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "610",
+          "y": "368",
+          "lang": "ru"
+         },
+         "c": [
+          "→ ваша функция → tool_result → снова запрос"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "610",
+          "y": "368",
+          "lang": "en"
+         },
+         "c": [
+          "→ your function → tool_result → request again"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "20",
+          "y": "344",
+          "width": "270",
+          "height": "88",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "36",
+          "y": "372",
+          "lang": "ru"
+         },
+         "c": [
+          "Документы"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "36",
+          "y": "372",
+          "lang": "en"
+         },
+         "c": [
+          "Documents"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "36",
+          "y": "396"
+         },
+         "c": [
+          "report.md → chunks"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "36",
+          "y": "416"
+         },
+         "c": [
+          "→ embeddings"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "360",
+          "y": "344",
+          "width": "230",
+          "height": "88",
+          "rx": "10"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "376",
+          "y": "366",
+          "lang": "ru"
+         },
+         "c": [
+          "ЧАСТЬ 5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "376",
+          "y": "366",
+          "lang": "en"
+         },
+         "c": [
+          "PART 5"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "390",
+          "lang": "ru"
+         },
+         "c": [
+          "Поиск (RAG)"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "376",
+          "y": "390",
+          "lang": "en"
+         },
+         "c": [
+          "Retrieval (RAG)"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "k",
+          "x": "376",
+          "y": "414"
+         },
+         "c": [
+          "BM25 + vectors → RRF"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M290 388H354",
+          "marker-end": "url(#m-a)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "322",
+          "y": "380",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "индекс"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "322",
+          "y": "380",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "index"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M450 344V306",
+          "marker-end": "url(#m-a)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "458",
+          "y": "330",
+          "lang": "ru"
+         },
+         "c": [
+          "top-k кусков"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "458",
+          "y": "330",
+          "lang": "en"
+         },
+         "c": [
+          "top-k chunks"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M155 112V226H354",
+          "marker-end": "url(#m-a)",
+          "stroke-dasharray": "4 4"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "164",
+          "y": "174",
+          "lang": "ru"
+         },
+         "c": [
+          "гоняет приложение по датасету"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "164",
+          "y": "174",
+          "lang": "en"
+         },
+         "c": [
+          "runs the app on a dataset"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Карта курса. Синие стрелки — единственное, что идёт по сети к Claude; всё остальное живёт в вашем коде."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "The course on one map. Blue arrows are the only traffic to Claude; everything else lives in your code."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "intro:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "how"
+   },
+   "c": [
+    " ",
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Механизм"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Mechanism"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "как это работает, в одной картинке"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "how it works, in one drawing"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Код"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Code"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "only-code",
+       "a": {
+        "data-code": "py"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Python из ноутбуков курса (сокращено)"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Python from the course notebooks (shortened)"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "only-code",
+       "a": {
+        "data-code": "js"
+       },
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "JavaScript из JS-версии курса (сокращено)"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "JavaScript from the JS port of the course (shortened)"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Подходы"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Approaches"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "какие есть варианты и когда какой"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "the options and when to pick each"
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "div",
+     "c": [
+      {
+       "t": "b",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "Так / не так"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "Do / don’t"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "best и bad practices, в том числе найденные в этом коде"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "best and bad practices, including ones found in this code"
+       ]
+      }
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

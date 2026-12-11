@@ -1,0 +1,299 @@
+---
+title: "Getting started: key, SDK, mock API"
+---
+
+<Intro title={"From zero to a first answer: an account, a credential, the SDK"}>
+
+To call Claude from code you need three things: a Claude Console account, a credential your code can present, and the SDK for your language. This lesson sets them up, sends one request, and shows how to run every example on this site without a key, against a local mock.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** to call Claude from code you need a Claude Console account, a credential your code can present, and the SDK; then one request returns one answer. <Cite id="api-get-started" />
+
+**Use** the `ant` CLI sign-in on your own computer, Workload Identity Federation in CI and on servers, a Developer API key only where neither works. **Not** a key pasted into code, and never a key in a web page. <Cite id="api-authentication" />
+
+**The smallest program:** a client created with no arguments finds the CLI sign-in or `ANTHROPIC_API_KEY` by itself.
+
+```python file="first.py" code=py notab
+import anthropic
+
+client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
+r = client.messages.create(model="claude-opus-5-5", max_tokens=300,
+                           messages=[{"role": "user", "content": "Say hello in one sentence."}])
+print(r.content[0].text)
+```
+
+```javascript file="first.mjs" code=js notab
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
+const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 300,
+  messages: [{ role: "user", content: "Say hello in one sentence." }] });
+console.log(r.content[0].text);
+```
+
+</InShort>
+
+## What you need [#what]
+
+| What | Options |
+| --- | --- |
+| An account | A Claude Console account at platform.claude.com |
+| A credential | On your own computer: sign in with the `ant` CLI (no key to create, copy or rotate). In CI or on a server with an identity provider: Workload Identity Federation. Elsewhere: a Developer API key |
+| The SDK | Python: `pip install anthropic`. JavaScript or TypeScript: `npm install @anthropic-ai/sdk` |
+
+## Examples: how to and how not to [#examples]
+
+Five ways a first setup goes wrong, each next to what the docs recommend.
+
+### 1. The credential stays out of the code [#ex-key-in-code]
+
+<DoDont>
+<Dont title={"A key written into the code"}>
+
+```python
+client = anthropic.Anthropic(api_key="sk-ant-api03-…")
+```
+
+The key travels with every copy of the file and every commit, and you have to rotate it once it leaks. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"No key in the code at all"}>
+
+```python
+client = anthropic.Anthropic()  # after `ant auth login`, or with ANTHROPIC_API_KEY set
+```
+
+On your own computer the docs recommend the CLI sign-in: it gives a short-lived token, with no key to create, copy or rotate. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 2. The browser talks to your back end [#ex-browser]
+
+<DoDont>
+<Dont title={"A key in front-end code"}>
+
+```javascript
+// in a web page
+const client = new Anthropic({ apiKey: "sk-ant-…", dangerouslyAllowBrowser: true });
+```
+
+Anyone who opens the page can read a credential in its code. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"The back end holds the credential"}>
+
+```text
+browser  →  your back end (holds the credential)  →  Claude API
+```
+
+The docs: call the Claude API from your own back end, not from code that runs in your users’ browsers. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 3. The right kind of key [#ex-admin-key]
+
+<DoDont>
+<Dont title={"An Admin API key"}>
+
+```text
+ANTHROPIC_API_KEY=sk-ant-admin01-…
+```
+
+An Admin API key is for managing an organization — the Admin API, the Compliance API. It can’t call Claude. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"A Developer API key"}>
+
+```text
+ANTHROPIC_API_KEY=sk-ant-api03-…
+```
+
+A Developer API key works with the APIs that call Claude: Messages, Files, Managed Agents. The Console just calls it an “API key”. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 4. CI without a stored secret [#ex-ci]
+
+<DoDont>
+<Dont title={"A long-lived key in CI secrets"}>
+
+```yaml
+env:
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+It works, but it is a long-lived secret to store, rotate and protect. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Workload Identity Federation"}>
+
+```text
+GitHub Actions / AWS / Google Cloud → a signed identity token → a short-lived token for one workspace
+```
+
+In CI or on a server with an identity provider, WIF lets the code call the API as a service account, without a stored secret. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+### 5. Know which credential is in use [#ex-which]
+
+<DoDont>
+<Dont title={"A forgotten variable"}>
+
+```powershell
+ant auth login      # signed in…
+python first.py     # …but an old ANTHROPIC_API_KEY is still set
+```
+
+When `ANTHROPIC_API_KEY` is set, the SDK and the CLI use it and don’t look for the CLI sign-in. <Cite id="api-authentication" />
+
+</Dont>
+<Do title={"Unset it and check"}>
+
+```powershell
+Remove-Item Env:ANTHROPIC_API_KEY
+ant auth status
+```
+
+The docs’ steps: unset the variable everywhere your code runs, then check with `ant auth status`. <Cite id="api-authentication" />
+
+</Do>
+</DoDont>
+
+## Step by step [#steps]
+
+<Steps>
+
+1. **Create a Claude Console account**, or sign in to the one you have.<Cite id="api-get-started">The quickstart starts with a Claude Console account, then a sign-in with the ant CLI or an API key.</Cite>
+2. **Pick a credential by where your code runs.** For local development the docs recommend the CLI sign-in.<Cite id="api-authentication">CLI sign-in for your own computer, Workload Identity Federation for CI and servers with an identity provider, App Attest for iOS and macOS apps, a Developer API key otherwise.</Cite>
+3. **Sign in:** `ant auth login` opens a browser; the first time, pick an organization and a workspace. The CLI stores a short-lived token, and a client created with no arguments finds it. On Windows, install the CLI inside WSL and run your code there too, so it finds the sign-in.
+4. **Or use a key:** create a Developer API key in the Console and put it in the `ANTHROPIC_API_KEY` environment variable. When that variable is set, the SDK and the CLI use it and do not look for a CLI sign-in; a credential passed in code comes before the variable. `ant auth status` shows which one is in use.
+5. **Install the SDK and send the first request** (below).
+
+</Steps>
+
+## The first request [#first]
+
+The client takes no arguments: it finds the CLI sign-in or the key itself.
+
+<CodeTabs>
+
+```python file="quickstart.py"
+import anthropic
+
+client = anthropic.Anthropic()  # finds the CLI sign-in or ANTHROPIC_API_KEY itself
+
+message = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1000,
+    messages=[{"role": "user", "content": "What is quantum computing? Answer in one sentence."}],
+)
+for block in message.content:  # read every text block, not just content[0]
+    if block.type == "text":
+        print(block.text)
+```
+
+```javascript file="quickstart.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds the CLI sign-in or ANTHROPIC_API_KEY itself
+
+const message = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 1000,
+  messages: [{ role: "user", content: "What is quantum computing? Answer in one sentence." }],
+});
+for (const block of message.content) { // read every text block, not just content[0]
+  if (block.type === "text") console.log(block.text);
+}
+```
+
+</CodeTabs>
+
+<CodeTabs>
+
+```powershell file="PowerShell: Python" code=py
+python -m venv .venv
+.venv\Scripts\activate
+pip install anthropic
+python quickstart.py
+```
+
+```powershell file="PowerShell: JavaScript" code=js
+npm init -y
+npm install @anthropic-ai/sdk
+node quickstart.mjs
+```
+
+</CodeTabs>
+
+<Note>
+
+Why a loop over blocks: a reply is an array of `content` blocks, and with thinking on the first one can be a thinking block. More in [Messages API](/learn/messages-api).
+
+</Note>
+
+## The course setup: a .env file [#course]
+
+The course notebooks keep the key in a `.env` file and load it with `python-dotenv` (`pip install "anthropic<1" python-dotenv`, then `load_dotenv()`). That still works for the key. The `<1` pin matters: the newer SDKs (Python 2.x, JS 1.x) use API version `2026-10-21`, where some old parameters are an error, for example `temperature` in the course’s `chat()` ([Thinking and effort](/learn/thinking#course)). If you keep a `.env`, add it to `.gitignore`.
+
+## Run the examples without a key [#mock]
+
+Every example on this site also runs against a local mock of the Messages API: no key, no spending. The mock answers with a script written in advance, so it checks your loop code, not the model; its token counts are made up.
+
+<Steps>
+
+1. Start the mock: `node examples\mock-api\server.cjs` (port 8787; another port as an argument).
+2. In another terminal, point the SDK at it: `$env:ANTHROPIC_BASE_URL = "http://127.0.0.1:8787"` and `$env:ANTHROPIC_API_KEY = "test"`.
+3. Run an example: `python examples\01-agent-loop\agent_loop.py "What is here?" .` The mock window shows every request.
+4. Remove the variables afterwards: `Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_API_KEY`.
+
+</Steps>
+
+<Callout>
+
+**The test key wins over your sign-in.** While `ANTHROPIC_API_KEY` is set, even to `test`, the SDK uses it instead of the CLI sign-in. Remove it before you call the real API.
+
+</Callout>
+
+The examples and what each one shows: [Examples](/examples).
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Sign in with the `ant` CLI on your own computer.
+- Keep a key in an environment variable or a secret store; keep `.env` in `.gitignore`.
+- Call the API from your back end; the browser talks to your back end.
+- Check which credential is in use with `ant auth status`.
+- Try a new loop on the mock first.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Put a key in code or commit it.
+- Put a credential in code that runs in your users’ browsers: anyone can read it.
+- Use an Admin API key to call Claude: it can’t.
+- Leave `ANTHROPIC_API_KEY` set when you mean to use the CLI sign-in.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+1. Sign in with `ant auth login` (or set a key) and run the first request in Python and in JavaScript.
+2. Run `ant auth status`: which credential does the CLI use?
+3. Start the mock and run example 01; watch the requests arrive in the mock window.
+4. Print `message.usage` after the first request: how many input and output tokens did one question cost?
+
+## Sources [#sources]
+
+<SourceList ids={["api-get-started", "api-authentication"]} />

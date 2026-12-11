@@ -1,0 +1,345 @@
+---
+title: "Оценка промптов"
+source: "Claude AI System Guide/source/g03_evals.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Оценка промптов (evals)"}>
+
+Промпт — это код, и его тоже нужно тестировать. Eval прогоняет промпт по набору тестов, ставит баллы и даёт одно число, которое можно сравнивать между версиями.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** eval — тест для промпта: он прогоняет промпт по зафиксированному набору примеров, оценивает каждый ответ и даёт одно число, которое можно сравнивать между версиями промпта. <Cite id="api-develop-tests" />
+
+**Нужен,** прежде чем менять уже работающий промпт, и всякий раз, когда сравниваете промпты или модели. **Не** заменяется одним удачным ответом, проверенным на глаз: он ничего не говорит о следующей сотне.
+
+**Самый маленький eval:** несколько примеров, оценщик, среднее.
+
+```python file="eval.py" code=py notab
+cases = [{"input": "I love it!", "expected": "positive"}, {"input": "Meh.", "expected": "neutral"}]
+scores = [1 if classify(c["input"]) == c["expected"] else 0 for c in cases]  # code grader: exact match
+print(sum(scores) / len(scores))
+```
+
+```javascript file="eval.mjs" code=js notab
+const cases = [{ input: "I love it!", expected: "positive" }, { input: "Meh.", expected: "neutral" }];
+const scores = await Promise.all(cases.map(async (c) => ((await classify(c.input)) === c.expected ? 1 : 0)));
+console.log(scores.reduce((a, b) => a + b, 0) / scores.length);
+```
+
+</InShort>
+
+## Цикл оценки [#the-eval-loop]
+
+Без eval промпт проверяют «на глаз» на одном-двух примерах, и улучшение в одном месте незаметно ломает другое. С eval каждое изменение промпта проверяется на одном и том же датасете, а решение принимается по среднему баллу. <Cite id="api-develop-tests" />
+
+<Html tree={B["the-eval-loop:html1"]} />
+
+<Note>
+
+part\_2/001\_prompt\_evals · модель `claude-haiku-4-5`
+
+</Note>
+
+<Figure tree={B["the-eval-loop:figure1"]} />
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять ошибок, из-за которых число в eval ничего не значит, — рядом с тем, что советует документация.
+
+### 1. Критерий успеха, который можно измерить [#ex-criteria]
+
+<DoDont>
+<Dont title={"Пожелание"}>
+
+```text
+The model should classify sentiments well.
+```
+
+«Хорошо» нельзя проверить, поэтому никакая оценка не скажет, помогла ли правка. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Конкретно и измеримо"}>
+
+```text
+F1 of at least 0.85 on a held-out set of 10,000 diverse posts — 5% above the current baseline.
+```
+
+Пример «хорошего» критерия из документации: конкретный, измеримый, достижимый, уместный. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 2. Оценщик с критериями [#ex-rubric]
+
+<DoDont>
+<Dont title={"Оцени как-нибудь"}>
+
+```text
+Rate this answer from 1 to 10.
+```
+
+Без критериев оценки гуляют от запуска к запуску, и непонятно, что значит «6». <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Ясные критерии, фиксированный формат ответа"}>
+
+```text
+<rubric>The answer names the AWS service in the first sentence and gives a working command.
+If either is missing, it is incorrect.</rubric>
+Think it through, then output 'correct' or 'incorrect' in <result> tags.
+```
+
+Документация: подробные ясные критерии; ответ в строгом виде (верно/неверно или шкала 1–5); рассуждение до оценки — оно улучшает оценку сложных случаев. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 3. Код там, где решает код [#ex-code-grader]
+
+<DoDont>
+<Dont title={"Модель проверяет синтаксис"}>
+
+```text
+Is this valid JSON? Answer yes or no.
+```
+
+Ответ модели стоит запроса и может ошибаться, а у синтаксиса JSON есть точный ответ. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Синтаксис — парсер, смысл — модель"}>
+
+```python
+try: json.loads(output); syntax = 10
+except ValueError: syntax = 0
+score = (model_score + syntax) / 2
+```
+
+Порядок из документации: сначала оценка кодом — самая быстрая и надёжная, — а модель там, где нужно суждение. Курс сочетает оба именно так. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 4. Много примеров, включая трудные [#ex-volume]
+
+<DoDont>
+<Dont title={"Пара удобных примеров"}>
+
+```python
+cases = ["Write a Python function that adds two numbers."]
+```
+
+Один лёгкий пример не поймает ухудшение и никогда не встретит входы, на которых промпты ломаются. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Количество и трудные случаи"}>
+
+```python
+cases = generate_cases(n=50)  # Claude writes the cases
+cases += ["", "a 20,000-word input", "a sarcastic review", "a question even people disagree on"]
+```
+
+Документация: повторяйте реальное распределение, добавляйте крайние случаи — пустой, очень длинный, неоднозначный ввод — и лучше больше примеров с автоматической оценкой, чем мало с ручной. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 5. Меняйте одно за раз [#ex-one-change]
+
+<DoDont>
+<Dont title={"Новый промпт и новые примеры сразу"}>
+
+```text
+v1: prompt A on dataset 1 → 7.2
+v2: prompt B on dataset 2 → 8.1
+```
+
+Число изменилось, но непонятно, стал ли лучше промпт или примеры стали проще.
+
+</Dont>
+<Do title={"Зафиксированный набор"}>
+
+```text
+v1: prompt A on dataset 1 → 7.2
+v2: prompt B on dataset 1 → 8.1
+```
+
+Смысл eval — сравнивать версии на одних и тех же тестах; документация описывает это как отложенный тестовый набор, на котором оценивают каждую версию. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Датасет: пусть Claude напишет тесты [#dataset-let-claude-write-the-tests]
+
+Тест-кейсы для промпта «напиши код для AWS» генерирует сама модель. Каждый кейс — задача и ожидаемый формат ответа: `python`, `json` или `regex`. Формат нужен грейдеру, чтобы выбрать проверку синтаксиса. <Cite id="api-develop-tests" />
+
+Чтобы получить чистый JSON-массив, используется prefill ```` ```json ```` и stop sequence ```` ``` ````. Датасет сохраняется в `dataset.json` и дальше не меняется.
+
+<Html tree={B["dataset-let-claude-write-the-tests:html1"]} />
+
+<CodeTabs>
+
+````python file="part_2/001_prompt_evals.ipynb"
+def generate_dataset():
+    prompt = """
+Generate an evaluation dataset for a prompt evaluation. ...
+Generate an array of JSON objects, each representing task that
+requires Python, JSON, or a Regex to complete.
+...
+Please generate 3 objects.
+"""
+    messages = []
+    add_user_message(messages, prompt)
+    add_assistant_message(messages, "```json")         # prefill
+    text = chat(messages, stop_sequences=["```"])      # stop
+    return json.loads(text)
+
+dataset = generate_dataset()
+with open("dataset.json", "w") as f:
+    json.dump(dataset, f, indent=2)
+````
+
+````javascript file="part_2/001_prompt_evals.js"
+async function generateDataset() {
+  const prompt = `
+Generate an evaluation dataset for a prompt evaluation. ...
+Generate an array of JSON objects, each representing task that
+requires Python, JSON, or a Regex to complete.
+...
+Please generate 3 objects.
+`;
+  const messages = [];
+  addUserMessage(messages, prompt);
+  addAssistantMessage(messages, "```json");            // prefill
+  const text = await chat(messages, { stopSequences: ["```"] }); // stop
+  return JSON.parse(text);
+}
+
+const dataset = await generateDataset();
+writeText("dataset.json", pyJsonDumps(dataset, { indent: 2 }));
+````
+
+</CodeTabs>
+
+## Три вида грейдеров [#three-kinds-of-graders]
+
+Курс сочетает два: модель оценивает качество, код — синтаксис. Итоговый балл — среднее: `(model_score + syntax_score) / 2`. <Cite id="api-develop-tests" />
+
+<Html tree={B["three-kinds-of-graders:html1"]} />
+
+<Figure tree={B["three-kinds-of-graders:figure1"]} />
+
+<CodeTabs>
+
+````python file="part_2/001_prompt_evals.ipynb"
+def grade_by_model(test_case, output):
+    eval_prompt = f"""
+    You are an expert code reviewer. Evaluate this AI-generated solution.
+    Task: {test_case["task"]}
+    Solution: {output}
+    Provide your evaluation as a structured JSON object with:
+    - "strengths": An array of 1-3 key strengths
+    - "weaknesses": An array of 1-3 key areas for improvement
+    - "reasoning": A concise explanation of your assessment
+    - "score": A number between 1-10
+    """
+    messages = []
+    add_user_message(messages, eval_prompt)
+    add_assistant_message(messages, "```json")
+    return json.loads(chat(messages, stop_sequences=["```"]))
+
+def grade_syntax(output, test_case):       # 10 or 0
+    if test_case["format"] == "json":   return validate_json(output)    # json.loads
+    if test_case["format"] == "python": return validate_python(output)  # ast.parse
+    return validate_regex(output)                                       # re.compile
+
+def run_test_case(test_case):
+    output = run_prompt(test_case)
+    model_grade = grade_by_model(test_case, output)
+    syntax_score = grade_syntax(output, test_case)
+    score = (model_grade["score"] + syntax_score) / 2
+    return {"output": output, "test_case": test_case,
+            "score": score, "reasoning": model_grade["reasoning"]}
+````
+
+````javascript file="part_2/001_prompt_evals.js"
+async function gradeByModel(testCase, output) {
+  const evalPrompt = `
+    You are an expert code reviewer. Evaluate this AI-generated solution.
+    Task: ${testCase["task"]}
+    Solution: ${output}
+    Provide your evaluation as a structured JSON object with:
+    - "strengths": An array of 1-3 key strengths
+    - "weaknesses": An array of 1-3 key areas for improvement
+    - "reasoning": A concise explanation of your assessment
+    - "score": A number between 1-10
+    `;
+  const messages = [];
+  addUserMessage(messages, evalPrompt);
+  addAssistantMessage(messages, "```json");
+  return JSON.parse(await chat(messages, { stopSequences: ["```"] }));
+}
+
+function gradeSyntax(output, testCase) {   // 10 or 0
+  if (testCase.format === "json") return validateJson(output);     // isValidPythonJson
+  if (testCase.format === "python") return validatePython(output); // isValidPython
+  return validateRegex(output);                                    // compilePythonRegex
+}
+
+async function runTestCase(testCase) {
+  const output = await runPrompt(testCase);
+  const modelGrade = await gradeByModel(testCase, output);
+  const syntaxScore = gradeSyntax(output, testCase);
+  const score = (modelGrade.score + syntaxScore) / 2;
+  return { output, test_case: testCase, score, reasoning: modelGrade.reasoning };
+}
+````
+
+</CodeTabs>
+
+<Note>
+
+Порядок полей в ответе грейдера важен: сначала сильные и слабые стороны и рассуждение, балл — последним. Модель сначала думает, потом оценивает.
+
+</Note>
+
+## Так и не так [#do-and-dont]
+
+Правила для оценки промптов.
+
+<DoDont>
+<Do title={"Так"}>
+
+- Заморозить датасет и менять только промпт
+- Сочетать грейдер-код (дёшево) и грейдер-модель (смысл)
+- Просить у грейдера рассуждение до балла
+- Давать грейдеру явные критерии
+- Читать кейсы с низким баллом, а не только среднее
+- Начать с 3–5 кейсов и наращивать
+
+</Do>
+<Dont title={"Не так"}>
+
+- Судить о промпте по одному удачному ответу
+- Менять промпт и датасет одновременно
+- Просить «оцени от 1 до 10» без критериев
+- Проверять синтаксис моделью, когда хватит парсера
+- Ставить грейдеру высокую temperature
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Пусть Claude сгенерирует набор из десяти тестовых случаев для задачи курса (part\_2); сохраните его в JSON.
+2. Оцените ответы дважды: кодом (разбирается ли вывод?) и моделью (оценка 1–10 с обоснованием).
+3. Измените одну строку промпта и запустите оценку снова. Оставьте изменение, только если средняя оценка сдвинулась.
+
+## Источники [#sources]
+
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — критерии успеха, наборы тестов, оценщики
+- Курс: ноутбуки `part_2` (только чтение)

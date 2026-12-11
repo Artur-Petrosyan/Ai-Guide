@@ -1,0 +1,321 @@
+---
+title: "Глоссарий"
+---
+
+<Intro title={"Глоссарий: все термины и команды в одном месте"}>
+
+Слова, которыми пользуется этот гайд, — у каждого короткое значение простыми словами и урок, где оно объяснено. Термины Claude Code и Claude API — в отдельных таблицах, дальше — команды, которые вы будете набирать чаще всего, и старые названия, которые ещё встречаются в блогах.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** термин, его значение в одну строку и урок, который читать дальше; значения взяты из официальных глоссариев Claude Code и Claude API. <Cite id="cc-glossary" /> <Cite id="api-glossary" />
+
+**Нужен,** когда слово в уроке, документации или сообщении об ошибке непонятно, или два слова кажутся одним и тем же. **Не** заменяет уроки: строка здесь говорит, что это, а урок — как этим пользоваться.
+
+**Быстрее всего:** ищите по странице через `Ctrl+F` или поиском по сайту (`/`).
+
+```text file="три слова, которые легко перепутать" notab
+harness  — the program around the model (Claude Code); the model is Claude
+session  — one conversation with its own context window
+turn     — one reply from Claude, with any number of tool calls inside
+```
+
+</InShort>
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь представлений, которые звучат правильно, но неверны, — и как на самом деле.
+
+### 1. Модель не помнит между запросами [#ex-memory]
+
+<DoDont>
+<Dont title={"«Claude помнит наш вчерашний чат»"}>
+
+```text
+Yesterday I told Claude our naming rules, so it knows them today.
+```
+
+Новая сессия начинается с пустого контекстного окна; того, что Claude видел вчера, в нём нет. <Cite id="cc-glossary" />
+
+</Dont>
+<Do title={"Знания живут в файлах и в запросе"}>
+
+```text
+CLAUDE.md (you write) · auto memory (Claude writes) · the memory tool (your agent)
+```
+
+CLAUDE.md загружается в начале каждой сессии; auto memory хранит собственные заметки Claude по репозиторию; в API каждый запрос несёт весь разговор. <Cite id="cc-glossary" /> <Cite id="api-working-with-messages" />
+
+</Do>
+</DoDont>
+
+### 2. Claude Code — обвязка, Claude — модель [#ex-harness]
+
+<DoDont>
+<Dont title={"«Claude Code — это модель»"}>
+
+```text
+Which is smarter, Claude Code or Opus?
+```
+
+Это вещи разного рода.
+
+</Dont>
+<Do title={"Обвязка запускает модель"}>
+
+```text
+Claude Code (tools, context, permissions, the loop)  +  a model you choose (/model)
+```
+
+Агентная обвязка даёт доступ к файлам, shell, проверку разрешений, загрузку памяти и цикл; Claude — модель внутри неё. <Cite id="cc-glossary" />
+
+</Do>
+</DoDont>
+
+### 3. CLAUDE.md не входит в system prompt [#ex-system-prompt]
+
+<DoDont>
+<Dont title={"«Мой CLAUDE.md — это system prompt»"}>
+
+```text
+I'll write "You are a senior engineer…" in CLAUDE.md to change Claude's system prompt.
+```
+
+System prompt — то, что Claude Code отправляет перед разговором; ваш CLAUDE.md в него не входит. <Cite id="cc-glossary" />
+
+</Dont>
+<Do title={"CLAUDE.md приходит как system reminder"}>
+
+```text
+CLAUDE.md, output style instructions, hook additionalContext → system reminders in the conversation
+--append-system-prompt / --system-prompt → the system prompt itself
+```
+
+Claude Code передаёт CLAUDE.md и инструкции output style в разговоре как system reminders; чтобы изменить сам system prompt, есть флаги. <Cite id="cc-glossary" />
+
+</Do>
+</DoDont>
+
+### 4. Субагент остаётся внутри своей сессии [#ex-subagent]
+
+<DoDont>
+<Dont title={"«Напишу своему субагенту потом»"}>
+
+```text
+The subagent from this morning's session can tell my other terminal what it found.
+```
+
+Субагент работает внутри сессии, которая его запустила, и отчитывается только ей. <Cite id="cc-glossary" />
+
+</Dont>
+<Do title={"Отдельные сессии общаются через сообщения или команды"}>
+
+```text
+subagent → inside one session · agent teams / cross-session messaging → between sessions
+```
+
+Чтобы передать находки между отдельными сессиями, есть cross-session messaging; agent teams — независимые сессии, с каждой можно говорить напрямую. <Cite id="cc-glossary" />
+
+</Do>
+</DoDont>
+
+### 5. Temperature 0 не даёт полной детерминированности [#ex-temperature]
+
+<DoDont>
+<Dont title={"«С temperature 0 ответ всегда одинаковый»"}>
+
+```python
+assert ask(q, temperature=0) == ask(q, temperature=0)   # can fail
+```
+
+Даже при temperature 0 одинаковые входы могут давать разные ответы в разных вызовах API. <Cite id="api-glossary" />
+
+</Dont>
+<Do title={"Проверяйте evals, а не равенством"}>
+
+```text
+the same 20 cases → a grader → a score you compare between versions
+```
+
+Судите об ответах по критериям, а не по точному повтору ([Оценка промптов](/learn/prompt-evals)). С версией API `2026-10-21` `temperature`, `top_p` и `top_k` отклоняются на любой модели; модели Claude 5 отклоняют нестандартные значения и на старых версиях ([Thinking и effort](/learn/thinking)). <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 6. Токен — не слово [#ex-tokens]
+
+<DoDont>
+<Dont title={"Считать слова, чтобы оценить цену"}>
+
+```text
+800 words ≈ 800 tokens
+```
+
+Токеном может быть слово, часть слова, символ или байт, и их число зависит от модели и языка. <Cite id="api-glossary" />
+
+</Dont>
+<Do title={"Считать через API"}>
+
+```python
+client.messages.count_tokens(model="claude-opus-5-5", messages=[…]).input_tokens
+```
+
+Claude 4.7 и более новые модели используют новый токенизатор, который даёт примерно на 30% больше токенов на тот же текст, чем прежние; считайте точно, а не на глаз. <Cite id="api-glossary" /> <Cite id="api-token-counting" />
+
+</Do>
+</DoDont>
+
+### 7. Ищите по текущему названию [#ex-renamed]
+
+<DoDont>
+<Dont title={"Старое название"}>
+
+```text
+"Claude Code headless mode slash commands"
+```
+
+Старые названия остаются в блогах и на форумах, а документация пользуется новыми. <Cite id="cc-glossary" />
+
+</Dont>
+<Do title={"Название, которое сейчас в документации"}>
+
+```text
+"non-interactive mode" (-p) · "commands" · "skills" (instead of custom commands)
+```
+
+См. [Старые названия](#renamed) ниже. <Cite id="cc-glossary" />
+
+</Do>
+</DoDont>
+
+## Термины Claude Code [#claude-code]
+
+<Cite id="cc-glossary" />
+
+| Термин | Что это | Урок |
+| --- | --- | --- |
+| Agentic harness (агентная обвязка) | Инструменты, управление контекстом и среда вокруг модели: Claude Code — обвязка, Claude — модель | [Claude Code в работе](/learn/claude-code) |
+| Agentic loop (агентный цикл) | Собрать контекст, действовать, проверить результат, повторить до готовности | [Агентный цикл](/learn/agent-loop) |
+| `AGENTS.md` | Инструкции проекта для любого агента для кода; читается, если нет CLAUDE.md, или импортируется из него | [CLAUDE.md и память](/learn/memory) |
+| Agent teams | Несколько независимых сессий с ведущим, общим списком задач и сообщениями; экспериментально | [Параллельные агенты](/learn/parallel-agents) |
+| Auto memory | Заметки, которые Claude пишет себе по репозиторию; при старте грузятся первые 200 строк или 25 КБ `MEMORY.md` | [CLAUDE.md и память](/learn/memory) |
+| Auto mode | Режим разрешений, где действия проверяет классификатор вместо вас | [Claude Code в работе](/learn/claude-code) |
+| Bare mode | `--bare`: старт без hooks, skills, MCP-серверов, auto memory и CLAUDE.md; для скриптов и CI | [Claude Code в работе](/learn/claude-code) |
+| Bundled skills | Skills, которые идут с Claude Code, например `/code-review`, `/batch`, `/loop` | [Skills](/learn/skills) |
+| Checkpoint | Точка восстановления на каждый промпт; `/rewind` возвращает файлы, правленные инструментами Claude, но не изменения из Bash | [Claude Code в работе](/learn/claude-code) |
+| CLAUDE.md | Инструкции, которые пишете вы, загружаются каждую сессию; файл в корне проекта переживает сжатие | [CLAUDE.md и память](/learn/memory) |
+| Compaction (сжатие) | Пересказ разговора, когда он приближается к порогу автосжатия; вручную — `/compact` | [Контекстное окно](/learn/context-window) |
+| Connector | MCP-сервер, добавленный в ваш аккаунт claude.ai; виден в `/mcp` | [MCP](/learn/mcp) |
+| Context window | Всё, что Claude видит в сессии: история, файлы, вывод, CLAUDE.md, skills; показывает `/context` | [Контекстное окно](/learn/context-window) |
+| Dynamic workflow | Скрипт, который пишет Claude: запускает много субагентов в фоне и возвращает один результат | [Параллельные агенты](/learn/parallel-agents) |
+| Effort level | Сколько модель думает и работает; выше — глубже и медленнее | [Thinking и effort](/learn/thinking) |
+| Frontmatter | Блок YAML между строками `---` в начале skill, субагента, output style или rule | [Skills](/learn/skills) |
+| Hook | Ваш обработчик на событие жизненного цикла: событие, matcher, обработчик; детерминирован | [Hooks](/learn/hooks) |
+| Managed settings | Настройки на всю организацию, которые пользователь не может переопределить | [Hooks](/learn/hooks) |
+| MCP server | Программа, дающая Claude инструменты, промпты или ресурсы по MCP | [MCP](/learn/mcp) |
+| MCP Tool Search | При старте грузятся только имена инструментов, полные схемы — при использовании | [MCP](/learn/mcp) |
+| Non-interactive mode | `claude -p`: один промпт и выход; для скриптов и CI | [Claude Code в работе](/learn/claude-code) |
+| Output style | Инструкции о тоне, длине или роли Claude; свой стиль может убрать стандартные инструкции для разработки | [Как выбрать механизм](/learn/choosing) |
+| Permission mode | Базовое поведение одобрения: `default` (Manual), `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions` | [Claude Code в работе](/learn/claude-code) |
+| Permission rule | Allow, ask или deny для инструмента и шаблона аргументов; проверяются deny → ask → allow | [Claude Code в работе](/learn/claude-code) |
+| Plan mode | Claude читает и предлагает план, прежде чем что-то менять; `/plan` или `Shift+Tab` | [Claude Code в работе](/learn/claude-code) |
+| Plugin | Skills, hooks, субагенты и MCP-серверы одним устанавливаемым пакетом | [Plugins](/learn/plugins) |
+| Project trust | Ваше доверие папке; до него часть содержимого из репозитория не применяется | [Plugins](/learn/plugins) |
+| Prompt injection | Враждебные инструкции внутри файла, страницы или результата инструмента | [MCP](/learn/mcp) |
+| Rules | Файлы инструкций в `.claude/rules/`; с `paths` грузятся только для подходящих файлов | [CLAUDE.md и память](/learn/memory) |
+| Sandboxing | Изоляция файлов и сети для команд Bash на уровне ОС; отдельно от правил разрешений | [Claude Code в работе](/learn/claude-code) |
+| Session | Один разговор в папке со своим контекстом; `claude -c` продолжает, `/resume` выбирает | [Контекстное окно](/learn/context-window) |
+| Skill | `SKILL.md` с инструкциями, знаниями или workflow; грузится, когда нужен, или через `/name` | [Skills](/learn/skills) |
+| Subagent | Помощник со своим контекстом, промптом и инструментами, возвращающий сводку внутри одной сессии | [Субагенты](/learn/subagents) |
+| System reminder | Сообщение, которое Claude Code добавляет в разговор: CLAUDE.md, список skills, контекст из hooks | [Контекстное окно](/learn/context-window) |
+| Transcript | Сохранённая запись сессии, по умолчанию в `~/.claude/projects/` | [Контекстное окно](/learn/context-window) |
+| Turn (ход) | Один полный ответ Claude с любым числом вызовов инструментов внутри | [Агентный цикл](/learn/agent-loop) |
+| Verification loop | Проверка, которую Claude может запустить (тесты, сборка) и повторять до успеха | [Claude Code в работе](/learn/claude-code) |
+| Worktree isolation | Запуск Claude в отдельном git worktree, чтобы параллельные агенты правили разные копии | [Параллельные агенты](/learn/parallel-agents) |
+
+## Термины Claude API [#api]
+
+<Cite id="api-glossary" />
+
+| Термин | Что это | Урок |
+| --- | --- | --- |
+| Messages API | Один запрос со всем разговором, один ответ | [Messages API](/learn/messages-api) |
+| Token | Единица, которую модель читает и пишет: слово, часть слова, символ или байт | [Контекстное окно](/learn/context-window) |
+| Context window | Сколько текста модель может охватить в одном запросе: её рабочая память | [Контекстное окно](/learn/context-window) |
+| Temperature | Случайность выбора; даже при 0 нет полной детерминированности; с версией API `2026-10-21` отклоняется | [Thinking и effort](/learn/thinking) |
+| Latency, TTFT | Время до ответа; время до его первого токена | [Prompt caching](/learn/caching) |
+| `stop_reason` | Почему ответ закончился: `end_turn`, `tool_use`, `max_tokens`, `pause_turn`, `refusal`… | [Агентный цикл](/learn/agent-loop) |
+| `tool_use` / `tool_result` | Вызов вашего инструмента Claude / ваш ответ на него | [Tool use](/learn/tool-use) |
+| Server tool | Инструмент, который выполняет Anthropic, например веб-поиск или выполнение кода | [Code execution](/learn/code-execution) |
+| Structured outputs | Схема JSON в `output_config.format`; ответ — JSON по этой схеме | [Паттерны](/learn/patterns) |
+| Thinking, effort | Рассуждение в блоках `thinking` перед ответом; сколько работы вкладывает модель | [Thinking и effort](/learn/thinking) |
+| Prompt caching | Повторное использование неизменного начала запроса по меньшей цене | [Prompt caching](/learn/caching) |
+| Citations, `search_result` | Ответы, указывающие на точное место ваших документов или результатов поиска | [RAG и поиск для агентов](/learn/rag-for-agents) |
+| RAG | Генерация с поиском: найти нужный текст и положить его в контекст | [RAG](/learn/rag) |
+| Embeddings, BM25 | Векторный поиск по смыслу; лексический поиск по точным словам | [RAG](/learn/rag) |
+| MCP connector | Подключение к MCP-серверам прямо из Messages API, без своего клиента | [MCP](/learn/mcp) |
+| Evals | Фиксированный набор примеров и оценщик, дающие число на каждую версию промпта | [Оценка промптов](/learn/prompt-evals) |
+| Workflow, агент | Путь, заданный в коде; модель, которая сама выбирает следующий шаг | [Паттерны](/learn/patterns) |
+| Fine-tuning | Дообучение на ваших данных; Claude API сейчас его не предлагает | — |
+| Pretraining, RLHF | Как обучают базовую модель; как её потом учат следовать предпочтениям людей | — |
+
+## Самые нужные команды [#commands]
+
+Из полного списка команд Claude Code: <Cite id="cc-commands" />
+
+| Команда | Что делает |
+| --- | --- |
+| `/clear` | Новый разговор с пустым контекстом; старый остаётся в `/resume` |
+| `/compact [instructions]` | Пересказать разговор, можно с фокусом |
+| `/context` | Показать, что заполняет контекстное окно, с подсказками |
+| `/memory` | Править CLAUDE.md, включать и выключать auto memory, смотреть её записи |
+| `/init` | Создать CLAUDE.md для проекта |
+| `/model`, `/effort` | Сменить модель; задать уровень effort |
+| `/output-style [style]` | Список стилей ответа или переключение на один |
+| `/plan [task]` | Войти в plan mode, можно сразу с задачей |
+| `/permissions` | Управлять правилами allow, ask и deny |
+| `/rewind` | Вернуть код и/или разговор к прежней точке |
+| `/resume`, `/branch`, `/fork` | Вернуться к сессии; ответвить разговор; скопировать его в фоновую сессию |
+| `/btw [question]` | Побочный вопрос, который не добавляется в разговор |
+| `/mcp`, `/hooks`, `/skills`, `/plugin` | Смотреть и настраивать MCP-серверы, hooks, skills, plugins |
+| `/tasks`, `/workflows` | Фоновая работа в этой сессии; запущенные и сохранённые workflows |
+| `/diff` | Посмотреть изменения в рабочем дереве |
+| `/code-review`, `/security-review` | Ревью текущих изменений; проверка ветки на уязвимости |
+| `/doctor [prompt-audit]` | Проверить настройку; проверить файлы инструкций |
+| `/usage` | Стоимость сессии, лимиты плана и активность (`/cost` — синоним) |
+
+## Старые названия [#renamed]
+
+| Старое название | Сейчас | Заметка |
+| --- | --- | --- |
+| Headless mode | Non-interactive mode | тот же флаг `-p` |
+| Custom commands | Skills | файлы `.claude/commands/` по-прежнему работают |
+| Slash commands | Commands | «slash» убрали из текстов продукта |
+| Web session | Cloud session | «Claude Code on the web» теперь — только интерфейс в браузере |
+
+<Cite id="cc-glossary" />
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Термин, который вы не нашли, или непонятное значение попадут сюда — со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-11.
+
+</Note>
+
+- [Claude Code glossary](https://code.claude.com/docs/en/glossary) — термины, устаревшие и переименованные термины
+- [Glossary (Claude API)](https://platform.claude.com/docs/en/about-claude/glossary) — контекстное окно, токены, temperature, RAG, MCP connector, fine-tuning
+- [Commands](https://code.claude.com/docs/en/commands) — полный список команд
+- [Working with messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)

@@ -1,0 +1,377 @@
+---
+title: "RAG: поиск по своим документам"
+source: "Claude AI System Guide/source/g06_rag.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"RAG: поиск по своим документам"}>
+
+Документ слишком большой, чтобы целиком класть его в каждый промпт. RAG режет его на куски, находит несколько кусков, относящихся к вопросу, и даёт Claude только их.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** RAG (генерация с поиском) делит ваши документы на куски, находит несколько кусков, относящихся к вопросу, и даёт Claude только их — так он отвечает по вашим данным. <Cite id="art-contextual-retrieval" />
+
+**Нужен,** когда база знаний не помещается в один промпт. **Не нужен** для маленькой: меньше примерно 200 000 токенов (около 500 страниц) Anthropic советует просто положить всё в промпт и включить кеширование промптов. <Cite id="art-contextual-retrieval" />
+
+**Самый маленький конвейер:** куски → индекс → поиск → ответ.
+
+```python file="rag.py" code=py notab
+chunks = split_by_headings(document)                      # 1. chunk
+vectors = embed(chunks, input_type="document")            # 2. index
+top = search(embed([question], input_type="query")[0], vectors, k=5)  # 3. search
+answer = ask_claude(question, [chunks[i] for i in top])   # 4. answer from the chunks
+```
+
+```javascript file="rag.mjs" code=js notab
+const chunks = splitByHeadings(document);                          // 1. chunk
+const vectors = await embed(chunks, "document");                   // 2. index
+const top = search((await embed([question], "query"))[0], vectors, 5); // 3. search
+const answer = await askClaude(question, top.map((i) => chunks[i]));   // 4. answer from the chunks
+```
+
+</InShort>
+
+## Конвейер [#the-pipeline]
+
+**Индексация** (один раз): документ → куски → два индекса. Векторный ищет по смыслу, BM25 — по точным словам. **Поиск** (на каждый вопрос): оба индекса возвращают кандидатов, Retriever сливает их через RRF и отдаёт top-k. <Cite id="art-contextual-retrieval" />
+
+Курс заканчивается на поиске. Следующий шаг — вставить найденные куски в промпт, например в тег `<context>`.
+
+<Note>
+
+part\_5 · report.md (18 305 символов)
+
+</Note>
+
+<Figure tree={B["the-pipeline:figure1"]} />
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять причин, по которым поиск промахивается мимо нужного куска, — рядом с тем, что советует Anthropic.
+
+### 1. RAG — только когда данные не помещаются [#ex-small]
+
+<DoDont>
+<Dont title={"Конвейер поиска для 60 страниц"}>
+
+```text
+60-page handbook → chunking, embeddings, a vector database, BM25, reranking
+```
+
+На каждом этапе ответ может потеряться, и все этапы нужно построить и поддерживать. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"Весь справочник в кешированном промпте"}>
+
+```text
+60 страниц ≈ 25 000 токенов → system prompt с кешированием промптов
+```
+
+Anthropic: если база знаний меньше 200 000 токенов, положите её в промпт целиком; кеширование промптов делает это быстрее и дешевле. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 2. Смысл и точные строки вместе [#ex-hybrid]
+
+<DoDont>
+<Dont title={"Только эмбеддинги"}>
+
+```text
+query: "Error code TS-999" → chunks about error codes in general
+```
+
+Модели эмбеддингов ловят смысл, но могут пропустить важные точные совпадения. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"Эмбеддинги плюс BM25, слитые по рангу"}>
+
+```text
+vector search (meaning) + BM25 (the exact string "TS-999") → reciprocal rank fusion
+```
+
+BM25 находит точные слова и фразы там, где эмбеддинги промахиваются; вместе они чаще находят нужный кусок. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 3. Кусок, который знает, откуда он [#ex-context]
+
+<DoDont>
+<Dont title={"Голый кусок"}>
+
+```text
+The company's revenue grew by 3% over the previous quarter.
+```
+
+Пример из статьи: сам по себе кусок не говорит, какая компания и какой квартал, — его трудно найти и трудно использовать. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"Короткий контекст перед ним"}>
+
+```text
+This chunk is from an SEC filing on ACME corp's performance in Q2 2023; the previous quarter's
+revenue was $314 million. The company's revenue grew by 3% over the previous quarter.
+```
+
+Contextual Retrieval добавляет такой контекст перед эмбеддингом и индексом BM25: неудачных поисков стало меньше на 49%, а с переранжированием — на 67%. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 4. Вопросы и документы кодируются по-разному [#ex-input-type]
+
+<DoDont>
+<Dont title={"Один вызов на всё"}>
+
+```python
+vo.embed(chunks + [question], model="voyage-4")
+```
+
+Без `input_type` модель не знает, где документы, а где вопрос. <Cite id="api-embeddings" />
+
+</Dont>
+<Do title={"input_type для каждого"}>
+
+```python
+doc_vectors = vo.embed(chunks, model="voyage-4", input_type="document").embeddings
+query_vector = vo.embed([question], model="voyage-4", input_type="query").embeddings[0]
+```
+
+Так в документации: `input_type="document"` для того, что храните, `"query"` для того, чем ищете. <Cite id="api-embeddings" />
+
+</Do>
+</DoDont>
+
+### 5. Куски следуют структуре документа [#ex-chunking]
+
+<DoDont>
+<Dont title={"Каждые 500 символов"}>
+
+```text
+…the refund window is 30 da | ys after delivery. Exceptions: …
+```
+
+Резка по счётчику рвёт предложения, таблицы и код посередине, и ни одна половина не отвечает на вопрос.
+
+</Dont>
+<Do title={"По заголовкам, с небольшим перекрытием"}>
+
+```text
+## Refunds
+The refund window is 30 days after delivery. Exceptions: …
+```
+
+Выбор этого урока: резать по разделам самого документа, перекрытие держать меньше куска. На хороших кусках и строится Contextual Retrieval. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+## Нарезка (chunking) [#chunking]
+
+От нарезки зависит всё остальное: слишком мелкие куски теряют контекст, слишком крупные размывают смысл и тратят токены. Перекрытие (overlap) нужно, чтобы мысль на границе не потерялась.
+
+<Html tree={B["chunking:html1"]} />
+
+<Note>
+
+part\_5/001\_chunking · `npm run p5:chunking -- section`
+
+</Note>
+
+<Figure tree={B["chunking:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/001_chunking.ipynb"
+def chunk_by_char(text, chunk_size=150, chunk_overlap=20):
+    chunks = []
+    start_idx = 0
+    while start_idx < len(text):
+        end_idx = min(start_idx + chunk_size, len(text))
+        chunks.append(text[start_idx:end_idx])
+        start_idx = (end_idx - chunk_overlap
+                     if end_idx < len(text) else len(text))
+    return chunks          # overlap ≥ size → infinite loop
+
+def chunk_by_section(document_text):
+    return re.split(r"\n## ", document_text)
+```
+
+```javascript file="part_5/001_chunking.js"
+function chunkByChar(text, chunkSize = 150, chunkOverlap = 20) {
+  const chunks = [];
+  let startIdx = 0;
+  while (startIdx < text.length) {
+    const endIdx = Math.min(startIdx + chunkSize, text.length);
+    chunks.push(text.slice(startIdx, endIdx));
+    startIdx = endIdx < text.length ? endIdx - chunkOverlap : text.length;
+  }
+  return chunks;           // overlap ≥ size → infinite loop
+}
+
+function chunkBySection(documentText) {
+  return documentText.split(/\n## /);
+}
+```
+
+</CodeTabs>
+
+## Эмбеддинги и векторный поиск [#embeddings-and-vector-search]
+
+Эмбеддинг — список чисел, который описывает смысл текста. Похожие по смыслу тексты дают векторы, направленные почти в одну сторону. Курс использует Voyage AI (`voyage-4-large`), потому что у Anthropic нет своей модели эмбеддингов. <Cite id="api-embeddings" />
+
+**Cosine distance** = 1 − cos θ: 0 — то же направление, чем больше — тем дальше по смыслу. `VectorIndex` считает расстояние до каждого вектора и сортирует (поиск перебором — нормально для сотен кусков, для миллионов нужна векторная БД). <Cite id="api-embeddings" />
+
+`input_type`: для документов — `"document"`, для вопроса — `"query"`. Курс везде передаёт `"query"` — это ошибка.
+
+<Note>
+
+part\_5/002\_embeddings · part\_5/vector\_db/003\_vector\_db
+
+</Note>
+
+<Figure tree={B["embeddings-and-vector-search:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/vector_db/003_vector_db.ipynb"
+client = voyageai.Client()
+
+def generate_embedding(chunks, model="voyage-4-large", input_type="query"):
+    is_list = isinstance(chunks, list)
+    result = client.embed(chunks if is_list else [chunks],
+                          model=model, input_type=input_type)
+    return result.embeddings if is_list else result.embeddings[0]
+
+store = VectorIndex()                    # cosine by default
+for chunk, emb in zip(chunks, generate_embedding(chunks)):
+    store.add_vector(emb, {"content": chunk})
+
+results = store.search(generate_embedding(question), k=2)
+# [(document, distance), ...] — smaller = closer
+```
+
+```javascript file="part_5/vector_db/003_vector_db.js"
+const client = new VoyageAIClient();
+
+async function generateEmbedding(chunks, model = "voyage-4-large", inputType = "query") {
+  const isList = Array.isArray(chunks);
+  const result = await client.embed({
+    input: isList ? chunks : [chunks], model, inputType });
+  const embeddings = result.data.map((d) => d.embedding);  // in index order
+  return isList ? embeddings : embeddings[0];
+}
+
+const store = new VectorIndex();              // cosine by default
+const embeddings = await generateEmbedding(chunks);
+chunks.forEach((chunk, i) => store.addVector(embeddings[i], { content: chunk }));
+
+const results = await store.search(await generateEmbedding(question), 2);
+// [[document, distance], ...] — smaller = closer
+```
+
+</CodeTabs>
+
+## BM25: лексический поиск [#bm25-lexical-search]
+
+Векторы хорошо ловят смысл, но плохо — точные строки вроде `INC-2023-Q4-011`. BM25 считает совпадения слов: редкое слово (высокий IDF) весит больше, а повторы дают всё меньший прирост (насыщение, параметр `k1`). Длинные куски штрафуются (параметр `b`). <Cite id="art-contextual-retrieval" />
+
+```text notab
+score = Σ IDF(w) · tf·(k1+1) / (tf + k1·(1 − b + b·len/avg_len))
+IDF(w) = ln((N − n(w) + 0.5) / (n(w) + 0.5) + 1)
+курс: k1 = 1.5, b = 0.75; на выходе exp(−0.1·score), меньше = лучше
+```
+
+Пример из урока: на вопрос «What happend with INC-2023-Q4-011?» BM25 ставит первым Section 2 (ID встречается 3 раза), вторым Section 10 (2 раза), третьим Methodology. <Cite id="art-contextual-retrieval" />
+
+<Note>
+
+part\_5/bm25/004\_bm25 · `npm run p5:bm25` (без API)
+
+</Note>
+
+<Figure tree={B["bm25-lexical-search:figure1"]} />
+
+## Гибридный поиск и RRF [#hybrid-search-and-rrf]
+
+Баллы BM25 и косинусные расстояния в разных шкалах, складывать их нельзя. **Reciprocal Rank Fusion** берёт только места: `RRF(doc) = Σ 1 / (60 + rank)` по всем индексам. Кусок, который оба индекса ставят высоко, поднимается наверх. <Cite id="art-contextual-retrieval" />
+
+Документы сопоставляются по ссылке на объект (в Python — `id(doc)`), поэтому оба индекса должны хранить один и тот же объект. `Retriever.add_documents` так и делает.
+
+<Note>
+
+part\_5/hybrid/005\_hybrid
+
+</Note>
+
+<Figure tree={B["hybrid-search-and-rrf:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/hybrid/005_hybrid.ipynb"
+retriever = Retriever(BM25Index(), VectorIndex(embedding_fn=generate_embedding))
+retriever.add_documents([{"content": chunk} for chunk in chunks])
+
+results = retriever.search("What happend with INC-2023-Q4-011?", k=3)
+
+# inside search: each index fetches k*5, then
+def calc_rrf_score(ranks):
+    return sum(1.0 / (k_rrf + r) for r in ranks if r != float("inf"))
+```
+
+```javascript file="part_5/hybrid/005_hybrid.js"
+const retriever = new Retriever(new BM25Index(),
+  new VectorIndex({ embeddingFn: generateEmbedding }));
+await retriever.addDocuments(chunks.map((chunk) => ({ content: chunk })));
+
+const results = await retriever.search("What happend with INC-2023-Q4-011?", 3);
+
+// inside search: each index fetches k*5, then
+const calcRrfScore = (ranks) =>
+  pySum(ranks.filter((r) => r !== Infinity).map((r) => 1.0 / (kRrf + r)));
+```
+
+</CodeTabs>
+
+## Так и не так [#do-and-dont]
+
+Правила для RAG.
+
+<DoDont>
+<Do title={"Так"}>
+
+- Резать по структуре документа, если она есть
+- Сочетать векторы и BM25: смысл + точные строки
+- `input_type="document"` для кусков, `"query"` для вопроса
+- Эмбеддинги — пачками, чтобы не упереться в лимиты
+- Проверить, что overlap меньше размера куска
+- Оценивать поиск отдельно: нашёлся ли нужный кусок
+
+</Do>
+<Dont title={"Не так"}>
+
+- Класть весь документ в каждый промпт
+- Складывать баллы разных индексов напрямую
+- Хранить в индексах разные копии документа: RRF их не сопоставит
+- Читать файл без кодировки (без UTF-8 Mode в Python `open()` на Windows берёт cp1252: `±` → `Â±`)
+- Резать по символам Markdown с таблицами и кодом
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Разбейте отчёт курса тремя способами — по символам, по разделам, по предложениям — и сравните число фрагментов и что находит один и тот же запрос.
+2. Прогоните один запрос через эмбеддинги, через BM25 и через гибрид с RRF. Какое ранжирование ставит нужный фрагмент первым?
+3. Добавьте к каждому фрагменту короткое предложение-контекст перед эмбеддингом и снова сравните результаты.
+
+## Источники [#sources]
+
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) — модели эмбеддингов и как ими пользоваться
+- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) — контекст во фрагментах, гибридный поиск, переранжирование (статья Anthropic)
+- Курс: ноутбуки `part_5` (только чтение)

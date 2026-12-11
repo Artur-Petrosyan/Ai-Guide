@@ -1,0 +1,2012 @@
+{
+ "flow:player1": {
+  "label": "Which blocks are read from cache and which are written, request by request",
+  "speed": 2800,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs"
+    },
+    "c": [
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "1",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "запрос 1"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "request 1"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "system"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "user 1"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "записано всё"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "all written"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "запрос 2"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "request 2"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd bp"
+          },
+          "c": [
+           "tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd bp"
+          },
+          "c": [
+           "system"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd"
+          },
+          "c": [
+           "user 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "assistant 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "user 2"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "прошлое — из кеша"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "the past from cache"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "запрос 3"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "request 3"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd bp"
+          },
+          "c": [
+           "tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp",
+           "lang": "ru"
+          },
+          "c": [
+           "system + дата"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp",
+           "lang": "en"
+          },
+          "c": [
+           "system + date"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "user 1"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "…"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "user 3"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr"
+        },
+        "c": [
+         "system_changed"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "запрос 3, верно"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "request 3, fixed"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd bp"
+          },
+          "c": [
+           "tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd bp"
+          },
+          "c": [
+           "system"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk rd"
+          },
+          "c": [
+           "user 1 … user 2"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "assistant 2"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp",
+           "lang": "ru"
+          },
+          "c": [
+           "user 3 + дата"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp",
+           "lang": "en"
+          },
+          "c": [
+           "user 3 + date"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "дописано в конец"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "appended at the end"
+        ]
+       }
+      ]
+     },
+     " ",
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "ru"
+        },
+        "c": [
+         "через 7 мин"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "r",
+         "lang": "en"
+        },
+        "c": [
+         "7 min later"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "tools"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "system"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "user 1 … user 3"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr"
+          },
+          "c": [
+           "assistant 3"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk wr bp"
+          },
+          "c": [
+           "user 4"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "5 минут истекли"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "5 minutes ran out"
+        ]
+       }
+      ]
+     },
+     " "
+    ]
+   },
+   {
+    "t": "p",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "a": {
+       "class": "blk rd",
+       "lang": "ru"
+      },
+      "c": [
+       "прочитано из кеша"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk rd",
+       "lang": "en"
+      },
+      "c": [
+       "read from cache"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk wr",
+       "lang": "ru"
+      },
+      "c": [
+       "записано в кеш"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk wr",
+       "lang": "en"
+      },
+      "c": [
+       "written to cache"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk bp",
+       "lang": "ru"
+      },
+      "c": [
+       "точка кеша"
+      ]
+     },
+     {
+      "t": "span",
+      "a": {
+       "class": "blk bp",
+       "lang": "en"
+      },
+      "c": [
+       "breakpoint"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Первый запрос пишет"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The first request writes"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Кеша ещё нет. Всё до последней точки записывается, и запись стоит на 25% дороже обычного ввода. Первый запрос с кешем чуть дороже, чем без него."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "There’s no cache yet. Everything up to the last breakpoint is written, and a write costs 25% more than ordinary input. The first cached request is slightly dearer than an uncached one."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Следующий — читает"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. The next one reads"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Начало совпадает, точка на последнем блоке ищет назад и находит запись запроса 1. Прошлое читается из кеша по 10% цены (5% на Claude Opus 5.5 и Sonnet 5.5), записываются только новые блоки. Уже со второго запроса кеш окупается."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The start matches; the breakpoint on the last block looks back and finds request 1’s entry. The past is read at 10% of the price (5% on Claude Opus 5.5 and Sonnet 5.5); only the new blocks are written. The cache pays off from the second request."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Ошибка: изменить начало"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. The mistake: changing the start"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Код дописал в system prompt сегодняшнюю дату. Хеш с этого места другой: всё после него, включая всю историю, пишется заново. ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " стоят раньше ",
+      {
+       "t": "code",
+       "c": [
+        "system"
+       ]
+      },
+      " и у них своя точка, поэтому их запись уцелела. Без этой точки пропали бы и они: читать можно только то, что было записано в точке. Cache diagnostics назовёт причину: ",
+      {
+       "t": "code",
+       "c": [
+        "system_changed"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The code added today’s date to the system prompt. From that point the hash differs: everything after it, the whole history included, is written again. ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " come before ",
+      {
+       "t": "code",
+       "c": [
+        "system"
+       ]
+      },
+      " and have their own breakpoint, so their entry survives. Without that breakpoint they’d be lost too: only what was written at a breakpoint can be read. Cache diagnostics names the cause: ",
+      {
+       "t": "code",
+       "c": [
+        "system_changed"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Правильно: дописать в конец"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Right: append at the end"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Дата уходит в новое сообщение пользователя. Начало не изменилось, всё прошлое читается из кеша. Это то же правило «историю только дописывать», что и для thinking-блоков в ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/thinking#preserved"
+       },
+       "c": [
+        "уроке «Thinking и effort»"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The date goes into the new user message. The start is unchanged, and the whole past is read from cache. It’s the same append-only rule as for thinking blocks in ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/thinking#preserved"
+       },
+       "c": [
+        "Thinking and effort"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Пауза длиннее жизни кеша"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. A pause longer than the cache lifetime"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Пользователь ответил через 7 минут: 5-минутные записи истекли, и запрос пишет всё заново. Если такие паузы обычны, нужен кеш на 1 час (дороже запись, но не надо перечитывать всю историю)."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The user replied 7 minutes later: the 5-minute entries expired, and the request writes everything again. If such pauses are common, use the 1-hour cache (a dearer write, but no full re-read)."
+     ]
+    }
+   ]
+  ]
+ },
+ "minimum:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Минимум префикса"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Minimum prefix"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Модели"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Models"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "512"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 5.5, Opus 5, Sonnet 5.5, Haiku 5.5, Fable 5.2 / 5.1 / 5"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "1 024"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 4.8, Sonnet 5, ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Sonnet 4.6 (курс)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Sonnet 4.6 (course)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "2 048"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 4.7"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            "4 096"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude Opus 4.6, Opus 4.5, Haiku 4.5"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Для Claude API, Claude Platform on AWS, Google Cloud (Google managed) и Microsoft Foundry. В Amazon Bedrock свои минимумы — см. документацию AWS."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "For the Claude API, Claude Platform on AWS, Google Cloud (Google managed) and Microsoft Foundry. Amazon Bedrock has its own minimums — see the AWS docs."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "invalidate:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что изменилось"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What changed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "tools"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "system"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "messages"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Определения инструментов (имя, описание, параметры)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Tool definitions (name, description, parameters)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Включили или выключили web search, citations"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Web search or citations toggled"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Скорость (",
+              {
+               "t": "code",
+               "c": [
+                "speed: \"fast\""
+               ]
+              },
+              ")"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Speed (",
+              {
+               "t": "code",
+               "c": [
+                "speed: \"fast\""
+               ]
+              },
+              ")"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tool_choice"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "disable_parallel_tool_use"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Картинки появились или исчезли"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Images added or removed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Настройка thinking, уровень effort"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Thinking setting, effort level"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "зависит от модели"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "model-specific"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "зависит от модели"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "model-specific"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "API выбросил thinking-блок, который не сохраняется в этом запросе (",
+              {
+               "t": "a",
+               "a": {
+                "href": "/learn/thinking#preserved"
+               },
+               "c": [
+                "урок «Thinking и effort»"
+               ]
+              },
+              ")"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "The API dropped a thinking block that isn’t preserved on this request (",
+              {
+               "t": "a",
+               "a": {
+                "href": "/learn/thinking#preserved"
+               },
+               "c": [
+                "Thinking and effort"
+               ]
+              },
+              ")"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✓"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "✘ с этого места"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "✘ from that point"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Другая модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "A different model"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "✘"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "✘ — кеш уровня сброшен, ✓ — цел. Явно переданный effort по умолчанию — то же, что не передавать, кеш не сбрасывает. У каждой модели свой кеш."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "✘ means that level’s cache is invalidated, ✓ means it’s intact. Passing the default effort explicitly equals omitting it and doesn’t invalidate. Each model has its own cache."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "diagnostics:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "cache_miss_reason.type"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что исправить"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What to fix"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "model_changed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "держать одну модель в разговоре (роутер, A/B-тест и запасная модель её меняют)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "keep one model per conversation (routers, A/B tests and fallbacks change it)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "system_changed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "убрать из system время, id запроса и прочее переменное; переменное — в новое сообщение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "remove timestamps, request ids and the like from system; put changing values in the new message"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tools_changed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "один список инструментов в одном порядке, схемы сериализовать с сортировкой ключей"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "one tool list in one order; serialize schemas with sorted keys"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "messages_changed"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "историю только дописывать; ответы и результаты инструментов возвращать как есть"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "append-only history; echo replies and tool results back verbatim"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "previous_message_not_found"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "прошлый запрос без ",
+              {
+               "t": "code",
+               "c": [
+                "diagnostics"
+               ]
+              },
+              ", из другого workspace или слишком давно"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the previous request lacked ",
+              {
+               "t": "code",
+               "c": [
+                "diagnostics"
+               ]
+              },
+              ", was in another workspace, or too long ago"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "unavailable"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "отличается ",
+              {
+               "t": "code",
+               "c": [
+                "tool_choice"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "thinking"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "output_config"
+               ]
+              },
+              " или набор beta-заголовков, либо разговор слишком длинный"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                "tool_choice"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "thinking"
+               ]
+              },
+              ", ",
+              {
+               "t": "code",
+               "c": [
+                "output_config"
+               ]
+              },
+              " or the beta headers differ, or the conversation is too long"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Диагностика никогда не ломает запрос; для ",
+      {
+       "t": "code",
+       "c": [
+        "*_changed"
+       ]
+      },
+      " есть оценка потерянных токенов ",
+      {
+       "t": "code",
+       "c": [
+        "cache_missed_input_tokens"
+       ]
+      },
+      "."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Diagnostics never fails a request; the ",
+      {
+       "t": "code",
+       "c": [
+        "*_changed"
+       ]
+      },
+      " types carry an estimate of lost tokens, ",
+      {
+       "t": "code",
+       "c": [
+        "cache_missed_input_tokens"
+       ]
+      },
+      "."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

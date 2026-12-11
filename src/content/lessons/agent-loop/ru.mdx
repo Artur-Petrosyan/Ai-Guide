@@ -1,0 +1,490 @@
+---
+title: "Агентный цикл"
+source: "Claude AI System Guide/agents/source/pages/loop.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Агентный цикл: спросить модель, выполнить инструмент, вернуть результат, повторить"}>
+
+В 2025 году Anthropic сформулировала определение так: агент — это модель, которая сама использует инструменты в цикле. Модель смотрит на задачу и решает, какой инструмент вызвать. Программа вокруг неё выполняет вызов и возвращает результат. Модель решает, что делать дальше, и так до тех пор, пока задача не решена. Эта глава разбирает цикл на трёх уровнях: как его видит пользователь Claude Code, как он выглядит в запросах к API и что в нём делает harness.
+
+<Pill kind="gen">цикл — общий для всех агентов</Pill> <Pill kind="cc">инструменты и режимы — Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** агент — это модель, которая использует инструменты в цикле: она решает, какой инструмент вызвать, ваша программа выполняет вызов и возвращает результат, и так до конца задачи или до условия остановки. <Cite id="art-building-effective-agents" />
+
+**Нужен,** когда шаги нельзя знать заранее: починить падающие тесты, исследовать много файлов. **Не нужен** там, где справится один запрос или фиксированная цепочка запросов: совет Anthropic — самое простое решение, которое работает. <Cite id="art-building-effective-agents" />
+
+**Самый маленький цикл:** вызов, выполнение инструментов, возврат результатов, остановка на пределе.
+
+```python file="loop.py" code=py notab
+for step in range(MAX_STEPS):
+    response = client.messages.create(model=MODEL, max_tokens=4096, tools=TOOLS, messages=messages)
+    messages.append({"role": "assistant", "content": response.content})
+    if response.stop_reason != "tool_use":
+        break
+    messages.append({"role": "user", "content": [run(b) for b in response.content if b.type == "tool_use"]})
+```
+
+```javascript file="loop.mjs" code=js notab
+for (let step = 0; step < MAX_STEPS; step++) {
+  const response = await client.messages.create({ model: MODEL, max_tokens: 4096, tools: TOOLS, messages });
+  messages.push({ role: "assistant", content: response.content });
+  if (response.stop_reason !== "tool_use") break;
+  messages.push({ role: "user", content: await Promise.all(response.content.filter((b) => b.type === "tool_use").map(run)) });
+}
+```
+
+</InShort>
+
+## Агент или workflow <Pill kind="gen">общее</Pill> [#what]
+
+В статье «Building effective agents» Anthropic называет любые системы из модели и инструментов агентными системами и делит их на два вида. Разница в том, кто выбирает следующий шаг: ваш код или модель. <Cite id="art-building-effective-agents" />
+
+Там же: агенты — это «обычно просто модель, которая использует инструменты по обратной связи от среды, в цикле». Обратная связь — это результаты инструментов: вывод команды, содержимое файла, результат тестов.
+
+<Note>
+
+Статья 2024 года. В ней есть пометка, что инструменты с тех пор сильно изменились, и ссылка на текущий подход — [Claude Managed Agents](/learn/managed-agents). Определения и паттерны остаются в силе. <Cite id="art-building-effective-agents" />
+
+</Note>
+
+<Html tree={B["what:html1"]} />
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять ошибок в цикле агента — рядом с тем, что советуют документация и статьи Anthropic.
+
+### 1. Агент — только там, где он нужен [#ex-need]
+
+<DoDont>
+<Dont title={"Агент для фиксированной задачи"}>
+
+```text
+Agent with tools: read_ticket, classify, write_reply — to sort support tickets into 5 categories
+```
+
+Агенты платят задержкой и ценой за качество, а их самостоятельность несёт риск накопления ошибок. <Cite id="art-building-effective-agents" />
+
+</Dont>
+<Do title={"Один запрос или фиксированная цепочка"}>
+
+```text
+1 request: ticket text → category (structured output). Add steps only if the eval shows a need.
+```
+
+Статья: ищите самое простое решение и усложняйте, только когда нужно, — иногда это значит вовсе не строить агента. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 2. У каждой причины остановки своя ветка [#ex-stop-reasons]
+
+<DoDont>
+<Dont title={"Только end_turn и tool_use"}>
+
+```python
+if response.stop_reason == "tool_use": run_tools()
+else: return response.content[0].text
+```
+
+Ответ, обрезанный по `max_tokens`, `pause_turn` или `refusal` вернётся так, будто это готовый ответ. <Cite id="api-handling-stop-reasons" />
+
+</Dont>
+<Do title={"Ветка на каждую"}>
+
+```python
+match response.stop_reason:
+    case "tool_use":   run_tools()
+    case "pause_turn": continue_turn()                    # send the content back
+    case "max_tokens": raise_limit_or_continue()
+    case "refusal":    handle_refusal(response.stop_details)
+    case _:            return final_text(response)
+```
+
+Документация перечисляет, что значит каждый `stop_reason` и что с ним делать. <Cite id="api-handling-stop-reasons" />
+
+</Do>
+</DoDont>
+
+### 3. Ничего после результатов инструментов [#ex-no-text]
+
+<DoDont>
+<Dont title={"Приписка после каждого результата"}>
+
+```python
+{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_123", "content": "6912"},
+                             {"type": "text", "text": "Here's the result"}]}
+```
+
+Тогда в истории после каждого результата пишет пользователь, и Claude учится заканчивать ход — пустым ответом. <Cite id="api-handling-stop-reasons" />
+
+</Dont>
+<Do title={"Только результаты"}>
+
+```python
+{"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_123", "content": "6912"}]}
+```
+
+Правильная форма из документации: результаты инструментов — без дополнительного текста. <Cite id="api-handling-stop-reasons" />
+
+</Do>
+</DoDont>
+
+### 4. На пустой ответ нужно новое сообщение [#ex-empty]
+
+<DoDont>
+<Dont title={"Повторить ту же историю"}>
+
+```python
+if not response.content:
+    response = client.messages.create(…, messages=messages)   # same messages again
+```
+
+Claude уже решил, что ход закончен; с той же историей он так и останется законченным. <Cite id="api-handling-stop-reasons" />
+
+</Dont>
+<Do title={"Просьба продолжить"}>
+
+```python
+if not response.content:
+    messages.append({"role": "user", "content": "Please continue"})
+```
+
+Документация: добавьте просьбу продолжить новым сообщением пользователя, а не повторяйте запрос с пустым ответом. <Cite id="api-handling-stop-reasons" />
+
+</Do>
+</DoDont>
+
+### 5. Полная самостоятельность — только в песочнице [#ex-sandbox]
+
+<DoDont>
+<Dont title={"Отключить разрешения на своём ноутбуке"}>
+
+```bash
+claude --dangerously-skip-permissions "clean up the repo"
+```
+
+`bypassPermissions` одобряет почти всё; на вашей машине одна неверная команда дотянется до настоящих файлов и аккаунтов. <Cite id="cc-permission-modes" />
+
+</Dont>
+<Do title={"Изолированный контейнер или режим с проверками"}>
+
+```bash
+docker run --rm -v "$PWD:/work" my-agent-image claude -p "clean up the repo" --dangerously-skip-permissions
+claude --permission-mode auto      # on your own machine
+```
+
+Документация: `bypassPermissions` — только для изолированных контейнеров и ВМ; Anthropic советует испытывать агентов в песочнице и с ограничителями. <Cite id="cc-permission-modes" /> <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+## Три фазы на примере «почини тесты» <Pill kind="cc">Claude Code</Pill> [#phases]
+
+Документация Claude Code описывает работу над задачей как три фазы: **собрать контекст**, **действовать**, **проверить результат**. Фазы перетекают друг в друга, а их набор зависит от задачи: на вопрос о коде хватает сбора контекста, исправление ошибки проходит все три фазы несколько раз. Ниже — пример из документации, шаг за шагом. Каждая строка справа — один полный оборот цикла: модель просит инструмент, Claude Code выполняет его и возвращает результат. <Cite id="cc-how-claude-code-works" />
+
+<Player spec={B["phases:player1"]} />
+
+## Цикл в запросах к API <Pill kind="gen">общее</Pill> [#api]
+
+Внутри Claude Code и любого другого агента на Claude — одни и те же запросы к Messages API. У модели нет памяти между запросами: каждый раз ей отправляют `system`, список `tools` и весь массив `messages`. Цикл — это код, который растит этот массив. <Cite id="api-tool-use-handle-tool-calls" />
+
+<Note>
+
+Message threads (beta) позволяют не пересылать историю: API ненадолго хранит разговор у себя (рассчитывать стоит на 5 минут, максимум час), а клиент шлёт только новые сообщения и id прошлого ответа. Модель при этом всё равно видит весь контекст — экономится загрузка, а не токены в окне. <Cite id="api-tool-use-handle-tool-calls" />
+
+</Note>
+
+<Player spec={B["api:player1"]} />
+
+## Причины остановки <Pill kind="gen">API</Pill> [#stop]
+
+Каждый ответ Messages API содержит `stop_reason`. Цикл решает по нему, что делать дальше. Отказ (`refusal`) — не ошибка HTTP, а обычный ответ с кодом 200. <Cite id="api-handling-stop-reasons" /> <Cite id="api-refusals-and-fallback" />
+
+<Callout>
+
+<b>Запасная модель на сервере.</b> Примеры этого сайта передают `fallbacks: "default"` и beta-заголовок `server-side-fallback-2026-07-01`. Если модель откажет, API сам повторит тот же запрос на рекомендованной модели и вернёт один ответ. У Claude Haiku 5.5 серверного fallback нет. <Cite id="api-handling-stop-reasons" />
+
+</Callout>
+
+| stop\_reason | Когда | Что делать |
+| --- | --- | --- |
+| `end_turn` | модель закончила ответ | показать ответ, выйти из цикла |
+| `tool_use` | модель вызывает инструмент | выполнить, вернуть `tool_result`, повторить запрос |
+| `pause_turn` | серверные инструменты (web search и др.) дошли до предела итераций, по умолчанию 10 | отправить историю с этим ответом ещё раз, без нового сообщения user |
+| `max_tokens` | ответ упёрся в ваш `max_tokens` | поднять лимит или продолжить ответ; обрезанный `tool_use` — повторить с большим лимитом |
+| `model_context_window_exceeded` | ответ заполнил контекстное окно модели | считать ответ обрезанным |
+| `refusal` | модель отказалась отвечать | смотреть `stop_details`; повторить на запасной модели |
+| `stop_sequence` | сработала одна из ваших `stop_sequences` | поле `stop_sequence` скажет какая |
+
+## Ручной цикл в коде [#code]
+
+Это ядро любого агента. Полная версия с двумя инструментами для чтения папки, защитой от выхода за её пределы, обработкой ошибок и выводом токенов на каждом шаге лежит в [examples/01-agent-loop](/examples/01-agent-loop/agent_loop.py); там же версия на JS.
+
+<CodeTabs>
+
+```python file="agent_loop.py  …"
+import anthropic
+
+client = anthropic.Anthropic()
+messages = [{"role": "user", "content": question}]
+
+for turn in range(MAX_TURNS):                     # stop condition
+    response = client.messages.create(
+        model="claude-opus-5-5",
+        max_tokens=16000,
+        tools=TOOLS,                               # tool schemas
+        messages=messages,                         # the whole history, every time
+    )
+    # the whole reply, with all its blocks
+    messages.append({"role": "assistant", "content": response.content})
+
+    if response.stop_reason == "pause_turn":       # server tools only
+        continue
+    if response.stop_reason != "tool_use":         # end_turn and the rest: done
+        break
+
+    results = []
+    for block in response.content:
+        if block.type == "tool_use":
+            out = RUN[block.name](**block.input)   # run the call
+            results.append({"type": "tool_result",
+                            "tool_use_id": block.id,   # the same id
+                            "content": out})
+    # all results of the step in one message, no text after them
+    messages.append({"role": "user", "content": results})
+```
+
+```javascript file="agent_loop.mjs  …"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+const messages = [{ role: "user", content: question }];
+
+for (let turn = 0; turn < MAX_TURNS; turn++) {     // stop condition
+  const response = await client.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    tools: TOOLS,                                  // tool schemas
+    messages,                                      // the whole history, every time
+  });
+  // the whole reply, with all its blocks
+  messages.push({ role: "assistant", content: response.content });
+
+  if (response.stop_reason === "pause_turn") continue;  // server tools only
+  if (response.stop_reason !== "tool_use") break;       // end_turn and the rest: done
+
+  const results = [];
+  for (const block of response.content) {
+    if (block.type !== "tool_use") continue;
+    const out = RUN[block.name](block.input);      // run the call
+    results.push({ type: "tool_result", tool_use_id: block.id, content: out });
+  }
+  // all results of the step in one message, no text after them
+  messages.push({ role: "user", content: results });
+}
+```
+
+</CodeTabs>
+
+## Tool runner: цикл из SDK <Pill>beta</Pill> [#runner]
+
+Документация API советует для большинства задач не писать цикл руками, а взять tool runner из SDK. Он сам: <Cite id="api-tool-use-tool-runner" /> <Cite id="api-message-threads" />
+
+- вызывает ваши функции, когда модель просит;
+- отправляет результаты и повторяет запрос;
+- ведёт историю сообщений;
+- строит схему инструмента из функции и проверяет типы;
+- превращает исключение в `tool_result` с `is_error`, и модель видит ошибку.
+
+В Python SDK 2.x и JS SDK 1.x runner по умолчанию работает через message threads (beta): историю держит API, а в запросах уходят только новые сообщения. `thread=False` (в JS `thread: false`) возвращает обычную отправку всей истории. <Cite id="api-tool-use-tool-runner" />
+
+Цикл кончается, когда модель ответит без вызова инструмента или когда исчерпан `max_iterations`. Ручной цикл нужен, если перед вызовом надо спросить человека, вести свой журнал или решать, выполнять ли вызов. Полный пример — [examples/03-tool-runner](/examples/03-tool-runner/tool_runner.py).
+
+<CodeTabs>
+
+```python file="tool_runner.py  …"
+from anthropic import Anthropic, beta_tool
+
+@beta_tool
+def read_file(path: str) -> str:
+    """Read a text file inside the working folder.
+
+    Args:
+        path: Path to the file, relative to the working folder
+    """
+    return safe(path).read_text(encoding="utf-8")
+
+runner = Anthropic().beta.messages.tool_runner(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    max_iterations=10,
+    tools=[read_file],
+    messages=[{"role": "user", "content": question}],
+)
+for message in runner:          # each model reply in turn
+    print(message.stop_reason)
+print(message.content)          # the last reply is the result
+```
+
+```javascript file="tool_runner.mjs  …"
+import Anthropic from "@anthropic-ai/sdk";
+import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
+import fs from "node:fs";
+
+const readFile = betaTool({
+  name: "read_file",
+  description: "Read a text file inside the working folder.",
+  inputSchema: {
+    type: "object",
+    properties: { path: { type: "string", description: "Path to the file" } },
+    required: ["path"],
+  },
+  run: async ({ path }) => fs.readFileSync(safe(path), "utf8"),
+});
+
+const final = await new Anthropic().beta.messages.toolRunner({
+  model: "claude-opus-5-5",
+  max_tokens: 16000,
+  max_iterations: 10,
+  tools: [readFile],
+  messages: [{ role: "user", content: question }],
+});
+console.log(final.content);     // await gives the last reply
+```
+
+</CodeTabs>
+
+## Модель и harness [#harness]
+
+Документация Claude Code говорит прямо: цикл держится на двух частях — модели, которая рассуждает, и инструментах, которые действуют. Claude Code — слой вокруг модели: он даёт инструменты и управляет контекстом, который модель видит. Этот слой и называют agentic harness. <Cite id="cc-how-claude-code-works" /> <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+Harness ещё и сам добавляет текст в контекст. Если Claude следует правилу, которого вы не писали, оно могло прийти оттуда: содержимое CLAUDE.md, инструкции стиля ответа, заметка «файл изменился на диске», строки об авторстве коммитов.
+
+<Html tree={B["harness:html1"]} />
+
+## Инструменты Claude Code <Pill kind="cc">Claude Code</Pill> [#tools]
+
+Без инструментов Claude может только отвечать текстом. Встроенные инструменты делятся на пять групп: файлы, поиск, выполнение команд, веб и анализ кода. Ещё есть служебные: запустить subagent, задать вопрос, вести список задач. <Cite id="cc-tools-reference" />
+
+Имя инструмента — точная строка, которую пишут в правилах разрешений, в списке `tools` subagent и в фильтре hooks. Skills не добавляют инструментов: они работают через инструмент `Skill`. Новые инструменты даёт MCP-сервер.
+
+<Html tree={B["tools:html1"]} />
+
+## Разрешения, прерывание, откат <Pill kind="cc">Claude Code</Pill> [#permissions]
+
+Режим разрешений задаёт, что Claude делает без вопроса. <kbd>Shift</kbd>+<kbd>Tab</kbd> переключает режимы по кругу. Поверх режима действуют правила в `.claude/settings.json`, например разрешить `npm test`. Правило deny блокирует в любом режиме. <Cite id="cc-permission-modes" />
+
+<b>Прервать.</b> <kbd>Esc</kbd> останавливает Claude сразу: текущий вызов инструмента отменяется. Текст и <kbd>Enter</kbd> во время работы ставят поправку в очередь: Claude прочтёт её, как только закончатся текущие вызовы, в том же ходе.
+
+<b>Откатить.</b> Claude Code делает снимки файлов, которые правит Claude. <kbd>Esc</kbd> дважды — вернуться к прошлому состоянию. Снимки не связаны с git и покрывают только файлы: базу данных, API или деплой откатить нельзя — от них защищают режим и правила.
+
+| Режим | Без вопроса | Для чего |
+| --- | --- | --- |
+| `default` (Manual) | чтение в рабочих папках, запуск subagent | важная работа, незнакомый код |
+| `acceptEdits` | чтение, правки, частые команды файловой системы (`mkdir`, `mv`, `cp`…) | правки, которые вы просматриваете |
+| `plan` | чтение; сначала план, потом работа | разобраться, прежде чем менять |
+| `auto` | всё, а классификатор в фоне блокирует рискованное | долгие задачи |
+| `dontAsk` | только заранее разрешённое; остальное запрещено | CI и скрипты |
+| `bypassPermissions` | всё | только изолированные контейнеры и VM |
+
+## Сессии <Pill kind="cc">Claude Code</Pill> [#sessions]
+
+Каждое сообщение, вызов инструмента и результат Claude Code пишет в обычный текстовый файл JSONL в `~/.claude/projects/`. Новая сессия начинается с пустого контекстного окна: истории прошлых сессий в ней нет. Между сессиями переходит только то, что лежит в файлах: CLAUDE.md и auto memory. <Cite id="cc-how-claude-code-works" />
+
+Сессия привязана к папке. Если переключить ветку git, Claude увидит файлы новой ветки, а история разговора останется прежней. Для параллельных сессий на разных ветках — git worktrees.
+
+| Команда | Что происходит |
+| --- | --- |
+| `claude --continue` · `--resume` | продолжить сессию с тем же id; новые сообщения дописываются в неё |
+| `--fork-session` · `/branch` | скопировать историю в новую сессию с новым id; исходная не меняется |
+| `/resume` | список сессий текущей папки |
+
+## Когда агент не нужен <Pill kind="gen">общее</Pill> [#when]
+
+Совет Anthropic: искать самое простое решение и усложнять, только когда нужно. Агентные системы платят задержкой и деньгами за качество. Часто хватает одного вызова модели с поиском по документам ([RAG](/learn/rag-for-agents)) и примерами в промпте. <Cite id="art-building-effective-agents" />
+
+<DoDont>
+<Do title={"Агент подходит"}>
+
+- задача открытая, число шагов заранее неизвестно
+- путь нельзя прописать в коде
+- есть способ проверить результат: тесты, линтер, сверка
+- среда доверенная или изолированная
+
+</Do>
+<Dont title={"Лучше без агента"}>
+
+- шаги известны — подойдёт workflow
+- хватает одного запроса с нужными документами
+- важны скорость и цена каждого ответа
+- ошибку нельзя исправить, а проверить нечем
+
+</Dont>
+</DoDont>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Добавлять в историю ответ модели целиком (`response.content`), а не только текст.
+- На каждый `tool_use` — один `tool_result` с тем же id; все результаты шага — одним сообщением.
+- Ставить предел шагов: `max_iterations` или свой счётчик.
+- Отдавать ошибку инструмента модели (`is_error: true`): она попробует иначе.
+- Давать инструментам минимум прав: только нужные папки, только чтение, если запись не нужна.
+- Обрабатывать все причины остановки, а не только `end_turn`.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Писать текст после `tool_result` в том же сообщении: модель привыкает, что после каждого результата пишет человек, и может закончить ход пустым ответом.
+- Повторять пустой ответ без изменений — он так и останется пустым.
+- Включать `bypassPermissions` вне изолированного контейнера или VM.
+- Надеяться на откат для внешних действий: базы данных и деплой снимками не покрыты.
+- Строить агента там, где хватает одного запроса.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 15. Для шагов 1–3 нужен ключ API, запросы платные (несколько центов).
+
+<Steps>
+
+1. Запусти `examples/01-agent-loop` на любой своей папке. Посмотри, какие файлы агент решил открыть и в каком порядке.
+2. Сравни строку «на входе N токенов» на каждом шаге: она растёт, потому что история уходит заново целиком.
+3. Поставь `MAX_TURNS = 1` и запусти снова: агент остановится на пределе, не дойдя до ответа.
+4. В Claude Code попроси что-то исправить в своём проекте. Пока он работает, напиши поправку и нажми Enter; потом нажми Esc и посмотри, что отменилось.
+5. Нажми Shift+Tab до режима plan и дай ту же задачу: Claude сначала покажет план.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 09.12.2026.
+
+</Note>
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — фазы, harness, сессии, чекпоинты
+- [Tools reference](https://code.claude.com/docs/en/tools-reference) · [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)
+- [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback)
+- [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) · [Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads)
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)

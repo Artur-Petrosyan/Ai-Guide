@@ -1,0 +1,652 @@
+---
+title: "Изображения, PDF, цитаты"
+source: "Claude AI System Guide/agents/source/pages/vision-pdf.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Картинки, PDF и цитаты: Claude читает файлы и показывает, откуда взял ответ"}>
+
+Картинку и PDF кладут в сообщение отдельными блоками рядом с текстом. Claude видит картинку патчами 28×28 пикселей, а каждую страницу PDF получает сразу как картинку и как извлечённый текст. Для документов можно включить цитаты: тогда ответ приходит кусками, и у каждого утверждения есть точная цитата и место в документе. Для агента это три вещи: скриншоты и файлы в результатах инструментов, документы в RAG и ответы, которые можно проверить.
+
+<Pill kind="gen">блоки image и document — Claude API</Pill> <Pill kind="cc">картинки и PDF — и в Claude Code</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** Claude читает изображения и PDF как блоки контента — `image` и `document` — в том же запросе Messages, что и ваш текст; каждая страница PDF приходит и картинкой, и текстом, а с включёнными цитатами ответ указывает точные места, на которые опирается. <Cite id="api-vision" /> <Cite id="api-pdf-support" /> <Cite id="api-citations" />
+
+**Нужно** для скриншотов, графиков, форм, договоров и отчётов. **Не** для .docx или .xlsx как есть (сначала конвертируйте), и не для точного подсчёта множества мелких предметов или диагностических снимков. <Cite id="api-pdf-support" /> <Cite id="api-vision" />
+
+**Самый маленький запрос:** сначала документ, потом вопрос.
+
+```python file="ask_pdf.py" code=py notab
+message = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=2048,
+    messages=[{"role": "user", "content": [
+        {"type": "document", "source": {"type": "url", "url": "https://example.com/report.pdf"},
+         "citations": {"enabled": True}},
+        {"type": "text", "text": "What are the three key findings?"},
+    ]}],
+)
+```
+
+```javascript file="ask_pdf.mjs" code=js notab
+const message = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 2048,
+  messages: [{ role: "user", content: [
+    { type: "document", source: { type: "url", url: "https://example.com/report.pdf" },
+      citations: { enabled: true } },
+    { type: "text", text: "What are the three key findings?" },
+  ] }],
+});
+```
+
+</InShort>
+
+## Два блока: image и document <Pill kind="gen">API</Pill> [#blocks]
+
+Сообщение пользователя может быть не строкой, а списком блоков. Картинка — блок `image`, PDF и текстовый файл — блок `document`. Вопрос — обычный блок `text` после них. <Cite id="api-vision" />
+
+- <b>Сначала файл, потом вопрос.</b> Как и с длинным текстом, Claude лучше отвечает, когда картинки и PDF стоят перед вопросом. Другой порядок тоже работает хорошо, но, если можно, ставьте файл первым.
+- **Несколько картинок** подписывайте: `Image 1:`, `Image 2:` — так на них удобно ссылаться в вопросе и в следующих ходах.
+- **Картинки из прошлых ходов** модель видит и дальше: спросить «а эта похожа на первые две?» можно без повторной отправки.
+- У `document` есть необязательные `title` и `context` (метаданные). Модель их видит, но цитировать не может.
+
+<CodeTabs>
+
+```python file="картинка и PDF в сообщении"
+import base64
+from pathlib import Path
+
+def b64(path):
+    return base64.standard_b64encode(Path(path).read_bytes()).decode()
+
+messages = [{
+    "role": "user",
+    "content": [
+        {"type": "text", "text": "Image 1:"},
+        {"type": "image", "source": {
+            "type": "base64", "media_type": "image/png", "data": b64("plan.png")}},
+        {"type": "document", "source": {
+            "type": "base64", "media_type": "application/pdf", "data": b64("report.pdf")},
+         "title": "report.pdf",
+         "citations": {"enabled": True}},          # citations: optional
+        {"type": "text", "text": "Does the plan in Image 1 match the report?"},
+    ],
+}]
+response = client.messages.create(model="claude-opus-5-5", max_tokens=4000,
+                                  messages=messages)
+```
+
+```javascript file="картинка и PDF в сообщении"
+import { readFileSync } from "node:fs";
+
+const b64 = (path) => readFileSync(path).toString("base64");
+
+const messages = [{
+  role: "user",
+  content: [
+    { type: "text", text: "Image 1:" },
+    { type: "image", source: {
+      type: "base64", media_type: "image/png", data: b64("plan.png") } },
+    { type: "document", source: {
+      type: "base64", media_type: "application/pdf", data: b64("report.pdf") },
+      title: "report.pdf",
+      citations: { enabled: true } },             // citations: optional
+    { type: "text", text: "Does the plan in Image 1 match the report?" },
+  ],
+}];
+const response = await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000, messages });
+```
+
+</CodeTabs>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок с изображениями и документами — рядом с тем, что говорит документация.
+
+### 1. Сначала изображение, у каждого подпись [#ex-order]
+
+<DoDont>
+<Dont title={"Сначала вопрос, картинки без имён"}>
+
+```python
+content = [{"type": "text", "text": "Which chart shows higher churn?"}, img_a, img_b]
+```
+
+Это работает, но Claude лучше справляется, когда изображения идут до текста, а без подписей на «второй график» надёжно не сослаться. <Cite id="api-vision" />
+
+</Dont>
+<Do title={"Image 1:, Image 2:, потом вопрос"}>
+
+```python
+content = [{"type": "text", "text": "Image 1:"}, img_a,
+           {"type": "text", "text": "Image 2:"}, img_b,
+           {"type": "text", "text": "Which image shows higher churn?"}]
+```
+
+Документация: предпочитайте порядок «изображение, затем текст», а несколько изображений подписывайте коротко. <Cite id="api-vision" />
+
+</Do>
+</DoDont>
+
+### 2. Форматы, которые принимает блок document [#ex-formats]
+
+<DoDont>
+<Dont title={"Файл Word как document"}>
+
+```python
+{"type": "document", "source": {"type": "base64", "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "data": docx_b64}}
+```
+
+Бинарные форматы вроде .docx и .xlsx в блоках document не поддерживаются. <Cite id="api-pdf-support" />
+
+</Dont>
+<Do title={"PDF или сам текст"}>
+
+```python
+text = docx_to_text("contract.docx")        # or export it to PDF
+{"type": "document", "source": {"type": "text", "media_type": "text/plain", "data": text}}
+```
+
+Неподдерживаемые файлы конвертируйте в обычный текст или PDF; .txt, .csv и .md можно передать как обычный текст сразу. <Cite id="api-pdf-support" /> <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 3. Файл, который используется снова, загружают один раз [#ex-files]
+
+<DoDont>
+<Dont title={"Тот же PDF на 80 страниц в base64 на каждом шаге"}>
+
+```python
+for question in questions:
+    ask([{"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}}, question])
+```
+
+Весь файл едет в каждом запросе, а большие PDF могут упереться в лимит размера запроса. <Cite id="api-pdf-support" />
+
+</Dont>
+<Do title={"Files API и file_id"}>
+
+```python
+file_id = client.files.upload(file=("report.pdf", open("report.pdf", "rb"), "application/pdf")).id
+ask([{"type": "document", "source": {"type": "file", "file_id": file_id}}, question])
+```
+
+Документация: большой PDF или тот, что будете использовать повторно, загрузите через Files API и ссылайтесь по `file_id`. <Cite id="api-pdf-support" /> <Cite id="api-files" />
+
+</Do>
+</DoDont>
+
+### 4. Ответ с цитатами — это несколько текстовых блоков [#ex-cited-blocks]
+
+<DoDont>
+<Dont title={"Только первый блок"}>
+
+```python
+answer = message.content[0].text
+```
+
+С цитатами ответ приходит несколькими текстовыми блоками, у каждого своё утверждение и свои цитаты; первый часто лишь вступление. <Cite id="api-citations" />
+
+</Dont>
+<Do title={"Все текстовые блоки с их источниками"}>
+
+```python
+for block in message.content:
+    if block.type == "text":
+        print(block.text, [c.cited_text for c in (block.citations or [])])
+```
+
+Документация: ответ может содержать несколько текстовых блоков, каждый — утверждение плюс поддерживающие его цитаты. <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 5. Цитаты и JSON-схема не сочетаются [#ex-citations-json]
+
+<DoDont>
+<Dont title={"Оба в одном запросе"}>
+
+```python
+citations={"enabled": True}  # on the document
+output_config={"format": {"type": "json_schema", "schema": schema}}
+```
+
+Цитаты и structured outputs несовместимы: цитаты перемежаются с текстом, а строгий JSON так не умеет. <Cite id="api-citations" />
+
+</Dont>
+<Do title={"Один запрос цитирует, следующий структурирует"}>
+
+```python
+cited = ask_with_citations(pdf, question)          # text + citations
+data = ask_structured(cited_text_of(cited), schema)  # output_config.format, no citations
+```
+
+Выбирайте на каждый запрос: проверяемые цитаты или гарантированная схема. Раздел урока «Цитаты и структурированные данные» показывает путь в два шага. <Cite id="api-citations" />
+
+</Do>
+</DoDont>
+
+### 6. Знайте, чего зрение не умеет [#ex-limits]
+
+<DoDont>
+<Dont title={"Доверять точному счёту или чтению снимка"}>
+
+```text
+How many screws are in this photo of the bin?   ·   What does this MRI show?
+```
+
+Claude даёт приблизительный счёт, который может ошибаться при множестве мелких предметов, и не предназначен для чтения КТ и МРТ. <Cite id="api-vision" />
+
+</Dont>
+<Do title={"Задачи в его силах, проверка там, где важно"}>
+
+```text
+Read the totals from this invoice and list each line item.   ·   Describe this chart’s trend.
+```
+
+Используйте его для чтения текста, таблиц и графиков; для подсчётов и медицинских решений оставьте в цепочке человека или специальный инструмент. <Cite id="api-vision" />
+
+</Do>
+</DoDont>
+
+## Откуда взять файл: base64, URL или file\_id <Pill kind="gen">API</Pill> [#source-types]
+
+У блоков `image` и `document` одинаковые три вида `source`. Выбор зависит от того, где лежит файл и сколько раз он нужен. <Cite id="api-vision" /> <Cite id="api-files" />
+
+<Note>
+
+В агенте каждый запрос заново отправляет всю историю. Картинка в base64 едет в каждом запросе целиком, и запрос растёт с каждым скриншотом. `file_id` держит запрос маленьким, сколько бы картинок ни накопилось. <Cite id="api-vision" />
+
+</Note>
+
+<Html tree={B["source-types:html1"]} />
+
+## Сколько стоит картинка <Pill kind="gen">API</Pill> [#tokens]
+
+Claude видит картинку не пикселями, а патчами 28×28 пикселей. Один патч — один визуальный токен, поэтому картинка стоит `⌈ширина / 28⌉ × ⌈высота / 28⌉` входных токенов. Метаданные картинки (EXIF и подобное) модель не получает. <Cite id="api-vision" /> <Cite id="vision-coordinates" />
+
+Большую картинку API уменьшает с сохранением пропорций, пока она не впишется в оба предела модели: по длинной стороне и по числу токенов. Почти всегда решает предел токенов, поэтому скриншот 1920×1080 на стандартном уровне становится 1456×819, а не 1568×882. Новые модели видят крупнее — это включено само, без заголовков. <Cite id="api-vision" />
+
+| Уровень | Модели | Длинная сторона | Токенов максимум |
+| --- | --- | --- | --- |
+| high-res | Claude 4.7 и новее (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable…) | 2 576 px | 4 784 |
+| стандарт | остальные, например Claude Haiku 4.5 из курса | 1 568 px | 1 568 |
+
+<Note>
+
+High-res может стоить примерно втрое больше токенов, чем та же картинка на стандартном уровне. Если мелкие детали не нужны, уменьшите картинку до отправки. Это заодно ускоряет ответ и упрощает работу с координатами: Claude возвращает их в пикселях уменьшенной картинки (см. «Coordinates and bounding boxes» в источниках).
+
+</Note>
+
+<ImageCalc />
+
+## Лимиты для картинок <Pill kind="gen">API</Pill> [#limits]
+
+Форматы: JPEG, PNG, GIF и WebP. От анимации берётся только первый кадр. Claude только понимает картинки: создавать или редактировать их он не умеет. <Cite id="api-vision" />
+
+<Note>
+
+В агенте картинки копятся: скриншоты в результатах инструментов и картинки прошлых ходов, которые вы шлёте заново, считаются в те же лимиты.
+
+</Note>
+
+| Что | Предел |
+| --- | --- |
+| Картинок в запросе API | 600; 100 у моделей с окном 200 тыс. токенов |
+| Больше 20 картинок в запросе | включается более строгий предел размера для каждой. Надёжно: не больше 3000 px по стороне или не больше 20 блоков image и document |
+| Размер картинки | 8000 × 8000 px |
+| Вес картинки | 10 МБ в base64 (Amazon Bedrock — 5 МБ) |
+| Весь запрос | 128 МБ в Claude API; может наступить раньше лимита картинок |
+| Скриншоты для computer use и browser use | слишком большие не уменьшаются, а отклоняются — уменьшайте сами |
+| claude.ai | 20 картинок в сообщении, 10 МБ каждая |
+
+## Хороший ответ по картинке <Pill kind="gen">API</Pill> [#quality]
+
+- <b>Чёткость.</b> Размытая, пиксельная, повёрнутая или совсем маленькая (меньше 200 px) картинка даёт ошибки и выдумки. <Cite id="api-vision" />
+- **Текст на картинке** должен читаться. Но не обрезайте ради крупного текста важный контекст вокруг.
+- <b>Размер.</b> Учтите, что большую картинку уменьшат и мелкий текст может стать нечитаемым. Лучше самому уменьшить или обрезать до нужной области.
+- <b>Сжатие.</b> Сильное JPEG-сжатие, особенно повторное, портит текст. Посмотрите на картинку, которую на самом деле отправляете.
+- <b>Промпт по шагам.</b> Как в ноутбуке курса: перечислить, что искать и в каком порядке, — работает и для картинок.
+
+<Callout>
+
+**Чего от картинок не ждать**
+
+- Называть людей на фото Claude не будет.
+- Счёт мелких объектов и координаты — приблизительные; проверяйте.
+- Отличить картинку, созданную ИИ, Claude не может.
+- Сложные медицинские снимки (КТ, МРТ) — не для диагноза.
+- Для важных решений — проверка человеком.
+
+</Callout>
+
+## PDF: каждая страница — и картинка, и текст <Pill kind="gen">API</Pill> [#pdf]
+
+API превращает каждую страницу в картинку и отдельно извлекает её текст. Claude получает и то и другое, поэтому отвечает и по тексту, и по графикам, схемам и таблицам. Отсюда цена: за каждую страницу платят дважды. <Cite id="api-pdf-support" />
+
+- <b>Лимиты:</b> 600 страниц на запрос (100, если окно запроса меньше 1 млн токенов), 128 МБ на весь запрос, без паролей и шифрования. <Cite id="api-pdf-support" />
+- **Плотный PDF** (мелкий шрифт, сложные таблицы, много графики) может заполнить контекстное окно раньше лимита страниц. Тогда делите документ на части.
+- <b>Другие форматы:</b> .txt, .csv, .md — блоком `document` как текст; .docx и .xlsx блок не принимает — сначала в текст или PDF.
+- <b>Советы:</b> PDF перед вопросом; стандартные шрифты; страницы не повёрнуты; в вопросе — номера страниц, как в просмотрщике PDF.
+- <b>Много документов:</b> prompt caching для повторных вопросов к одному PDF, Message Batches API для пачки PDF.
+
+<Figure tree={B["pdf:figure1"]} />
+
+## Цитаты, шаг за шагом <Pill kind="gen">API</Pill> [#flow]
+
+Пример из документации: текстовый документ из двух предложений и вопрос о цветах. Цитаты включаются полем `citations: {enabled: true}` на документе. <Cite id="api-citations" />
+
+<Player spec={B["flow:player1"]} />
+
+## Три вида документов и мест <Pill kind="gen">API</Pill> [#citations]
+
+Тип документа решает, как его режут и как выглядит место цитаты. <Cite id="api-citations" />
+
+Почему не просто попросить модель «цитируй источник»: встроенные цитаты всегда указывают на настоящее место в документе, в тестах Anthropic они точнее выбирают нужный фрагмент, и `cited_text` не оплачивается как выходные токены. Включение цитат немного увеличивает входные токены (системные добавки и разбиение).
+
+<Html tree={B["citations:html1"]} />
+
+## Цитаты и структурированные данные <Pill kind="gen">API</Pill> [#citations-data]
+
+Цитаты нельзя совместить со structured outputs: если на документе включены цитаты и в запросе есть `output_config.format`, API вернёт ошибку 400. Промпт «верни только JSON» запрос не ломает, но цитат в ответе станет мало или не будет вовсе. <Cite id="api-citations" />
+
+Способ из документации — по строке на поле, а разбор в своём коде:
+
+1. Читать text-блоки по порядку и дописывать в текущую строку; на переводе строки начинать новую. <Cite id="api-citations" />
+2. Цитаты блока прикреплять к каждой строке, где есть кусок его текста. <Cite id="api-citations" />
+3. Строки без двоеточия пропускать; остальные делить по первому двоеточию на поле и значение.
+4. Проверить, что у каждого поля есть значение и хотя бы одна цитата: API этого не гарантирует.
+
+<CodeTabs>
+
+```python file="промпт из документации"
+"Extract these fields from the document: grass_color, sky_color.
+Answer with one line per field in the form \"field: value\", and cite
+the document for each line. After the colon, write only the value,
+with no explanation or quotation."
+
+# the reply is text blocks; values carry their own citations:
+#   "grass_color: " | "green" [cite] | "\nsky_color: " | "blue" [cite]
+```
+
+```javascript file="промпт из документации"
+"Extract these fields from the document: grass_color, sky_color.\n" +
+  "Answer with one line per field in the form \"field: value\", and cite " +
+  "the document for each line. After the colon, write only the value, " +
+  "with no explanation or quotation."
+
+// the reply is text blocks; values carry their own citations:
+//   "grass_color: " | "green" [cite] | "\nsky_color: " | "blue" [cite]
+```
+
+</CodeTabs>
+
+## Куски для RAG: свои блоки и search\_result <Pill kind="gen">API</Pill> [#chunks]
+
+Когда документы находит ваш поиск, нужен контроль над тем, что можно процитировать: <Cite id="api-search-results" />
+
+- **Каждый кусок — отдельный текстовый документ**, если модель может цитировать в нём отдельные предложения.
+- **Документ со своими блоками** (`source.type: "content"`), если резать дальше не надо: списки, расшифровки, строки таблицы.
+- <b>Блоки `search_result`</b> — для RAG через инструмент: инструмент поиска возвращает их в `tool_result`, и каждая цитата несёт ваш `source` и `title`. Подробно — в главе [«RAG и поиск для агентов»](/learn/rag-for-agents).
+- **Повторные вопросы к одному документу** — `cache_control` на блоке документа (см. [Prompt caching](/learn/caching)). Сами цитаты в ответе не кешируются.
+- **Потоковая передача**: цитаты приходят событием `content_block_delta` с типом `citations_delta`, по одной.
+
+<CodeTabs>
+
+```python file="документ со своими блоками"
+{
+    "type": "document",
+    "source": {
+        "type": "content",
+        "content": [                          # each block is one chunk
+            {"type": "text", "text": "First chunk"},
+            {"type": "text", "text": "Second chunk"},
+        ],
+    },
+    "title": "Document Title",
+    "context": "Context about the document that will not be cited from",
+    "citations": {"enabled": True},
+}
+```
+
+```javascript file="документ со своими блоками"
+{
+  type: "document",
+  source: {
+    type: "content",
+    content: [                                // each block is one chunk
+      { type: "text", text: "First chunk" },
+      { type: "text", text: "Second chunk" },
+    ],
+  },
+  title: "Document Title",
+  context: "Context about the document that will not be cited from",
+  citations: { enabled: true },
+}
+```
+
+</CodeTabs>
+
+## Картинки и документы в цикле агента <Pill kind="gen">API</Pill> [#agents]
+
+Результат инструмента — не только строка. В `tool_result.content` можно вернуть список блоков `text`, `image`, `document` и `search_result`. Так инструмент «сделать скриншот» отдаёт картинку, а «прочитать файл» — PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
+
+- Скриншоты из результатов считаются в лимиты картинок запроса.
+- Для computer use и browser use слишком большой скриншот не уменьшается, а отклоняется — уменьшайте его в своём коде.
+- Чужое содержимое (страницы, письма, загрузки) держите внутри `tool_result`, а не в `system` или в тексте пользователя: в нём могут быть внедрённые инструкции.
+- Много картинок в истории — повод перейти на `file_id` и убирать старые результаты инструментов: на сервере это делает context editing, стратегия `clear_tool_uses_20250919`.
+
+<CodeTabs>
+
+```python file="tool_result с картинкой"
+{
+    "type": "tool_result",
+    "tool_use_id": block.id,
+    "content": [
+        {"type": "text", "text": "A screenshot of the sign-in page"},
+        {"type": "image", "source": {
+            "type": "base64", "media_type": "image/png", "data": png_b64}},
+    ],
+}
+```
+
+```javascript file="tool_result с картинкой"
+{
+  type: "tool_result",
+  tool_use_id: block.id,
+  content: [
+    { type: "text", text: "A screenshot of the sign-in page" },
+    { type: "image", source: {
+      type: "base64", media_type: "image/png", data: pngB64 } },
+  ],
+}
+```
+
+</CodeTabs>
+
+## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code сам собирает блоки `image` и `document`. Картинку можно дать тремя способами: <Cite id="cc-common-workflows" />
+
+- перетащить файл в окно Claude Code;
+- скопировать картинку и вставить: <kbd>Ctrl</kbd>+<kbd>V</kbd>, а в Windows и WSL — <kbd>Alt</kbd>+<kbd>V</kbd>;
+- написать путь: «Разбери скриншот: C:\\shots\\error.png».
+
+Ссылку вида `[Image #1]` в ответе можно открыть по <kbd>Ctrl</kbd>+клик (на Mac <kbd>Cmd</kbd>+клик).
+
+| Файл | Как его читает инструмент Read |
+| --- | --- |
+| PNG, JPEG, GIF, WebP | как картинку. Большую Claude Code сам уменьшает и пересжимает, поэтому мелкие детали могут пропасть: попросите обрезать нужную область (например, ImageMagick) и прочитать обрезок. Картинку больше 128 МБ Read не читает |
+| PDF | короткий — целиком; длиннее 10 страниц — частями по параметру `pages` (например `"1-5"`), до 20 страниц за раз. Для чтения по страницам нужен `pdftoppm` из poppler; в Windows поставьте сборку poppler и добавьте её в `PATH`, иначе ошибка «pdftoppm is not installed» |
+
+## Код курса и сегодняшний API [#course]
+
+Ноутбуки `part_6/002_images.ipynb` и `004_pdf.ipynb` собирают блоки так же, как сейчас: картинка в base64 перед промптом, PDF блоком `document` с `title` и включёнными цитатами. Что изменилось вокруг:
+
+- Модель курса — Claude Haiku 4.5, стандартный уровень картинок. Снимок `prop7.png` (934×1256) стоит 1 530 токенов на любом уровне, а `prop4.png` (1256×1790) на Haiku 4.5 сжимается до 923×1316 (1 551 токен), на Claude Opus 5.5 — нет (2 880 токенов). Проверьте в калькуляторе выше.
+- Функция `chat()` курса передаёт `temperature`: с версией API `2026-10-21` (SDK Python 2.x, JS 1.x) это ошибка 400 (см. [урок «Thinking и effort»](/learn/thinking#course)).
+- Функция `text_from_message` склеивает текстовые блоки и выбрасывает `citations`. Ответ с цитатами она превратит в обычный текст без источников. Нужны сноски — разбирайте блоки, как в примере ниже.
+
+<CodeTabs>
+
+```python file="ответ с цитатами → текст со сносками"
+def text_with_footnotes(message):
+    notes, parts = [], []
+    for block in message.content:
+        if block.type != "text":          # thinking blocks and the rest
+            continue
+        parts.append(block.text)
+        for c in block.citations or []:
+            notes.append(c)
+            parts.append(f"[{len(notes)}]")
+    lines = [f"[{i}] {c.cited_text.strip()}" for i, c in enumerate(notes, 1)]
+    return "".join(parts) + "\n\n" + "\n".join(lines)
+```
+
+```javascript file="ответ с цитатами → текст со сносками"
+function textWithFootnotes(message) {
+  const notes = [];
+  let text = "";
+  for (const block of message.content) {
+    if (block.type !== "text") continue;  // thinking blocks and the rest
+    text += block.text;
+    for (const c of block.citations ?? []) {
+      notes.push(c);
+      text += `[${notes.length}]`;
+    }
+  }
+  const lines = notes.map((c, i) => `[${i + 1}] ${c.cited_text.trim()}`);
+  return text + "\n\n" + lines.join("\n");
+}
+```
+
+</CodeTabs>
+
+## Пример: вопрос к файлу с цитатами [#code]
+
+Скрипт берёт картинку, PDF или текстовый файл, бесплатно считает токены запроса, спрашивает Claude и печатает ответ со сносками: цитата и страница или символы. Без аргументов спрашивает про приложенную памятку `sample.txt`. Полная версия — [examples/05-documents](/examples/05-documents/documents.py), там же JS. Один платный запрос.
+
+<CodeTabs>
+
+```python file="documents.py  …"
+messages = [{"role": "user", "content": [file_block(path), {"type": "text", "text": question}]}]
+
+tokens = client.messages.count_tokens(model=MODEL, messages=messages).input_tokens
+print(f"File: {path.name}; the request takes about {tokens} input tokens")
+
+response = client.beta.messages.create(
+    model=MODEL, max_tokens=4000, messages=messages,
+    betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+)
+
+notes, answer = [], []
+for block in response.content:
+    if block.type != "text":
+        continue
+    answer.append(block.text)
+    for c in block.citations or []:
+        notes.append(c)
+        answer.append(f"[{len(notes)}]")
+print("".join(answer))
+for i, c in enumerate(notes, 1):
+    print(f"  [{i}] “{c.cited_text.strip()}” — {where(c)}")   # p. 3 or characters 25–107
+```
+
+```javascript file="documents.mjs  …"
+const messages = [{ role: "user", content: [fileBlock(path), { type: "text", text: question }] }];
+
+const { input_tokens } = await client.messages.countTokens({ model: MODEL, messages });
+console.log(`File: ${basename(path)}; the request takes about ${input_tokens} input tokens`);
+
+const response = await client.beta.messages.create({
+  model: MODEL, max_tokens: 4000, messages,
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+
+const notes = [];
+let answer = "";
+for (const block of response.content) {
+  if (block.type !== "text") continue;
+  answer += block.text;
+  for (const c of block.citations ?? []) {
+    notes.push(c);
+    answer += `[${notes.length}]`;
+  }
+}
+console.log(answer);
+notes.forEach((c, i) => console.log(`  [${i + 1}] “${c.cited_text.trim()}” — ${where(c)}`));
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Ставить картинки и PDF перед вопросом; подписывать картинки «Image 1:», «Image 2:».
+- Уменьшать и обрезать картинки до отправки, если мелкие детали не нужны.
+- Для файлов, нужных много раз, и для длинных агентных сессий — Files API и `file_id`.
+- Считать цену заранее: бесплатный подсчёт токенов с файлом в base64.
+- Включать цитаты, когда ответ нужно проверить; разбирать все text-блоки ответа.
+- Проверять в коде, что у нужных утверждений есть цитата.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Слать .docx и .xlsx блоком `document`: сначала в текст или PDF.
+- Ждать цитат из скана без текстового слоя или из картинки.
+- Смешивать в одном запросе документы с цитатами и без; включать цитаты вместе с `output_config.format`.
+- Брать только `content[0].text` из ответа с цитатами.
+- Слать скриншоты для computer use больше лимита модели — их отклонят.
+- Принимать `file_id` из чужих источников; полагаться на Claude в подсчёте мелких объектов и в медицинских снимках.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 15. Шаги 2–4 платные (центы). Код можно сначала проверить бесплатно на заглушке API — см. [examples/README.md](/examples/README.md).
+
+<Steps>
+
+1. В калькуляторе выше введи размер своего монитора. Сколько стоит один полноэкранный скриншот на Claude Opus 5.5?
+2. Запусти `examples/05-documents` без аргументов. Найди в `sample.txt` символы из сносок — совпадают ли они с цитатой?
+3. Запусти его с `earth.pdf` из курса (`part_6/documents`). На какие страницы ссылаются цитаты? Сравни число токенов с оценкой выше.
+4. Дай скрипту картинку из `part_6/images` с вопросом из ноутбука курса. Есть ли в ответе цитаты?
+5. В Claude Code вставь скриншот ошибки (<kbd>Alt</kbd>+<kbd>V</kbd> в Windows) и спроси, в чём причина.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026.
+
+</Note>
+
+- [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) — блоки, лимиты, цена картинок, ограничения
+- [Coordinates and bounding boxes](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates) — правило уменьшения и эталонный код
+- [PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support)
+- [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) · [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results)
+- [Files API](https://platform.claude.com/docs/en/build-with-claude/files) · [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) — очистка старых результатов инструментов
+- [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) — картинки и документы в tool\_result
+- [Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)

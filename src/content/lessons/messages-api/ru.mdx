@@ -1,0 +1,454 @@
+---
+title: "Messages API"
+source: "Claude AI System Guide/source/g02_messages.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Messages API"}>
+
+Один эндпоинт, `POST /v1/messages`. Вы отправляете список сообщений, Claude возвращает следующее сообщение. Состояния на сервере нет.
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** Messages API — один эндпоинт: вы отправляете весь разговор списком сообщений, Claude возвращает следующее сообщение, а сервер между запросами ничего не помнит. <Cite id="api-working-with-messages" />
+
+**Через него идёт** любой вызов Claude: чат, извлечение данных, классификация, инструменты, агенты. **Помните:** каждый запрос должен нести весь контекст — историю храните вы.
+
+**Самый маленький запрос:** три обязательных поля — `model`, `max_tokens`, `messages`.
+
+```python file="request.py" code=py notab
+r = client.messages.create(model="claude-opus-5-5", max_tokens=1000,
+                           messages=[{"role": "user", "content": "Name three primary colors."}])
+print(r.stop_reason, r.usage.output_tokens)
+```
+
+```javascript file="request.mjs" code=js notab
+const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 1000,
+  messages: [{ role: "user", content: "Name three primary colors." }] });
+console.log(r.stop_reason, r.usage.output_tokens);
+```
+
+</InShort>
+
+## Запрос и ответ [#request-and-response]
+
+Обязательны три поля: `model`, `max_tokens` (потолок длины ответа, а не цель) и `messages`. Ответ — объект с массивом блоков `content`, причиной остановки `stop_reason` и счётчиком токенов `usage`. <Cite id="api-working-with-messages" />
+
+Текст ответа лежит в `message.content[0].text`, но только если первый блок текстовый. Когда в ответе есть инструменты, блоков несколько: проверяйте `type`.
+
+<Note>
+
+part\_1/001\_requests · модель `claude-sonnet-4-6`
+
+</Note>
+
+<CodeTabs>
+
+```python file="part_1/001_requests.ipynb"
+from anthropic import Anthropic
+from dotenv import load_dotenv
+
+load_dotenv()                 # ANTHROPIC_API_KEY from .env
+client = Anthropic()
+model = "claude-sonnet-4-6"
+
+message = client.messages.create(
+    model=model,
+    max_tokens=1000,
+    messages=[
+        {"role": "user",
+         "content": "What is quantum computing? Answer in one sentence"}
+    ],
+)
+print(message.content[0].text)
+```
+
+```javascript file="part_1/001_requests.js"
+import Anthropic from "@anthropic-ai/sdk";
+import { loadEnv } from "../lib/env.js";
+
+loadEnv(import.meta.dirname);   // ANTHROPIC_API_KEY from .env
+const client = new Anthropic(); // or ant auth login
+const model = "claude-sonnet-4-6";
+
+const message = await client.messages.create({
+  model,
+  max_tokens: 1000,
+  messages: [
+    { role: "user",
+      content: "What is quantum computing? Answer in one sentence" },
+  ],
+});
+console.log(message.content[0].text);
+```
+
+</CodeTabs>
+
+<Figure tree={B["request-and-response:figure1"]} />
+
+## Примеры: как надо и как не надо [#examples]
+
+Пять ошибок, которые ломают первую настоящую программу на Messages API, — рядом с тем, что показывает документация.
+
+### 1. Разговор отправляете вы [#ex-history]
+
+<DoDont>
+<Dont title={"Ждать, что API запомнит"}>
+
+```python
+client.messages.create(model=M, max_tokens=500, messages=[{"role": "user", "content": "My name is Ann."}])
+client.messages.create(model=M, max_tokens=500, messages=[{"role": "user", "content": "What is my name?"}])
+```
+
+Второй запрос ничего не знает о первом: API не хранит состояние. <Cite id="api-working-with-messages" />
+
+</Dont>
+<Do title={"Добавлять ответ и отправлять всю историю"}>
+
+```python
+messages.append({"role": "assistant", "content": r.content})  # Claude's reply, unchanged
+messages.append({"role": "user", "content": "What is my name?"})
+r = client.messages.create(model=M, max_tokens=500, messages=messages)
+```
+
+Документация: отправляйте всю историю с каждым запросом, а `content` ответа добавляйте как сообщение `assistant`, без изменений. <Cite id="api-working-with-messages" />
+
+</Do>
+</DoDont>
+
+### 2. Проверяйте, почему ответ закончился [#ex-stop-reason]
+
+<DoDont>
+<Dont title={"Брать текст как есть"}>
+
+```python
+summary = r.content[0].text  # may be cut off mid-sentence
+```
+
+Если ответ упёрся в `max_tokens`, текст просто обрывается, и больше ничто об этом не скажет. <Cite id="api-handling-stop-reasons" />
+
+</Dont>
+<Do title={"Сначала смотреть stop_reason"}>
+
+```python
+if r.stop_reason == "max_tokens":
+    ...  # raise max_tokens or continue the response
+```
+
+`max_tokens` значит, что ответ дошёл до вашего лимита; документация предлагает поднять лимит или продолжить ответ. <Cite id="api-handling-stop-reasons" />
+
+</Do>
+</DoDont>
+
+### 3. Ищите текстовый блок по типу [#ex-blocks]
+
+<DoDont>
+<Dont title={"Первый блок вслепую"}>
+
+```python
+answer = r.content[0].text
+```
+
+`content` — список блоков разных типов: рассуждения, вызовы инструментов, текст. Первый не всегда текстовый. <Cite id="api-working-with-messages" />
+
+</Dont>
+<Do title={"Выбрать текстовый блок"}>
+
+```python
+answer = next((b.text for b in r.content if b.type == "text"), None)
+```
+
+Так сделано в примере самой документации. <Cite id="api-working-with-messages" />
+
+</Do>
+</DoDont>
+
+### 4. JSON — через structured outputs [#ex-json]
+
+<DoDont>
+<Dont title={"Регулярка по тексту или prefill"}>
+
+```python
+text = r.content[0].text           # "Sure! Here is the JSON: ```json {...} ```"
+data = json.loads(re.search(r"\{.*\}", text, re.S).group())
+```
+
+В свободном тексте бывают вступление, обёртка из кавычек кода, пропущенное поле. Prefill — старый приём — на моделях новее Claude 4.5 возвращает ошибку 400. <Cite id="api-structured-outputs" /> <Cite id="api-working-with-messages" />
+
+</Dont>
+<Do title={"Схема, которую соблюдает API"}>
+
+```python
+r = client.messages.create(model=M, max_tokens=1000, messages=messages,
+                           output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
+```
+
+Structured outputs работают через ограниченную генерацию: JSON всегда корректен, с обязательными полями и нужными типами. <Cite id="api-structured-outputs" />
+
+</Do>
+</DoDont>
+
+### 5. Длинные ответы — потоком [#ex-streaming]
+
+<DoDont>
+<Dont title={"Огромный max_tokens без потока"}>
+
+```python
+r = client.messages.create(model=M, max_tokens=64000, messages=messages)
+```
+
+Длинный запрос без потока может упереться в тайм-аут; SDK проверяет, что запрос без потока не займёт больше 10 минут. <Cite id="api-errors" />
+
+</Dont>
+<Do title={"Поток, даже если нужен только итог"}>
+
+```python
+with client.messages.stream(model=M, max_tokens=64000, messages=messages) as stream:
+    r = stream.get_final_message()
+```
+
+Документация: для долгих запросов используйте поток и не ставьте большой `max_tokens` без него; SDK может читать поток сам и вернуть сообщение целиком. <Cite id="api-errors" /> <Cite id="api-streaming" />
+
+</Do>
+</DoDont>
+
+## Многоходовой диалог [#multi-turn-conversation]
+
+API ничего не хранит. Чтобы Claude «помнил», ваш код держит список `messages`, дописывает в него ответ ассистента и следующий вопрос и отправляет весь список заново. <Cite id="api-working-with-messages" />
+
+Следствие: каждый ход дороже предыдущего, потому что входных токенов становится больше. Роли чередуются: `user`, `assistant`, `user`…
+
+<Note>
+
+part\_1/001\_requests · add\_user\_message · add\_assistant\_message · chat
+
+</Note>
+
+<Figure tree={B["multi-turn-conversation:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_1/001_requests.ipynb"
+def add_user_message(messages, text):
+    messages.append({"role": "user", "content": text})
+
+def add_assistant_message(messages, text):
+    messages.append({"role": "assistant", "content": text})
+
+def chat(messages):
+    message = client.messages.create(
+        model=model, max_tokens=1000, messages=messages)
+    return message.content[0].text
+
+messages = []
+add_user_message(messages, "Define quantum computing in one sentence")
+answer = chat(messages)
+add_assistant_message(messages, answer)    # without this Claude “forgets”
+add_user_message(messages, "Write another sentence")
+print(chat(messages))
+```
+
+```javascript file="part_1/001_requests.js"
+function addUserMessage(messages, text) {
+  messages.push({ role: "user", content: text });
+}
+function addAssistantMessage(messages, text) {
+  messages.push({ role: "assistant", content: text });
+}
+async function chat(messages) {
+  const message = await client.messages.create({
+    model, max_tokens: 1000, messages });
+  return message.content[0].text;
+}
+
+const messages = [];
+addUserMessage(messages, "Define quantum computing in one sentence");
+const answer = await chat(messages);
+addAssistantMessage(messages, answer);     // without this Claude “forgets”
+addUserMessage(messages, "Write another sentence");
+console.log(await chat(messages));
+```
+
+</CodeTabs>
+
+## System prompt и temperature [#system-prompt-and-temperature]
+
+**system** — отдельный параметр, а не сообщение. Он задаёт роль и правила на весь диалог: в уроке Claude становится репетитором, который не даёт готовый ответ, а ведёт по шагам. Передавайте его только если он есть: API не принимает `system=None`. <Cite id="api-working-with-messages" />
+
+**temperature** (0…1) меняет вероятности следующего токена перед выбором. 0 — почти всегда самый вероятный токен, ответы стабильны. 1 — шанс получают и менее вероятные, ответы разнообразнее. Разные ответы при 1 не гарантированы, они просто вероятнее. <Cite id="api-working-with-messages" />
+
+<Html tree={B["system-prompt-and-temperature:html1"]} />
+
+<Note>
+
+part\_1/002\_System\_Messages
+
+</Note>
+
+<CodeTabs>
+
+```python file="part_1/002_System_Messages.ipynb"
+system = """
+You are a patient math tutor.
+Do not directly answer a student's questions.
+Guide them to a solution step by step.
+"""
+
+def chat(messages, system=None, temperature=1.0):
+    params = {"model": model, "max_tokens": 1000,
+              "messages": messages, "temperature": temperature}
+    if system:                         # the API rejects None
+        params["system"] = system
+    message = client.messages.create(**params)
+    return message.content[0].text
+```
+
+```javascript file="part_1/002_System_Messages.js"
+const system = `
+You are a patient math tutor.
+Do not directly answer a student's questions.
+Guide them to a solution step by step.
+`;
+
+async function chat(messages, { system = null, temperature = 1.0 } = {}) {
+  const params = { model, max_tokens: 1000, messages, temperature };
+  if (system) params.system = system;  // the API rejects null
+  const message = await client.messages.create(params);
+  return message.content[0].text;
+}
+```
+
+</CodeTabs>
+
+<Html tree={B["system-prompt-and-temperature:html2"]} />
+
+## Стриминг [#streaming]
+
+Без стриминга пользователь ждёт, пока сгенерируется весь ответ. Со стримингом текст приходит кусками по мере генерации. Порядок событий всегда один и тот же (схема справа). <Cite id="api-streaming" />
+
+Три способа: `stream=True` даёт сырые события; помощник `messages.stream()` даёт только текст; `get_final_message()` / `finalMessage()` собирает полное сообщение, например чтобы сохранить его в базу или добавить в историю.
+
+<Note>
+
+part\_1/003\_Streaming
+
+</Note>
+
+<Figure tree={B["streaming:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_1/003_Streaming.ipynb"
+with client.messages.stream(
+    model=model, max_tokens=1000, messages=messages
+) as stream:
+    for text in stream.text_stream:
+        print(text, end="")
+
+    final_message = stream.get_final_message()  # whole message, for history
+```
+
+```javascript file="part_1/003_Streaming.js"
+const stream = client.messages.stream({
+  model, max_tokens: 1000, messages });
+
+stream.on("text", (text) => process.stdout.write(text));
+
+const finalMessage = await stream.finalMessage(); // whole message, for history
+```
+
+</CodeTabs>
+
+## Управление форматом ответа [#controlling-the-output-format]
+
+Попросите JSON — и часто получите вступление и обёртку ```` ```json ````. Курс показывает два решения: **prefill + stop sequence** (part\_2, Haiku 4.5) и **structured outputs** (part\_1, Sonnet 4.6). На моделях 4.6 и новее prefill не поддерживается, поэтому для них — только structured outputs. <Cite id="api-structured-outputs" />
+
+<Html tree={B["controlling-the-output-format:html1"]} />
+
+<Note>
+
+part\_1/004\_Controlling\_Output · part\_2/001\_prompt\_evals
+
+</Note>
+
+<CodeTabs>
+
+````python file="part_1/004_Controlling_Output.ipynb"
+# 1. Structured outputs (Claude 4.6+)
+response = client.messages.create(
+    model=model, max_tokens=1000, messages=messages,
+    output_config={"format": {"type": "json_schema",
+                              "schema": event_bridge_rule_schema}},
+)
+rule = json.loads(response.content[0].text)  # always parses
+
+# 2. Prefill + stop sequence (Haiku 4.5, part_2)
+add_user_message(messages, prompt)
+add_assistant_message(messages, "```json")   # Claude continues from here
+text = chat(messages, stop_sequences=["```"])  # and stops here
+data = json.loads(text)
+````
+
+````javascript file="part_1/004_Controlling_Output.js"
+// 1. Structured outputs (Claude 4.6+)
+const response = await client.messages.create({
+  model, max_tokens: 1000, messages,
+  output_config: { format: { type: "json_schema",
+                             schema: eventBridgeRuleSchema } },
+});
+const rule = JSON.parse(response.content[0].text); // always parses
+
+// 2. Prefill + stop sequence (Haiku 4.5, part_2)
+addUserMessage(messages, prompt);
+addAssistantMessage(messages, "```json");    // Claude continues from here
+const text = await chat(messages, { stopSequences: ["```"] }); // and stops here
+const data = JSON.parse(text);
+````
+
+</CodeTabs>
+
+## Так и не так [#do-and-dont]
+
+Правила для любого кода, который вызывает Messages API.
+
+<DoDont>
+<Do title={"Так"}>
+
+- Храните историю в своём коде и отправляйте её целиком
+- Проверяйте `stop_reason`: `max_tokens` значит, ответ обрезан
+- Ключ — в переменной окружения или через `ant auth login`
+- temperature 0 для оценки и извлечения, выше — для идей
+- Стримьте длинные ответы и показывайте текст сразу
+- Для JSON на новых моделях — structured outputs
+
+</Do>
+<Dont title={"Не так"}>
+
+- Ждать, что API помнит прошлый запрос
+- Писать ключ в код или выводить `.env` в лог
+- Брать `content[0].text`, не проверив тип блока
+- Вытаскивать JSON из свободного текста регуляркой
+- Использовать prefill на моделях 4.6+
+- Ставить огромный `max_tokens` «на всякий случай» без стриминга: запрос может упасть по таймауту
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+1. Отправьте один вопрос и выведите `message.usage` и `stop_reason`. Поставьте `max_tokens` равным 20 и отправьте снова: каким стал `stop_reason` и где оборвался текст?
+2. Соберите диалог из трёх ходов через `add_user_message` и `add_assistant_message`. Потом выбросьте одно сообщение ассистента и отправьте историю снова: что Claude теперь «помнит»?
+3. Получите ответ потоком (part\_1/003\_Streaming) и выведите тип каждого события: найдите `message_start`, дельты и `message_stop`.
+4. Попросите JSON-объект через `output_config.format` и разберите ответ `json.loads` / `JSON.parse` без всякой очистки.
+
+## Источники [#sources]
+
+- [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) — запросы, диалоги, system prompt
+- [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) — события потока и помощники SDK
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — JSON по схеме
+- [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) — значения `stop_reason`
+- [Errors](https://platform.claude.com/docs/en/api/errors) — долгие запросы, тайм-ауты, поток
+- Курс: ноутбуки `part_1` (только чтение)

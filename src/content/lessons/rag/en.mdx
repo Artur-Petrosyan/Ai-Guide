@@ -1,0 +1,377 @@
+---
+title: "RAG: retrieval over your documents"
+source: "Claude AI System Guide/source/g06_rag.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"RAG: retrieval over your documents"}>
+
+A document is too large to put in every prompt. RAG splits it into chunks, finds the few chunks relevant to the question and gives Claude only those.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** RAG (retrieval-augmented generation) splits your documents into chunks, finds the few chunks relevant to a question, and gives Claude only those, so it answers from your data. <Cite id="art-contextual-retrieval" />
+
+**Use it** when your knowledge base is too large for one prompt. **Not** for a small one: below about 200,000 tokens (some 500 pages) Anthropic suggests simply putting all of it into the prompt, with prompt caching. <Cite id="art-contextual-retrieval" />
+
+**The smallest pipeline:** chunk → index → search → answer.
+
+```python file="rag.py" code=py notab
+chunks = split_by_headings(document)                      # 1. chunk
+vectors = embed(chunks, input_type="document")            # 2. index
+top = search(embed([question], input_type="query")[0], vectors, k=5)  # 3. search
+answer = ask_claude(question, [chunks[i] for i in top])   # 4. answer from the chunks
+```
+
+```javascript file="rag.mjs" code=js notab
+const chunks = splitByHeadings(document);                          // 1. chunk
+const vectors = await embed(chunks, "document");                   // 2. index
+const top = search((await embed([question], "query"))[0], vectors, 5); // 3. search
+const answer = await askClaude(question, top.map((i) => chunks[i]));   // 4. answer from the chunks
+```
+
+</InShort>
+
+## The pipeline [#the-pipeline]
+
+**Indexing** (once): document → chunks → two indexes. The vector index searches by meaning, BM25 by exact words. **Search** (per question): both indexes return candidates, the Retriever merges them with RRF and returns the top k. <Cite id="art-contextual-retrieval" />
+
+The course ends at retrieval. The next step is putting the chunks into the prompt, for example inside a `<context>` tag.
+
+<Note>
+
+part\_5 · report.md (18,305 characters)
+
+</Note>
+
+<Figure tree={B["the-pipeline:figure1"]} />
+
+## Examples: how to and how not to [#examples]
+
+Five ways retrieval misses the right chunk, each next to what Anthropic recommends.
+
+### 1. RAG only when the data doesn’t fit [#ex-small]
+
+<DoDont>
+<Dont title={"A retrieval pipeline for 60 pages"}>
+
+```text
+60-page handbook → chunking, embeddings, a vector database, BM25, reranking
+```
+
+Every stage can lose the answer, and all of them have to be built and maintained. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"The whole handbook in a cached prompt"}>
+
+```text
+60 pages ≈ 25,000 tokens → the system prompt, with prompt caching
+```
+
+Anthropic: if the knowledge base is under 200,000 tokens, include all of it in the prompt; prompt caching makes that faster and cheaper. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 2. Meaning and exact strings together [#ex-hybrid]
+
+<DoDont>
+<Dont title={"Embeddings only"}>
+
+```text
+query: "Error code TS-999" → chunks about error codes in general
+```
+
+Embedding models capture meaning but can miss crucial exact matches. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"Embeddings plus BM25, merged by rank"}>
+
+```text
+vector search (meaning) + BM25 (the exact string "TS-999") → reciprocal rank fusion
+```
+
+BM25 finds precise words and phrases where embeddings fail; combining both retrieves the right chunk more often. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 3. A chunk that knows where it came from [#ex-context]
+
+<DoDont>
+<Dont title={"A bare chunk"}>
+
+```text
+The company's revenue grew by 3% over the previous quarter.
+```
+
+The article’s example: on its own the chunk doesn’t say which company or which quarter, so it’s hard to retrieve and hard to use. <Cite id="art-contextual-retrieval" />
+
+</Dont>
+<Do title={"A short context in front of it"}>
+
+```text
+This chunk is from an SEC filing on ACME corp's performance in Q2 2023; the previous quarter's
+revenue was $314 million. The company's revenue grew by 3% over the previous quarter.
+```
+
+Contextual Retrieval prepends such context before embedding and BM25 indexing: failed retrievals fell by 49%, and by 67% with reranking. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+### 4. Queries and documents are embedded differently [#ex-input-type]
+
+<DoDont>
+<Dont title={"One call for both"}>
+
+```python
+vo.embed(chunks + [question], model="voyage-4")
+```
+
+Without `input_type` the model doesn’t know which texts are documents and which is the question. <Cite id="api-embeddings" />
+
+</Dont>
+<Do title={"input_type for each"}>
+
+```python
+doc_vectors = vo.embed(chunks, model="voyage-4", input_type="document").embeddings
+query_vector = vo.embed([question], model="voyage-4", input_type="query").embeddings[0]
+```
+
+The docs’ pattern: `input_type="document"` for what you store, `"query"` for what you search with. <Cite id="api-embeddings" />
+
+</Do>
+</DoDont>
+
+### 5. Chunks follow the document’s structure [#ex-chunking]
+
+<DoDont>
+<Dont title={"Every 500 characters"}>
+
+```text
+…the refund window is 30 da | ys after delivery. Exceptions: …
+```
+
+A fixed cut splits sentences, tables and code in the middle, so neither half answers the question.
+
+</Dont>
+<Do title={"By headings, with a small overlap"}>
+
+```text
+## Refunds
+The refund window is 30 days after delivery. Exceptions: …
+```
+
+This lesson’s choice: cut along the document’s own sections; keep the overlap smaller than the chunk. Better chunks are what Contextual Retrieval then builds on. <Cite id="art-contextual-retrieval" />
+
+</Do>
+</DoDont>
+
+## Chunking [#chunking]
+
+Everything downstream depends on chunking: tiny chunks lose context, huge ones blur meaning and waste tokens. Overlap keeps a thought on a boundary from being lost.
+
+<Html tree={B["chunking:html1"]} />
+
+<Note>
+
+part\_5/001\_chunking · `npm run p5:chunking -- section`
+
+</Note>
+
+<Figure tree={B["chunking:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/001_chunking.ipynb"
+def chunk_by_char(text, chunk_size=150, chunk_overlap=20):
+    chunks = []
+    start_idx = 0
+    while start_idx < len(text):
+        end_idx = min(start_idx + chunk_size, len(text))
+        chunks.append(text[start_idx:end_idx])
+        start_idx = (end_idx - chunk_overlap
+                     if end_idx < len(text) else len(text))
+    return chunks          # overlap ≥ size → infinite loop
+
+def chunk_by_section(document_text):
+    return re.split(r"\n## ", document_text)
+```
+
+```javascript file="part_5/001_chunking.js"
+function chunkByChar(text, chunkSize = 150, chunkOverlap = 20) {
+  const chunks = [];
+  let startIdx = 0;
+  while (startIdx < text.length) {
+    const endIdx = Math.min(startIdx + chunkSize, text.length);
+    chunks.push(text.slice(startIdx, endIdx));
+    startIdx = endIdx < text.length ? endIdx - chunkOverlap : text.length;
+  }
+  return chunks;           // overlap ≥ size → infinite loop
+}
+
+function chunkBySection(documentText) {
+  return documentText.split(/\n## /);
+}
+```
+
+</CodeTabs>
+
+## Embeddings and vector search [#embeddings-and-vector-search]
+
+An embedding is a list of numbers that describes a text’s meaning. Texts with similar meaning give vectors pointing almost the same way. The course uses Voyage AI (`voyage-4-large`) because Anthropic has no embedding model of its own. <Cite id="api-embeddings" />
+
+**Cosine distance** = 1 − cos θ: 0 means the same direction, larger means further in meaning. `VectorIndex` computes the distance to every vector and sorts (brute force is fine for hundreds of chunks; millions need a vector DB). <Cite id="api-embeddings" />
+
+`input_type`: `"document"` for documents, `"query"` for the question. The course passes `"query"` everywhere — that is a mistake.
+
+<Note>
+
+part\_5/002\_embeddings · part\_5/vector\_db/003\_vector\_db
+
+</Note>
+
+<Figure tree={B["embeddings-and-vector-search:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/vector_db/003_vector_db.ipynb"
+client = voyageai.Client()
+
+def generate_embedding(chunks, model="voyage-4-large", input_type="query"):
+    is_list = isinstance(chunks, list)
+    result = client.embed(chunks if is_list else [chunks],
+                          model=model, input_type=input_type)
+    return result.embeddings if is_list else result.embeddings[0]
+
+store = VectorIndex()                    # cosine by default
+for chunk, emb in zip(chunks, generate_embedding(chunks)):
+    store.add_vector(emb, {"content": chunk})
+
+results = store.search(generate_embedding(question), k=2)
+# [(document, distance), ...] — smaller = closer
+```
+
+```javascript file="part_5/vector_db/003_vector_db.js"
+const client = new VoyageAIClient();
+
+async function generateEmbedding(chunks, model = "voyage-4-large", inputType = "query") {
+  const isList = Array.isArray(chunks);
+  const result = await client.embed({
+    input: isList ? chunks : [chunks], model, inputType });
+  const embeddings = result.data.map((d) => d.embedding);  // in index order
+  return isList ? embeddings : embeddings[0];
+}
+
+const store = new VectorIndex();              // cosine by default
+const embeddings = await generateEmbedding(chunks);
+chunks.forEach((chunk, i) => store.addVector(embeddings[i], { content: chunk }));
+
+const results = await store.search(await generateEmbedding(question), 2);
+// [[document, distance], ...] — smaller = closer
+```
+
+</CodeTabs>
+
+## BM25: lexical search [#bm25-lexical-search]
+
+Vectors catch meaning but miss exact strings like `INC-2023-Q4-011`. BM25 counts word matches: a rare word (high IDF) weighs more, and repeats add less and less (saturation, `k1`). Long chunks are penalised (`b`). <Cite id="art-contextual-retrieval" />
+
+```text notab
+score = Σ IDF(w) · tf·(k1+1) / (tf + k1·(1 − b + b·len/avg_len))
+IDF(w) = ln((N − n(w) + 0.5) / (n(w) + 0.5) + 1)
+course: k1 = 1.5, b = 0.75; output is exp(−0.1·score), lower = better
+```
+
+Example from the lesson: for “What happend with INC-2023-Q4-011?” BM25 ranks Section 2 first (the ID appears 3 times), Section 10 second (twice), Methodology third. <Cite id="art-contextual-retrieval" />
+
+<Note>
+
+part\_5/bm25/004\_bm25 · `npm run p5:bm25` (no API)
+
+</Note>
+
+<Figure tree={B["bm25-lexical-search:figure1"]} />
+
+## Hybrid search and RRF [#hybrid-search-and-rrf]
+
+BM25 scores and cosine distances live on different scales, so you can’t add them. **Reciprocal Rank Fusion** uses only positions: `RRF(doc) = Σ 1 / (60 + rank)` across indexes. A chunk both indexes rank high rises to the top. <Cite id="art-contextual-retrieval" />
+
+Documents are matched by object reference (`id(doc)` in Python), so both indexes must hold the same object. `Retriever.add_documents` ensures that.
+
+<Note>
+
+part\_5/hybrid/005\_hybrid
+
+</Note>
+
+<Figure tree={B["hybrid-search-and-rrf:figure1"]} />
+
+<CodeTabs>
+
+```python file="part_5/hybrid/005_hybrid.ipynb"
+retriever = Retriever(BM25Index(), VectorIndex(embedding_fn=generate_embedding))
+retriever.add_documents([{"content": chunk} for chunk in chunks])
+
+results = retriever.search("What happend with INC-2023-Q4-011?", k=3)
+
+# inside search: each index fetches k*5, then
+def calc_rrf_score(ranks):
+    return sum(1.0 / (k_rrf + r) for r in ranks if r != float("inf"))
+```
+
+```javascript file="part_5/hybrid/005_hybrid.js"
+const retriever = new Retriever(new BM25Index(),
+  new VectorIndex({ embeddingFn: generateEmbedding }));
+await retriever.addDocuments(chunks.map((chunk) => ({ content: chunk })));
+
+const results = await retriever.search("What happend with INC-2023-Q4-011?", 3);
+
+// inside search: each index fetches k*5, then
+const calcRrfScore = (ranks) =>
+  pySum(ranks.filter((r) => r !== Infinity).map((r) => 1.0 / (kRrf + r)));
+```
+
+</CodeTabs>
+
+## Do and don’t [#do-and-dont]
+
+Rules for RAG.
+
+<DoDont>
+<Do title={"Do"}>
+
+- Chunk along the document’s structure when it has one
+- Combine vectors and BM25: meaning plus exact strings
+- `input_type="document"` for chunks, `"query"` for the question
+- Embed in batches to stay under rate limits
+- Check that overlap is smaller than chunk size
+- Evaluate retrieval on its own: was the right chunk found
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Put the whole document into every prompt
+- Add raw scores from different indexes
+- Store different copies of a document per index: RRF won’t match them
+- Read files without an encoding (without Python’s UTF-8 Mode, `open()` on Windows uses cp1252: `±` → `Â±`)
+- Cut Markdown with tables and code by character count
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+1. Chunk the course report three ways — by characters, by sections, by sentences — and compare the number of chunks and what one query retrieves.
+2. Run the same query through embeddings, through BM25 and through the hybrid with RRF. Which ranking puts the right chunk first?
+3. Add a short sentence of context to each chunk before embedding it, and compare the results again.
+
+## Sources [#sources]
+
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) — embedding models and how to use them
+- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) — context added to chunks, hybrid search, reranking (Anthropic article)
+- The course: `part_5` notebooks (read only)

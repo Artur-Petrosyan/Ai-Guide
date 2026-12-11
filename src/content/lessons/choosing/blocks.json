@@ -1,0 +1,1060 @@
+{
+ "flow:player1": {
+  "label": {
+   "en": "Choosing a mechanism, question by question",
+   "ru": "Выбор механизма, вопрос за вопросом"
+  },
+  "speed": 4200,
+  "stageClass": "stage",
+  "stage": [
+   {
+    "t": "div",
+    "a": {
+     "class": "legend"
+    },
+    "c": [
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk "
+        },
+        "c": [
+         "?"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " вопрос"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " the question"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "span",
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "blk tu"
+        },
+        "c": [
+         "→"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         " куда, если ответ «да»"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         " where it goes if the answer is yes"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "div",
+    "a": {
+     "class": "msgs fold"
+    },
+    "c": [
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "1",
+       "data-lit": "1"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q1"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Должно происходить каждый раз, без исключений?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Must it happen every time, with no exceptions?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "hook · permissions deny"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "hook · permissions deny"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "делает Claude Code, а не просьба к Claude"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "enforced by Claude Code, not asked of Claude"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "2",
+       "data-lit": "2"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q2"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Claude должен знать это в каждой сессии?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Should Claude know it in every session?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "CLAUDE.md · .claude/rules/ с paths"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "CLAUDE.md · .claude/rules/ with paths"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "грузится в каждый запрос; держите коротким"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "loads every request; keep it short"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "3",
+       "data-lit": "3"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q3"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Это про то, как Claude отвечает: длина, тон, роль?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Is it about how Claude answers: length, tone, role?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "output style"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "output style"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "активен один; можно переключать"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "one active at a time; switchable"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "4",
+       "data-lit": "4"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q4"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Нужно только иногда или запускается через /name?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Is it needed only sometimes, or started with /name?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "skill"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "skill"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "описание всегда, содержимое по необходимости"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "description always, content when used"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "5",
+       "data-lit": "5"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q5"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Оно в другой системе: база, Slack, браузер?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Does it live in another system: a database, Slack, a browser?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "MCP-сервер (+ skill о том, как им пользоваться)"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "MCP server (+ a skill on how to use it)"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "имена инструментов сразу, схемы по необходимости"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "tool names at start, schemas on demand"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "6",
+       "data-lit": "6"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q6"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Работа завалит разговор или ей нужны свои инструменты?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Would the work flood the conversation, or need its own tools?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "subagent · dynamic workflow для многих"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "subagent · a dynamic workflow for many"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "отдельный контекст; назад приходит сводка"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "separate context; a summary comes back"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "div",
+      "a": {
+       "class": "msg",
+       "data-from": "7",
+       "data-lit": "7"
+      },
+      "c": [
+       {
+        "t": "span",
+        "a": {
+         "class": "r"
+        },
+        "c": [
+         "Q7"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "blks"
+        },
+        "c": [
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "ru"
+          },
+          "c": [
+           "Тот же набор нужен другому репозиторию или команде?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk",
+           "lang": "en"
+          },
+          "c": [
+           "Should another repository or team get the same setup?"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "ru"
+          },
+          "c": [
+           "plugin"
+          ]
+         },
+         {
+          "t": "span",
+          "a": {
+           "class": "blk tu",
+           "lang": "en"
+          },
+          "c": [
+           "plugin"
+          ]
+         }
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "ru"
+        },
+        "c": [
+         "упаковывает всё перечисленное"
+        ]
+       },
+       {
+        "t": "span",
+        "a": {
+         "class": "sr",
+         "lang": "en"
+        },
+        "c": [
+         "packages the answers above"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Каждый раз, без исключений"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Every time, no exceptions"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "«Никогда не правь .env», «запускай линтер после каждой правки»: hook или правило deny. Инструкция в CLAUDE.md или skill — просьба; hook ",
+      {
+       "t": "code",
+       "c": [
+        "PreToolUse"
+       ]
+      },
+      ", который блокирует правку, — принуждение."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "“Never edit .env”, “run the linter after every edit”: a hook or a deny rule. An instruction in CLAUDE.md or a skill is a request; a ",
+      {
+       "t": "code",
+       "c": [
+        "PreToolUse"
+       ]
+      },
+      " hook that blocks the edit is enforcement."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Знать всегда"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. Always known"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Команды сборки, соглашения, «pnpm, а не npm»: CLAUDE.md. Правила для части кода: ",
+      {
+       "t": "code",
+       "c": [
+        ".claude/rules/"
+       ]
+      },
+      " с ",
+      {
+       "t": "code",
+       "c": [
+        "paths"
+       ]
+      },
+      ", которые грузятся, только когда Claude работает с подходящими файлами."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Build commands, conventions, “use pnpm, not npm”: CLAUDE.md. Guidelines for one part of the code: ",
+      {
+       "t": "code",
+       "c": [
+        ".claude/rules/"
+       ]
+      },
+      " with ",
+      {
+       "t": "code",
+       "c": [
+        "paths"
+       ]
+      },
+      ", loaded only when Claude works on matching files."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Как Claude отвечает"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. How Claude answers"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Короче ответы, больше объяснений, неинженерная роль: output style. Это про сам ответ, и его может захотеться выключить; факты о проекте остаются в CLAUDE.md."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Shorter answers, more explanation, a non-engineering role: an output style. It’s about the response, and you may want it off again; facts about the project stay in CLAUDE.md."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Иногда или по команде"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Sometimes, or on command"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Стайлгайд API, чек-лист деплоя, который вы запускаете через ",
+      {
+       "t": "code",
+       "c": [
+        "/deploy"
+       ]
+      },
+      ": skill. В каждом запросе только его описание; содержимое грузится при использовании."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "An API style guide, a deploy checklist you start with ",
+      {
+       "t": "code",
+       "c": [
+        "/deploy"
+       ]
+      },
+      ": a skill. Only its description sits in every request; the content loads when it’s used."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Другая система"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Another system"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Данные, которые вы раз за разом копируете из вкладки браузера, невидимой для Claude: подключите систему как MCP-сервер. Skill может научить Claude правильно им пользоваться — ваша схема, ваши шаблоны запросов."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Data you keep copying from a browser tab Claude can’t see: connect the system as an MCP server. A skill can teach Claude how to use it well — your schema, your query patterns."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Изоляция"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. Isolation"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Побочная задача, вывод которой больше не понадобится: subagent — он работает в своём контексте и возвращает сводку. Когда работа перерастает несколько субагентов или находки нужно перепроверить: dynamic workflow."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A side task whose output you won’t need again: a subagent, which works in its own context and returns a summary. When the job outgrows a handful of subagents, or findings should be cross-checked: a dynamic workflow."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "7. Поделиться"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "7. Sharing"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Второму репозиторию нужен тот же набор: упакуйте его в plugin. Plugin — не отдельный механизм; он переносит skills, субагентов, hooks и MCP-серверы в другие проекты."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A second repository needs the same setup: package it as a plugin. A plugin isn’t a separate mechanism; it carries skills, subagents, hooks and MCP servers to other projects."
+     ]
+    }
+   ]
+  ]
+ }
+}

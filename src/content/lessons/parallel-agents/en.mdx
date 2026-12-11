@@ -1,0 +1,516 @@
+---
+title: "Parallel agents"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Parallel agents: many workers, one result you can trust"}>
+
+Several agents at once can cover more ground than one: more files, more sources, more hypotheses, in less time. They also cost many times more and can repeat each other or drift. This lesson covers when parallel work pays, the five ways Claude Code runs it — subagents, agent view, agent teams, dynamic workflows, projects — with worktrees to keep edits apart, and how to build the same thing in your own code: a plan in code, workers in parallel, and an independent cross-check before anything is reported. A dynamic workflow and a worktree session were run in Claude Code 2.1.340 with a mock in place of the model; example 17 on the mock.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agents on the Claude API</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** parallel agents split one job into independent pieces that several agents work on at once — more files, sources or hypotheses in less time — and then one result is assembled and checked. <Cite id="art-multi-agent-research-system" /> <Cite id="cc-workflows" />
+
+**Use it** when the pieces really are independent: a codebase-wide sweep, a big migration, research from many angles, a review from several sides. **Not** for sequential work, edits to the same file or tasks with many dependencies — and remember the bill: multi-agent systems used about 15× the tokens of a chat in Anthropic’s analysis. <Cite id="cc-agent-teams" /> <Cite id="art-multi-agent-research-system" />
+
+**The smallest parallel run:** independent tasks in one message.
+
+```text file="prompt" notab
+In parallel, use three subagents — one per package (api/, web/, worker/):
+find uses of the deprecated `fetchUser()`; report each as `file:line`. Don't edit.
+```
+
+</InShort>
+
+## When several agents pay off [#what]
+
+Anthropic’s research system is the clearest case: a lead agent on Claude Opus 4 with Claude Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on an internal research eval, mostly on breadth-first questions with many independent directions. The price is tokens: agents use about 4× the tokens of a chat, multi-agent systems about 15×. In that analysis token usage alone explained 80% of the difference in performance. <Cite id="art-multi-agent-research-system" />
+
+- <b>It pays</b> when the work splits into independent pieces: many files, many sources, competing hypotheses, a review from several angles. <Cite id="art-multi-agent-research-system" /> <Cite id="cc-agent-teams" />
+- <b>It doesn’t</b> for sequential work, edits to the same file, or tasks with many dependencies: one session or one subagent does better. <Cite id="cc-agent-teams" />
+- <b>Start simple.</b> Anthropic’s agents guide advises one agent first, then checking whether skills on that agent are enough, before going multi-agent. <Cite id="guide-agents" />
+
+<Callout>
+
+<b>Parallel runs multiply usage.</b> Several sessions or subagents at once use several times the tokens and count toward your plan’s limits. Do the math on a small slice first. <Cite id="cc-agents" /> <Cite id="cc-workflows" />
+
+</Callout>
+
+## Examples: how to and how not to [#examples]
+
+Six ways parallel agents waste money or produce wrong results, each next to what Anthropic recommends.
+
+### 1. Effort scaled to the task [#ex-scale]
+
+<DoDont>
+<Dont title={"A swarm for a simple question"}>
+
+```text
+Spin up 10 agents to find which version of Node this repo uses.
+```
+
+Anthropic’s early research agents made exactly this error — spawning 50 subagents for simple queries — and every agent is billed. <Cite id="art-multi-agent-research-system" />
+
+</Dont>
+<Do title={"One agent for a fact, several for breadth"}>
+
+```text
+fact-finding → 1 agent, 3–10 tool calls · comparison → 2–4 subagents · broad research → more
+```
+
+Their fix: scaling rules in the prompt. Start with a small slice and look at the tokens before going wide. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 2. Each task fully described [#ex-brief]
+
+<DoDont>
+<Dont title={"A one-line task each"}>
+
+```text
+Agent 1: research the semiconductor shortage.  Agent 2: research the semiconductor shortage too.
+```
+
+Short, vague instructions led subagents to misinterpret the task or run the exact same searches as each other. <Cite id="art-multi-agent-research-system" />
+
+</Dont>
+<Do title={"Objective, output, tools, boundaries"}>
+
+```text
+Agent 1: the 2021 automotive chip crisis only. Sources: industry reports, 2021–2022.
+Output: 5 bullet facts with links. Don't cover 2025 supply chains — agent 2 has those.
+```
+
+The article: each subagent needs an objective, an output format, guidance on tools and sources, and clear task boundaries. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 3. One file, one owner [#ex-files]
+
+<DoDont>
+<Dont title={"Two agents editing the same file"}>
+
+```text
+Teammate A: add logging to src/server.ts.   Teammate B: refactor error handling in src/server.ts.
+```
+
+Two teammates editing the same file leads to overwrites. <Cite id="cc-agent-teams" />
+
+</Dont>
+<Do title={"Split files, or separate worktrees"}>
+
+```bash
+claude --worktree logging        # one terminal
+claude --worktree error-handling # another: its own copy of the files, its own branch
+```
+
+The docs: give each teammate its own set of files; worktrees isolate parallel sessions so changes don’t collide. <Cite id="cc-agent-teams" /> <Cite id="cc-worktrees" />
+
+</Do>
+</DoDont>
+
+### 4. Findings are checked before they’re reported [#ex-verify]
+
+<DoDont>
+<Dont title={"Collecting whatever comes back"}>
+
+```text
+8 agents each list security issues → paste all 8 lists into the report
+```
+
+Parallel agents produce more claims, including wrong ones; nothing in the merge separates them.
+
+</Dont>
+<Do title={"An independent cross-check"}>
+
+```text
+8 agents find issues → independent agents try to refute each one → only survivors go in the report
+```
+
+Dynamic workflows can have independent agents adversarially review each other’s findings before they’re reported; `/deep-research` filters claims that don’t survive cross-checking. <Cite id="cc-workflows" />
+
+</Do>
+</DoDont>
+
+### 5. Sequential work stays in one session [#ex-sequential]
+
+<DoDont>
+<Dont title={"A team for a chain of steps"}>
+
+```text
+Agent A designs the schema → Agent B writes the migration → Agent C updates the queries
+```
+
+Each step waits on the last; the agents mostly coordinate instead of working. <Cite id="cc-agent-teams" />
+
+</Dont>
+<Do title={"One session; parallel only where pieces are free"}>
+
+```text
+One session: schema → migration → queries. Then, in parallel: tests for each of the 6 services.
+```
+
+The docs: for sequential tasks, same-file edits or many dependencies, a single session or subagents work better. <Cite id="cc-agent-teams" />
+
+</Do>
+</DoDont>
+
+### 6. Results as data [#ex-format]
+
+<DoDont>
+<Dont title={"Prose from every agent"}>
+
+```text
+Each agent: write up what you found.
+```
+
+Long prose reports fill the coordinator’s context and are hard to merge or compare.
+
+</Dont>
+<Do title={"One fixed format for all"}>
+
+```text
+Each agent returns JSON lines: {"file": "...", "line": 0, "issue": "...", "severity": "high|medium|low"}
+```
+
+A fixed output format is part of every task description in Anthropic’s research system; it also makes merging a few lines of code. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+## Five ways in Claude Code [#ways]
+
+| Way | What you get | Use it when |
+| --- | --- | --- |
+| [Subagents](/learn/subagents) | workers inside one session; each returns a summary | a side task would flood the main context |
+| Agent view (`claude agents`) | one screen to dispatch and watch background sessions; research preview | several independent tasks you hand off and check later |
+| Agent teams | sessions with a shared task list and messaging, run by a lead; experimental, off by default | Claude should split a project, assign it and keep workers in sync |
+| Projects | one conversation at claude.ai/code or in the desktop app that starts parallel sessions (threads) | ongoing work with many threads |
+| Dynamic workflows | a script that runs many subagents and cross-checks them | the job outgrows a handful of subagents, or findings must be verified |
+
+<Cite id="cc-agents" />
+
+<b>Helpers that aren’t ways of their own:</b> worktrees give each session its own git checkout; cross-session messaging lets Claude message your other sessions; `/batch` splits one large change into 5–30 subagents, each in its own worktree. <Cite id="cc-agents" /> <Cite id="cc-commands" />
+
+## Choosing [#choose]
+
+<Steps>
+
+1. **Who coordinates?** Claude, inside one conversation → subagents. You hand off and check back → agent view. Claude plans and supervises a group → agent teams. A script holds the plan → dynamic workflows. <Cite id="cc-agents" />
+2. **Do the workers need to talk?** Subagents report to their caller; teammates message each other; separate sessions can use cross-session messaging. <Cite id="cc-agents" />
+3. **Do they edit the same files?** Then isolate them in worktrees. Agent teams don’t, so split the files between teammates. <Cite id="cc-agents" />
+
+</Steps>
+
+| | Subagents | Skills | Agent teams | Workflows |
+| --- | --- | --- | --- | --- |
+| Who decides what runs next | Claude, turn by turn | Claude, following the prompt | the lead, turn by turn | the script |
+| Where intermediate results live | Claude’s context | Claude’s context | a shared task list | script variables |
+| Scale | a few tasks per turn | the same | a handful of peers | dozens to hundreds of agents |
+| Interruption | restarts the turn | restarts the turn | teammates keep running | resumable in the session |
+
+<Cite id="cc-workflows" />
+
+## A dynamic workflow, step by step <Pill kind="cc">Claude Code</Pill> [#flow]
+
+A workflow that reviews three files and verifies each review, run in Claude Code 2.1.340 against a mock. Rows are the requests, shortened. <Cite id="cc-workflows" />
+
+<Player spec={B["flow:player1"]} />
+
+## Dynamic workflows [#workflows]
+
+A dynamic workflow is a JavaScript script that orchestrates many subagents. Claude writes it for your task, a runtime executes it in the background, and your session stays responsive. The plan moves into code: the loop, the branching and the intermediate results live in the script, so Claude’s context holds only the final result. That also lets a workflow apply a quality pattern, such as independent agents reviewing each other’s findings before anything is reported. <Cite id="cc-workflows" />
+
+```javascript file=".claude/workflows/audit-routes.js — the shape of a saved workflow (from the docs)" notab
+export const meta = {
+  name: 'audit-routes',
+  description: 'Audit every route handler for missing auth checks',
+}
+const found = await agent('List every .ts file under src/routes/.', {
+  schema: { type: 'object', required: ['files'], properties: { files: { type: 'array', items: { type: 'string' } } } },
+})
+const audits = await pipeline(found.files, file =>
+  agent(`Audit ${file} for missing authentication checks.`, { label: file }),
+)
+return audits.filter(Boolean)
+```
+
+- **`agent()`** starts one subagent; with a `schema` it returns JSON instead of prose. **`pipeline()`** runs one per item, **`parallel()`** runs a set at once. An agent that is stopped or fails resolves to `null` — hence `filter(Boolean)`. <Cite id="cc-workflows" />
+- **You must ask for it.** In the experiment the Workflow tool’s description told Claude to run it only on an explicit opt-in — “ultracode”, “use a workflow”, a named workflow — and otherwise to describe the plan and its rough cost and ask.
+- **What the run looked like:** the tool returned at once with a task ID and the path of the saved script; the three reviewers started within 0.15 s; each verifier started as soon as its review returned; the result came back as a task notification with the script’s return value.
+- **A workflow agent** got a system prompt saying it was spawned by an orchestration script and that its final text is returned verbatim to the script. It had no Agent or Workflow tool.
+- **Save and reuse:** saved workflows live in `.claude/workflows/` and become commands; `/deep-research` is a bundled one; `/workflows` shows runs, phases and each agent’s tokens. <Cite id="cc-workflows" />
+
+| Limit | Value |
+| --- | --- |
+| agents at once | 16 by default, fewer with fewer CPUs; `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` from 1 to 256 |
+| items in one `parallel()` or `pipeline()` | 4,096 |
+| `agent()` calls per run | 1,000 |
+| mid-run input from you | none; the run pauses only for permission prompts and usage limits |
+| the script itself | no file or shell access, no `import()`: agents do the work |
+
+<Cite id="cc-workflows" />
+
+<Note>
+
+**Cost:** a run with more than 25 agents or more than 1.5 million projected tokens shows a `Large workflow` warning; it doesn’t stop the run. Agents with the same model, tools and prompt prefix share the prompt cache: Claude Code holds the others for up to 5 seconds so they read the prefix the first one cached. Try a small slice first. <Cite id="cc-workflows" />
+
+</Note>
+
+## Agent teams [#teams]
+
+A team is a lead session that spawns teammates, a shared task list they claim work from, and mailboxes for messages between them. Each teammate is a separate Claude Code instance with its own context; they talk to each other directly, and you can talk to any of them. It’s experimental and off by default: turn it on with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the environment or in `env` of `settings.json`. <Cite id="cc-agent-teams" />
+
+|   | Subagents | Agent teams |
+| --- | --- | --- |
+| Context | their own; results go back to the caller | their own; fully independent |
+| Communication | report to the caller | message each other directly |
+| Coordination | the main agent manages the work | a shared task list, self-coordination |
+| Token cost | lower: summaries come back | higher: every teammate is a full instance |
+
+<Cite id="cc-agent-teams" />
+
+- **Size:** start with 3–5 teammates; with 15 independent tasks, 3 teammates is a good start, about 5–6 tasks each. Three focused teammates often beat five scattered ones. <Cite id="cc-agent-teams" />
+- **Tasks:** self-contained units with a clear deliverable — a function, a test file, a review. Too small and coordination costs more than it gives; too big and a teammate drifts. <Cite id="cc-agent-teams" />
+- **Files:** two teammates editing one file overwrite each other; give each its own set. <Cite id="cc-agent-teams" />
+- **Turning teams on changes delegation:** a subagent that Claude names launches as a teammate. <Cite id="cc-agent-teams" />
+
+## Worktrees: separate copies of the files [#worktrees]
+
+`claude --worktree <name>` (or `-w`) creates a git worktree under `.claude/worktrees/<name>/` on a new branch `worktree-<name>` and starts Claude in it. Parallel sessions then edit their own copies. Add `.claude/worktrees/` to `.gitignore`. <Cite id="cc-worktrees" />
+
+- <b>Isolation is enforced.</b> In an isolated session Claude Code blocks edits to the main checkout, commands that run there, and git redirected into it. In the experiment a Write to the main copy came back as an error: “This session is isolated in the worktree … Edit the worktree copy of this file instead of the shared-checkout path.” The file didn’t change. Shell commands that write there without git, such as `cp`, aren’t caught. <Cite id="cc-worktrees" />
+- **Subagents in worktrees:** ask Claude to “use worktrees for your agents”, or put `isolation: worktree` in a subagent’s frontmatter. <Cite id="cc-worktrees" />
+- **`.worktreeinclude`** copies gitignored files such as `.env` into each new worktree; a fresh worktree doesn’t have them. <Cite id="cc-worktrees" />
+- **Cleanup:** on exit Claude removes a clean worktree or asks about one with work in it; gitignored files don’t count and can be lost. `-p` runs leave their worktrees; in the experiment it stayed, locked, on its branch. <Cite id="cc-worktrees" />
+
+## Agent view, background sessions and messages [#agent-view]
+
+- **`claude agents`** opens agent view: every background session, its state and which ones need you. Dispatch a bug fix, a review and an investigation as three rows, keep working, and attach to a row when it needs you. Research preview. <Cite id="cc-agent-view" />
+- **`/tasks`** lists the background work of the current session, finished subagents included; `/workflows` lists workflow runs. <Cite id="cc-agents" />
+- **Cross-session messaging** lets Claude send a short message to another of your sessions — a warning that something it builds on changed, an answer it was blocked on. A message is text, never the sender’s history or files. On native Windows it needs Claude Code 2.1.234 or later. <Cite id="cc-cross-session-messaging" />
+
+## In your own code <Pill kind="gen">API</Pill> [#api]
+
+The same ideas work on the Claude API without Claude Code: you write the orchestration yourself. The research article’s lessons apply directly: <Cite id="art-multi-agent-research-system" />
+
+<Steps>
+
+1. **Put the plan in code** when it’s known in advance: list the work, fan it out, collect, verify, merge. The model doesn’t spend turns deciding what’s next, and the intermediate results don’t fill a context. <Cite id="cc-workflows" />
+2. <b>Describe each task fully:</b> an objective, an output format, which tools and sources to use, and clear boundaries. Short, vague tasks made the research system’s subagents duplicate work and leave gaps. <Cite id="art-multi-agent-research-system" />
+3. <b>Scale effort to the task:</b> simple fact-finding — one agent and 3–10 tool calls; comparisons — 2–4 subagents with 10–15 calls each; complex research — more than 10 with divided responsibilities. <Cite id="art-multi-agent-research-system" />
+4. <b>Make results data:</b> structured outputs (`output_config.format` with a JSON schema), or a forced tool on models that accept one, so you merge JSON, not prose. Claude Opus 5.5 and Sonnet 5.5 reject forced tool use with a 400. <Cite id="api-thinking" /> <Cite id="api-structured-outputs" />
+5. <b>Cross-check:</b> an independent agent that sees the evidence but not the first agent’s reasoning confirms or rejects each finding. <Cite id="cc-workflows" />
+6. **Limit:** concurrency, the total number of agents, and turns; a failed agent becomes a gap, not a crash.
+
+</Steps>
+
+## Example: parallel reviewers and a cross-check <Pill kind="gen">API</Pill> [#code]
+
+[examples/17-parallel-agents](/examples/17-parallel-agents/parallel_review.py) — in Python and JS. The script lists the shop’s files and runs one reviewer per file on Claude Haiku 5.5, at most four at once. Every finding then goes to an independent verifier on Claude Opus 5.5 that sees the file and the claim, but not the reviewer’s reasoning. Only confirmed findings are reported; rejected ones are listed with the reason. Each agent is one request whose answer is data: the reviewers’ through a forced tool (Haiku 5.5 accepts it), the verifiers’ through structured outputs, because Opus 5.5 rejects forced tool use. Tested on the mock, whose reviewer makes one plausible mistake on purpose — “possible division by zero” on a line that divides by 100 — so you can watch the cross-check catch it.
+
+<CodeTabs>
+
+```python file="parallel_review.py  …"
+def agent(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None) -> dict | None:
+    """One agent = one request whose answer comes back as data: the input of a forced tool, or JSON that matches a
+    schema. None if it fails or the budget is spent."""
+    with lock:  # check the ceiling and take a slot in one step
+        if stats["agents"] >= MAX_AGENTS:
+            return None
+        stats["agents"] += 1
+    …
+    kwargs = dict(model=model, max_tokens=4000, system=system, messages=[{"role": "user", "content": prompt}])
+    if tool:  # Haiku 5.5 accepts a forced tool
+        kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
+    else:  # structured outputs
+        kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+    …
+    if tool:
+        return next((b.input for b in r.content if b.type == "tool_use"), None)
+    try:  # structured outputs give valid JSON, unless the model refused or hit max_tokens
+        return json.loads("".join(b.text for b in r.content if b.type == "text"))
+    except ValueError:
+        …
+
+def verify(finding: dict) -> dict:
+    out = agent(VERIFIER_MODEL,
+                "You check one claim about one file. You did not write it and you don't trust it: confirm it only "
+                "if the code at that line shows the problem; otherwise reject it and say why.",
+                f"File: {finding['file']}\nClaim: line {finding['line']} — {finding['claim']}\n\n"
+                f"{numbered(ROOT / finding['file'])}", schema=VERDICT_SCHEMA)
+    …
+
+# ---------- the plan: code, not a model ----------
+with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
+    findings = [f for batch in pool.map(review, files) for f in batch]  # fan-out 1: one reviewer per file
+    checked = list(pool.map(verify, findings))  # fan-out 2: one verifier per finding
+
+# python parallel_review.py
+# Plan: 4 files → a reviewer each (claude-haiku-5-5), then a verifier per finding (claude-opus-5-5); at most 4 at once, at most 40 agents.
+# [review] shop/cart.py → 3 findings
+# …
+# [verify] shop/cart.py:13 possible division by zero → rejected
+# Confirmed (6), most severe first:
+#   high   shop/cart.py:6 — money in float: 0.1 * 3 gives 0.30000000000000004; use Decimal or integer cents
+#   …
+#   medium shop/prices.py:2 — round() on a float: round(2.675, 2) gives 2.67; round once, with Decimal
+# Rejected by the cross-check (1):
+#   shop/cart.py:13 — possible division by zero (line 13 divides by the constant 100, which is never zero)
+# Agents: 11 (4 reviewers, 7 verifiers); requests 11; tokens: 7322 in, 609 out.
+```
+
+```javascript file="parallel_review.mjs  …"
+// Runs fn over items, at most `limit` at once; results keep the order of items.
+async function mapWithLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; results[i] = await fn(items[i]); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+// ---------- the plan: code, not a model ----------
+const findings = (await mapWithLimit(files, MAX_PARALLEL, review)).flat(); // fan-out 1: one reviewer per file
+const checked = await mapWithLimit(findings, MAX_PARALLEL, verify); // fan-out 2: one verifier per finding
+
+// node parallel_review.mjs
+// Rejected by the cross-check (1):
+//   shop/cart.py:13 — possible division by zero (line 13 divides by the constant 100, which is never zero)
+// Agents: 11 (4 reviewers, 7 verifiers); requests 11; tokens: 7336 in, 609 out.
+```
+
+</CodeTabs>
+
+## Recipe: have Claude run a workflow [#recipe]
+
+The template is the explicit opt-in the Workflow tool asks for, plus what keeps a run useful: a clear split, a schema for results, a verification stage, a size limit and a small first run. Copy it, fill in the brackets and send it to Claude Code.
+
+<Steps>
+
+1. <b>Start small:</b> one folder, not the whole repository; look at the tokens in `/workflows`.
+2. **Read the script** Claude wrote — its path comes with the launch — before a big run.
+3. <b>Keep the verify stage:</b> a finding nobody checked is a guess.
+4. **Save it** to `.claude/workflows/` when it works; it becomes a command.
+
+</Steps>
+
+<Recipe>
+
+```text file="prompt: a workflow with a cross-check" notab
+Use a workflow for this.
+
+Task: [e.g. "find money-handling bugs in every file under src/billing/"]
+Split by: [one agent per file / per module / per question]
+What each agent returns: [JSON: path, line, claim, severity]
+Verification: for every finding, a separate agent that sees the code and the
+claim (not the first agent's reasoning) confirms or rejects it.
+Size: at most [N] agents; first run only on [a small part].
+
+Requirements:
+1. Phases: Review, Verify, Merge. Use pipeline() so each verification starts
+   as soon as its review returns.
+2. Give every agent a schema for its result.
+3. Each task says the objective, the files, the output format and what
+   is out of scope, so agents don't duplicate each other.
+4. Agents only read, unless I say otherwise.
+5. Return only confirmed findings, most severe first, plus the count of
+   rejected ones with reasons.
+
+Before running, show me the plan and a rough cost.
+```
+
+</Recipe>
+
+## The course: where parallel agents fit [#course]
+
+The course has no parallel agents, but `part_8` gives a natural job for a workflow: its `CLAUDE.md` sets a standard for tool docstrings, `tools/math.py` is the reference, and the tools live as separate files in `tools/`. One reviewer per file against the standard, then an independent check of each finding, is exactly the review-and-verify shape.
+
+```text file="prompt for part_8 — a proposal" notab
+Use a workflow: for every function in tools/, check its docstring against the
+standard in CLAUDE.md (tools/math.py is the reference). One agent per file,
+then a separate agent verifies each finding against the code. Agents only
+read. Return confirmed findings as path:line — what is missing.
+```
+
+<Note>
+
+This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`, with only a few files at first.
+
+</Note>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Go parallel only for independent pieces: files, sources, hypotheses, angles.
+- Start with a small slice and look at the tokens.
+- Write each task fully: objective, files, output format, boundaries.
+- Get results as data: structured outputs, or a forced tool where the model accepts one.
+- Cross-check findings with an independent agent before reporting them.
+- Use a cheaper model for many small jobs and a strong one for judgement.
+- Isolate parallel edits in worktrees, or split the files.
+- Set limits: concurrency, total agents, turns.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Many agents for a task one agent does in a few calls.
+- Vague one-line tasks: agents duplicate work and leave gaps.
+- Two agents editing the same file.
+- Trusting a finding no one checked.
+- Long prose reports that flood the coordinator’s context.
+- Running a large workflow without reading its script first.
+- Forgetting that every agent is billed.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Steps 1–3 in Claude Code on your subscription; step 4 is free (the mock); step 5 uses an API key.
+
+<Steps>
+
+1. In a copy of `examples/17-parallel-agents/sample`, ask Claude Code: “Use a workflow to review the money code in shop/ and verify each finding.” Open the script it saved. What phases did it make?
+2. Run `/workflows` while it runs: how many agents, how many tokens each?
+3. Start `claude -w try-1` in a git repository and ask Claude to edit a file of the main checkout by its full path. What did it get back? Where is the worktree?
+4. Example 17 on the mock: `python parallel_review.py`. Which finding did the cross-check reject, and why?
+5. Against the API: did the real reviewers produce any finding the verifiers rejected? How many tokens did the Opus verifiers use compared with the Haiku reviewers?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10. A dynamic workflow (the Workflow tool’s description, the launch, the agents’ requests and system prompt, the pipeline timing, the completion notice) and a `--worktree` session (the folder, the branch, the blocked edit, the lock after `-p`) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API. Agent teams and agent view were not run. Example 17 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read.
+
+</Note>
+
+- [Run agents in parallel](https://code.claude.com/docs/en/agents) — the five ways, choosing, checking on running work
+- [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows) — who holds the plan, the script, limits, cost, caching
+- [Orchestrate teams of Claude Code sessions](https://code.claude.com/docs/en/agent-teams) — enabling, architecture, size, tasks, file conflicts
+- [Run parallel sessions with worktrees](https://code.claude.com/docs/en/worktrees) — `--worktree`, isolation, subagent worktrees, `.worktreeinclude`, cleanup
+- [Manage multiple agents with agent view](https://code.claude.com/docs/en/agent-view) · [Message your other Claude Code sessions](https://code.claude.com/docs/en/cross-session-messaging)
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — results, token cost, delegation, effort scaling
+- [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — start with one agent
+- [Commands](https://code.claude.com/docs/en/commands) — `/batch` · [Costs](https://code.claude.com/docs/en/costs)
+- The course: `part_8` (read only)
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — results as JSON; which models reject a forced tool

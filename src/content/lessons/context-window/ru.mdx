@@ -1,0 +1,408 @@
+---
+title: "Контекстное окно"
+source: "Claude AI System Guide/agents/source/pages/context.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Контекстное окно: всё, что модель знает прямо сейчас"}>
+
+У модели нет памяти между запросами. Всё, что она знает о сессии, лежит в контекстном окне: инструкции, прочитанные файлы, её собственные ответы и текст, который вы в терминале не видите. Окно ограничено по размеру, а качество работы падает задолго до того, как оно заполнится. Поэтому главный навык при работе с агентами — решать, что положить в контекст и когда.
+
+<Pill kind="gen">принципы — общие для всех агентов</Pill> <Pill kind="cc">команды и числа — Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** контекстное окно — всё, что модель видит в запросе: инструкции, прочитанные файлы, свои ответы, вывод инструментов; по мере заполнения она вспоминает хуже, поэтому навык — держать в нём только самый маленький набор нужных токенов. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="cc-context-window" />
+
+**Нужно** как первый вопрос, когда агент «забывает» или уходит в сторону: что лежит в контексте и нужно ли это там. **Не** повод класть всё «на всякий случай»: больше токенов — меньше внимания на каждый. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+**Самые маленькие привычки:** смотреть, очищать, поручать.
+
+```text file="в Claude Code" notab
+/context                              see what fills the window
+/clear                                between unrelated tasks
+/compact focus on the auth bug fix    before a long new task
+"use a subagent to find every caller of parse_date"   big reads stay out of your context
+```
+
+</InShort>
+
+## Что такое контекст <Pill kind="gen">общее</Pill> [#what]
+
+Anthropic определяет контекст как набор токенов, который подаётся модели при генерации ответа. В агенте это всё, что уходит в очередном запросе: system prompt, описания инструментов и вся история сообщений с результатами инструментов (см. [цикл в запросах к API](/learn/agent-loop#api)). <Cite id="cc-context-window" />
+
+В Claude Code в контексте лежат: история разговора, содержимое файлов, вывод команд, CLAUDE.md, auto memory, загруженные skills и системные инструкции. По мере работы окно заполняется, и Claude Code сжимает его автоматически.
+
+<Callout>
+
+<b>Два ограничения.</b> Размер: окно вмещает определённое число токенов, у части моделей — до миллиона. Внимание: чем больше токенов, тем хуже модель находит в них нужное. Второе ограничение срабатывает раньше первого.
+
+</Callout>
+
+<Note>
+
+Окно в 1 млн токенов в Claude Code поддерживают модели Fable, Sonnet 5 и новее, Haiku 5.5, Opus 4.6 и новее, Sonnet 4.6; доступность зависит от тарифа. <Cite id="cc-context-window" />
+
+</Note>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть способов зря потратить контекст — рядом с тем, что советует документация Anthropic.
+
+### 1. Указатель, а не всё целиком [#ex-paste]
+
+<DoDont>
+<Dont title={"Вставить лог на 5000 строк"}>
+
+```text
+Here is the full CI log: <5,000 lines> — why did it fail?
+```
+
+Всё это остаётся в контексте до конца сессии, и каждый лишний токен размывает внимание модели. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Где лежит; пусть агент посмотрит"}>
+
+```text
+CI failed; the log is in ci.log. Find the first error and the test that caused it.
+```
+
+Контекст «точно вовремя»: держите лёгкие ссылки (пути, запросы, ссылки) и подгружайте нужное тогда, когда нужно. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Do>
+</DoDont>
+
+### 2. Новая задача — чистый контекст [#ex-clear]
+
+<DoDont>
+<Dont title={"Один чат на всё; третья поправка"}>
+
+```text
+…fix auth → now the CSS bug → no, still wrong → no, I said the header → (third try)
+```
+
+Старый разговор вытесняет то, что нужно следующей задаче, а две неудачные попытки остаются в контексте, и Claude их перечитывает. <Cite id="cc-context-window" /> <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"/clear и один промпт получше"}>
+
+```text
+/clear
+Fix the header overlap on mobile (< 400px) in src/Header.css; it must not shift the logo.
+```
+
+Документация: `/clear` при переходе к несвязанной работе; после двух неудачных поправок — `/clear` и промпт получше с учётом того, что вы узнали. <Cite id="cc-context-window" /> <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. Большое чтение — в субагенте [#ex-delegate]
+
+<DoDont>
+<Dont title={"Читать 40 файлов в основном чате"}>
+
+```text
+Read every file in src/ and tell me where dates are parsed.
+```
+
+Все 40 файлов попадают в ваш контекст и остаются там до конца задачи. <Cite id="cc-context-window" />
+
+</Dont>
+<Do title={"Поручить; получить сводку"}>
+
+```text
+Use a subagent to find where dates are parsed in src/ and report file:line for each place.
+```
+
+Субагент читает в своём контекстном окне; к вам возвращается только его сводка. <Cite id="cc-context-window" />
+
+</Do>
+</DoDont>
+
+### 4. CLAUDE.md остаётся коротким [#ex-claude-md]
+
+<DoDont>
+<Dont title={"Справочник в CLAUDE.md"}>
+
+```markdown
+# API reference (600 lines)  ·  # Full style guide  ·  # History of the project
+```
+
+CLAUDE.md загружается в каждую сессию, так что каждая строка стоит внимания в каждой задаче, а в длинном файле важная строка теряется. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Команды, договорённости, подвохи"}>
+
+```markdown
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+# Gotchas
+- Integration tests need DATABASE_URL set, see .env.example
+```
+
+Пример из документации: только то, что нужно Claude в каждой задаче; руководство по памяти советует держать файл короче 200 строк. Справочный материал — в skills или файлы, которые Claude читает по необходимости. <Cite id="cc-best-practices" /> <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 5. Правила, которые должны пережить сжатие [#ex-compaction]
+
+<DoDont>
+<Dont title={"Обязательное правило за paths:"}>
+
+```markdown
+---
+paths: ["src/payments/**"]
+---
+Never log card numbers.
+```
+
+Правила с путями загружаются в историю сообщений, когда трогают подходящий файл, поэтому сжатие пересказывает их вместе со всем остальным. <Cite id="cc-context-window" />
+
+</Dont>
+<Do title={"В CLAUDE.md в корне проекта"}>
+
+```markdown
+# CLAUDE.md
+- Never log card numbers (src/payments/).
+```
+
+CLAUDE.md в корне проекта после сжатия перечитывается с диска. Документация: если правило должно сохраниться, уберите `paths:` или перенесите его в корневой файл. <Cite id="cc-context-window" />
+
+</Do>
+</DoDont>
+
+### 6. В своём агенте старый вывод инструментов уходит [#ex-own-agent]
+
+<DoDont>
+<Dont title={"Каждый сырой результат навсегда"}>
+
+```python
+messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": id, "content": full_html_page}]})
+```
+
+Глубоко в истории агенту редко нужен сырой результат снова, а платите вы за него в каждом запросе. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Обрезать результаты; очищать старые"}>
+
+```python
+content = extract_relevant(full_html_page)[:4000]   # what the next step needs
+# and let the API clear old tool results: context editing
+```
+
+Очистка результатов инструментов — один из самых безопасных и лёгких видов сжатия; платформа даёт её как context editing. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="api-context-editing" />
+
+</Do>
+</DoDont>
+
+## Context rot и бюджет внимания <Pill kind="gen">общее</Pill> [#rot]
+
+Тесты «иголка в стоге сена» показали эффект, который Anthropic называет **context rot**: чем больше токенов в контексте, тем хуже модель вспоминает из него нужное. У одних моделей падение мягче, но есть оно у всех. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+Причина в устройстве трансформера: каждый токен может «смотреть» на каждый другой, то есть для n токенов есть n² пар связей. С ростом контекста внимание размазывается. Отсюда метафора «бюджета внимания»: каждый новый токен немного его тратит.
+
+<b>Принцип:</b> искать наименьший набор токенов с самым полезным сигналом, который даёт нужный результат.
+
+<AttentionWidget />
+
+## Что грузится до первого сообщения <Pill kind="cc">Claude Code</Pill> [#startup]
+
+Пример из документации Claude Code. Числа показательные: у вас они зависят от размера CLAUDE.md, подключённых MCP-серверов и skills. Настоящие числа своей сессии показывает команда `/context`. <Cite id="cc-context-window" />
+
+Вместо CLAUDE.md может загрузиться AGENTS.md. Ещё сюда добавляются стиль ответа (output style) и текст из `--append-system-prompt`, если вы их задали.
+
+| Что | Токенов |
+| --- | ---: |
+| System prompt Claude Code | 4 200 |
+| Auto memory (`MEMORY.md`) | 680 |
+| Сведения о среде | 280 |
+| Имена MCP-инструментов | 120 |
+| Описания skills | 450 |
+| `~/.claude/CLAUDE.md` | 320 |
+| CLAUDE.md проекта | 1 800 |
+| **Итого, ещё до вопроса** | **7 850** |
+
+## Сессия целиком: как растёт контекст <Pill kind="cc">Claude Code</Pill> [#session]
+
+Та же сессия из документации, шаг за шагом: задача про обновление токенов в коде авторизации, потом исследование через subagent, коммит и `/compact`. Полоса — контекст основной сессии, цвет — что именно его занимает. Числа показательные. <Cite id="cc-context-window" />
+
+<Player spec={B["session:player1"]} />
+
+## Что переживает компактизацию <Pill kind="cc">Claude Code</Pill> [#compact]
+
+Компактизация заменяет историю разговора структурированной сводкой. Сводка сохраняет запросы и ключевой код, но подробные инструкции из начала разговора могут потеряться. Правила, которые нужны всегда, держите в CLAUDE.md, а не в чате. <Cite id="cc-context-window" />
+
+- Файл больше 5 000 токенов возвращается не целиком, а ссылкой на путь (`Referenced file`). <Cite id="cc-context-window" />
+- Правило с `paths:` и вложенный CLAUDE.md попадают в историю, а значит, в сводку. Если правило должно пережить компактизацию, уберите `paths:` или перенесите его в CLAUDE.md в корне.
+- Длинный skill обрезается до лимита, начало файла сохраняется. Главное пишите в начале `SKILL.md`.
+
+| Что | После компактизации |
+| --- | --- |
+| System prompt, стиль ответа | действуют как прежде |
+| CLAUDE.md в корне, правила без `paths:` | снова с диска |
+| Auto memory | снова с диска |
+| Описания skills | собираются заново (Claude Code v2.1.304+) |
+| Снимок git status | читается свежий, если был в начале |
+| План из режима plan | снова с диска |
+| Правила с `paths:`, вложенные CLAUDE.md | загрузятся снова, когда понадобятся |
+| Прочитанные и изменённые файлы | перечитываются до пяти, сначала изменённые последними |
+| Тела вызванных skills | возвращаются: до 5 000 токенов на skill и 25 000 всего; старые отбрасываются первыми |
+| Фоновые команды и subagents | продолжают работать; Claude получает напоминание о них |
+| Текст, добавленный hooks | уходит в сводку вместе с остальным |
+| Hooks SessionStart с источником `compact` | запускаются, их вывод добавляется |
+
+## Как управлять контекстом <Pill kind="cc">Claude Code</Pill> [#manage]
+
+Claude Code сжимает контекст сам, когда тот подходит к порогу автокомпактизации. Но можно действовать раньше и решать, что сохранить. <Cite id="cc-context-window" /> <Cite id="cc-how-claude-code-works" />
+
+Что сохранять при сжатии, можно написать заранее — в разделе «Compact Instructions» в CLAUDE.md.
+
+<Note>
+
+Если один файл или вывод так велик, что контекст снова заполняется сразу после сжатия, Claude Code после нескольких попыток перестаёт сжимать и показывает ошибку, вместо того чтобы зациклиться.
+
+</Note>
+
+| Команда | Что делает |
+| --- | --- |
+| `/context` | разбивка контекста по категориям с советами; какие CLAUDE.md и файлы памяти загрузились. `/context all` в полноэкранном режиме — список по файлам |
+| `/compact` + фокус | сжать сейчас и сохранить то, что вы назвали: `/compact focus on the auth bug fix` |
+| `/rewind` | выбрать сообщение и сжать часть разговора: «Summarize from here» или «Summarize up to here» |
+| `/autocompact 500k` | задать, при каком заполнении запускается автоматическое сжатие |
+| `/clear` | начать с чистого контекста при переходе к несвязанной задаче |
+| `/memory` | открыть и поправить CLAUDE.md и файлы памяти |
+| subagent | отдать большое чтение в отдельное окно; назад придёт сводка |
+
+## Context engineering: четыре приёма <Pill kind="gen">общее</Pill> [#engineering]
+
+Из статьи Anthropic «Effective context engineering for AI agents». Это не функции Claude Code, а приёмы для любого агента; в Claude Code они уже встроены, и в своём агенте их делаете вы. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+<Html tree={B["engineering:html1"]} />
+
+<Note>
+
+Что выбрать, по статье: компактизация — для долгих диалогов с обменом репликами; заметки — для итеративной работы с понятными вехами; несколько агентов — для сложных исследований, где окупается параллельный поиск.
+
+</Note>
+
+## Цена каждого механизма <Pill kind="cc">Claude Code</Pill> [#costs]
+
+Лишний контекст не только тратит окно, но и добавляет шум: skill может не сработать, а Claude — забыть ваши соглашения. <Cite id="cc-features-overview" />
+
+- CLAUDE.md держите короче 200 строк; справочные материалы перенесите в skills. `/doctor` предложит, что сократить. <Cite id="cc-features-overview" />
+- `disable-model-invocation: true` убирает описание skill из контекста; skill работает только по `/имени`. Для чужих skills то же делает `skillOverrides` в настройках.
+
+| Механизм | Когда грузится | Цена |
+| --- | --- | --- |
+| CLAUDE.md | старт сессии | в каждом запросе |
+| Output styles | старт и смена стиля | в каждом запросе (у стиля Default — ничего) |
+| Skills | описания на старте, текст при вызове | низкая |
+| MCP-серверы | имена на старте, схемы по требованию | низкая, пока инструмент не вызван |
+| Анализ кода (LSP) | после правок и по запросу | низкая; экономит чтение файлов |
+| Subagents | при запуске | отдельно от основной сессии |
+| Hooks | на событии | ноль, если hook ничего не вернул |
+
+## То же в API: считать токены <Pill kind="gen">API</Pill> [#api]
+
+В своём агенте вы сами решаете, что уходит в запрос, и можете заранее узнать цену. `messages.count_tokens` принимает те же поля, что и обычный запрос (system, tools, messages, изображения и PDF), и возвращает число входных токенов. Подсчёт бесплатный, с лимитом запросов в минуту; число — оценка и может немного отличаться от реального. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+
+Модели начиная с Claude 4.7 считают токены новым токенизатором: тот же текст даёт примерно на 30% больше токенов, чем на старых моделях. Пересчитывайте промпты под модель, которую будете использовать. <Cite id="api-token-counting" />
+
+Пример в [examples/02-context](/examples/02-context/count_tokens.py) считает, сколько стоит ваш CLAUDE.md в одном запросе и за 20 запросов агента. Сжатие контекста в самом API — серверная компактизация и очистка старых результатов инструментов (обе в beta) — будет в отдельной главе; про экономию на повторяющемся префиксе — [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+
+<CodeTabs>
+
+```python file="count_tokens.py  …"
+import anthropic
+
+client = anthropic.Anthropic()
+count = client.messages.count_tokens(
+    model="claude-opus-5-5",
+    system=open("CLAUDE.md", encoding="utf-8").read(),
+    tools=TOOLS,
+    messages=[{"role": "user", "content": "What matters most in this project?"}],
+)
+print(count.input_tokens)   # the model isn't called; counting is free
+```
+
+```javascript file="count_tokens.mjs  …"
+import Anthropic from "@anthropic-ai/sdk";
+import fs from "node:fs";
+
+const client = new Anthropic();
+const count = await client.messages.countTokens({
+  model: "claude-opus-5-5",
+  system: fs.readFileSync("CLAUDE.md", "utf8"),
+  tools: TOOLS,
+  messages: [{ role: "user", content: "What matters most in this project?" }],
+});
+console.log(count.input_tokens); // the model isn't called; counting is free
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Держать постоянные правила в CLAUDE.md, а не в первых сообщениях чата.
+- `/clear` между несвязанными задачами; `/compact` с фокусом перед новой большой задачей.
+- Отдавать большие чтения и поиск subagent.
+- Писать главное в начале `SKILL.md` и CLAUDE.md.
+- Смотреть `/context`, когда Claude начинает «забывать».
+- В своём агенте обрезать большой вывод инструментов и считать токены через `count_tokens`.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Вставлять в чат огромные логи и файлы целиком.
+- Держать в правиле с `paths:` то, что должно пережить компактизацию.
+- Раздувать CLAUDE.md справочниками: он стоит токенов в каждом запросе.
+- Держать подключёнными MCP-серверы, которыми не пользуетесь.
+- Переносить подсчёт токенов со старой модели на новую.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 15. Шаг 4 обращается к API, но подсчёт токенов бесплатный.
+
+<Steps>
+
+1. Открой новую сессию Claude Code и сразу выполни `/context`. Сравни свои числа с таблицей «до первого сообщения».
+2. Попроси Claude прочитать большой файл и снова выполни `/context`: какая категория выросла?
+3. Выполни `/compact` с фокусом на одной теме, потом `/context`. Что осталось, что ушло в сводку?
+4. Запусти `examples/02-context` на своём CLAUDE.md: сколько он стоит в одном запросе и за 20.
+5. Попроси: «используй subagent, чтобы найти, где определяется X». Сравни рост контекста с тем, как если бы Claude искал сам.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 09.12.2026.
+
+</Note>
+
+- [Explore the context window](https://code.claude.com/docs/en/context-window) — таблица токенов, компактизация, команды
+- [How Claude Code works: the context window](https://code.claude.com/docs/en/how-claude-code-works#the-context-window)
+- [Extend Claude Code: understand context costs](https://code.claude.com/docs/en/features-overview#understand-context-costs)
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+- [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction) · [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · [How Claude remembers your project](https://code.claude.com/docs/en/memory) — короткий CLAUDE.md, `/clear` после двух неудачных поправок

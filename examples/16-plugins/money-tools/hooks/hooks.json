@@ -1,0 +1,18 @@
+{
+  "description": "Keeps .env files and .git out of reach of Write and Edit",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/protect-files.mjs"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

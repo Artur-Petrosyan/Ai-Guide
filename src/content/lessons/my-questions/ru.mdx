@@ -1,0 +1,169 @@
+---
+title: "Вопросы и ответы"
+---
+
+<Intro title={"Вопросы и ответы: что возникало по ходу учёбы"}>
+
+Вопросы, заданные во время прохождения курса и работы над этим гайдом, — своими словами, у каждого короткий ответ, подробности и источник. Вопросы по одному уроку попадают ещё и в раздел «Вопросы» этого урока.
+
+<Pill kind="gen">ответы с источниками</Pill> <Pill>проверено 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** каждый ответ начинается с короткой версии, по которой можно действовать, потом идут подробности и официальная страница, откуда это взято; где есть правильный и неправильный путь, показаны оба.
+
+**Нужна,** когда вы упёрлись в тот же вопрос — предупреждение в ноутбуке, параметр, который перестал работать, цена, которую надо знать. **Не** место для мнений: ответ без источника сюда не попадает.
+
+**Схема каждого ответа:**
+
+```text file="как устроен ответ" notab
+Question — in the words it was asked
+Short answer — one or two sentences you can act on
+Details — why, with the exact command or setting
+Source — the official page, checked on a date
+```
+
+</InShort>
+
+## Вопросы и ответы: как надо и как не надо [#examples]
+
+### 1. Что даёт этот гайд, чего нет в документации Anthropic? [#q-guide]
+
+<b>Коротко:</b> официальная документация — источник истины; этот гайд выстраивает её в учебном порядке, показывает каждый механизм по шагам, даёт запускаемые примеры, которые работают без ключа, и к каждой теме — как надо и как не надо, со ссылкой на официальную страницу у каждого утверждения.
+
+- <b>Порядок:</b> уроки идут от одного запроса к агентам ([Как пользоваться сайтом](/learn/how-to-use)).
+- <b>Доказательства, которые можно запустить:</b> примеры бесплатно работают на локальной заглушке API, а с ключом — на настоящем API ([С чего начать](/learn/getting-started)).
+- <b>Проверенные факты:</b> у каждого утверждения есть значок источника, открывающий официальную страницу; полный список — в [Официальных гайдах и документации](/learn/official-docs).
+- <b>Чего гайд не заменяет:</b> документация меняется быстрее любого гайда — если они расходятся, права документация.
+
+### 2. Зачем был prefill и почему его больше нет? [#q-prefill]
+
+<b>Коротко:</b> prefill — начать ответ Claude за него — был приёмом, чтобы задать формат; начиная с моделей Claude 4.6 заполненный последний ход ассистента отклоняется. Для формата используйте structured outputs или просто попросите. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+<DoDont>
+<Dont title={"Начать ответ за Claude"}>
+
+```python
+messages = [{"role": "user", "content": "Give me the data as JSON."},
+            {"role": "assistant", "content": "{"}]          # a 400 on Claude 4.6+ models
+```
+
+Заполненный последний ход ассистента не поддерживается на моделях Claude 4.6 и новее. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Structured outputs"}>
+
+```python
+output_config={"format": {"type": "json_schema", "schema": SCHEMA}}
+```
+
+Замена из документации для управления форматом: structured outputs ограничивают ответ вашей схемой; в простых случаях новые модели и так следуют формату, о котором вы попросили. <Cite id="api-prompt-engineering-claude-prompting-best-practices" /> <Cite id="api-structured-outputs" />
+
+</Do>
+</DoDont>
+
+### 3. Сильно ли отличаются подходы в OpenCode? [#q-opencode]
+
+<b>Коротко:</b> принципы — нет, названия файлов и настроек — да. OpenCode читает `AGENTS.md` как инструкции проекта (и `CLAUDE.md` там, где нет `AGENTS.md`) и подключает MCP-серверы в своей конфигурации. <Cite id="opencode-docs-rules" /> <Cite id="opencode-docs-mcp-servers" />
+
+Общие правила держите в `AGENTS.md` и импортируйте его из `CLAUDE.md` через `@AGENTS.md`; каждый инструмент пишите один раз как MCP-сервер. Подробности — в уроке [Что переносится в другие агенты](/learn/other-agents). <Cite id="cc-memory" />
+
+### 4. Всё это только про Claude? [#q-only-claude]
+
+<b>Коротко:</b> паттерны и открытые стандарты подходят для любого LLM-приложения; параметры API — нет.
+
+- <b>Общее:</b> workflows и агенты, evals, проектирование инструментов — советы Anthropic касаются разработки с LLM вообще. <Cite id="art-building-effective-agents" />
+- <b>Открытые стандарты:</b> MCP — открытый протокол, на котором может говорить любой хост; skills в Claude Code следуют открытому стандарту Agent Skills. <Cite id="api-glossary" /> <Cite id="cc-glossary" />
+- <b>Специфика Claude:</b> параметры запроса вроде `thinking`, `output_config.effort`, кеширование промптов и серверные инструменты — возможности Claude API; у других провайдеров свои.
+
+### 5. Voyage AI: что это, сколько стоит, как получить ключ? [#q-voyage]
+
+<b>Коротко:</b> своей модели эмбеддингов у Anthropic нет; документация по эмбеддингам использует Voyage AI. Первые 200 миллионов токенов текстовых моделей Voyage 4 бесплатны для каждого аккаунта; дальше `voyage-4` стоит $0,06 за миллион токенов (цены на 2026-12-11). <Cite id="api-embeddings" /> <Cite id="voyageai-docs-pricing" />
+
+- <b>Ключ:</b> войдите в дашборд Voyage, откройте раздел API keys и нажмите «Create new secret key»; затем задайте его переменной окружения `VOYAGE_API_KEY` и установите клиент: `pip install -U voyageai`. <Cite id="voyageai-docs-api-key-and-installation" />
+- <b>Другие модели:</b> `voyage-4-large` — $0,12, `voyage-4-lite` — $0,02 за миллион токенов, с теми же бесплатными 200 миллионами. <Cite id="voyageai-docs-pricing" />
+
+<DoDont>
+<Dont title={"Ключ прямо в ноутбуке"}>
+
+```python
+vo = voyageai.Client(api_key="pa-…")      # ends up in git and in shared notebooks
+```
+
+Документация Voyage: ключ секретный — не делитесь им и не раскрывайте его в браузерах и приложениях. <Cite id="voyageai-docs-api-key-and-installation" />
+
+</Dont>
+<Do title={"Переменная окружения"}>
+
+```python
+vo = voyageai.Client()                      # reads VOYAGE_API_KEY
+```
+
+Документация советует задавать ключ переменной окружения. <Cite id="voyageai-docs-api-key-and-installation" />
+
+</Do>
+</DoDont>
+
+### 6. «TqdmWarning: IProgress not found» — что это значит? [#q-tqdm]
+
+<b>Коротко:</b> это предупреждение, а не ошибка: `tqdm` хотел нарисовать индикатор прогресса в ноутбуке, и для этого ему нужен пакет `ipywidgets`. Установите его в то же окружение, в котором работает ноутбук; код работает и так. <Cite id="readthedocs-stable-user-install-html" />
+
+```bash
+pip install ipywidgets
+```
+
+Установка `ipywidgets` обычно сама настраивает Jupyter Notebook и JupyterLab; если Jupyter уже был открыт, обновите страницу или перезапустите его. <Cite id="readthedocs-stable-user-install-html" />
+
+### 7. Как запустить MCP Inspector? [#q-inspector]
+
+<b>Коротко:</b> из папки сервера, с установленным Node.js: `npx @modelcontextprotocol/inspector python notes_server.py`. Он запускает ваш сервер и открывает страницу, где вы вручную вызываете его инструменты, ресурсы и промпты. <Cite id="mcp-develop-build-server" />
+
+В VS Code запустите ту же команду во встроенном терминале, в окружении, где установлены пакеты сервера. Подробности, режим CLI и обе эпохи протокола — в уроке [MCP](/learn/mcp#inspector).
+
+### 8. Почему в моей ветке тысячи изменений? [#q-venv]
+
+<b>Коротко:</b> почти всегда это генерируемая папка внутри репозитория — виртуальное окружение (`.venv`), `node_modules`, кеши. Добавьте её в `.gitignore`; если git её уже отслеживает, снимите отслеживание через `git rm --cached`. <Cite id="git-scm-docs-gitignore" />
+
+<DoDont>
+<Dont title={"Коммитить окружение"}>
+
+```text
+git status → 10,000+ files under .venv/Lib/site-packages/…
+```
+
+Тысячи файлов библиотек прячут ваши настоящие изменения и не должны быть в репозитории.
+
+</Dont>
+<Do title={"Игнорировать и один раз снять с отслеживания"}>
+
+```bash
+echo ".venv/" >> .gitignore
+git rm -r --cached .venv
+```
+
+`.gitignore` игнорирует только неотслеживаемые файлы; для уже отслеживаемых `git rm --cached` убирает их из индекса, а правило игнорирования не пускает их обратно. <Cite id="git-scm-docs-gitignore" />
+
+</Do>
+</DoDont>
+
+## Как растёт эта страница [#how]
+
+Новый вопрос попадает сюда, когда у ответа есть официальный источник. Ответ сохраняет ту же форму — коротко, подробности, источник — и дату проверки; когда документация меняется, ответ обновляется, а не дописывается.
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-11.
+
+</Note>
+
+- [Claude prompting best practices: migrating away from prefilled responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) · [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) · [How Claude remembers your project](https://code.claude.com/docs/en/memory)
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Glossary (Claude API)](https://platform.claude.com/docs/en/about-claude/glossary) · [Claude Code glossary](https://code.claude.com/docs/en/glossary)
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) · [Voyage AI: Pricing](https://docs.voyageai.com/docs/pricing) · [Voyage AI: API key and installation](https://docs.voyageai.com/docs/api-key-and-installation)
+- [ipywidgets: Installation](https://ipywidgets.readthedocs.io/en/stable/user_install.html)
+- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server)
+- [Git: gitignore](https://git-scm.com/docs/gitignore)

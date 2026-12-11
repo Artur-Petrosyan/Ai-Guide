@@ -1,0 +1,219 @@
+---
+title: "Best and bad practices"
+source: "Claude AI System Guide/source/g08_practices.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Best and bad practices"}>
+
+A summary across all parts: ten principles, and the mistakes found in the course code itself while porting it to JS.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** this page is the guide’s checklist — ten principles that hold in every lesson, and the bugs found in the course code itself, each shown as a pair you can copy.
+
+**Use it** before you ship anything built from the guide: go down the list. **Not** a replacement for the lessons — each principle has its own lesson with examples and sources ([evals](/learn/prompt-evals#examples), [tool use](/learn/tool-use#examples), [the agent loop](/learn/agent-loop#examples)).
+
+**The smallest check:** three questions before shipping.
+
+```text file="before you ship" notab
+Is there an eval that gives a number?
+Does every loop have a cap?
+Is every model output treated as untrusted?
+```
+
+</InShort>
+
+
+## Ten principles [#ten-principles]
+
+If you remember one page, make it this one.
+
+<Html tree={B["ten-principles:html1"]} />
+
+## Mistakes in the course code [#mistakes-in-the-course-code]
+
+<OnlyCode code="py">
+
+Found while porting the course to JS and testing it. The notebooks still contain them: fix them before reusing the code.
+
+</OnlyCode>
+
+<OnlyCode code="js">
+
+Found while porting and testing. The JS version keeps most of them for exact parity with Python and marks them in code; only the encoding and the path check are fixed.
+
+</OnlyCode>
+
+<Note>
+
+Learn from them: each one is a common bug in real projects.
+
+</Note>
+
+<Html tree={B["mistakes-in-the-course-code:html1"]} />
+
+## Examples: how to and how not to [#examples]
+
+The six bugs from the course code, as pairs. Each one is a common bug in real projects.
+
+### 1. A template must fail on an empty slot [#ex-placeholders]
+
+<DoDont>
+<Dont title={"A placeholder that silently stays"}>
+
+```python
+prompt = template.replace("{prompt_inputs}", spec)   # the template says {prompt_inputs_spec}
+```
+
+The course bug: Claude received the literal `{prompt_inputs_spec}` instead of the input description, and nothing complained.
+
+</Dont>
+<Do title={"Check that every slot was filled"}>
+
+```python
+missing = set(re.findall(r"{(\w+)}", template)) - values.keys()
+if missing:
+    raise ValueError(f"unfilled placeholders: {missing}")
+```
+
+A loud error at build time instead of a quietly worse prompt in every request.
+
+</Do>
+</DoDont>
+
+### 2. Model output is untrusted in HTML [#ex-escape]
+
+<DoDont>
+<Dont title={"Inserting the answer as is"}>
+
+```python
+html += f"<pre>{output}</pre>"
+```
+
+If the answer contains `<script>`, it runs in the reader’s browser — and the answer can repeat text from documents or users.
+
+</Dont>
+<Do title={"Escape it"}>
+
+```python
+import html as h
+report += f"<pre>{h.escape(output)}</pre>"
+```
+
+Principle 6: treat model output as untrusted data — escape it in HTML, validate paths and arguments.
+
+</Do>
+</DoDont>
+
+### 3. A path check that can’t be fooled [#ex-paths]
+
+<DoDont>
+<Dont title={"startswith on a string"}>
+
+```python
+if abs_path.startswith(base_dir):   # base_dir = "/srv/app"
+    return open(abs_path).read()
+```
+
+`/srv/app-old/secrets.txt` starts with `/srv/app` too: the course’s text editor tool could read the sibling folder.
+
+</Dont>
+<Do title={"Resolve, then is_relative_to"}>
+
+```python
+p = (BASE / requested).resolve()
+if not p.is_relative_to(BASE.resolve()):
+    raise PermissionError(requested)
+```
+
+The docs’ advice for tool paths: resolve to the canonical form and verify it stays inside the directory (`resolve()` and `relative_to()` in Python). <Cite id="api-tool-use-memory-tool" />
+
+</Do>
+</DoDont>
+
+### 4. Every loop has a cap [#ex-loop-cap]
+
+<DoDont>
+<Dont title={"while True"}>
+
+```python
+while True:
+    response = chat(messages)
+    if response.stop_reason != "tool_use": break
+```
+
+The course’s `run_conversation`: one tool that keeps failing means endless paid requests.
+
+</Dont>
+<Do title={"A maximum number of steps"}>
+
+```python
+for step in range(MAX_STEPS):
+    response = chat(messages)
+    if response.stop_reason != "tool_use": break
+```
+
+Anthropic: it’s common to include stopping conditions, such as a maximum number of iterations, to keep control. <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+### 5. Overlap smaller than the chunk [#ex-overlap]
+
+<DoDont>
+<Dont title={"No check on the parameters"}>
+
+```python
+def chunk(text, size, overlap):
+    start = 0
+    while start < len(text):
+        yield text[start:start + size]
+        start += size - overlap          # overlap >= size → never advances
+```
+
+With `overlap >= size` the start never moves forward: an infinite loop.
+
+</Dont>
+<Do title={"Validate first"}>
+
+```python
+assert 0 <= overlap < size, "overlap must be smaller than size"
+```
+
+One line turns a hang into a clear error.
+
+</Do>
+</DoDont>
+
+### 6. Files are read with an explicit encoding [#ex-encoding]
+
+<DoDont>
+<Dont title={"open() without encoding"}>
+
+```python
+text = open("report.md").read()
+```
+
+Without `encoding` the result depends on Python’s UTF-8 Mode: when it’s off, the locale encoding is used — cp1252 on a typical Windows setup — and `±` turns into `Â±`. <Cite id="python-library-functions-html" />
+
+</Dont>
+<Do title={"encoding=\"utf-8\""}>
+
+```python
+text = open("report.md", encoding="utf-8").read()
+```
+
+The same bytes give the same text on every machine and Python version.
+
+</Do>
+</DoDont>
+
+## Sources [#sources]
+
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — path traversal protection: resolve, then check the path stays inside
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — stopping conditions such as a maximum number of iterations
+- [Python: built-in functions, open()](https://docs.python.org/3/library/functions.html) — the default encoding and UTF-8 Mode

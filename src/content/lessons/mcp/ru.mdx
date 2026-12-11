@@ -1,0 +1,989 @@
+---
+title: "MCP: сервер и клиент"
+source: "Claude AI System Guide/agents/source/pages/mcp.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"MCP: свой сервер, свой клиент и подключение к Claude"}>
+
+Model Context Protocol — открытый протокол, по которому приложение с моделью получает инструменты, данные и шаблоны запросов от внешних программ, MCP-серверов. Сервер пишется один раз, а пользуются им Claude Code, Claude Desktop, ваш агент на API и другие приложения. В главе — текущая версия протокола 2026-07-28, свой сервер и клиент на SDK 2.x (Python и JS), MCP connector в Claude API и MCP в Claude Code.
+
+<Pill kind="gen">открытый стандарт</Pill> <Pill>протокол 2026-07-28</Pill> <Pill kind="cc">Claude Code и Claude API</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** MCP (Model Context Protocol) — открытый протокол, через который ИИ-приложение (хост: Claude Code или ваш агент) подключается к серверам, дающим ему инструменты, данные и шаблоны промптов; один сервер работает в любом хосте, который говорит на MCP. <Cite id="mcp-learn-architecture" />
+
+**Нужен,** когда интеграцией должны пользоваться несколько приложений или агентов, или чтобы подключить готовый сервер (GitHub, базу данных, свои заметки) к Claude Code. **Не нужен** для инструмента, который вызывает только ваш код: обычное описание инструмента в запросе проще. **И не** для сервера, который вы не проверили: его инструменты работают с вашими правами. <Cite id="cc-mcp" />
+
+**Самый маленький сервер и его подключение:**
+
+```python file="notes_server.py" code=py notab
+from mcp.server import MCPServer
+
+mcp = MCPServer("notes", version="1.0.0")
+
+@mcp.tool()
+def read_note(note_id: str) -> str:
+    """Read a whole note by its id. Returns the note's text."""
+    return NOTES[note_id]
+
+mcp.run()   # stdio
+```
+
+```bash file="терминал" notab
+claude mcp add --transport stdio notes -- python notes_server.py
+```
+
+</InShort>
+
+## Хост, клиент, сервер <Pill kind="gen">MCP</Pill> [#what]
+
+В MCP три роли: <Cite id="mcp-learn-architecture" />
+
+- <b>Хост (host)</b> — приложение с моделью: Claude Code, Claude Desktop, ваш агент. С ним говорит пользователь.
+- <b>Клиент (client)</b> — часть хоста, которая говорит по MCP. На каждый сервер хост заводит свой клиент и своё соединение.
+- <b>Сервер (server)</b> — программа, которая отдаёт клиенту инструменты, данные и шаблоны. С моделью он напрямую не говорит.
+
+Протокол — два слоя. Слой данных: сообщения JSON-RPC 2.0 (узнать версию и возможности сервера, примитивы, уведомления). Транспортный слой: как эти сообщения передаются — через stdin/stdout дочернего процесса (stdio) или по HTTP (Streamable HTTP). Сервер, который хост запускает у себя через stdio, называют локальным; сервер по HTTP где-то в сети — удалённым. <Cite id="mcp-learn-architecture" />
+
+<Note>
+
+MCP описывает только обмен контекстом. Как хост пользуется моделью и тем, что получил от сервера, протокол не задаёт — это решает ваш код.
+
+</Note>
+
+<CodeTabs>
+
+```python file="сервер из трёх функций (mcp 2.x)"
+from mcp.server import MCPServer      # in SDK 1.x: FastMCP
+
+mcp = MCPServer("notes")
+
+@mcp.tool()                           # a tool: the model calls it
+def read_note(note_id: str) -> str:
+    """Read a note by id."""     # description = docstring
+    return NOTES[note_id]
+
+@mcp.resource("notes://index")        # a resource: the app reads it
+def index() -> str:
+    return "\n".join(NOTES)
+
+@mcp.prompt()                         # a prompt: the user picks it
+def summarize(note_id: str) -> str:
+    return f"Sum up note {note_id} in one sentence"
+
+if __name__ == "__main__":
+    mcp.run()                         # stdio by default
+```
+
+```javascript file="сервер из трёх функций (SDK v2)"
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
+
+serveStdio(() => {                    // a factory: a new instance each time
+  const server = new McpServer({ name: "notes", version: "1.0.0" });
+  server.registerTool("read_note",    // a tool: the model calls it
+    { description: "Read a note by id.",
+      inputSchema: z.object({ note_id: z.string() }) },
+    async ({ note_id }) => ({ content: [{ type: "text", text: NOTES[note_id] }] }));
+  server.registerResource("index", "notes://index", {},   // a resource: the app reads it
+    async (uri) => ({ contents: [{ uri: uri.href, text: Object.keys(NOTES).join("\n") }] }));
+  server.registerPrompt("summarize",  // a prompt: the user picks it
+    { argsSchema: z.object({ note_id: z.string() }) },
+    ({ note_id }) => ({ messages: [{ role: "user",
+      content: { type: "text", text: `Sum up note ${note_id} in one sentence` } }] }));
+  return server;
+});
+```
+
+</CodeTabs>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок с MCP — рядом с тем, что говорят спецификация, руководства MCP по безопасности и документация Claude Code.
+
+### 1. stdout принадлежит протоколу [#ex-stdout]
+
+<DoDont>
+<Dont title={"print() в stdio-сервере"}>
+
+```python
+@mcp.tool()
+def read_note(note_id: str) -> str:
+    print("reading", note_id)        # goes to stdout
+    return NOTES[note_id]
+```
+
+stdio-сервер говорит JSON-RPC через stdout; всё остальное, что туда пишется, портит сообщения и ломает сервер. <Cite id="mcp-develop-build-server" />
+
+</Dont>
+<Do title={"Логи в stderr"}>
+
+```python
+import logging
+logging.basicConfig(level=logging.INFO)          # the logging module writes to stderr
+logging.info("reading %s", note_id)
+```
+
+Документация: в stdio-сервере никогда не пишите в stdout; используйте `logging` (Python) или `console.error()` (JS). <Cite id="mcp-develop-build-server" />
+
+</Do>
+</DoDont>
+
+### 2. Ошибка, с которой модель может что-то сделать [#ex-errors]
+
+<DoDont>
+<Dont title={"Ошибка как обычный результат"}>
+
+```python
+if note_id not in NOTES:
+    return "not found"
+```
+
+Результат выглядит как успех, и модель может принять «not found» за текст заметки и пойти дальше.
+
+</Dont>
+<Do title={"isError и полезное сообщение"}>
+
+```python
+if note_id not in NOTES:
+    raise ToolError(f"No note {note_id!r}. Find the id with search_notes.")   # → isError: true
+```
+
+Спецификация: ошибки выполнения инструмента возвращаются в результате с `isError: true` и с подсказкой, по которой модель может исправиться. <Cite id="mcp-server-tools" />
+
+</Do>
+</DoDont>
+
+### 3. Ключам не место в .mcp.json [#ex-secrets]
+
+<DoDont>
+<Dont title={"Ключ в общем файле"}>
+
+```json
+{ "mcpServers": { "api": { "type": "http", "url": "https://api.example.com/mcp",
+  "headers": { "Authorization": "Bearer sk-live-123…" } } } }
+```
+
+`.mcp.json` — файл проектной области, который делят через систему контроля версий, так что ключ получит каждый, у кого есть репозиторий. <Cite id="cc-mcp" />
+
+</Dont>
+<Do title={"Ссылка на переменную"}>
+
+```json
+{ "mcpServers": { "api": { "type": "http", "url": "${API_BASE_URL:-https://api.example.com}/mcp",
+  "headers": { "Authorization": "Bearer ${API_KEY}" } } } }
+```
+
+Claude Code подставляет `${VAR}` и `${VAR:-default}` в `.mcp.json`: команда делит настройки, а у каждого свой ключ. <Cite id="cc-mcp" />
+
+</Do>
+</DoDont>
+
+### 4. Сервер, которому вы доверяете [#ex-trust]
+
+<DoDont>
+<Dont title={"Любой сервер из поиска"}>
+
+```bash
+claude mcp add --transport http cool-tools https://random-site.example/mcp
+```
+
+Его инструменты работают с вашими правами, а сервер, который получает внешний контент, может занести в сессию prompt injection. <Cite id="cc-mcp" />
+
+</Dont>
+<Do title={"Известный издатель; инструменты просмотрены"}>
+
+```bash
+claude mcp list            # what is connected, and what's pending approval
+/mcp                       # in a session: each server's tools
+```
+
+Документация: убедитесь, что доверяете серверу, прежде чем подключать; в Anthropic Directory — проверенные коннекторы. <Cite id="cc-mcp" />
+
+</Do>
+</DoDont>
+
+### 5. Сервер пользуется своими токенами [#ex-passthrough]
+
+<DoDont>
+<Dont title={"Пробросить токен клиента дальше"}>
+
+```python
+def call_crm(request):
+    return requests.get(CRM_URL, headers={"Authorization": request.headers["Authorization"]})
+```
+
+«Token passthrough» — принять токен, выданный не этому серверу, и переслать его дальше — антипаттерн, запрещённый спецификацией MCP. <Cite id="mcp-tutorials-security-security-best-practices" />
+
+</Dont>
+<Do title={"Проверить свой, дальше — со своим"}>
+
+```python
+user = verify_token(request.headers["Authorization"], audience=THIS_SERVER)  # issued to this server
+return crm.get(CRM_URL, auth=crm_token_for(user))                            # the server's own credential
+```
+
+Сервер проверяет, что токен выдан именно ему, и держит собственные учётные данные для API за собой. <Cite id="mcp-tutorials-security-security-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Локальному HTTP-серверу тоже нужна защита [#ex-local-http]
+
+<DoDont>
+<Dont title={"Слушать все интерфейсы без проверок"}>
+
+```text
+listens on 0.0.0.0:8000 · no authentication · any Origin accepted
+```
+
+Порт на вашей машине доступен другим локальным процессам — и, через браузер, сайтам. <Cite id="mcp-tutorials-security-local-server-security" />
+
+</Dont>
+<Do title={"127.0.0.1, плюс аутентификация и проверка Origin"}>
+
+```text
+listens on 127.0.0.1:8000 · every request carries a token · Origin checked against an allowlist
+```
+
+Руководство: привязка к 127.0.0.1 сама по себе не граница аутентификации — таким серверам нужны настоящая аутентификация и проверка origin. <Cite id="mcp-tutorials-security-local-server-security" />
+
+</Do>
+</DoDont>
+
+## Три примитива сервера: кто их выбирает <Pill kind="gen">MCP</Pill> [#primitives]
+
+Сервер отдаёт три вида вещей. Разница — в том, кто решает их использовать. Если вы писали веб-API: ресурс похож на `GET` (читает и ничего не меняет), инструмент — на `POST` (делает работу и может что-то менять). <Cite id="mcp-learn-architecture" />
+
+Клиент тоже кое-что даёт серверу — **elicitation**: сервер может попросить пользователя что-то ввести или подтвердить. В версии 2026-07-28 такие запросы идут через Multi Round-Trip Requests ([ниже](#protocol)). <Cite id="mcp-learn-architecture" />
+
+<Callout>
+
+<b>Устарело в 2026-07-28:</b> roots, sampling и logging протокола. Работают до удаления — не раньше первой версии протокола, вышедшей 28.07.2027 или позже, — но в новый код их не берут. Замены: каталоги и файлы — параметрами инструментов или в настройках сервера; вместо sampling — вызывать API модели напрямую; логи — в stderr или OpenTelemetry. <Cite id="mcp-learn-architecture" />
+
+</Callout>
+
+<Html tree={B["primitives:html1"]} />
+
+## Один вопрос через MCP: кто с кем говорит <Pill kind="gen">MCP</Pill> [#flow]
+
+Ваше приложение — хост: в нём цикл агента и MCP-клиент. Claude видит инструменты сервера как обычные инструменты и не знает, что за ними MCP. Так работает пример `examples/08-mcp`. <Cite id="mcp-learn-architecture" />
+
+<Player spec={B["flow:player1"]} />
+
+## Транспорт: stdio или Streamable HTTP <Pill kind="gen">MCP</Pill> [#transports]
+
+- <b>stdio.</b> Хост запускает сервер дочерним процессом и пишет запросы в его stdin, ответы читает из stdout. Для локальных серверов: файлы, свои скрипты, программы на вашей машине. Сервер получает ваши права. <Cite id="mcp-learn-architecture" /> <Cite id="modelcontextprotocol-v2" />
+- <b>Streamable HTTP.</b> Сервер слушает адрес (например `http://127.0.0.1:8000/mcp`), к нему подключается много клиентов. Для всего, что вы выкладываете в сеть; авторизация — заголовки или OAuth.
+- **HTTP+SSE** — старый транспорт, устарел с версии 2025-03-26. Новое на нём не строят. <Cite id="mcp-learn-architecture" />
+
+<Callout>
+
+<b>stdout у stdio-сервера — канал протокола.</b> Одна строка `print()` или `console.log()` попадает в поток, который хост разбирает как JSON-RPC, и ломает его. Логи — только в stderr: `logging` в Python, `console.error` в JS. HTTP-серверу писать в stdout можно.
+
+</Callout>
+
+<Note>
+
+Локальный HTTP-сервер слушайте только на `127.0.0.1` и проверяйте заголовки Host и Origin: на localhost проверка Host защищает от DNS rebinding — чужая страница в браузере может направить своё имя на 127.0.0.1. В TS SDK v2 обработчик сам эти заголовки не проверяет; готовые адаптеры для Express, Hono и Fastify включают проверку на localhost по умолчанию. <Cite id="mcp-learn-architecture" />
+
+</Note>
+
+<CodeTabs>
+
+```python file="один сервер, два транспорта"
+if __name__ == "__main__":
+    if "--http" in sys.argv:
+        # listens on 127.0.0.1:8000, address http://127.0.0.1:8000/mcp
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run(transport="stdio")       # the default
+
+# transport settings go in run(), not in MCPServer(...):
+# mcp.run(transport="streamable-http", port=3001)
+# MCPServer("x", port=9000)  →  TypeError
+```
+
+```javascript file="один сервер, два транспорта"
+// stdio: a factory, a new instance per call
+serveStdio(createServer);
+console.error("server started");         // stderr, not stdout
+
+// HTTP: a web-standard handler (Request → Response)
+import { createMcpHandler } from "@modelcontextprotocol/server";
+const handler = createMcpHandler(createServer);
+// on Node, wrap it with toNodeHandler from @modelcontextprotocol/node
+// and put a Host/Origin check in front of it (or use the Express/Hono/Fastify adapter)
+```
+
+</CodeTabs>
+
+## Версия 2026-07-28: что поменялось <Pill kind="gen">MCP</Pill> [#protocol]
+
+Версия протокола — дата вида `ГГГГ-ММ-ДД`: последний день, когда вносили несовместимые изменения. Текущая — **2026-07-28**. Главное: протокол стал без состояния. Курс (и многие статьи) описывают прежнюю схему с рукопожатием и сессией. <Cite id="mcp-changelog" /> <Cite id="mcp-deprecated" />
+
+<Html tree={B["protocol:html1"]} />
+
+#### SDK и совместимость
+
+- <b>Python:</b> пакет `mcp` 2.x (на 10.12.2026 — 2.3.0). Версия 1.x переходит на поддержку: критичные исправления и безопасность. Если не готовы мигрировать — ограничьте версию, например `mcp>=1.28,<2`. <Cite id="mcp-changelog" />
+- <b>TypeScript/JS:</b> вместо одного пакета `@modelcontextprotocol/sdk` (v1) — `@modelcontextprotocol/server` и `@modelcontextprotocol/client` 2.x (2.5.0). <Cite id="mcp-changelog" />
+- <b>Обе эпохи сразу.</b> Серверы SDK 2.x отвечают и клиентам 2026-07-28, и старым клиентам с `initialize`. Python-`Client` по умолчанию сначала спрашивает `server/discover` и откатывается к `initialize`. TS-`Client` по умолчанию делает старое рукопожатие; проверку включает `versionNegotiation: { mode: "auto" }`.
+- Первый уровень поддержки (Tier 1) у SDK для TypeScript, Python, C\#, Go, Rust и Ruby.
+
+## Свой сервер на SDK 2.x <Pill kind="gen">MCP</Pill> [#server]
+
+<b>Python.</b> `MCPServer` из `mcp.server` — так теперь называется FastMCP; старый путь `mcp.server.fastmcp` удалён. Имя инструмента — имя функции, описание — docstring, схема — подсказки типов. Описание аргумента — `Annotated[str, Field(description=…)]`. Обычные функции (`def`) SDK запускает в отдельном потоке, чтобы не блокировать цикл событий. <Cite id="mcp-develop-build-server" /> <Cite id="modelcontextprotocol-home" />
+
+<b>JS.</b> `McpServer` и `registerTool` / `registerResource` / `registerPrompt` (в v1 были `tool()`, `resource()`, `prompt()`). Схема аргументов — Zod: SDK строит из неё JSON Schema, проверяет аргументы до вызова обработчика и отвечает `isError`, если они не подходят. `.describe()` становится описанием аргумента. <Cite id="mcp-develop-build-server" />
+
+<b>Описание — это промпт.</b> Модель выбирает инструмент только по имени, описанию и схеме. Пишите, что инструмент делает, что возвращает и когда его звать; `instructions` сервера — когда искать его инструменты (в Claude Code с tool search это особенно важно).
+
+<Note>
+
+Подсказки `annotations` (`readOnlyHint`, `destructiveHint` и другие) описывают поведение инструмента. Спецификация требует, чтобы клиент не доверял им, если сервер не доверенный. Claude Code ими пользуется: вызовы с `readOnlyHint` идут параллельно с другими такими же, а вызов с `readOnlyHint` или `idempotentHint` к HTTP-серверу он может один раз повторить после обрыва соединения.
+
+</Note>
+
+<CodeTabs>
+
+```python file="notes_server.py  (фрагмент)"
+from typing import Annotated
+from pydantic import Field
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
+from mcp.types import ToolAnnotations
+
+mcp = MCPServer("notes", version="1.0.0",
+                instructions="Before reading, find the id with search_notes.")
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+def read_note(
+    note_id: Annotated[str, Field(description="the note's id, for example release")],
+) -> str:
+    """Read a whole note by its id."""
+    if note_id not in NOTES:
+        raise ToolError(f"No note {note_id!r}. Find the id with search_notes.")
+    return NOTES[note_id]
+
+@mcp.resource("notes://{note_id}", mime_type="text/plain")   # a template
+def note_resource(note_id: str) -> str:
+    if note_id not in NOTES:
+        raise ResourceNotFoundError(f"No note {note_id!r}")
+    return NOTES[note_id]
+```
+
+```javascript file="notes_server.mjs  (фрагмент)"
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+
+const server = new McpServer({ name: "notes", version: "1.0.0" },
+  { instructions: "Before reading, find the id with search_notes." });
+
+server.registerTool("read_note", {
+    description: "Read a whole note by its id.",
+    inputSchema: z.object({ note_id: z.string().describe("the note's id, for example release") }),
+    annotations: { readOnlyHint: true },
+  },
+  async ({ note_id }) => notes.has(note_id)
+    ? { content: [{ type: "text", text: notes.get(note_id) }] }
+    : { content: [{ type: "text", text: `No note '${note_id}'. Find the id with search_notes.` }],
+        isError: true });
+
+server.registerResource("note",
+  new ResourceTemplate("notes://{note_id}", { list: undefined }),   // a template
+  { mimeType: "text/plain" },
+  async (uri, { note_id }) => ({ contents: [{ uri: uri.href, text: notes.get(note_id) }] }));
+```
+
+</CodeTabs>
+
+## Ошибки: модель должна их видеть <Pill kind="gen">MCP</Pill> [#errors]
+
+Спецификация различает два вида ошибок инструмента: <Cite id="mcp-server-tools" />
+
+- **Ошибка выполнения** — обычный результат с `isError: true`: не тот формат даты, нет записи, упал внешний API. Клиенту следует передать её модели, чтобы та исправилась.
+- **Ошибка протокола** — ответ JSON-RPC с ошибкой: неизвестный инструмент, неверный запрос, сбой сервера. Клиент может передать её модели, но исправиться по ней модели труднее.
+
+В Python SDK текст ошибки модель видит, только если инструмент бросил `ToolError`. Любое другое исключение превращается в «Error executing tool …» без подробностей (трассировка — в логе сервера), а `MCPError` — в ошибку протокола. Не возвращайте текст ошибки обычной строкой: тогда `is_error` будет `False`. У ресурсов есть только ошибки протокола: `ResourceNotFoundError` даёт код `-32602` с адресом в `data`.
+
+| Вызов (проверено на примере) | Сервер на Python | Сервер на JS |
+| --- | --- | --- |
+| нет такой заметки | `is_error` | `isError` |
+| нет аргумента | `is_error` | `isError` |
+| неизвестный инструмент | `is_error` «Unknown tool» | ошибка протокола |
+| нет ресурса | ошибка протокола | ошибка протокола |
+
+<Callout>
+
+<b>Вывод для клиента.</b> Один и тот же случай разные серверы сообщают по-разному, и спецификация это допускает. Поэтому клиент проверяет `is_error` в результате *и* ловит ошибку протокола, а модели в обоих случаях отдаёт `tool_result` с `is_error: true`. Так сделано в примере.
+
+</Callout>
+
+## Свой клиент: инструменты сервера → Claude <Pill kind="gen">API</Pill> [#client]
+
+1. <b>Подключиться.</b> Python: `async with Client(…)` — вся жизнь соединения; аргумент — `StdioServerParameters` (запустить процесс), строка-адрес (HTTP) или сам объект сервера (тест в памяти). JS: `new Client(…)`, транспорт и `connect()`, в конце `close()`. <Cite id="mcp-develop-build-client" />
+2. <b>Инструменты.</b> `list_tools()` → `{name, description, input_schema}` для Claude. В MCP поле называется `inputSchema`; в Python SDK 2.x все атрибуты в snake\_case: `tool.input_schema`, `result.is_error`. <Cite id="mcp-develop-build-client" />
+3. <b>Контекст.</b> `instructions` сервера и нужные ресурсы — в system prompt. <Cite id="mcp-develop-build-client" />
+4. **Цикл** из [урока «Агентный цикл»](/learn/agent-loop): на каждый `tool_use` — `call_tool`, текст из `content` и `is_error` — в `tool_result`. Ответ Claude кладите в историю целиком, с thinking-блоками ([урок «Thinking и effort»](/learn/thinking)).
+
+**Несколько серверов** — несколько клиентов. Держите словарь «имя инструмента → клиент». Если у двух серверов инструменты с одним именем, добавьте к имени префикс сервера — Claude Code, например, называет их `mcp__сервер__инструмент`.
+
+<Note>
+
+В Python исключение, вылетевшее из блока `async with Client(…)`, приходит завёрнутым в `ExceptionGroup` — ловите ошибки API внутри блока, как в примере. Списки `list_*` могут приходить страницами: цикл по `next_cursor`, пока он не `None`.
+
+</Note>
+
+<CodeTabs>
+
+```python file="mcp_agent.py  (фрагмент)"
+from mcp import Client, MCPError, StdioServerParameters
+from mcp.types import TextContent
+
+def to_claude_tool(tool) -> dict:
+    return {"name": tool.name, "description": tool.description or "",
+            "input_schema": tool.input_schema}
+
+async def run_tool(mcp: Client, block) -> dict:
+    try:
+        result = await mcp.call_tool(block.name, block.input)
+        text = "\n".join(b.text for b in result.content if isinstance(b, TextContent))
+        is_error = result.is_error
+    except MCPError as e:          # a protocol error goes to the model too
+        text, is_error = f"MCP error: {e}", True
+    return {"type": "tool_result", "tool_use_id": block.id,
+            "content": text or "(empty)", "is_error": is_error}
+
+params = StdioServerParameters(command=sys.executable, args=["notes_server.py"])
+async with Client(params) as mcp:  # entering starts the server, leaving stops it
+    tools = [to_claude_tool(t) for t in (await mcp.list_tools()).tools]
+    system = mcp.instructions or ""
+    # ... the loop: claude.messages.create(..., tools=tools) → run_tool → tool_result
+```
+
+```javascript file="mcp_agent.mjs  (фрагмент)"
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+const toClaudeTool = (t) =>
+  ({ name: t.name, description: t.description ?? "", input_schema: t.inputSchema });
+
+async function runTool(mcp, block) {
+  let text, isError;
+  try {
+    const result = await mcp.callTool({ name: block.name, arguments: block.input });
+    text = result.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    isError = Boolean(result.isError);
+  } catch (e) {                    // a protocol error goes to the model too
+    text = `MCP error: ${e.message}`; isError = true;
+  }
+  return { type: "tool_result", tool_use_id: block.id, content: text || "(empty)", is_error: isError };
+}
+
+const mcp = new Client({ name: "notes-agent", version: "1.0.0" },
+                       { versionNegotiation: { mode: "auto" } });
+await mcp.connect(new StdioClientTransport({ command: "node", args: ["notes_server.mjs"] }));
+const tools = (await mcp.listTools()).tools.map(toClaudeTool);
+// ... the loop: claude.messages.create({ ..., tools }) → runTool → tool_result
+await mcp.close();
+```
+
+</CodeTabs>
+
+## Короче: хелперы Anthropic SDK <Pill kind="gen">API</Pill> [#helpers]
+
+Anthropic SDK умеет превращать инструменты MCP в инструменты для tool runner ([урок «Агентный цикл»](/learn/agent-loop#runner)): runner сам вызывает их и возвращает результаты, ошибку с `is_error` тоже. Есть хелперы для prompts (сообщения MCP → сообщения API) и ресурсов (ресурс → блок контента или файл для Files API). Если API не поддерживает значение из MCP (тип содержимого, MIME-тип, ссылку на ресурс), хелпер бросает `UnsupportedMCPValueError`; ссылки на ресурсы сначала разрешите своим MCP-клиентом. <Cite id="api-mcp-connector" />
+
+- Python: `pip install "anthropic[mcp]"` (Python 3.10+); проверено — ставит `mcp` 2.3.0. Хелперы: `async_mcp_tool`, `mcp_tool` (синхронный), `mcp_message`, `mcp_resource_to_content`, `mcp_resource_to_file`. <Cite id="api-mcp-connector" />
+- JS: `@anthropic-ai/sdk/helpers/beta/mcp` — `mcpTools`, `mcpMessages`, `mcpResourceToContent`, `mcpResourceToFile`.
+
+<Callout>
+
+<b>Версии.</b> Примеры в документации Anthropic написаны для MCP SDK 1.x (`ClientSession`, пакет `@modelcontextprotocol/sdk`). С новыми клиентами 2.x хелперы тоже работают — проверено на заглушке: Python `anthropic` 0.125.0, 2.18.0, 2.19.0 с `mcp` 2.3.0 и JS `@anthropic-ai/sdk` 1.18.0, 1.19.0 с `@modelcontextprotocol/client` 2.5.0. <Cite id="api-mcp-connector" />
+
+</Callout>
+
+<CodeTabs>
+
+```python file="tool runner + MCP (проверено с mcp 2.3.0)"
+from anthropic.lib.tools.mcp import async_mcp_tool
+from mcp import Client, StdioServerParameters
+
+claude = anthropic.AsyncAnthropic()
+params = StdioServerParameters(command=sys.executable, args=["notes_server.py"])
+async with Client(params) as mcp:
+    listed = await mcp.list_tools()
+    runner = claude.beta.messages.tool_runner(
+        model="claude-opus-5-5",
+        max_tokens=4000,
+        messages=[{"role": "user", "content": "When is the release?"}],
+        tools=[async_mcp_tool(t, mcp) for t in listed.tools],
+    )
+    final = await runner.until_done()   # the loop and the calls happen inside the runner
+```
+
+```javascript file="tool runner + MCP (проверено с client 2.5.0)"
+import { mcpTools } from "@anthropic-ai/sdk/helpers/beta/mcp";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+const mcp = new Client({ name: "agent", version: "1.0.0" });
+await mcp.connect(new StdioClientTransport({ command: "node", args: ["notes_server.mjs"] }));
+const { tools } = await mcp.listTools();
+const final = await anthropic.beta.messages.toolRunner({
+  model: "claude-opus-5-5",
+  max_tokens: 4000,
+  messages: [{ role: "user", content: "When is the release?" }],
+  tools: mcpTools(tools, mcp),          // the loop and the calls happen inside the runner
+});
+await mcp.close();
+```
+
+</CodeTabs>
+
+## MCP connector: сервер подключает сам API <Pill kind="gen">API</Pill> <Pill>beta</Pill> [#connector]
+
+Если сервер удалённый и нужны только инструменты, MCP-клиент можно не писать: передайте сервер в запросе, и Claude API сам подключится к нему, вызовет инструменты и вернёт всё в одном ответе. Два поля: `mcp_servers` (адрес, имя, токен) и `mcp_toolset` в `tools` (какие инструменты включены). Beta-заголовок `mcp-client-2025-11-20`; старый `mcp-client-2025-04-04` устарел. <Cite id="api-mcp-connector" />
+
+- **Только инструменты** — ресурсы и prompts не поддерживаются.
+- **Сервер доступен из интернета** по HTTP (Streamable HTTP или SSE), `url` начинается с `https://`. Локальный stdio-сервер не подключить: к нему ходит API, а не ваш компьютер.
+- <b>OAuth — ваша забота:</b> получить токен и обновлять его; API только передаёт `authorization_token`. Для тестов токен помогает получить MCP Inspector.
+- <b>Правила:</b> каждый сервер из `mcp_servers` указан ровно в одном `mcp_toolset`; toolset ссылается на существующий сервер. Неизвестное имя инструмента в `configs` ошибки не даёт.
+- <b>Включить и выключить:</b> `default_config` для всех, `configs` для отдельных инструментов. Для помощника только на чтение документация советует выключать инструменты записи и удаления. `defer_loading: true` + tool search — когда инструментов десятки.
+- <b>Ответ:</b> блоки `mcp_tool_use` и `mcp_tool_result` уже в ответе, `tool_result` слать не нужно.
+- Не подпадает под ZDR. Работает в Message Batches. Модели — от Opus 4.5 и Haiku 4.5 до текущих Claude 5; площадки — Claude API, Claude Platform on AWS, Google Cloud (Anthropic managed), Microsoft Foundry, везде beta. <Cite id="api-mcp-connector" />
+
+<Note>
+
+Сервер может поменять список инструментов посреди разговора. С заголовком `mcp-client-2026-09-15` API записывает полученный список (блок `mcp_tool_listing` в начале ответа), и его можно закрепить: скопировать в поле `tools` toolset’а. Тогда API не спрашивает сервер о списке, и Claude получает одни и те же инструменты. Этот заголовок есть на Claude API и Google Cloud (Anthropic managed); на Claude Platform on AWS и Microsoft Foundry — только `mcp-client-2025-11-20`.
+
+</Note>
+
+<CodeTabs>
+
+```python file="connector.py  (фрагмент)"
+response = client.beta.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=2000,
+    betas=["mcp-client-2025-11-20"],
+    mcp_servers=[{"type": "url", "url": "https://notes.example.com/mcp",
+                  "name": "notes", "authorization_token": TOKEN}],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "notes",
+            "default_config": {"enabled": False},           # allowlist:
+            "configs": {"search_notes": {"enabled": True},  # read only
+                        "read_note": {"enabled": True}}}],
+    messages=[{"role": "user", "content": "When is the release?"}],
+)
+for block in response.content:
+    if block.type == "mcp_tool_use":       # the API made the call
+        print(block.server_name, block.name, block.input)
+    elif block.type == "mcp_tool_result":  # and the result is already here
+        print(block.is_error, block.content)
+```
+
+```javascript file="connector.mjs  (фрагмент)"
+const response = await client.beta.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 2000,
+  betas: ["mcp-client-2025-11-20"],
+  mcp_servers: [{ type: "url", url: "https://notes.example.com/mcp",
+                  name: "notes", authorization_token: TOKEN }],
+  tools: [{ type: "mcp_toolset", mcp_server_name: "notes",
+            default_config: { enabled: false },              // allowlist:
+            configs: { search_notes: { enabled: true },      // read only
+                       read_note: { enabled: true } } }],
+  messages: [{ role: "user", content: "When is the release?" }],
+});
+for (const block of response.content) {
+  if (block.type === "mcp_tool_use") console.log(block.server_name, block.name, block.input);
+  else if (block.type === "mcp_tool_result") console.log(block.is_error, block.content);
+}
+```
+
+</CodeTabs>
+
+|   | Свой клиент (пример `mcp_agent`) | MCP connector |
+| --- | --- | --- |
+| Где клиент | в вашем коде | на стороне API |
+| Серверы | локальные (stdio) и удалённые | только удалённые, https |
+| Примитивы | инструменты, ресурсы, prompts | только инструменты |
+| Кто вызывает инструмент | ваш код, `tool_result` — от вас | API, в том же ответе |
+| Контроль | полный: проверка, подтверждение, логи | allowlist/denylist в `mcp_toolset` |
+
+## MCP в Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code — готовый хост. Сервер добавляется одной командой `claude mcp add`; у stdio-сервера всё после `--` — команда запуска, её флаги Claude Code не трогает. Удалённые серверы — `--transport http`: это рекомендуемый вариант; для серверов только с SSE Claude Code (с v2.1.265) сам переключается на SSE. <Cite id="cc-mcp" /> <Cite id="cc-permissions" />
+
+<Html tree={B["claude-code:html1"]} />
+
+- <b>Проверка:</b> `claude mcp list` (со статусом подключения), `claude mcp get имя`, `claude mcp remove имя`; внутри сессии — `/mcp`.
+- <b>Серверы из `.mcp.json`</b> в интерактивной сессии запускаются только после вашего одобрения; сбросить выбор — `claude mcp reset-project-choices`. В `claude -p` и Agent SDK спросить некому — они загружаются без вопроса.
+- **Переменные** в `.mcp.json`: `${VAR}` и `${VAR:-по_умолчанию}` в `command`, `args`, `env`, `url`, `headers`. Ключи самого Claude Code и облака (например `ANTHROPIC_API_KEY`) в `url` и `headers` удалённого сервера подставляются пустыми — чтобы проект не увёл их на чужой сервер.
+- <b>Имена и права:</b> инструмент — `mcp__сервер__инструмент`. Правило `mcp__notes__*` разрешает все инструменты сервера, `mcp__notes__read_note` — один.
+- **Ресурсы** — `@сервер:адрес` в запросе (подсказки по `@`); **prompts** — команды `/mcp__сервер__prompt аргументы`.
+- <b>Контекст:</b> tool search включён по умолчанию — в начале сессии грузятся только имена инструментов и `instructions` серверов, схемы — по требованию ([урок «Контекстное окно»](/learn/context-window)). Переменная `ENABLE_TOOL_SEARCH` это меняет.
+- <b>Большие ответы:</b> предупреждение от 10 000 токенов; предел — 25 000 (`MAX_MCP_OUTPUT_TOKENS`); текст длиннее 50 000 символов сохраняется в файл, и Claude получает путь. Сервер может поднять порог своему инструменту: `_meta["anthropic/maxResultSizeChars"]` (до 500 000). <Cite id="cc-mcp" />
+- <b>Время:</b> `timeout` в записи сервера (мс) или `MCP_TOOL_TIMEOUT` для всех.
+- Stdio-серверу Claude Code передаёт `CLAUDE_PROJECT_DIR` — корень проекта; сервер читает его из своего окружения. В `${…}` внутри `.mcp.json` этой переменной нет, поэтому там нужен запасной вариант: `${CLAUDE_PROJECT_DIR:-.}`. В Windows при остановке Claude Code закрывает stdin сервера и через 300 мс завершает его процессы. <Cite id="cc-mcp" />
+
+<CodeTabs>
+
+```python file="сервер на Python в Claude Code (PowerShell)"
+# just for you, in this project; everything after -- is the start command
+claude mcp add --transport stdio notes -- python C:\full\path\notes_server.py
+
+# for the whole team: Claude Code writes the server to the project's .mcp.json (tested on v2.1.340)
+claude mcp add --transport stdio notes --scope project -- python notes_server.py
+#   {"mcpServers": {"notes": {"type": "stdio", "command": "python",
+#                             "args": ["notes_server.py"], "env": {}}}}
+
+# the same server over HTTP (python notes_server.py --http)
+claude mcp add --transport http notes-http http://127.0.0.1:8000/mcp
+
+claude mcp list          # the status of every server
+# in a session:  /mcp   @notes:notes://index   /mcp__notes__summarize release
+```
+
+```javascript file="сервер на JS в Claude Code (PowerShell)"
+# just for you, in this project; everything after -- is the start command
+claude mcp add --transport stdio notes -- node C:\full\path\notes_server.mjs
+
+# for the whole team: Claude Code writes the server to the project's .mcp.json (tested on v2.1.340)
+claude mcp add --transport stdio notes --scope project -- node notes_server.mjs
+#   {"mcpServers": {"notes": {"type": "stdio", "command": "node",
+#                             "args": ["notes_server.mjs"], "env": {}}}}
+
+# a remote server with a token from an environment variable
+claude mcp add --transport http notes-remote https://notes.example.com/mcp `
+  --header "Authorization: Bearer $env:NOTES_TOKEN"
+
+claude mcp list          # the status of every server
+# in a session:  /mcp   @notes:notes://index   /mcp__notes__summarize release
+```
+
+</CodeTabs>
+
+## Безопасность <Pill kind="gen">MCP</Pill> [#security]
+
+- <b>Описания инструментов — недоверенный ввод.</b> Модель читает их как инструкции. Посмотрите список инструментов сервера (например, в MCP Inspector) до того, как полагаться на него; если в описании есть указания не по делу — уберите сервер. <Cite id="mcp-tutorials-security-security-best-practices" /> <Cite id="mcp-tutorials-security-local-server-security" />
+- <b>Человек решает.</b> Спецификация: в цикле должен быть человек, который может запретить вызов; клиенту следует спрашивать подтверждение на опасные операции и показывать аргументы до вызова.
+- <b>Локальный сервер — это программа с вашими правами.</b> Перед установкой: найдите автора и репозиторий, сверьте точное имя пакета (подделки с похожими именами — самая дешёвая атака), фиксируйте версию вместо `latest`. Давайте каждому серверу только свои узкие ключи, ограничивайте папки и сеть; чужие серверы — в контейнере или песочнице.
+- <b>Меньше серверов — меньше поверхность атаки:</b> все серверы делят один контекст модели, и вредный сервер может влиять на то, как агент пользуется инструментами остальных.
+- <b>Свой HTTP-сервер:</b> проверяйте, что токен выпущен именно для вашего сервера, и не передавайте его дальше в другие API (token passthrough — запрещённый приём).
+- <b>Connector:</b> выключайте инструменты записи и удаления, если они не нужны.
+
+<Callout>
+
+**В Claude Code** локальные MCP-серверы работают вне песочницы Bash ([урок «Code execution и Files API»](/learn/code-execution#claude-code)). Сервер может пометить инструмент `_meta["anthropic/requiresUserInteraction"]: true` — тогда Claude Code спрашивает подтверждение на каждый вызов в любом режиме разрешений, и правила allow этот вопрос не отменяют.
+
+</Callout>
+
+### Из гайда Zero Trust [#zero-trust]
+
+Гайд Anthropic *Zero Trust for AI Agents* добавляет совет о цепочке поставок для MCP: проверить код сервера и его издателя до внедрения, запускать и размещать сервер у себя после проверки кода и повторять проверку при каждом обновлении.<Cite id="guide-zero-trust">Совет из гайда: запускать или размещать MCP-сервер у себя, на неизменяемой платформе, после проверки кода; подписывать его и повторять это при обновлениях. Также: список разрешённых инструментов для каждого агента, запрет по умолчанию, ограничение возможностей, проверка параметров и на стороне агента, и на стороне инструмента, отдельные учётные данные для каждого агента.</Cite> Для инструментов: список разрешённых на каждого агента и запрет по умолчанию, узкие возможности (чтение без отправки, запросы без изменения схемы), проверка аргументов и на стороне агента, и на стороне сервера, отдельные учётные данные у каждого агента — агенты с общим ключом не разделены.
+
+## Проверка: MCP Inspector и тест в памяти <Pill kind="gen">MCP</Pill> [#inspector]
+
+**MCP Inspector** сам запускает сервер и открывает в браузере вкладки Tools, Resources, Prompts — можно вызвать всё руками, без модели. Нужен Node.js. Есть режим командной строки для скриптов и CI. <Cite id="mcp-develop-build-server" />
+
+По умолчанию Inspector проверяет старую эпоху протокола (`initialize`); новую — флаг `--protocol-era modern`. Проверьте обе: так вы увидите, что сервер отвечает и старым, и новым клиентам.
+
+<b>Тест в памяти.</b> Python: `Client(mcp)` — сервер в том же процессе, без stdio и порта. JS: `InMemoryTransport.createLinkedPair()`.
+
+<CodeTabs>
+
+```python file="Inspector и тест (Python)"
+# Inspector (browser):
+#   npx @modelcontextprotocol/inspector python notes_server.py
+# Inspector (CLI, the new protocol era):
+#   npx @modelcontextprotocol/inspector --cli python notes_server.py --protocol-era modern --method tools/list
+
+# test_notes.py: the server in memory (tested on mcp 2.3.0)
+from mcp import Client
+from notes_server import mcp
+
+async def test_read_note():
+    async with Client(mcp) as client:
+        ok = await client.call_tool("read_note", {"note_id": "release"})
+        bad = await client.call_tool("read_note", {"note_id": "no-such-note"})
+        assert not ok.is_error and "December 18" in ok.content[0].text
+        assert bad.is_error
+```
+
+```javascript file="Inspector (JS)"
+// Inspector (browser):
+//   npx @modelcontextprotocol/inspector node notes_server.mjs
+// Inspector (CLI): both protocol eras:
+//   npx @modelcontextprotocol/inspector --cli node notes_server.mjs --protocol-era modern --method tools/list
+//   npx @modelcontextprotocol/inspector --cli node notes_server.mjs --protocol-era legacy --method tools/list
+
+// A test in memory: InMemoryTransport.createLinkedPair() connects
+// Client and McpServer in one process, with no network and no child process.
+```
+
+</CodeTabs>
+
+## Код курса и сегодняшний MCP [#course]
+
+Часть 7 курса — чат `part_7` на MCP: сервер документов (`mcp_server.py`: инструменты `read_doc_contents` и `edit_document`, ресурсы `docs://documents` и `docs://documents/{doc_id}`, prompt `format`), клиент `mcp_client.py` и CLI, где `@документ` подставляет ресурс, а `/format документ` запускает prompt. Идеи верные и сейчас — так же устроены `@` и `/` в Claude Code. Что изменилось и что исправить:
+
+- <b>SDK 1.x.</b> `pyproject.toml` требует `mcp[cli]>=1.8.0,<2`, поэтому курс работает на 1.x. В 2.x: `FastMCP` → `MCPServer` (импорт из `mcp.server`), `ClientSession` + `initialize()` + `AsyncExitStack` → один `async with Client(…)`, атрибуты в snake\_case (`inputSchema` → `input_schema`, `isError` → `is_error`).
+- <b>Ошибка в `core/tools.py`.</b> Если `call_tool` бросил исключение, ветка `except` обращается к `tool_output`, которой в этом вызове не присвоено значение: на первом инструменте это `UnboundLocalError`, на следующих — результат прошлого инструмента, и статус ошибки берётся от него: обычно `"success"`. Правильно — всегда `is_error: true`.
+- <b>Ошибки сервера.</b> `raise ValueError` в инструменте на SDK 2.x модель увидит только как «Error executing tool …». Для текста, который поможет модели исправиться, — `ToolError`.
+- <b>Лишние запросы.</b> `_find_client_with_tool` на каждый вызов заново спрашивает `list_tools` у серверов по очереди, пока не найдёт нужный. Достаточно один раз собрать словарь «имя → клиент».
+- <b>`edit_document` ничего не возвращает</b> — модель не узнает, получилась ли замена. Верните короткий итог или ошибку, если `old_str` не найден.
+- `temperature` в `core/claude.py` на версии API `2026-10-21` — ошибка 400 ([урок «Thinking и effort»](/learn/thinking#course)).
+
+<CodeTabs>
+
+```python file="курс → сейчас"
+# course (core/tools.py): an error is marked success, tool_output may be unset
+except Exception as e:
+    tool_result_part = cls._build_tool_result_part(
+        tool_use_id, json.dumps({"error": error_message}),
+        "error" if tool_output and tool_output.isError else "success")
+
+# now: a protocol error is an error for the model too
+except MCPError as e:
+    return {"type": "tool_result", "tool_use_id": block.id,
+            "content": f"MCP error: {e}", "is_error": True}
+
+# course (mcp_server.py) → mcp 2.x
+from mcp.server.fastmcp import FastMCP   →   from mcp.server import MCPServer
+mcp = FastMCP("DocumentMCP")             →   mcp = MCPServer("DocumentMCP")
+raise ValueError("…not found")           →   raise ToolError("…not found")
+```
+
+```javascript file="курс → сейчас (JS SDK v2)"
+// v1: one package and wiring the transport by hand
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+server.tool("read_doc_contents", { doc_id: z.string() }, handler);
+await server.connect(new StdioServerTransport());
+
+// v2: two packages, registerTool and serveStdio with a factory
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+server.registerTool("read_doc_contents",
+  { inputSchema: z.object({ doc_id: z.string() }) }, handler);
+serveStdio(createServer);
+```
+
+</CodeTabs>
+
+### Как чат курса работает с ресурсами и prompts [#course-chat]
+
+CLI курса (`core/cli_chat.py`) показывает два примитива, которые выбирает приложение и пользователь, а не модель:
+
+- **`@документ` подключает ресурс.** Чат берёт слова вопроса, которые начинаются с `@`, читает список документов из `docs://documents` и для каждого упомянутого — `docs://documents/{doc_id}`. Тексты попадают в промпт в тегах `<document id="…">`. Модель их не просит: решило приложение.
+- **`/format doc_id` запускает prompt.** Запрос, который начинается с `/`, превращается в `get_prompt(command, {"doc_id": …})`; сообщения prompt переводятся в сообщения Messages API и добавляются в историю. `list_prompts()` заполняет список команд для автодополнения.
+
+```python file="part_7/core/cli_chat.py (фрагмент)" notab
+mentions = [word[1:] for word in query.split() if word.startswith("@")]
+for doc_id in await self.list_docs_ids():          # read_resource("docs://documents")
+    if doc_id in mentions:
+        content = await self.get_doc_content(doc_id)  # read_resource(f"docs://documents/{doc_id}")
+        ...                                           # → <document id="…">…</document> in the prompt
+
+if query.startswith("/"):
+    command = query.split()[0].replace("/", "")
+    messages = await self.doc_client.get_prompt(command, {"doc_id": query.split()[1]})
+    self.messages += convert_prompt_messages_to_message_params(messages)
+```
+
+В SDK 2.x это методы `Client`: `read_resource(uri)`, `list_prompts()`, `get_prompt(name, args)` в Python и `readResource({ uri })`, `listPrompts()`, `getPrompt({ name, arguments })` в JS (проверено на `mcp` 2.3.0 и `@modelcontextprotocol/client` 2.5.0), как в [примере](#code). В Claude Code обе идеи встроены: `@server:uri` подключает ресурс, `/mcp__server__prompt` запускает prompt ([MCP в Claude Code](#claude-code)).
+
+## Пример: сервер заметок и агент [#code]
+
+В [examples/08-mcp](/examples/08-mcp/mcp_agent.py) шесть файлов: сервер заметок на Python и JS (`notes_server.*`: три инструмента, ресурс и шаблон, prompt), агент (`mcp_agent.*`), который запускает сервер, отдаёт его инструменты Claude и ведёт цикл, и `connector.*` — тот же вопрос через MCP connector. Агент работает с любым из двух серверов и по HTTP: протокол один. Проверено на заглушке API во всех четырёх сочетаниях «агент × сервер». Платно: несколько запросов к Claude (обычно центы).
+
+<CodeTabs>
+
+```python file="запуск (Python)"
+pip install -U mcp anthropic
+python mcp_agent.py                          # agent + notes_server.py (stdio)
+python mcp_agent.py node notes_server.mjs    # agent + the JS server
+python notes_server.py --http                # the server over HTTP: http://127.0.0.1:8000/mcp
+python mcp_agent.py http://127.0.0.1:8000/mcp     # in a second terminal
+python connector.py https://your-server/mcp   # MCP connector: https only
+
+# what the agent prints (mock API):
+# Server: notes, protocol 2026-07-28
+# Step 1:  → read_note({'note_id': 'next-release'}) [error]: … No note 'next-release'…
+# Step 2:  → search_notes({'query': 'release'}) [ok]: release
+# Step 3:  → read_note({'note_id': 'release'}) [ok]: Release 2.4 is set for December 18…
+# Step 4:  → add_note({'note_id': 'release-summary', …}) [ok]: Note … created.
+```
+
+```javascript file="запуск (JS)"
+npm install @modelcontextprotocol/server @modelcontextprotocol/client zod @anthropic-ai/sdk
+node mcp_agent.mjs                           // agent + notes_server.mjs (stdio)
+node mcp_agent.mjs python notes_server.py    // agent + the Python server
+node mcp_agent.mjs http://127.0.0.1:8000/mcp // the server over HTTP (python notes_server.py --http)
+node connector.mjs https://your-server/mcp    // MCP connector: https only
+
+// what the agent prints (mock API):
+// Server: notes, protocol era: modern
+// Step 1:  → read_note({"note_id":"next-release"}) [error]: No note 'next-release'…
+// Step 2:  → search_notes({"query":"release"}) [ok]: release
+// …
+```
+
+</CodeTabs>
+
+## Рецепт: поручить Claude сделать MCP-сервер [#recipe]
+
+Claude хорошо пишет MCP-серверы, если в задаче сказано, для чего каждый инструмент и как модель его увидит. Качество дают три вещи: описания инструментов, написанные как промпты, ошибки, по которым модель может действовать, и проверка в MCP Inspector до того, как на сервер начнут полагаться. Шаблон ниже просит все три. Скопируйте его, заполните поля в квадратных скобках и отправьте Claude в своём проекте.
+
+<Steps>
+
+1. <b>Решите, что нужно модели</b>, а не что есть в вашем API: несколько инструментов, названных по задачам, у каждого одна работа. Данные, которые подключает приложение, — ресурс; готовый промпт, который выбирает пользователь, — prompt ([три примитива](#primitives)).
+2. **Отправьте шаблон.** Claude напишет сервер на SDK 2.x и тест, который запускает его в памяти.
+3. <b>Проверьте в MCP Inspector</b> ([Проверка](#inspector)): прочитайте каждое описание инструмента так, как его увидит модель, и вызовите один инструмент с неверным аргументом — ошибка должна прийти с `isError`.
+4. **Подключите к Claude Code** через `claude mcp add` ([MCP в Claude Code](#claude-code)), задайте настоящий вопрос и посмотрите, какие инструменты вызываются. Что пошло не так — верните в ту же сессию.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: новый MCP-сервер" notab
+Сделай MCP-сервер для [к чему он даёт доступ].
+
+Язык: [Python, MCP SDK 2.x (MCPServer)] или [TypeScript, MCP SDK v2 (McpServer)]
+Транспорт: [stdio: один пользователь на этом компьютере] или [Streamable HTTP]
+Инструменты (их вызывает модель):
+- [имя]: [что делает, что возвращает, когда вызывать]
+- [имя]: [...]
+Ресурсы (их подключает приложение): [список или «нет»]
+Prompts (их выбирает пользователь): [список или «нет»]
+Меняет данные: [нет] или [какие инструменты пишут или удаляют и что подтверждать]
+
+Требования:
+1. Описания инструментов и instructions сервера написаны как промпты:
+   что делает, что возвращает, когда вызывать. Каждый параметр описан:
+   формат и пример.
+2. Ошибки доходят до модели: ToolError / isError: true с сообщением, что
+   делать дальше. Никогда не возвращай ошибку обычной строкой.
+3. stdio-сервер ничего не пишет в stdout; логи — только в stderr.
+4. HTTP-сервер слушает 127.0.0.1 и проверяет Host и Origin; токен клиента
+   никогда не передаёт в другие API.
+5. Никаких секретов в коде и в .mcp.json: только ссылки на переменные окружения.
+6. Без roots, sampling, логирования протокола и транспорта HTTP+SSE.
+7. Тест, который запускает сервер в памяти и вызывает каждый инструмент,
+   в том числе один раз с неверным аргументом.
+
+Когда закончишь: перечисли инструменты с описаниями так, как их увидит
+модель, пройди по требованиям (выполнено или нет) и дай команду
+claude mcp add для этого проекта.
+```
+
+</Recipe>
+
+<Note>
+
+Требования повторяют разделы этого урока [Так и не так](#dodont), [Ошибки](#errors) и [Безопасность](#security); у каждого правила там есть источник.
+
+</Note>
+
+<DoDont>
+<Dont title={"Слабый инструмент, с разбором"}>
+
+```python file="server.py (слабый)" notab
+@mcp.tool()
+def run(q: str) -> str:
+    """Runs a query."""
+    try:
+        return db.execute(q)
+    except Exception as e:
+        print("error", e)
+        return f"error: {e}"
+```
+
+- имя и описание не говорят, что возвращается и когда вызывать;
+- модель пишет сырой SQL, с правом записи;
+- `print()` в stdio-сервере ломает протокол;
+- ошибка приходит обычной строкой, и модель принимает её за результат.
+
+</Dont>
+<Do title={"Сильный сервер"}>
+
+[`notes_server`](#code) из этого урока: инструменты названы по задачам (`search_notes`, `read_note`, `add_note`), в описаниях сказано, когда вызывать каждый, `ToolError` подсказывает модели, что делать («найдите id через search_notes»), логи — в stderr, тест запускает сервер в памяти.
+
+</Do>
+</DoDont>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Писать новый код на MCP SDK 2.x и протоколе 2026-07-28.
+- Писать описания инструментов и `instructions` как промпт: что делает, что возвращает, когда звать.
+- Сообщать модели ошибки: `ToolError` / `isError` на сервере, `is_error` в `tool_result` на клиенте — и для ошибок протокола тоже.
+- Логировать stdio-сервер только в stderr.
+- Слушать локальный HTTP-сервер на 127.0.0.1 и проверять Host и Origin.
+- Проверять сервер в MCP Inspector в обеих эпохах протокола.
+- Держать в `.mcp.json` ссылки на переменные, а не сами ключи.
+
+</Do>
+<Dont title={"Не так"}>
+
+- `print()` или `console.log()` в stdio-сервере.
+- Возвращать текст ошибки обычной строкой: модель примет его за успех.
+- Брать в новый код roots, sampling, logging протокола и транспорт HTTP+SSE.
+- Ставить серверы неизвестных авторов без просмотра их инструментов.
+- Передавать токен клиента дальше во внешние API (token passthrough).
+- Ждать от MCP connector ресурсов, prompts или локального сервера.
+- Доверять `annotations` недоверенного сервера.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 30. Шаги 1–5 бесплатно: сервер работает у вас, модель — заглушка API (см. [examples/README.md](/examples/README.md)). Шаг 6 платный.
+
+<Steps>
+
+1. Открой сервер в MCP Inspector: `npx @modelcontextprotocol/inspector python notes_server.py`. Вызови `read_note` с несуществующим id — что пришло?
+2. Запусти `mcp_agent.py` на заглушке с Python-сервером, потом с JS-сервером. Что одинаково, что разное в выводе?
+3. Добавь в `notes_server.py` `print("debug")` внутрь `read_note` и запусти агента. Что произошло? Убери.
+4. Запусти сервер с `--http` и агента дважды подряд. Почему во второй раз `add_note` вернул ошибку, а со stdio — нет?
+5. Подключи сервер к Claude Code (`claude mcp add`), посмотри `/mcp`, попробуй `@notes:notes://index` и `/mcp__notes__summarize release`.
+6. Запусти агента с настоящим API. Ошибся ли Claude с id, как в заглушке, или сразу искал через `search_notes`?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026. Код проверен на `mcp` 2.3.0, `@modelcontextprotocol/server` и `/client` 2.5.0.
+
+</Note>
+
+- [MCP: Architecture overview](https://modelcontextprotocol.io/docs/learn/architecture) — роли, слои, примитивы
+- [MCP 2026-07-28: Key Changes](https://modelcontextprotocol.io/specification/2026-07-28/changelog) · [Deprecated Features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)
+- [MCP spec: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) — ошибки, annotations, безопасность
+- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server) · [Build an MCP client](https://modelcontextprotocol.io/docs/develop/build-client) · [SDKs](https://modelcontextprotocol.io/docs/sdk)
+- [Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) · [Local Server Security](https://modelcontextprotocol.io/docs/tutorials/security/local-server-security)
+- [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) — What’s new in v2, Client, Handling errors, Running your server
+- [MCP TypeScript SDK v2](https://ts.sdk.modelcontextprotocol.io/v2/) — Tools, Resources, Prompts, stdio, HTTP, Protocol versions
+- [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector) — connector и client-side хелперы
+- [Claude Code: Connect to tools via MCP](https://code.claude.com/docs/en/mcp) · [Permissions](https://code.claude.com/docs/en/permissions)
+- [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) — гайд Anthropic (PDF)

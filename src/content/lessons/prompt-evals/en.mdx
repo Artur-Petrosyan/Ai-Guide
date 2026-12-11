@@ -1,0 +1,345 @@
+---
+title: "Prompt evaluation"
+source: "Claude AI System Guide/source/g03_evals.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Prompt evaluation (evals)"}>
+
+A prompt is code and needs tests too. An eval runs the prompt over a set of test cases, grades each output and gives one number you can compare between versions.
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** an eval is a test for a prompt — it runs the prompt over a fixed set of cases, grades every output and gives one number you can compare between prompt versions. <Cite id="api-develop-tests" />
+
+**Use it** before you change a prompt that already works, and whenever you compare prompts or models. **Not** a single good reply checked by eye: that says nothing about the next hundred.
+
+**The smallest eval:** a few cases, a grader, an average.
+
+```python file="eval.py" code=py notab
+cases = [{"input": "I love it!", "expected": "positive"}, {"input": "Meh.", "expected": "neutral"}]
+scores = [1 if classify(c["input"]) == c["expected"] else 0 for c in cases]  # code grader: exact match
+print(sum(scores) / len(scores))
+```
+
+```javascript file="eval.mjs" code=js notab
+const cases = [{ input: "I love it!", expected: "positive" }, { input: "Meh.", expected: "neutral" }];
+const scores = await Promise.all(cases.map(async (c) => ((await classify(c.input)) === c.expected ? 1 : 0)));
+console.log(scores.reduce((a, b) => a + b, 0) / scores.length);
+```
+
+</InShort>
+
+## The eval loop [#the-eval-loop]
+
+Without evals you check a prompt by eye on one or two examples, and a fix in one place quietly breaks another. With evals every change runs on the same dataset, and the average score decides. <Cite id="api-develop-tests" />
+
+<Html tree={B["the-eval-loop:html1"]} />
+
+<Note>
+
+part\_2/001\_prompt\_evals · model `claude-haiku-4-5`
+
+</Note>
+
+<Figure tree={B["the-eval-loop:figure1"]} />
+
+## Examples: how to and how not to [#examples]
+
+Five eval mistakes that make the number meaningless, each next to what the docs recommend.
+
+### 1. A success criterion you can measure [#ex-criteria]
+
+<DoDont>
+<Dont title={"A wish"}>
+
+```text
+The model should classify sentiments well.
+```
+
+“Well” can’t be checked, so no score can tell you whether a change helped. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Specific and measurable"}>
+
+```text
+F1 of at least 0.85 on a held-out set of 10,000 diverse posts — 5% above the current baseline.
+```
+
+The docs’ own “good” criterion: specific, measurable, achievable, relevant. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 2. A grader with a rubric [#ex-rubric]
+
+<DoDont>
+<Dont title={"Rate it, somehow"}>
+
+```text
+Rate this answer from 1 to 10.
+```
+
+With no criteria the grader’s numbers drift from run to run, and you can’t tell what a 6 means. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Clear criteria, a fixed answer format"}>
+
+```text
+<rubric>The answer names the AWS service in the first sentence and gives a working command.
+If either is missing, it is incorrect.</rubric>
+Think it through, then output 'correct' or 'incorrect' in <result> tags.
+```
+
+The docs: detailed, clear rubrics; an empirical answer (correct/incorrect or a 1–5 scale); and reasoning before the score — it improves grading on complex judgments. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 3. Code where code can decide [#ex-code-grader]
+
+<DoDont>
+<Dont title={"A model checks syntax"}>
+
+```text
+Is this valid JSON? Answer yes or no.
+```
+
+A model answer costs a request and can be wrong; JSON syntax has an exact answer. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"A parser checks syntax, a model checks meaning"}>
+
+```python
+try: json.loads(output); syntax = 10
+except ValueError: syntax = 0
+score = (model_score + syntax) / 2
+```
+
+The docs’ order: code-based grading first — fastest and most reliable — and a model where judgement is needed. The course combines both exactly like this. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 4. Many cases, edge cases included [#ex-volume]
+
+<DoDont>
+<Dont title={"A few handpicked happy paths"}>
+
+```python
+cases = ["Write a Python function that adds two numbers."]
+```
+
+One easy case can’t catch a regression, and it never meets the inputs that break prompts. <Cite id="api-develop-tests" />
+
+</Dont>
+<Do title={"Volume, with the hard cases"}>
+
+```python
+cases = generate_cases(n=50)  # Claude writes the cases
+cases += ["", "a 20,000-word input", "a sarcastic review", "a question even people disagree on"]
+```
+
+The docs: mirror the real distribution, add edge cases — empty, very long, ambiguous input — and prefer more automatically graded questions over fewer hand-graded ones. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+### 5. Change one thing at a time [#ex-one-change]
+
+<DoDont>
+<Dont title={"A new prompt and new cases together"}>
+
+```text
+v1: prompt A on dataset 1 → 7.2
+v2: prompt B on dataset 2 → 8.1
+```
+
+The score moved, but you can’t tell whether the prompt got better or the cases got easier.
+
+</Dont>
+<Do title={"A frozen dataset"}>
+
+```text
+v1: prompt A on dataset 1 → 7.2
+v2: prompt B on dataset 1 → 8.1
+```
+
+The point of an eval is to compare versions on the same tests; the docs describe it as a held-out test set you score every version against. <Cite id="api-develop-tests" />
+
+</Do>
+</DoDont>
+
+## Dataset: let Claude write the tests [#dataset-let-claude-write-the-tests]
+
+The model itself generates test cases for the “write AWS code” prompt. Each case is a task plus the expected answer format: `python`, `json` or `regex`. The grader uses the format to pick a syntax check. <Cite id="api-develop-tests" />
+
+To get a clean JSON array the code prefills ```` ```json ```` and stops at ```` ``` ````. The dataset is saved to `dataset.json` and then left unchanged.
+
+<Html tree={B["dataset-let-claude-write-the-tests:html1"]} />
+
+<CodeTabs>
+
+````python file="part_2/001_prompt_evals.ipynb"
+def generate_dataset():
+    prompt = """
+Generate an evaluation dataset for a prompt evaluation. ...
+Generate an array of JSON objects, each representing task that
+requires Python, JSON, or a Regex to complete.
+...
+Please generate 3 objects.
+"""
+    messages = []
+    add_user_message(messages, prompt)
+    add_assistant_message(messages, "```json")         # prefill
+    text = chat(messages, stop_sequences=["```"])      # stop
+    return json.loads(text)
+
+dataset = generate_dataset()
+with open("dataset.json", "w") as f:
+    json.dump(dataset, f, indent=2)
+````
+
+````javascript file="part_2/001_prompt_evals.js"
+async function generateDataset() {
+  const prompt = `
+Generate an evaluation dataset for a prompt evaluation. ...
+Generate an array of JSON objects, each representing task that
+requires Python, JSON, or a Regex to complete.
+...
+Please generate 3 objects.
+`;
+  const messages = [];
+  addUserMessage(messages, prompt);
+  addAssistantMessage(messages, "```json");            // prefill
+  const text = await chat(messages, { stopSequences: ["```"] }); // stop
+  return JSON.parse(text);
+}
+
+const dataset = await generateDataset();
+writeText("dataset.json", pyJsonDumps(dataset, { indent: 2 }));
+````
+
+</CodeTabs>
+
+## Three kinds of graders [#three-kinds-of-graders]
+
+The course combines two: a model grades quality, code grades syntax. The final score is the mean: `(model_score + syntax_score) / 2`. <Cite id="api-develop-tests" />
+
+<Html tree={B["three-kinds-of-graders:html1"]} />
+
+<Figure tree={B["three-kinds-of-graders:figure1"]} />
+
+<CodeTabs>
+
+````python file="part_2/001_prompt_evals.ipynb"
+def grade_by_model(test_case, output):
+    eval_prompt = f"""
+    You are an expert code reviewer. Evaluate this AI-generated solution.
+    Task: {test_case["task"]}
+    Solution: {output}
+    Provide your evaluation as a structured JSON object with:
+    - "strengths": An array of 1-3 key strengths
+    - "weaknesses": An array of 1-3 key areas for improvement
+    - "reasoning": A concise explanation of your assessment
+    - "score": A number between 1-10
+    """
+    messages = []
+    add_user_message(messages, eval_prompt)
+    add_assistant_message(messages, "```json")
+    return json.loads(chat(messages, stop_sequences=["```"]))
+
+def grade_syntax(output, test_case):       # 10 or 0
+    if test_case["format"] == "json":   return validate_json(output)    # json.loads
+    if test_case["format"] == "python": return validate_python(output)  # ast.parse
+    return validate_regex(output)                                       # re.compile
+
+def run_test_case(test_case):
+    output = run_prompt(test_case)
+    model_grade = grade_by_model(test_case, output)
+    syntax_score = grade_syntax(output, test_case)
+    score = (model_grade["score"] + syntax_score) / 2
+    return {"output": output, "test_case": test_case,
+            "score": score, "reasoning": model_grade["reasoning"]}
+````
+
+````javascript file="part_2/001_prompt_evals.js"
+async function gradeByModel(testCase, output) {
+  const evalPrompt = `
+    You are an expert code reviewer. Evaluate this AI-generated solution.
+    Task: ${testCase["task"]}
+    Solution: ${output}
+    Provide your evaluation as a structured JSON object with:
+    - "strengths": An array of 1-3 key strengths
+    - "weaknesses": An array of 1-3 key areas for improvement
+    - "reasoning": A concise explanation of your assessment
+    - "score": A number between 1-10
+    `;
+  const messages = [];
+  addUserMessage(messages, evalPrompt);
+  addAssistantMessage(messages, "```json");
+  return JSON.parse(await chat(messages, { stopSequences: ["```"] }));
+}
+
+function gradeSyntax(output, testCase) {   // 10 or 0
+  if (testCase.format === "json") return validateJson(output);     // isValidPythonJson
+  if (testCase.format === "python") return validatePython(output); // isValidPython
+  return validateRegex(output);                                    // compilePythonRegex
+}
+
+async function runTestCase(testCase) {
+  const output = await runPrompt(testCase);
+  const modelGrade = await gradeByModel(testCase, output);
+  const syntaxScore = gradeSyntax(output, testCase);
+  const score = (modelGrade.score + syntaxScore) / 2;
+  return { output, test_case: testCase, score, reasoning: modelGrade.reasoning };
+}
+````
+
+</CodeTabs>
+
+<Note>
+
+Field order in the grader’s reply matters: strengths, weaknesses and reasoning first, the score last. The model reasons before it scores.
+
+</Note>
+
+## Do and don’t [#do-and-dont]
+
+Rules for evaluating prompts.
+
+<DoDont>
+<Do title={"Do"}>
+
+- Freeze the dataset and change only the prompt
+- Combine a code grader (cheap) with a model grader (meaning)
+- Ask the grader for reasoning before the score
+- Give the grader explicit criteria
+- Read the low-scoring cases, not only the average
+- Start with 3–5 cases and grow
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Judge a prompt by one good reply
+- Change the prompt and the dataset at once
+- Ask “rate 1 to 10” with no criteria
+- Check syntax with a model when a parser will do
+- Run the grader at a high temperature
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+1. Let Claude generate a dataset of ten test cases for the course task (part\_2) and save it as JSON.
+2. Grade the outputs twice: with a code grader (does the output parse?) and with a model grader (a 1–10 score with its reasoning).
+3. Change one line of the prompt and run the eval again. Keep the change only if the average score moved.
+
+## Sources [#sources]
+
+- [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — success criteria, test sets, graders
+- The course: `part_2` notebooks (read only)

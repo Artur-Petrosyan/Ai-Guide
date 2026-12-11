@@ -1,0 +1,557 @@
+---
+title: "Plugins"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Plugins: skills, subagents, hooks и MCP в одном пакете"}>
+
+Плагин Claude Code — папка со skills, агентами, hooks, MCP-серверами и другими компонентами, которую Claude Code устанавливает и загружает целиком. Плагины берут из marketplace — каталогов, которые добавляют один раз, — или прямо из папки. В уроке: когда плагин нужен, устройство папки, разработка, marketplace и уровни установки, сколько плагин стоит в каждой сессии, безопасность и плагины в Agent SDK. Пример 16 упаковывает skill, subagent и hook из прошлых уроков в один плагин; его проверили, установили и запустили в Claude Code 2.1.340 и через Agent SDK, с заглушкой вместо модели.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>проверено 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** плагин — папка, которая собирает skills, агентов, хуки и MCP-серверы под одним именем и версией, чтобы набор можно было поставить в другие проекты или другим людям из маркетплейса. <Cite id="cc-plugins-overview" />
+
+**Нужен,** когда хотите поделиться набором, использовать его в нескольких проектах или выпускать версии. **Не нужен,** пока набор служит одному проекту или только вам: отдельные skills, агенты и хуки там и так работают. <Cite id="cc-plugins-create" />
+
+**Самый маленький плагин:** манифест и один skill, проверенные локально.
+
+```text file="my-first-plugin/" notab
+my-first-plugin/
+├── .claude-plugin/
+│   └── plugin.json        { "name": "my-first-plugin", "description": "Greets the user" }
+└── skills/
+    └── hello/SKILL.md
+```
+
+```bash file="терминал" notab
+claude plugin validate ./my-first-plugin
+claude --plugin-dir ./my-first-plugin
+```
+
+</InShort>
+
+## Что такое плагин и когда он нужен [#what]
+
+Плагин — папка с компонентами, обычно с манифестом `.claude-plugin/plugin.json`, который задаёт имя, версию и описание. Компоненты — то, что плагин добавляет: skills, агенты, hooks, модуль hooks (плагин с ним называется mod), MCP-серверы. <Cite id="cc-plugins-overview" />
+
+- <b>Плагин не нужен</b> для одного проекта или только для себя: skills, subagents, hooks и MCP-серверы работают и сами по себе, в `.claude/` проекта или в `~/.claude/`. <Cite id="cc-plugins-overview" /> <Cite id="cc-plugins-create" />
+- <b>Делайте плагин,</b> чтобы поделиться набором, поставить его во многие проекты или выпускать версии. <b>Ставьте чужой</b>, чтобы одной командой получить готовый набор и обновления из его marketplace. <Cite id="cc-plugins-overview" />
+
+<Callout>
+
+<b>Включённый плагин — часть каждой сессии,</b> а не только тех, где вы им пользуетесь. Имена и описания его skills, агентов и команд лежат в контексте Claude на каждом ходу; его MCP-серверы работают рядом с каждой сессией, hooks срабатывают на своих событиях, и всё, что он запускает, он запускает от вашего имени. Проверяйте «вес» до установки и выключайте то, чем не пользуетесь. <Cite id="cc-plugins-overview" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок с плагинами — рядом с тем, что говорит документация по плагинам.
+
+### 1. Плагин — когда он нужен кому-то ещё [#ex-when]
+
+<DoDont>
+<Dont title={"Упаковать личный набор"}>
+
+```text
+.claude/skills/my-notes  →  my-notes-plugin/ + marketplace.json + versioning
+```
+
+Плагин меняет расположение и имена компонентов (skills получают приставку плагина) и добавляет процесс выпуска — без пользы, если им пользуетесь только вы. <Cite id="cc-plugins-create" />
+
+</Dont>
+<Do title={"Сначала отдельно, плагин — чтобы делиться"}>
+
+```text
+.claude/skills/review/  — while it's yours
+review-plugin/          — when the team or other projects need it
+```
+
+Документация: держите отдельные компоненты, пока они служат одному проекту или только вам; плагин — чтобы делиться, использовать в нескольких проектах или выпускать версии. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 2. В .claude-plugin/ — только манифест [#ex-layout]
+
+<DoDont>
+<Dont title={"Компоненты внутри .claude-plugin/"}>
+
+```text
+my-plugin/.claude-plugin/plugin.json
+my-plugin/.claude-plugin/skills/review/SKILL.md     ← never loads
+```
+
+Компоненты, сохранённые в `.claude-plugin/`, не загружаются. <Cite id="cc-plugins-create" />
+
+</Dont>
+<Do title={"Компоненты в корне плагина"}>
+
+```text
+my-plugin/.claude-plugin/plugin.json
+my-plugin/skills/review/SKILL.md
+my-plugin/hooks/hooks.json
+```
+
+В `.claude-plugin/` лежит только `plugin.json`; skills, агенты и хуки — рядом с этой папкой. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 3. Пути — через `${CLAUDE_PLUGIN_ROOT}` [#ex-root]
+
+<DoDont>
+<Dont title={"Путь, который работает на вашей машине"}>
+
+```json
+{ "type": "command", "command": "node", "args": ["./scripts/format.mjs"] }
+```
+
+Установленный плагин работает из своей папки установки — отдельной папки кеша на каждую версию, — а не оттуда, где вы его писали; относительный путь считается от проекта пользователя. <Cite id="cc-plugins-components" />
+
+</Dont>
+<Do title={"Переменная корня плагина"}>
+
+```json
+{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/format.mjs"] }
+```
+
+`${CLAUDE_PLUGIN_ROOT}` — папка установки плагина; в примерах документации каждый скрипт и сервер указывается через неё. <Cite id="cc-plugins-components" />
+
+</Do>
+</DoDont>
+
+### 4. У MCP-инструментов плагина длинные имена [#ex-mcp-names]
+
+<DoDont>
+<Dont title={"Matcher по имени сервера"}>
+
+```json
+{ "matcher": "db", "hooks": [ … ] }
+```
+
+Matcher только по имени сервера никогда не срабатывает. <Cite id="cc-plugins-components" />
+
+</Dont>
+<Do title={"Полное имя инструмента"}>
+
+```json
+{ "matcher": "mcp__plugin_my-plugin_db__query", "hooks": [ … ] }
+```
+
+Инструмент сервера, объявленного плагином, называется `mcp__plugin_<plugin>_<server>__<tool>`; это имя и пишите в matcher. <Cite id="cc-plugins-components" />
+
+</Do>
+</DoDont>
+
+### 5. Проверить и попробовать до публикации [#ex-validate]
+
+<DoDont>
+<Dont title={"Сразу в маркетплейс"}>
+
+```bash
+git push   # users install it; a typo in plugin.json breaks it for all of them
+```
+
+Ошибки в манифесте всплывают на машине каждого пользователя, а не на вашей.
+
+</Dont>
+<Do title={"validate, потом --plugin-dir"}>
+
+```bash
+claude plugin validate ./my-plugin       # ✔ Validation passed
+claude --plugin-dir ./my-plugin          # load it for one session, without installing
+```
+
+Порядок из документации: проверить манифест, затем запустить плагин с `--plugin-dir`, прежде чем его кто-то установит. <Cite id="cc-plugins-create" />
+
+</Do>
+</DoDont>
+
+### 6. Знайте, что ставите и сколько это стоит [#ex-trust]
+
+<DoDont>
+<Dont title={"Ставить что угодно и всё держать включённым"}>
+
+```bash
+claude plugin install cool-stuff@some-marketplace    # never opened; auto-update on
+```
+
+Плагин запускает код с вашими правами и добавляет инструкции в контекст Claude; с автообновлением просмотренные вами файлы могут измениться на диске. <Cite id="cc-plugins-security" />
+
+</Dont>
+<Do title={"Просмотреть, измерить, выключить ненужное"}>
+
+```bash
+claude plugin details formatter     # Always-on: ~146 tok added to every session
+```
+
+Документация: просматривайте плагин перед установкой; описания skills и агентов каждого включённого плагина стоят токенов в каждой сессии, даже если он не используется. <Cite id="cc-plugins-security" /> <Cite id="cc-plugins-measure" />
+
+</Do>
+</DoDont>
+
+## От отдельных файлов к плагину, по шагам <Pill kind="cc">Claude Code</Pill> [#flow]
+
+Пример 16: skill с чек-листом, subagent `money-reviewer` и hook, охраняющий `.env`, собраны в `money-tools`. Строки — команды и то, что Claude Code напечатал или отправил, в сокращении. <Cite id="cc-plugins-create" />
+
+<Player spec={B["flow:player1"]} />
+
+## Папка и манифест [#layout]
+
+| Где | Что |
+| --- | --- |
+| `.claude-plugin/plugin.json` | манифест; в `.claude-plugin/` кладут только его |
+| `skills/<имя>/SKILL.md` | skills, по папке на каждый |
+| `commands/` | плоские Markdown-файлы, старая форма skills |
+| `agents/<имя>.md` | subagents |
+| `hooks/hooks.json` | hooks: ключ `"hooks"` верхнего уровня, в том же виде, что в файле настроек |
+| `.mcp.json` | MCP-серверы |
+
+<Cite id="cc-plugins-create" />
+
+```json file="examples/16-plugins/money-tools/.claude-plugin/plugin.json" notab
+{
+  "name": "money-tools",
+  "description": "Checks code that handles money: the team's checklist as a skill, a reviewer subagent, and a hook that keeps .env files out of reach.",
+  "version": "1.0.0",
+  "author": {
+    "name": "AI Guide examples"
+  },
+  "keywords": ["review", "money", "hooks"]
+}
+```
+
+- **`name`** обязателен и без пробелов; он становится приставкой каждого skill и агента: `/money-tools:money-checklist`, `money-tools:money-reviewer`. Два плагина могут иметь по skill `hello` и не столкнуться. **`version`** держит пользователей на этой версии, пока вы её не смените. <Cite id="cc-plugins-create" />
+- **Пути внутри плагина:** `${CLAUDE_PLUGIN_ROOT}` — папка плагина, `${CLAUDE_PLUGIN_DATA}` — постоянная папка для данных, которая переживает обновления. В опыте команда hook пришла к Claude уже с подставленным настоящим путём. <Cite id="cc-plugins-components" />
+- **MCP-инструменты плагина** называются `mcp__plugin_<plugin>_<server>__<tool>`; это полное имя пишут в правилах разрешений и matcher hooks. <Cite id="cc-plugins-components" />
+- **Другие компоненты:** LSP-серверы, папка `bin/`, которая попадает в `PATH` инструмента Bash, темы и стили вывода, каналы, мониторы и настройки, которые пользователь заполняет при установке (`userConfig`). <Cite id="cc-plugins-components" />
+
+```json file="examples/16-plugins/money-tools/hooks/hooks.json" notab
+{
+  "description": "Keeps .env files and .git out of reach of Write and Edit",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/protect-files.mjs"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Разработка и проверка [#develop]
+
+<Steps>
+
+1. **Проверка:** `claude plugin validate ./money-tools` проверяет манифест и frontmatter skills и показывает, что даёт плагин. В опыте команда напечатала hook, `money-tools:money-checklist` и `money-tools:money-reviewer`, затем `✔ Validation passed`. <Cite id="cc-plugins-create" />
+2. **Загрузить на одну сессию:** `claude --plugin-dir ./money-tools`, без установки. Для нескольких плагинов флаг повторяют; можно передать и папку с плагинами. После правок — `/reload-plugins`. <Cite id="cc-plugins-create" />
+3. **Запустите то, что он добавил:** `/money-tools:money-checklist` или задачу, на которой Claude должен воспользоваться им сам.
+4. **Перенести готовый набор:** переложите `.claude/skills`, `.claude/agents`, hooks из `settings.json` и `.mcp.json` в папку плагина; их имена получат приставку. <Cite id="cc-plugins-create" />
+
+</Steps>
+
+<Note>
+
+`--plugin-url` загружает `.zip` по адресу на одну сессию; `CLAUDE_CODE_PLUGIN_DIRS` перечисляет папки плагинов, когда флаг передать нельзя; `claude plugin init` создаёт заготовку плагина в `~/.claude/skills/`, которая загружается в каждой сессии. Плагин Anthropic `plugin-dev` добавляет skills и агентов, которые помогают писать компоненты плагинов. <Cite id="cc-plugins-create" />
+
+</Note>
+
+## Marketplace и уровни установки [#marketplace]
+
+Marketplace — репозиторий или папка с `.claude-plugin/marketplace.json`, где перечислены плагины и откуда брать каждый. Это каталог, а не магазин: его добавляют один раз, а плагины ставят по имени, например `money-tools@ai-guide-examples`. Официальный marketplace Anthropic Claude Code добавляет сам при первом интерактивном запуске. <Cite id="cc-plugins-overview" />
+
+```json file="examples/16-plugins/.claude-plugin/marketplace.json" notab
+{
+  "name": "ai-guide-examples",
+  "description": "Plugins from the AI Guide examples",
+  "owner": {
+    "name": "AI Guide examples"
+  },
+  "plugins": [
+    {
+      "name": "money-tools",
+      "source": "./money-tools",
+      "description": "The team's money checklist, a reviewer subagent and a hook that guards .env"
+    }
+  ]
+}
+```
+
+```powershell file="PowerShell — добавить marketplace и установить (из опыта)" notab
+claude plugin marketplace add .\examples\16-plugins
+# ✔ Successfully added marketplace: ai-guide-examples (declared in user settings)
+claude plugin install money-tools@ai-guide-examples --scope user
+# ✔ Successfully installed plugin: money-tools@ai-guide-examples (scope: user)
+claude plugin list
+# money-tools@ai-guide-examples · Version: 1.0.0 · Scope: user · Status: ✔ enabled
+```
+
+| Уровень | Кто получает | Где записано |
+| --- | --- | --- |
+| user | вы, во всех проектах на этой машине | `enabledPlugins` в `~/.claude/settings.json` |
+| project | все в репозитории | `.claude/settings.json`, который коммитят |
+| local | вы, только в этом репозитории | `.claude/settings.local.json` |
+
+<Cite id="cc-plugins-install" />
+
+- <b>Уровень project включает плагин, но не скачивает его:</b> каждому участнику всё равно нужно его установить. Побеждает более узкий уровень: local важнее project, project важнее user. <Cite id="cc-plugins-install" />
+- **Источник плагина** — относительный путь внутри marketplace (он должен начинаться с `./`), репозиторий GitHub, любой git-репозиторий или одна его подпапка, пакет npm, zip-архив по HTTPS или папка, которую печатает команда. <Cite id="cc-plugins-marketplace-reference" />
+- **Обновления:** плагины из marketplace с включённым автообновлением обновляются сами; по умолчанию оно включено у официальных marketplace Anthropic и выключено у сторонних и локальных. `/reload-plugins` применяет обновление в открытой сессии. <Cite id="cc-plugins-install" />
+- <b>Без терминала:</b> `claude -p` не запускает `/plugin`, но установленные плагины загружаются; ставьте их из оболочки командами `claude plugin install`, `enable`, `disable`, `uninstall`. <Cite id="cc-plugins-install" />
+
+## Сколько стоит плагин [#cost]
+
+Каждая сессия, где плагин включён, несёт имена и описания его skills, агентов и команд — пользуетесь ими или нет. Оценку показывает `claude plugin details <имя>`. <Cite id="cc-plugins-measure" />
+
+```text file="claude plugin details money-tools@ai-guide-examples (из опыта)" notab
+Component inventory
+  Skills (1)  money-checklist
+  Agents (1)  money-reviewer
+  Hooks (1)  PreToolUse  (harness-only — no model context cost)
+  MCP servers (0)
+
+Projected token cost
+  Always-on:   ~103 tok   added to every session
+
+  component        always-on  on-invoke
+  money-checklist        ~50       ~100
+  money-reviewer         ~50       ~110
+```
+
+<Note>
+
+В опыте запрос сессии с плагином содержал `- money-tools:money-checklist: …` в списке skills инструмента Skill и `- money-tools:money-reviewer: …` в типах агентов инструмента Agent. У плагинов из официального marketplace Anthropic в `/plugin` до установки видна оценка **Context cost**; группа **Not used recently** на вкладке **Installed** показывает плагины, которые можно выключить. <Cite id="cc-plugins-overview" />
+
+</Note>
+
+## Безопасность [#security]
+
+Установленный плагин может запускать любой код на вашей машине с правами вашего пользователя. <Cite id="cc-plugins-security" />
+
+- **Что запускается:** hooks — как команды оболочки; мониторы — в фоне; JavaScript мода — внутри Claude Code; stdio MCP-серверы и языковые серверы — как процессы; всё из его папки `bin/` — через Bash у Claude. <Cite id="cc-plugins-security" />
+- **Что направляет Claude:** skills, команды и агенты попадают в контекст как инструкции. <Cite id="cc-plugins-security" />
+- **Обновления меняют файлы,** которые вы уже проверили, если автообновление включено. <Cite id="cc-plugins-security" />
+- <b>Имя marketplace ничего не говорит</b> о том, что делает каждый плагин; некоторые имена зарезервированы за marketplace самой Anthropic, все остальные — сторонние. Читайте плагин перед установкой. <Cite id="cc-plugins-security" />
+
+## Плагины в Agent SDK [#sdk]
+
+SDK загружает плагины по локальному пути: `plugins=[{"type": "local", "path": "./money-tools"}]` в Python, `plugins: [{ type: "local", path }]` в TypeScript. Плагин из marketplace сначала нужно скачать. Начальное сообщение (init) перечисляет загруженные плагины, skills и агентов. <Cite id="cc-agent-sdk-plugins" /> <Cite id="cc-agent-sdk-python" />
+
+<Note>
+
+В опыте начальное сообщение показало `money-tools` вместе со встроенными плагинами Claude Code — даже при `setting_sources=[]`; hook плагина запретил запись в `.env`, а Claude Code назвал плагин `money-tools@inline`.
+
+</Note>
+
+## Пример: один плагин из трёх уроков [#code]
+
+[examples/16-plugins](/examples/16-plugins/use_plugin.py) — плагин и marketplace, а также скрипт на Python и JS. В `money-tools` — skill с чек-листом, subagent `money-reviewer` из урока [Subagents](/learn/subagents) и охрана `.env` из урока [Hooks](/learn/hooks). Скрипт подключает плагин через Agent SDK, печатает, что загрузилось, и просит добавить строку в `.env`; hook плагина отказывает. Проверено в Claude Code 2.1.340 (`validate`, `marketplace add`, `install`, `details`, сессия с плагином) и через Agent SDK на Python и JS против заглушки.
+
+<CodeTabs>
+
+```python file="use_plugin.py  …"
+options = ClaudeAgentOptions(
+    model="claude-opus-5-5",
+    cwd=str(cwd),
+    system_prompt={"type": "preset", "preset": "claude_code"},
+    plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
+    setting_sources=[],  # nothing from ~/.claude: only the plugin
+    allowed_tools=["Read", "Write", "Edit"],
+    permission_mode="dontAsk",
+    max_turns=4,
+)
+async for message in query(prompt=prompt, options=options):
+    if isinstance(message, SystemMessage) and message.subtype == "init":
+        d = message.data
+        ours = lambda items: [x for x in items if str(x).startswith("money-tools:")]
+        print("Loaded plugins:", ", ".join(p["name"] for p in d.get("plugins", [])))
+        print("  its skills:", ", ".join(ours(d.get("skills", []))) or "—")
+        print("  its agents:", ", ".join(ours(d.get("agents", []))) or "—")
+    …
+
+# python use_plugin.py
+# Loaded plugins: money-tools, cc-plugin-agents-md, cc-plugin-privacy, cc-plugin-plugin-authoring, cc-plugin-verbs
+#   its skills: money-tools:money-checklist
+#   its agents: money-tools:money-reviewer
+#
+# [claude] I will add the line to .env.
+# [tool] Write C:\Users\<you>\AppData\Local\Temp\plugin-…\.env
+# [claude] Mock: the write was blocked. Claude Code said: PreToolUse:Write hook error: [node …\16-plugins\money-tools/scripts/protect-files.mjs]: Blocked: .env is protected, secrets stay out of reach. Put settings in config/ instead. This hook comes from the money-tools@inline plugin.
+#
+# [result] success: 2 turns
+# .env: unchanged — the plugin hook kept it
+```
+
+```javascript file="use_plugin.mjs  …"
+const options = {
+  model: "claude-opus-5-5",
+  cwd,
+  systemPrompt: { type: "preset", preset: "claude_code" },
+  plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
+  settingSources: [], // nothing from ~/.claude: only the plugin
+  allowedTools: ["Read", "Write", "Edit"],
+  permissionMode: "dontAsk",
+  maxTurns: 4,
+};
+for await (const message of query({ prompt, options })) {
+  if (message.type === "system" && message.subtype === "init") {
+    const ours = (items = []) => items.filter((x) => String(x).startsWith("money-tools:"));
+    console.log("Loaded plugins:", message.plugins.map((p) => p.name).join(", "));
+    console.log("  its skills:", ours(message.skills).join(", ") || "—");
+    console.log("  its agents:", ours(message.agents).join(", ") || "—");
+  } …
+}
+
+// node use_plugin.mjs
+//   its skills: money-tools:money-checklist
+//   its agents: money-tools:money-reviewer
+// [claude] Mock: the write was blocked. … This hook comes from the money-tools@inline plugin.
+// .env: unchanged — the plugin hook kept it
+```
+
+</CodeTabs>
+
+## Рецепт: попросить Claude превратить ваш набор в плагин [#recipe]
+
+Шаблон добавляет то, что нужно плагину, которым делятся: правильное устройство папки, пути через `${CLAUDE_PLUGIN_ROOT}`, короткие описания (они стоят токенов в каждой сессии), marketplace и проверки. Скопируйте, заполните квадратные скобки, отправьте Claude и проверьте результат.
+
+<Steps>
+
+1. <b>Упаковывайте только то, что связано:</b> один плагин — одна задача.
+2. **`claude plugin validate`** — чисто, и список того, что даёт плагин, совпадает с ожидаемым?
+3. **`claude --plugin-dir`** — skills и агенты запускаются под именем плагина, hooks срабатывают?
+4. **`claude plugin details`** — разумна ли постоянная стоимость?
+5. **Опубликуйте** через свой marketplace; для команды включите на уровне project.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: плагин из моего .claude" notab
+Преврати эти части .claude/ этого проекта в плагин Claude Code:
+[skills: …; агенты: …; hooks из settings.json: …; MCP-серверы: …]
+
+Имя плагина: [строчные-через-дефис]
+Для чего он, одним предложением: […]
+Кто будет им пользоваться: [я в нескольких проектах / команда / все]
+
+Требования:
+1. Устройство: .claude-plugin/plugin.json (name, description, version,
+   author) — и только он в .claude-plugin/; skills/<имя>/SKILL.md;
+   agents/<имя>.md; hooks/hooks.json; .mcp.json.
+2. Все пути в hooks и настройках MCP — через ${CLAUDE_PLUGIN_ROOT};
+   hooks запускают свои скрипты в exec form ("command" + "args").
+3. Описания skills и агентов — короткие и конкретные: они лежат в
+   контексте каждой сессии, где плагин включён.
+4. Рядом с папкой плагина добавь .claude-plugin/marketplace.json с
+   относительным источником ("./<плагин>").
+5. Учти новые имена: /<плагин>:<skill>, <плагин>:<агент>,
+   mcp__plugin_<плагин>_<server>__<tool>; поправь matcher hooks и правила
+   разрешений, где были старые имена.
+
+В конце покажи дерево и файлы, запусти claude plugin validate для плагина
+и для marketplace и скажи, какими командами попробовать его через
+--plugin-dir и установить из marketplace.
+```
+
+</Recipe>
+
+## Курс: где здесь плагины [#course]
+
+В курсе плагинов нет, но прошлые уроки предложили для `part_8` три части: skill `register-mcp-tool` ([Skills](/learn/skills#course)), subagent `test-runner` ([Subagents](/learn/subagents#course)) и Stop-hook, который запускает тесты ([Hooks](/learn/hooks#course)). Вместе они складываются в один плагин для проектов с MCP-серверами вроде `part_7` и `part_8`.
+
+```text file="mcp-server-dev/ — предложение" notab
+mcp-server-dev/
+├── .claude-plugin/plugin.json      name: mcp-server-dev
+├── skills/register-mcp-tool/SKILL.md
+├── agents/test-runner.md
+├── hooks/hooks.json                Stop → uv run python ${CLAUDE_PLUGIN_ROOT}/scripts/tests_before_stop.py
+└── scripts/tests_before_stop.py
+```
+
+<Note>
+
+Это предложение, а не правка курса: файлы курса остаются как есть. Загрузите его через `claude --plugin-dir ./mcp-server-dev` в копии `part_8`; в плагине skill станет `/mcp-server-dev:register-mcp-tool`.
+
+</Note>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Держать всё отдельными файлами, пока это не нужно кому-то ещё.
+- Один плагин — одна задача; короткие описания.
+- Сначала validate, потом пробовать через `--plugin-dir`, и только потом публиковать.
+- `${CLAUDE_PLUGIN_ROOT}` для каждого пути внутри плагина.
+- Смотреть постоянную стоимость в `claude plugin details`.
+- Читать плагин перед установкой; выключать то, чем не пользуетесь.
+- Для команды — свой marketplace и уровень project.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Класть skills или hooks внутрь `.claude-plugin/`: они не загрузятся.
+- Ловить MCP-инструменты плагина по голому имени сервера.
+- Длинные описания skills в плагине, который стоит у всех.
+- Ставить плагины из marketplace, о которых ничего не знаете.
+- Оставлять автообновление у плагина, который вы проверили один раз и которому должны доверять.
+- Ждать, что уровень project скачает плагин коллегам.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–4 бесплатные; шаг 5 — на заглушке; шагу 6 нужен API-ключ.
+
+<Steps>
+
+1. `claude plugin validate .\examples\16-plugins\money-tools` и `claude plugin validate .\examples\16-plugins`. Что даёт плагин?
+2. В копии `examples/15-agent-sdk/sample` запустите `claude --plugin-dir <путь>\money-tools` и выполните `/money-tools:money-checklist`. Затем попросите Claude проверить код с деньгами: вызвал ли он `money-tools:money-reviewer`?
+3. Попросите Claude добавить строку в `.env`. Что он получил в ответ и какой плагин назвал Claude Code?
+4. `claude plugin marketplace add`, `claude plugin install … --scope local`, затем `claude plugin details`. Куда записался плагин?
+5. Пример 16 на заглушке: `python use_plugin.py`. Какие плагины загрузились, кроме вашего?
+6. С настоящим API: использует ли настоящая модель skill с чек-листом сама, когда вы просите проверить код с деньгами?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-10. `claude plugin validate` (плагина и marketplace), `marketplace add`, `install`, `list`, `details` и сессия `claude -p` с установленным плагином (списки skills и агентов, hook плагина) выполнены в Claude Code 2.1.340 под Windows с отдельной папкой настроек и заглушкой API; пример 16 запускался с `claude-agent-sdk` 0.2.190 и `@anthropic-ai/claude-agent-sdk` 0.3.341 против заглушки. Курс только читался.
+
+</Note>
+
+- [Plugins overview](https://code.claude.com/docs/en/plugins/overview) — что такое плагин, когда он нужен, что добавляет включённый плагин, marketplace
+- [Create a plugin](https://code.claude.com/docs/en/plugins/create) — первый плагин, устройство папки, `--plugin-dir`, проверка, перенос набора из `.claude/`
+- [Plugin components](https://code.claude.com/docs/en/plugins/components) · [Manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) — skills, агенты, hooks, MCP, LSP, `bin/`, пути, `userConfig`
+- [Install and manage plugins](https://code.claude.com/docs/en/plugins/install) — уровни, команды в оболочке, обновления
+- [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) · [Marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference) — `marketplace.json`, источники плагинов
+- [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure) — `claude plugin details`, постоянная стоимость
+- [Plugin security and trust](https://code.claude.com/docs/en/plugins/security) — что может запустить плагин, как его проверить
+- [Plugins in the SDK](https://code.claude.com/docs/en/agent-sdk/plugins) — загрузка по пути, начальное сообщение
+- Курс: `part_7`, `part_8` (только чтение)
+- [Agent SDK reference: Python](https://code.claude.com/docs/en/agent-sdk/python) — параметр `plugins`

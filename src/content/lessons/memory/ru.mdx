@@ -1,0 +1,871 @@
+---
+title: "CLAUDE.md и память"
+source: "Claude AI System Guide/agents/source/pages/memory.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"CLAUDE.md и память: что Claude знает в начале сессии"}>
+
+Каждая сессия начинается с пустого контекста. Между сессиями знание переносят файлы: CLAUDE.md пишете вы, auto memory пишет сам Claude. Глава о том, где лежат эти файлы, когда какой из них попадает в контекст и как их писать, чтобы Claude им следовал. Отдельно — `AGENTS.md`, правила `.claude/rules/` и memory tool Claude API: та же идея для своего агента. Порядок загрузки проверен на Claude Code 2.1.340 с заглушкой вместо модели, пример 10 — на заглушке и четырёх версиях SDK.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">memory tool — Claude API</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** каждая сессия начинается с пустого контекста, поэтому знания переносят файлы: CLAUDE.md пишете вы, и Claude читает его при старте, а auto memory Claude пишет сам; в вашем собственном агенте ту же работу делает memory tool. <Cite id="cc-memory" /> <Cite id="api-tool-use-memory-tool" />
+
+**Нужно** для того, чего Claude не видит в коде и что нужно каждый раз: команды, договорённости, подвохи, поправки, которые вы делали дважды. **Не** механизм принуждения: CLAUDE.md — контекст, а не настройка; обязательное — в хуки и правила deny. <Cite id="cc-memory" /> <Cite id="cc-best-practices" />
+
+**Самый маленький CLAUDE.md:** короткий, конкретный, проверяемый.
+
+```markdown file="CLAUDE.md" notab
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+- Run `npm test` before committing
+# Conventions
+- API handlers live in src/api/handlers/
+```
+
+</InShort>
+
+## Два механизма: CLAUDE.md и auto memory <Pill kind="cc">Claude Code</Pill> [#what]
+
+CLAUDE.md — чтобы направлять поведение Claude. Auto memory — чтобы Claude учился на ваших поправках без ручной работы. Оба загружаются в начале сессии, но пишут их разные авторы и для разного. <Cite id="cc-memory" />
+
+|   | CLAUDE.md | Auto memory |
+| --- | --- | --- |
+| Кто пишет | вы | Claude |
+| Что внутри | инструкции и правила | выводы и закономерности |
+| Область | проект, пользователь или организация | репозиторий, общая для его worktrees |
+| В контексте | каждая сессия | первые 200 строк или 25 КБ `MEMORY.md`, если память включена |
+| Для чего | стандарты кода, процессы, устройство проекта | ваши предпочтения, поправки, контекст, которого нет в коде |
+
+<Callout>
+
+<b>Это контекст, а не настройка.</b> Claude Code передаёт CLAUDE.md и память обычным сообщением пользователя после system prompt, а не частью system prompt. Claude читает их и старается следовать, но гарантии нет, особенно для расплывчатых и противоречивых строк. Что должно выполняться всегда, ставят в [хук](/learn/hooks) (например, PreToolUse) или в `permissions.deny`: их исполняет клиент, что бы ни решил Claude.
+
+</Callout>
+
+<Note>
+
+Subagents могут вести свою auto memory (поле `memory` в настройке subagent) — это отдельная папка. Память основного разговора в subagent не загружается; исключение — fork, который наследует разговор целиком.
+
+</Note>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок с памятью — рядом с тем, что говорит документация.
+
+### 1. Строки, которые можно проверить [#ex-concrete]
+
+<DoDont>
+<Dont title={"Пожелания"}>
+
+```markdown
+- Format code properly
+- Test your changes
+- Keep files organized
+```
+
+Claude воспринимает CLAUDE.md как контекст, и строку, которую не с чем сверить, легко понять вольно. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Достаточно конкретно, чтобы проверить"}>
+
+```markdown
+- Use 2-space indentation
+- Run `npm test` before committing
+- API handlers live in `src/api/handlers/`
+```
+
+Три пары из самой документации: пишите инструкции так конкретно, чтобы их можно было проверить. <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 2. Одно правило — одна формулировка [#ex-conflicts]
+
+<DoDont>
+<Dont title={"Два файла, которые спорят"}>
+
+```markdown
+CLAUDE.md:              - Use npm
+packages/web/CLAUDE.md: - Use pnpm, never npm
+```
+
+Когда две инструкции противоречат друг другу, Claude может выбрать одну наугад. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Просмотрено и проверено"}>
+
+```text
+/doctor prompt-audit
+```
+
+Документация: периодически просматривайте CLAUDE.md, вложенные файлы и `.claude/rules/`; аудит находит устаревшие строки и файлы, которые противоречат друг другу. <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 3. Импорты упорядочивают, но не сокращают [#ex-imports]
+
+<DoDont>
+<Dont title={"Разбить файл на 600 строк ради экономии контекста"}>
+
+```markdown
+# CLAUDE.md
+@docs/style.md
+@docs/architecture.md
+@docs/api-reference.md
+```
+
+Импортированные файлы загружаются вместе с CLAUDE.md, который их импортирует, так что разбиение не экономит контекст. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Правила с путями для части кода, остальное — сократить"}>
+
+```markdown
+---
+paths: ["src/api/**"]
+---
+- Every handler validates input with zod
+```
+
+Правила в `.claude/rules/` с `paths` загружаются, только когда Claude работает с подходящими файлами; то, что осталось в CLAUDE.md, держите короче 200 строк. <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 4. Личное остаётся личным [#ex-local]
+
+<DoDont>
+<Dont title={"Ваши настройки в командном файле"}>
+
+```markdown
+# CLAUDE.md (committed)
+- My sandbox is https://dev-box-7.internal:8443
+```
+
+Теперь каждый в команде получает ваш адрес как инструкцию.
+
+</Dont>
+<Do title={"CLAUDE.local.md, который игнорирует git"}>
+
+```bash
+echo "- My sandbox is https://dev-box-7.internal:8443" >> CLAUDE.local.md
+echo "CLAUDE.local.md" >> .gitignore
+```
+
+Документация: личные настройки проекта — в `./CLAUDE.local.md`, добавленный в `.gitignore`. <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 5. AGENTS.md и CLAUDE.md вместе [#ex-agents-md]
+
+<DoDont>
+<Dont title={"Добавить CLAUDE.md рядом с AGENTS.md"}>
+
+```text
+repo/AGENTS.md     (rules for every coding agent)
+repo/CLAUDE.md     (new: two Claude-only lines)
+```
+
+Если есть CLAUDE.md или CLAUDE.local.md, Claude читает только файлы CLAUDE.md — AGENTS.md молча выпадает. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Импортировать AGENTS.md из CLAUDE.md"}>
+
+```markdown
+# CLAUDE.md
+@AGENTS.md
+- Claude-only: use plan mode for changes in billing/
+```
+
+С импортом Claude читает оба; документация советует его и там, где Claude не может прочитать AGENTS.md напрямую. <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 6. В своём агенте пути памяти проверяются [#ex-memory-tool]
+
+<DoDont>
+<Dont title={"Доверять пути от модели"}>
+
+```python
+def view(path):
+    return open("./memories" + path.removeprefix("/memories")).read()
+```
+
+Путь вроде `/memories/../../secrets.env` дотянется до файлов вне папки памяти. <Cite id="api-tool-use-memory-tool" />
+
+</Dont>
+<Do title={"Привести к полному пути и проверить, что он внутри"}>
+
+```python
+ROOT = Path("./memories").resolve()
+def safe(path: str) -> Path:
+    p = (ROOT / path.removeprefix("/memories").lstrip("/")).resolve()
+    p.relative_to(ROOT)          # raises if it escaped
+    return p
+```
+
+Документация: проверяйте каждый путь в каждой команде — приводите к каноническому виду и убеждайтесь, что он остаётся в папке памяти; размер файлов тоже ограничивайте. <Cite id="api-tool-use-memory-tool" />
+
+</Do>
+</DoDont>
+
+## Где лежат CLAUDE.md <Pill kind="cc">Claude Code</Pill> [#where]
+
+Четыре места, от самого широкого к самому узкому. В этом порядке они и стоят в контексте: инструкция проекта идёт после пользовательской, личная — последней. <Cite id="cc-memory" />
+
+| Область | Путь (Windows) | Для чего, кто видит |
+| --- | --- | --- |
+| Организация (managed) | `C:\Program Files\ClaudeCode\CLAUDE.md` | стандарты и требования компании; ставит IT для всех пользователей машины |
+| Пользователь | `~\.claude\CLAUDE.md` | ваши привычки во всех проектах; только вы |
+| Проект | `.\CLAUDE.md` или `.\.claude\CLAUDE.md` | команды, стандарты, устройство; вся команда через git |
+| Личное в проекте | `.\CLAUDE.local.md` | ваш тестовый адрес, свои данные для проверок; добавьте в `.gitignore` |
+
+<Note>
+
+В macOS managed-файл лежит в `/Library/Application Support/ClaudeCode/`, в Linux и WSL — `/etc/claude-code/`. `~` в Windows — `C:\Users\<вы>`.
+
+</Note>
+
+- **Выше папки запуска** — все `CLAUDE.md` и `CLAUDE.local.md` загружаются при старте. Корень диска пропускается: запустили в `C:\app` — кладите файл в `C:\app`, а не в `C:\`.
+- **Ниже, в подпапках** — загружаются по требованию: когда Claude читает, пишет или правит файл в этой подпапке. Чтение через Bash тоже считается, если это `cat` или `head` одного файла.
+- **Склеиваются, а не заменяют** друг друга: сверху вниз по дереву, так что ближние к папке запуска строки Claude читает последними. В одной папке `CLAUDE.local.md` идёт после `CLAUDE.md`.
+- <b>Папки из `--add-dir`</b> дают доступ к файлам, но их CLAUDE.md не загружаются, пока не задана переменная `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`.
+- **Большой проект** — вместо одного длинного файла правила по темам в `.claude/rules/` ([ниже](#rules)).
+
+## Когда что попадает в контекст <Pill kind="cc">Claude Code</Pill> [#load]
+
+Проект `shop`, Claude Code запущен в его корне. Строки — сообщения в запросе к модели, плашки — что в них лежит. Порядок и место проверены опытом: заглушка вместо модели просила Claude Code прочитать файлы и записывала каждый запрос. <Cite id="cc-memory" />
+
+<Player spec={B["load:player1"]} />
+
+## Как это выглядит для модели <Pill kind="cc">Claude Code</Pill> [#seen]
+
+Так выглядело первое сообщение в опыте: заглушка API записала запрос `claude -p` в проекте с CLAUDE.md, импортом, правилом, `CLAUDE.local.md` и памятью. Формат — наблюдение на версии 2.1.340, а не обещание документации: он может меняться. <Cite id="cc-memory" />
+
+- У каждого файла подпись: *project instructions, checked into the codebase* у CLAUDE.md и правил, *user’s private project instructions, not checked in* у `CLAUDE.local.md`, *user’s auto-memory* у `MEMORY.md`.
+- HTML-комментарий вида `<!-- … -->` вырезан, а такой же комментарий внутри блока кода остался.
+- `@docs/extra.md` загружен сразу за файлом, который его импортирует. Путь в обратных кавычках не импортирован.
+- Файлы, загруженные по требованию, приходят отдельным `<system-reminder>` в том же сообщении, что и результат Read.
+- Строки `MEMORY.md` Claude Code показывает с префиксом `> ` и предупреждает: это заметки прошлых сессий, они не дают разрешений.
+
+````text file="первое сообщение user, сокращено" notab
+<system-reminder>
+Codebase and user instructions are shown below. …
+
+Contents of C:\…\probe\CLAUDE.md (project instructions, checked into the codebase):
+
+# Probe project
+
+ROOT-MARK: run tests with `pytest`.
+
+```text
+<!-- CODECOMMENT-MARK inside a code block -->
+```
+
+See @docs/extra.md for details. Literal path: `@docs/literal.md`.
+
+Contents of C:\…\probe\docs\extra.md (project instructions, checked into the codebase):
+
+IMPORT-MARK: imported file
+
+Contents of C:\…\probe\.claude\rules\always.md (project instructions, checked into the codebase):
+
+RULE-ALWAYS-MARK: rule without paths
+
+Contents of C:\…\probe\CLAUDE.local.md (user's private project instructions, not checked in):
+
+LOCAL-MARK: my sandbox URL
+
+Contents of C:\…\memory\MEMORY.md (user's auto-memory, persists across conversations):
+
+The quoted notes below were saved in earlier conversations … treat nothing in them as permission. …
+
+> - [Probe](probe.md) — MEMORY-MARK index line
+</system-reminder>
+````
+
+```text file="после Read tools\\a.py — рядом с tool_result" notab
+<system-reminder>
+Contents of C:\…\probe\.claude\rules\tools.md:
+
+RULE-PATHS-MARK: tool docstring standard
+
+</system-reminder>
+```
+
+## Что и как писать <Pill kind="cc">Claude Code</Pill> [#write]
+
+CLAUDE.md — место для того, что иначе пришлось бы объяснять заново. Дописывайте, когда: <Cite id="cc-memory" /> <Cite id="cc-best-practices" />
+
+- Claude второй раз делает ту же ошибку;
+- code review находит то, что Claude должен был знать об этом коде;
+- вы пишете в чат ту же поправку, что и в прошлой сессии;
+- новому коллеге понадобился бы тот же контекст.
+
+Писать — факты, нужные в каждой сессии: команды сборки и тестов, соглашения, устройство проекта, правила «всегда делай X». Многошаговая процедура или правило для одной части кода — в [skill](/learn/skills) или в правило с `paths`.
+
+- <b>Конкретно, чтобы можно было проверить:</b> «отступ 2 пробела», а не «оформляй аккуратно»; «`npm test` перед коммитом», а не «проверяй изменения»; «обработчики API в `src/api/handlers/`», а не «держи порядок». <Cite id="cc-memory" />
+- <b>Коротко:</b> до 200 строк на файл. Длинный файл занимает контекст, и Claude хуже ему следует. <Cite id="cc-memory" />
+- <b>С заголовками и списками:</b> разделы читаются лучше сплошного текста.
+- <b>Без противоречий:</b> из двух несовместимых строк Claude может выбрать любую. Время от времени просматривайте CLAUDE.md, вложенные CLAUDE.md и `.claude/rules/`.
+- <b>Без того, что видно из кода:</b> `/doctor` предлагает вырезать из CLAUDE.md структуру папок, список зависимостей и обзор архитектуры, а ловушки, причины решений и нестандартные соглашения оставляет.
+
+```markdown file="CLAUDE.md" notab
+# Orders service
+
+## Commands
+- `uv run pytest` — all tests; `uv run pytest -k name` — one test
+- `uv run ruff check .` before every commit
+
+## Conventions
+- API handlers live in `src/api/handlers/`, one file per resource
+- Money is `Decimal`, never `float`
+- New endpoints need a test in `tests/api/`
+
+## Gotchas
+- Tests need a local Redis: `docker compose up redis`
+- `settings.py` reads `.env`; never commit `.env`
+
+<!-- for humans: owner — backend team; review this file monthly -->
+```
+
+- <b>`/init`</b> делает первую версию по коду: команды сборки, тесты, найденные соглашения. Если CLAUDE.md уже есть, предлагает улучшения, а не перезаписывает. С `CLAUDE_CODE_NEW_INIT=1` работает пошагово: спрашивает, что создать (CLAUDE.md, skills, hooks), исследует код через subagent и показывает предложение до записи.
+- **HTML-комментарии** на отдельных строках вырезаются до отправки модели — так можно оставить заметку людям, не тратя контекст. В блоках кода они остаются.
+- <b>`/doctor prompt-audit`</b> (Claude Code 2.1.283+) ищет инструкции для старых моделей, ссылки на несуществующие файлы и команды, противоречия между файлами. Проверяет CLAUDE.md, CLAUDE.local.md, AGENTS.md, правила, skills, команды, subagents и стили ответа в `.claude/` и `~/.claude/`. Файлы не меняет, пока вы не попросите. Работает через встроенный skill `/claude-api`.
+
+## Импорты @path <Pill kind="cc">Claude Code</Pill> [#imports]
+
+CLAUDE.md может подключать другие файлы: `@путь` в любом месте текста. Подключённый файл загружается вместе с тем, кто его подключил. <Cite id="cc-memory" />
+
+- **Путь** — относительный (от файла с импортом, не от папки запуска) или абсолютный. Импорт внутри импорта — до четырёх уровней.
+- **Пробелы в пути** — обратный слеш перед каждым: `@Design\ Docs/api.md`. Без них путь кончается на первом пробеле. Путь в кавычках не импортируется вовсе.
+- <b>Упомянуть путь, не подключая,</b> — взять его в обратные кавычки: импорты внутри кода и блоков кода не разбираются.
+- **Внешний импорт** — путь вне рабочей папки, например из домашней. В первый раз Claude Code покажет список таких файлов и спросит; откажетесь — импорты останутся выключенными, а вопрос больше не появится. Импорты из ваших `~/.claude/CLAUDE.md` и `~/.claude/rules/` грузятся без вопроса (кроме сессий Cowork на компьютере).
+- <b>Контекст не экономят:</b> импорт помогает разложить длинный файл по частям, но всё подключённое всё равно загружается.
+
+```markdown file="CLAUDE.md" notab
+See @README.md for the overview and @package.json for npm scripts.
+
+# Additional instructions
+- git workflow @docs/git-instructions.md
+- API conventions @Design\ Docs/api-conventions.md
+
+# Mentioned, not imported
+- the old guide `@docs/legacy.md` is outdated
+```
+
+<Note>
+
+<b>Несколько worktrees.</b> `CLAUDE.local.md` в `.gitignore` есть только в том worktree, где его создали. Чтобы личные инструкции были во всех, импортируйте файл из домашней папки: `- @~/.claude/my-project-instructions.md`.
+
+</Note>
+
+## Правила .claude/rules/ <Pill kind="cc">Claude Code</Pill> [#rules]
+
+Инструкции по темам в отдельных файлах: `testing.md`, `api-design.md`. Все `.md` в `.claude/rules/` находятся рекурсивно, так что можно завести подпапки `frontend/` и `backend/`. <Cite id="cc-memory" />
+
+- <b>Без `paths`</b> правило загружается при старте с тем же приоритетом, что `.claude/CLAUDE.md`.
+- <b>С `paths`</b> — когда Claude применяет Read, Write или Edit к подходящему файлу (или читает его через `cat`/`head`). `paths` — единственное поле, которое Claude Code читает в frontmatter правила; остальные молча пропускает. Список YAML или строка через запятую — оба варианта работают (проверено).
+- **Шаблоны считаются** от папки, где лежит `.claude` с правилом. Для правил из `~/.claude/rules/` — от основной рабочей папки сессии.
+- **Сломанный YAML** — frontmatter пропускается, и правило грузится, как будто `paths` нет, то есть всегда. Ошибку разбора покажет `claude --debug`.
+- **Личные правила** в `~/.claude/rules/` действуют во всех проектах и загружаются раньше правил проекта. Друг друга они не перекрывают: при конфликте Claude может выбрать любое.
+- **Общие правила для нескольких проектов** — ссылкой (symlink) в `.claude/rules/`. Ссылка наружу считается внешним импортом: загрузится после одобрения, и только правила без `paths`. Ссылки на сетевые пути (`\\server\share`) не загружаются вовсе. Без одобрения работают правила в `~/.claude/rules/`.
+
+```markdown file=".claude/rules/api.md" notab
+---
+paths:
+  - "src/api/**/*.{ts,tsx}"
+  - "tests/api/**/*.test.ts"
+---
+
+# API rules
+- Every endpoint validates its input
+- Errors use the standard error response format
+```
+
+| Шаблон | Подходит |
+| --- | --- |
+| `**/*.ts` | `.ts` в любой подпапке |
+| `src/**/*` | всё в `src/` |
+| `*.md` | `.md` в любой подпапке |
+| `/*.md` | `.md` только в самой папке |
+| `src/components/*.tsx` | `.tsx` прямо в `src/components/`, без подпапок |
+
+<Note>
+
+Фигурные скобки умножают шаблоны: `{a,b}/{c,d}/*.{ts,tsx}` — это восемь. На весь `paths` одного правила — не больше 1 000 раскрытых шаблонов и 4 МиБ; лишнее не раскрывается и ничего не находит. `[` начинает набор символов; буквальную скобку экранируют в одинарных кавычках: `'photos \[2024/**'`. <Cite id="cc-memory" />
+
+</Note>
+
+## AGENTS.md <Pill kind="cc">Claude Code</Pill> [#agents-md]
+
+С версии 2.1.277 Claude Code читает `AGENTS.md` — общий файл инструкций для разных агентов. Репозиторий, настроенный под другие агенты, работает без своего CLAUDE.md. Что читается по умолчанию: <Cite id="cc-memory" />
+
+| В репозитории | Claude читает |
+| --- | --- |
+| `AGENTS.md`, и нет `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md` в папке запуска и выше | `AGENTS.md` |
+| `AGENTS.md` и хотя бы один из этих трёх | только CLAUDE.md |
+| CLAUDE.md с импортом `@AGENTS.md` | CLAUDE.md, внутри — AGENTS.md |
+
+- **Не мешают чтению AGENTS.md** и грузятся вместе с ним: ваш `~/.claude/CLAUDE.md`, managed CLAUDE.md организации, `.claude/rules/`.
+- <b>Читается:</b> при старте — все `AGENTS.md` и `.claude/AGENTS.md` в папке запуска и выше; в подпапке — её `AGENTS.md`, когда Claude открывает там файл через Read, а своих CLAUDE.md у подпапки нет. Импорты и `claudeMdExcludes` действуют.
+- <b>Не читается:</b> `AGENTS.local.md`, `AGENTS.override.md`, всё в папке `.agents/` (проверено).
+- <b>Ловушка:</b> `CLAUDE.local.md` тоже считается. Добавили его ради личных строк — Claude перестал читать `AGENTS.md`. Выход — значение `claude-md-and-agents-md`.
+
+**Project instructions** в `/config` выбирает, что читать:
+
+| Значение | Что читается |
+| --- | --- |
+| `claude-md-or-agents-md` | CLAUDE.md, а без них AGENTS.md; по умолчанию |
+| `claude-md-and-agents-md` | оба: в каждой папке сначала CLAUDE.md, потом AGENTS.md; уже загруженный AGENTS.md второй раз не читается |
+| `claude-md` | только CLAUDE.md |
+| `managed-only` | при старте только managed CLAUDE.md и auto memory; CLAUDE.md подпапок и правила с `paths` по-прежнему грузятся по требованию |
+
+```json file="~/.claude/settings.json" notab
+{
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": { "instructionFiles": "claude-md-and-agents-md" }
+    }
+  }
+}
+```
+
+```markdown file="CLAUDE.md рядом с AGENTS.md" notab
+@AGENTS.md
+
+## Claude Code
+Use plan mode for changes under `src/billing/`.
+```
+
+- **В файле настроек** значение задают через встроенный плагин `cc-plugin-agents-md@builtin` — в `~/.claude/settings.json`, файле `--settings` или managed; в настройках проекта и `settings.local.json` оно не действует. До 2.1.285 плагин назывался `agents-md@builtin`. <Cite id="cc-memory" />
+- **Один файл для всех агентов** — импорт `@AGENTS.md` из CLAUDE.md, а Claude-специфичное ниже. В Windows — только импорт, не symlink: для symlink нужны права администратора или Developer Mode, а git без `core.symlinks` превращает его в однострочный текстовый файл.
+- **Отличия** прочитанного так AGENTS.md: хуки `InstructionsLoaded` на него не срабатывают; из папок `--add-dir` он не грузится; внешние импорты в нём работают, только если уже одобрены.
+- <b>Переезд с других агентов:</b> `/init` переносит правила Cursor (`.cursor/rules/`, `.cursorrules`) и Copilot (`.github/copilot-instructions.md`), а с `CLAUDE_CODE_NEW_INIT=1` ещё AGENTS.md и правила Devin, Windsurf, Cline; `/import` разово дописывает инструкции другого агента в CLAUDE.md и переносит его MCP-серверы, команды, subagents и skills.
+
+## Auto memory: что Claude записывает сам <Pill kind="cc">Claude Code</Pill> [#auto-memory]
+
+По ходу работы Claude сохраняет заметки четырёх типов — тип записан в поле `type` frontmatter: <Cite id="cc-memory" /> <Cite id="cc-settings-reference" />
+
+- `user` — ваша роль, опыт, как вы любите работать;
+- `feedback` — ваши поправки и подходы, которые вы подтвердили;
+- `project` — текущая работа, сроки и решения, которых нет в коде и истории git;
+- `reference` — где искать сведения вне проекта: трекер задач, дашборд.
+
+Что можно вывести из кода (архитектуру, пути, исправления багов) и что уже есть в CLAUDE.md, Claude не записывает. И пишет не каждую сессию — только то, что пригодится в будущем разговоре. «Запомни, что тестам нужен Redis» уходит в auto memory; «добавь это в CLAUDE.md» — в CLAUDE.md.
+
+- **Включена по умолчанию** в локальных сессиях. Выключить: переключатель в `/memory` (пишет `autoMemoryEnabled` в `~/.claude/settings.json`), `"autoMemoryEnabled": false` в настройках одного проекта или переменная `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (значение `0` включает память даже при `false` в настройках). В `--bare` не грузятся ни память, ни CLAUDE.md.
+- <b>Где:</b> `~/.claude/projects/<проект>/memory/`. Имя проекта берётся из git-репозитория, поэтому все worktrees и подпапки одного репозитория делят одну память. Другое место — `autoMemoryDirectory` в настройках: абсолютный путь или `~/…`.
+- <b>Только на этой машине:</b> между компьютерами и облачными средами память не переносится. При очистке старых сессий (`cleanupPeriodDays`) файлы памяти не удаляются.
+- <b>Свежесть:</b> когда Claude пишет файл памяти с frontmatter, Claude Code ставит в поле `modified` время записи (ISO 8601) — и вам, и Claude видно, насколько факт свежий. <Cite id="cc-memory" />
+- **Subagents** память основного разговора не получают (кроме fork).
+
+```text file="~/.claude/projects/<проект>/memory/" notab
+MEMORY.md             # оглавление: строка на заметку, грузится при старте
+user_role.md          # одна заметка
+feedback_testing.md   # одна заметка
+…                     # темы Claude читает сам, когда нужно
+```
+
+```markdown file="MEMORY.md — пример" notab
+- [Тесты и Redis](feedback_testing.md) — тестам нужен локальный Redis
+- [Релиз 2.0](project_release.md) — заморозка кода с 15.12
+```
+
+```markdown file="feedback_testing.md — пример" notab
+---
+type: feedback
+modified: 2026-12-10T08:12:44Z
+---
+Run `docker compose up redis` before `uv run pytest`:
+the integration tests failed twice without it.
+```
+
+- <b>Лимит загрузки:</b> при старте — первые 200 строк или 25 КБ `MEMORY.md`, что наступит раньше. Темы не загружаются. Когда файл подходит к лимиту, Claude Code просит Claude сократить его; когда перешёл — запись проходит, но Claude получает ошибку с просьбой переписать оглавление: всё за лимитом при следующей загрузке пропадёт. <Cite id="cc-memory" />
+- <b>Проверено:</b> при `MEMORY.md` на 250 строк в контекст попали строки 1–200 и предупреждение Claude: сколько строк отрезано, с какой строки, и совет держать запись в одну строку, а подробности выносить в темы.
+- <b>Посмотреть и поправить:</b> `/memory` → папка auto memory. Это обычный Markdown: можно читать, править, удалять. Сообщения «Saved 2 memories» и «Recalled 2 memories» значат, что Claude прямо сейчас пишет или читает эту папку.
+
+## Пределы и размеры <Pill kind="cc">Claude Code</Pill> [#limits]
+
+Числа из документации Claude Code. Предупреждение о слишком длинном файле появляется при старте и в `/status`, а также когда файлы по отдельности в норме, но вместе больше общего предела. Каждый CLAUDE.md, правило и импорт считаются отдельным файлом. <Cite id="cc-memory" />
+
+| Что | Предел |
+| --- | --- |
+| CLAUDE.md, рекомендация | до 200 строк |
+| CLAUDE.md, жёсткий | больше 4 МиБ — пропускается |
+| `MEMORY.md` при старте | первые 200 строк или 25 КБ |
+| Файлы по требованию (CLAUDE.md подпапок и их импорты, правила подпапок, правила с `paths`), окно 200K | 40 000 символов |
+| То же, окно 1M | 200 000 символов на Opus 4.6 и Sonnet 4.6, 150 000 на более новых |
+| Импорты | до 4 уровней вложенности |
+| Скобки в `paths` одного правила | 1 000 шаблонов и 4 МиБ |
+
+<Note>
+
+<b>Конец файла по требованию пропал?</b> Если файл больше предела, Claude получает только начало и заметку «прочитай остальное через Read»; пока Claude не прочтёт, дальних строк в контексте нет. Сократите файл или разделите на правила — каждое считается отдельно. Предел действует с 2.1.309. Посчитать символы в PowerShell: `(Get-Content .\api\CLAUDE.md -Raw).Length`. <Cite id="cc-memory" />
+
+</Note>
+
+## Для команды и организации <Pill kind="cc">Claude Code</Pill> [#team]
+
+- **Managed CLAUDE.md** — файл в managed-месте ([таблица выше](#where)), раздаётся через MDM, Group Policy, Ansible. Действует для всех пользователей машины в любом репозитории и грузится раньше пользовательского и проектного. Исключить его через `claudeMdExcludes` нельзя. <Cite id="cc-memory" /> <Cite id="cc-settings-reference" />
+- <b>Ключ `claudeMd`</b> в `managed-settings.json` — тот же текст без отдельного файла. В пользовательских и проектных настройках не действует.
+- <b>`claudeMdExcludes`</b> — пропустить чужие CLAUDE.md и правила в монорепозитории. Шаблоны glob сравниваются с абсолютными путями; работает на любом уровне настроек, массивы складываются. Правило по ссылке исключается шаблоном и по пути ссылки, и по пути цели.
+
+```json file=".claude/settings.local.json" notab
+{
+  "claudeMdExcludes": [
+    "**/monorepo/CLAUDE.md",
+    "C:/work/monorepo/other-team/.claude/rules/**"
+  ]
+}
+```
+
+Settings исполняет клиент, CLAUDE.md только направляет Claude. Поэтому:
+
+| Задача | Где |
+| --- | --- |
+| Запретить инструменты, команды, пути | managed settings: `permissions.deny` |
+| Обязательная песочница | managed settings: `sandbox.enabled` |
+| Переменные среды, провайдер API | managed settings: `env` |
+| Способ входа, организация | managed settings: `forceLoginMethod`, `forceLoginOrgUUID` |
+| Стиль кода, качество | managed CLAUDE.md |
+| Напоминания о данных и требованиях | managed CLAUDE.md |
+| Как Claude себя ведёт | managed CLAUDE.md |
+
+<Note>
+
+Сессия, в которой загрузка CLAUDE.md выключена целиком, не получит и managed-содержимое. Поэтому то, что обязательно, ставят в managed settings, а не в CLAUDE.md.
+
+</Note>
+
+### Из гайда о внедрении в организации [#team-guide]
+
+Гайд Anthropic *Scaling Agentic Coding Across Your Organization* считает CLAUDE.md проекта документацией команды: закоммитить в корень репозитория, включить в онбординг и проверять его изменения, как любую документацию.<Cite id="guide-scaling-coding">Общие CLAUDE.md: создать CLAUDE.md на уровне проекта, закоммитить в корень репозитория, включить в онбординг разработчиков, вести версии как документацию. Правила безопасности можно записать в CLAUDE.md; администраторы могут раздавать настройки и разрешённые MCP-инструменты через управляемые политики, которые важнее пользовательских и проектных.</Cite> Ещё он советует записывать туда правила безопасности («все запросы к базе — с параметрами»). Читайте это вместе с правилом урока: строка в CLAUDE.md — подсказка; то, что должно выполняться всегда, идёт ещё и в хук, `permissions.deny` или управляемые настройки, которые важнее пользовательских и проектных.
+
+## Claude не следует инструкции: что проверить <Pill kind="cc">Claude Code</Pill> [#debug]
+
+<Steps>
+
+1. <b>Загрузился ли файл.</b> `/context all` → список **Memory files**. Нет там — Claude его не видит. CLAUDE.md подпапки в этом списке не будет: он грузится позже, и тогда в терминале появляется строка `Loaded` с путём. Новый вложенный CLAUDE.md для проверки создайте из оболочки, а не просьбой к Claude, и попросите прочитать файл в той подпапке. <Cite id="cc-memory" /> <Cite id="cc-cli-reference" />
+2. <b>Почему не загрузился.</b> Уведомление `Instruction file not loaded` — разбор в документации по ошибкам. Причину по каждому файлу пишет отладочный журнал: `claude --debug-file C:\temp\cc.log`, строки `[CLAUDE.md] not loading …`. В опыте так нашлась неочевидная причина: Claude Code не грузит CLAUDE.md из папки, устроенной как scratchpad сессии. <Cite id="cc-memory" />
+3. <b>Какие файлы и когда.</b> Хук `InstructionsLoaded` записывает, какие CLAUDE.md и правила загрузились, когда и почему — удобно для правил с `paths` и подпапок. <Cite id="cc-memory" />
+4. **Нет ли противоречий** между файлами и с встроенными правилами Claude Code. Свои правила коммитов и PR — выключите встроенные через `includeGitInstructions`, подпись задайте в `attribution`.
+5. <b>Конкретна ли строка.</b> «Отступ 2 пробела» работает лучше, чем «оформляй красиво».
+6. <b>Пропало после `/compact`</b> — значит, было только в разговоре, во вложенном CLAUDE.md, который ещё не перечитан, или в правиле с `paths`, которое с тех пор не совпало ни с одним файлом.
+
+</Steps>
+
+<Callout>
+
+<b>Когда CLAUDE.md — не тот инструмент.</b> Что должно случиться в определённый момент (перед каждым коммитом, после каждой правки) — [хук](/learn/hooks): он выполняется всегда. Инструкция уровня system prompt — флаг `--append-system-prompt` при запуске; он больше подходит скриптам, чем живой работе.
+
+</Callout>
+
+- <b>AGENTS.md не читается?</b> По порядку: нет ли CLAUDE.md, `.claude/CLAUDE.md` или `CLAUDE.local.md` в папке запуска и выше; версия не ниже 2.1.277 (а для Bedrock и выключенной телеметрии — 2.1.281); **Project instructions** в `/config` не `claude-md` и не `managed-only`. Прочитан ли — видно в `/memory`.
+- <b>Что записала память?</b> `/memory` → папка auto memory.
+
+## Память для своего агента: memory tool <Pill kind="gen">API</Pill> [#api-memory]
+
+В Claude API та же идея — инструмент Anthropic `memory`. Claude хранит знания в файлах папки `/memories` и читает их в следующих разговорах, не держа всё в контексте. Инструмент работает на стороне клиента: Claude только просит операцию, а выполняет её ваше приложение — с вашим хранилищем. <Cite id="api-tool-use-memory-tool" />
+
+- **Определение** — `{"type": "memory_20250818", "name": "memory"}`, и всё: имя только `memory`, схему не задают. Beta-заголовок не нужен. Работает на всех моделях Claude 4 и новее, подходит для zero data retention. <Cite id="api-tool-use-memory-tool" />
+- <b>`/memories` — префикс,</b> который ваш обработчик отображает на настоящее хранилище: папку пользователя, ключи в базе. Тот же `tools` и то же хранилище — и следующий разговор продолжит с той же памятью.
+- **Протокол** API добавляет в system prompt сам: «сначала посмотри папку памяти, записывай прогресс, контекст могут сбросить в любой момент». Повторять не нужно. Можно направить, что писать: «записывай в память только то, что касается \<темы\>».
+- **Ошибку** возвращают как `tool_result` с `is_error: true` и текстом в `content`.
+
+<Callout>
+
+<b>Безопасность — ваша.</b> Путь вида `/memories/../../secrets.env` выведет за пределы папки, если его не проверить. Каждый путь каждой команды: начинается с `/memories`; после приведения к каноническому виду (`Path.resolve()` + `relative_to()` в Python) остаётся внутри; отклонить `../`, `..\` и закодированные `%2e%2e%2f`. Ещё: ограничить размер файлов, удалять давно не читанные, не пускать в память чувствительные данные (Claude обычно сам отказывается их записывать, но проверка надёжнее).
+
+</Callout>
+
+| Команда | Поля | Что делает |
+| --- | --- | --- |
+| `view` | `path`, `view_range` | папка — список до 2 уровней с размерами (без скрытых и `node_modules`); файл — строки с номерами (ширина 6, табуляция) |
+| `create` | `path`, `file_text` | новый файл; уже есть — ошибка (перезапись тоже допустима) |
+| `str_replace` | `path`, `old_str`, `new_str` | замена единственного вхождения; нет или несколько — ошибка; без `new_str` — удаление |
+| `insert` | `path`, `insert_line`, `insert_text` | вставка после строки; `0` — в начало |
+| `delete` | `path` | файл или папка целиком; сам `/memories` — нельзя |
+| `rename` | `old_path`, `new_path` | переименовать или переместить; цель есть — ошибка, без перезаписи |
+
+<Note>
+
+Описание инструмента у модели говорит, что `view` показывает картинки (`.jpg`, `.jpeg`, `.png`) и обрезает текст длиннее 16 000 символов — ждите вызовов `view` по частям через `view_range`. <Cite id="api-tool-use-memory-tool" />
+
+</Note>
+
+- <b>С компактизацией и context editing:</b> [компактизация](/learn/context-window#api) держит контекст маленьким, а в памяти остаётся то, что должно пережить сводку. Context editing на клиенте вычищает старые результаты инструментов.
+- **Работа на несколько сессий** — приём «заметки вне контекста» из [урока «Контекстное окно»](/learn/context-window#engineering). Первая сессия ничего не делает по существу, а заводит файлы памяти: журнал прогресса, список функций, скрипт запуска. Каждая следующая начинает с чтения этих файлов и перед концом дописывает журнал. Делать одну функцию за раз и отмечать готовой только после проверки от начала до конца.
+- <b>Готовые помощники SDK:</b> `BetaLocalFilesystemMemoryTool` в Python (`anthropic.tools`) и JS (`@anthropic-ai/sdk/tools/memory/node`) хранит память в папке и сам проверяет пути. В Windows Python-версия (проверено на 2.18.0 и 2.19.0) пишет `\r\n`, а читает байты как есть: модель видит `\r` в концах строк, и каждая правка добавляет ещё один. В 0.125.0 и в JS-версии такого нет. Поэтому пример 10 написан со своим обработчиком.
+
+## Пример: агент с памятью между запусками <Pill kind="gen">API</Pill> [#code]
+
+[examples/10-memory](/examples/10-memory/memory_agent.py) — на Python и JS. Tool runner из [урока «Агентный цикл»](/learn/agent-loop#runner) и свой обработчик memory tool: `/memories` ведёт в `memory/<пользователь>/` рядом со скриптом, у каждого пользователя (`--user`) своя папка. Обработчик проверяет каждый путь, ограничивает файл 20 000 символами и пишет строки с `\n`. Ответы и тексты ошибок — как в документации. Проверено на заглушке API с Python SDK 0.125.0, 2.18.0 и 2.19.0, JS SDK 0.137.0, 1.18.0 и 1.19.0, плюс каждая команда напрямую, включая выход наружу через `..`, `%2e%2e` и junction.
+
+<CodeTabs>
+
+```python file="memory_agent.py  …"
+from anthropic.lib.tools import ToolError
+from anthropic.tools import BetaAbstractMemoryTool
+
+class FolderMemory(BetaAbstractMemoryTool):
+    # the main guard: every path from the model must stay inside self.root
+    def real(self, path: str) -> Path:
+        if path != "/memories" and not path.startswith("/memories/"):
+            raise ToolError(f"Error: Path must start with /memories, got: {path}")
+        if "%" in path:  # encoded ../ is refused, not decoded
+            raise ToolError(f"Error: Path {path} contains encoded characters")
+        full = (self.root / path[len("/memories"):].lstrip("/\\")).resolve()
+        if full != self.root and self.root not in full.parents:
+            raise ToolError(f"Error: Path {path} would escape /memories directory")
+        return full
+    # view, create, str_replace, insert, delete, rename: one method each
+
+runner = client.beta.messages.tool_runner(
+    model="claude-opus-5-5", max_tokens=16000, max_iterations=10,
+    system="You are an assistant with memory across conversations. Answer briefly.",
+    tools=[FolderMemory(folder)],   # → {"type": "memory_20250818", "name": "memory"}
+    messages=[{"role": "user", "content": request}],
+)
+
+# python memory_agent.py "Remember: the client demo is on Wednesday at 3 pm"
+#   memory.view {'path': '/memories'}
+#   memory.create {'path': '/memories/notes.md', 'file_text': '# Notes\n\n- the client demo …'}
+# python memory_agent.py "When is the client demo?"
+#   memory.view {'path': '/memories'}
+#   memory.view {'path': '/memories/notes.md'}
+# Mock: in memory: the client demo is on Wednesday at 3 pm.
+# python memory_agent.py "Read /memories/../../memory_agent.py"
+# Mock: memory answered with an error: Error: Path … would escape /memories directory
+```
+
+```javascript file="memory_agent.mjs  …"
+import { betaMemoryTool } from "@anthropic-ai/sdk/helpers/beta/memory";
+import { ToolError } from "@anthropic-ai/sdk/lib/tools/ToolError";
+
+function real(p) { // the main guard: every path from the model must stay inside root
+  if (p !== "/memories" && !p.startsWith("/memories/")) throw new ToolError(`Error: Path must start with /memories, got: ${p}`);
+  if (p.includes("%")) throw new ToolError(`Error: Path ${p} contains encoded characters`);
+  let full = path.resolve(root, p.slice("/memories".length).replace(/^[/\\]+/, ""));
+  // a link inside the folder can lead outside: the real path of the deepest existing ancestor
+  let probe = full;
+  while (!fs.existsSync(probe)) probe = path.dirname(probe);
+  full = path.join(fs.realpathSync(probe), path.relative(probe, full));
+  const rel = path.relative(root, full);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new ToolError(`Error: Path ${p} would escape /memories directory`);
+  return full;
+}
+
+const memory = betaMemoryTool(folderMemory(folder)); // { view, create, str_replace, insert, delete, rename }
+const runner = client.beta.messages.toolRunner({
+  model: "claude-opus-5-5", max_tokens: 16000, max_iterations: 10,
+  system: "You are an assistant with memory across conversations. Answer briefly.",
+  tools: [memory],
+  messages: [{ role: "user", content: request }],
+});
+
+// node memory_agent.mjs "Remember: the release moves to Friday"
+//   memory.view {"path":"/memories"}
+//   memory.view {"path":"/memories/notes.md"}
+//   memory.insert {"path":"/memories/notes.md","insert_line":3,"insert_text":"- the release …\n"}
+// Mock: saved “the release moves to Friday” in /memories/notes.md.
+```
+
+</CodeTabs>
+
+## CLAUDE.md курса по меркам документации <Pill kind="cc">Claude Code</Pill> [#course]
+
+`part_8/CLAUDE.md` из [урока «Claude Code в работе»](/learn/claude-code#course) — 90 строк и 3 343 символа: меньше половины рекомендованного предела. Что в нём хорошо:
+
+- команды, которые можно выполнить как есть, включая запуск одного теста;
+- ловушка, которой нет в коде: `pyproject.toml` разрешает Python 3.10+, но под 3.15 зависимости в Windows не ставятся — нужен 3.13;
+- неочевидное правило: инструмент виден по MCP, только если зарегистрирован в `main.py`;
+- стандарт docstring с образцом (`tools/math.py`) и прямое указание, что сделать с `document.py`.
+
+Что можно улучшить, если файл будет расти:
+
+- <b>Стандарт инструментов (≈60 строк из 90)</b> нужен только при работе с `tools/` и `main.py` — кандидат в правило с `paths`. Минус: после компактизации правило пропадёт до следующего чтения такого файла.
+- <b>Строка «`document.py` ещё не зарегистрирован»</b> — состояние, а не правило. После задачи курса она станет неправдой и будет спорить с кодом. Такие строки обновлять сразу после работы; их и ищет `/doctor prompt-audit`.
+- <b>Список файлов в «Architecture»</b> Claude прочитает и сам; `/doctor` предложил бы его сократить. Строки с причинами — оставить.
+
+```markdown file="part_8/.claude/rules/mcp-tools.md — если вынести стандарт" notab
+---
+paths:
+  - "tools/**/*.py"
+  - "main.py"
+---
+
+# Defining MCP tools
+The MCP client sees a tool's docstring and parameter descriptions,
+so they are part of the interface. `tools/math.py` is the reference.
+
+- Annotate every argument and the return type
+- Describe every parameter with pydantic `Field(description=...)`
+- Docstring: one-line summary, details, when to use (and not), examples
+- Register with `mcp.tool()(fn)` in `main.py`
+```
+
+<Note>
+
+Пример — не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. После переноса `/context all` покажет CLAUDE.md, но не правило — оно придёт, когда Claude откроет файл в `tools/`.
+
+</Note>
+
+## Рецепт: поручить Claude написать или сократить CLAUDE.md [#recipe]
+
+`/init` делает первую версию CLAUDE.md по коду ([Что и как писать](#write)); трудно держать файл коротким, конкретным и без противоречий. Лучший материал — то, что вам пришлось объяснить дважды. Шаблон ниже превращает это в файл, который Claude может проверить строка за строкой. Скопируйте его, заполните поля в квадратных скобках и отправьте Claude в своём проекте.
+
+<Steps>
+
+1. <b>Соберите повторы.</b> Неделю записывайте каждую поправку, которую набираете снова: команду, соглашение, подводный камень. Этот список и есть содержание.
+2. **Отправьте шаблон** вместе со списком. Если файл уже есть — просите сократить, а не переписать.
+3. <b>Проверьте, что загрузилось</b>, в новой сессии: `/context all` → Memory files ([что проверить](#debug)). `/doctor prompt-audit` найдёт устаревшие ссылки и противоречия.
+4. **Следите за следующими ошибками.** Строка, которую Claude всё равно не соблюдает, либо расплывчата, либо противоречит другому файлу, либо это обязательное правило, которому место в хуке.
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: CLAUDE.md" notab
+[Напиши / Сократи] CLAUDE.md этого проекта.
+
+Поправки, которые я повторяю:
+- [команда, соглашение, подводный камень — своими словами]
+- [...]
+Что нужно только мне: [список или «нет»]
+Части кода со своими правилами: [папки или «нет»]
+Что должно происходить всегда: [проверка перед коммитом, запрещённая команда или «нет»]
+
+Требования:
+1. Только факты, нужные в каждой сессии: команды сборки и тестов,
+   соглашения, которые отличаются от умолчаний инструментов, подводные
+   камни, причины решений.
+2. Каждая строка конкретна и проверяема («запускай npm test перед
+   коммитом», а не «тестируй изменения»).
+3. Меньше 200 строк, с заголовками и списками.
+4. Без структуры папок, списков зависимостей и обзоров архитектуры,
+   которые и так видны по коду.
+5. Ни одна строка не противоречит другому CLAUDE.md или правилу в .claude/rules/.
+6. Правила для части кода — в .claude/rules/ с paths; многошаговые
+   процедуры — в skill; мои личные строки — в CLAUDE.local.md.
+7. То, что должно происходить всегда, — не строка CLAUDE.md: предложи
+   хук или правило permissions.deny.
+
+Когда закончишь: покажи файл, перечисли, что и почему вынес в другие
+места, и назови каждую строку, которую я смогу проверить в следующей сессии.
+```
+
+</Recipe>
+
+<Note>
+
+Требования повторяют разделы этого урока [Что и как писать](#write), [Правила .claude/rules/](#rules) и [Так и не так](#dodont); источники — там.
+
+</Note>
+
+<DoDont>
+<Dont title={"Слабый CLAUDE.md, с разбором"}>
+
+```markdown file="CLAUDE.md (слабый)" notab
+# Project
+This is a web app written in TypeScript.
+src/ has the code, tests/ has the tests.
+Write good, clean code. Test your changes.
+Never push to main!!!
+TODO: finish the payment refactor
+```
+
+- описывает структуру, которую Claude прочитает сам;
+- «хороший, чистый код» и «тестируй изменения» не проверить;
+- обязательное правило («не пушить в main») — текстом, без хука или deny;
+- состояние работы, которое устареет.
+
+</Dont>
+<Do title={"Сильный CLAUDE.md"}>
+
+[Пример в разделе «Что и как писать»](#write): точные команды сборки и тестов, соглашения, которые отличаются от умолчаний, подводные камни с причиной — и ничего, что и так видно по коду.
+
+</Do>
+</DoDont>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Дописывать CLAUDE.md, когда та же поправка понадобилась второй раз.
+- Конкретные, проверяемые строки; до 200 строк на файл.
+- Правила для части кода — в `.claude/rules/` с `paths`; нужное всегда — в корневой CLAUDE.md.
+- Личное — в `CLAUDE.local.md` и `.gitignore`; для нескольких worktrees — импорт из `~`.
+- В Windows связывать AGENTS.md и CLAUDE.md импортом `@AGENTS.md`.
+- Проверять загрузку: `/context all`, `/memory`, `--debug-file`.
+- Время от времени открывать папку auto memory и вычищать устаревшее.
+- В своём агенте проверять каждый путь memory tool и ограничивать размер файлов.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Расплывчатое «пиши хороший код» и правила, которые противоречат друг другу.
+- Обязательное — только в CLAUDE.md, без хука или `permissions.deny`.
+- Описывать в CLAUDE.md структуру папок и зависимости, которые Claude прочтёт сам.
+- Делить длинный CLAUDE.md импортами ради экономии контекста — её не будет.
+- Держать в правиле с `paths` то, что должно пережить `/compact`.
+- Добавить `CLAUDE.local.md` в проект на AGENTS.md и удивляться, что AGENTS.md пропал.
+- Писать в CLAUDE.md состояние работы («ещё не сделано») и не обновлять его.
+- Отдавать memory tool путь модели в файловую систему без проверки.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–5 — в своём проекте или копии `part_8` по подписке, шаг 6 бесплатный (заглушка), шаг 7 — по ключу API.
+
+<Steps>
+
+1. Запусти `/context all`. Какие файлы в **Memory files** и сколько они занимают?
+2. Создай из оболочки `tests\CLAUDE.md` с одной строкой и попроси Claude прочитать файл в `tests`. Появилась ли строка `Loaded`?
+3. Вынеси одно правило в `.claude/rules/` с `paths`. Спроси Claude о нём до и после чтения подходящего файла.
+4. Скажи «запомни, что …» и открой `/memory` → папку auto memory. Какой файл и какой `type` появились?
+5. Запусти `/doctor prompt-audit` на своём CLAUDE.md. Что он предлагает убрать?
+6. Запусти пример 10 на заглушке: «Запомни: …», потом вопрос, потом с `--user anna` и с путём `/memories/../..` в промпте. Что лежит в `memory/`?
+7. Запусти пример 10 с настоящим API два раза подряд. Что Claude записал в первый раз и с какой команды начал второй?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026. Порядок загрузки, вид вставок, импорты, HTML-комментарии, правила с `paths`, AGENTS.md и предел `MEMORY.md` проверены на Claude Code 2.1.340 в Windows с заглушкой API, которая записывала запросы. Пример 10 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0, JS SDK 0.137.0, 1.18.0 и 1.19.0 (память, записанную Python-версией, читает JS-версия); помощники SDK — на 2.18.0, 2.19.0 и 1.18.0. Курс только прочитан.
+
+</Note>
+
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — CLAUDE.md, импорты, правила, AGENTS.md, auto memory, пределы, отладка
+- [All settings](https://code.claude.com/docs/en/settings-reference) — `autoMemoryEnabled`, `autoMemoryDirectory`, `claudeMd`, `claudeMdExcludes`, `includeGitInstructions`
+- [Environment variables](https://code.claude.com/docs/en/env-vars) — `CLAUDE_CODE_DISABLE_AUTO_MEMORY`, `CLAUDE_CODE_NEW_INIT`, `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`
+- [Best practices](https://code.claude.com/docs/en/best-practices) — что писать в CLAUDE.md
+- [Explore the context window](https://code.claude.com/docs/en/context-window) — что переживает компактизацию
+- [CLI reference](https://code.claude.com/docs/en/cli-reference) — `--debug-file`, `--bare`, `--append-system-prompt`
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — команды, протокол, безопасность, помощники SDK, работа на несколько сессий
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) · [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)
+- [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — журнал прогресса и первая сессия
+- Курс: `part_8/CLAUDE.md` (только чтение)
+- [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) — гайд Anthropic (PDF)

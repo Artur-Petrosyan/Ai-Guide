@@ -1,0 +1,2687 @@
+{
+ "primitives:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Примитив"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Primitive"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Кто решает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Who decides"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что это"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What it is"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Методы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Methods"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "b",
+             "c": [
+              "Tools"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the model"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "функция с JSON Schema аргументов: действие, запрос к API, запись в базу"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a function with a JSON Schema for its arguments: an action, an API call, a database write"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "tools/list"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "tools/call"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "b",
+             "c": [
+              "Resources"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "приложение"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the application"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "данные для чтения по URI; шаблон вида ",
+              {
+               "t": "code",
+               "c": [
+                "notes://{note_id}"
+               ]
+              },
+              " — много адресов сразу"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "read-only data at a URI; a template like ",
+              {
+               "t": "code",
+               "c": [
+                "notes://{note_id}"
+               ]
+              },
+              " covers many addresses"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "resources/list"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "resources/templates/list"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "resources/read"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "b",
+             "c": [
+              "Prompts"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "пользователь"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the user"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "шаблон сообщений с аргументами-строками: команда, пункт меню"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a message template with string arguments: a command, a menu entry"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "prompts/list"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "prompts/get"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "В Claude Code: инструменты получают имена ",
+      {
+       "t": "code",
+       "c": [
+        "mcp__сервер__инструмент"
+       ]
+      },
+      ", ресурсы подключаются через ",
+      {
+       "t": "code",
+       "c": [
+        "@сервер:адрес"
+       ]
+      },
+      ", prompts становятся командами ",
+      {
+       "t": "code",
+       "c": [
+        "/mcp__сервер__prompt"
+       ]
+      },
+      " (",
+      {
+       "t": "a",
+       "a": {
+        "href": "#claude-code"
+       },
+       "c": [
+        "ниже"
+       ]
+      },
+      ")."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "In Claude Code: tools get names like ",
+      {
+       "t": "code",
+       "c": [
+        "mcp__server__tool"
+       ]
+      },
+      ", resources are attached with ",
+      {
+       "t": "code",
+       "c": [
+        "@server:uri"
+       ]
+      },
+      ", and prompts become ",
+      {
+       "t": "code",
+       "c": [
+        "/mcp__server__prompt"
+       ]
+      },
+      " commands (",
+      {
+       "t": "a",
+       "a": {
+        "href": "#claude-code"
+       },
+       "c": [
+        "below"
+       ]
+      },
+      ")."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "flow:player1": {
+  "label": "How one question travels between Claude API, your application with an MCP client, and an MCP server",
+  "speed": 2800,
+  "stageClass": "stage scroll",
+  "stage": [
+   {
+    "t": "svg",
+    "a": {
+     "viewBox": "0 20 760 320",
+     "role": "img",
+     "aria-label": "Claude API, your application with the agent loop and MCP client, and the notes MCP server"
+    },
+    "c": [
+     {
+      "t": "defs",
+      "c": [
+       {
+        "t": "marker",
+        "a": {
+         "id": "mc-a",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "fill": "currentColor"
+          }
+         }
+        ]
+       },
+       {
+        "t": "marker",
+        "a": {
+         "id": "mc-c",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "class": "cob"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "3,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "10",
+         "y": "100",
+         "width": "140",
+         "height": "120",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "24",
+         "y": "128"
+        },
+        "c": [
+         "Claude API"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "150",
+         "lang": "ru"
+        },
+        "c": [
+         "модель выбирает"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "150",
+         "lang": "en"
+        },
+        "c": [
+         "the model picks"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "168",
+         "lang": "ru"
+        },
+        "c": [
+         "инструмент"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "168",
+         "lang": "en"
+        },
+        "c": [
+         "a tool"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "2,3,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "250",
+         "y": "30",
+         "width": "240",
+         "height": "300",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "266",
+         "y": "58",
+         "lang": "ru"
+        },
+        "c": [
+         "Ваше приложение"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "266",
+         "y": "58",
+         "lang": "en"
+        },
+        "c": [
+         "Your application"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "266",
+         "y": "78",
+         "lang": "ru"
+        },
+        "c": [
+         "host · цикл агента"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "266",
+         "y": "78",
+         "lang": "en"
+        },
+        "c": [
+         "host · the agent loop"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,2,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "270",
+         "y": "206",
+         "width": "200",
+         "height": "104",
+         "rx": "8"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "286",
+         "y": "232",
+         "lang": "ru"
+        },
+        "c": [
+         "MCP-клиент"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "286",
+         "y": "232",
+         "lang": "en"
+        },
+        "c": [
+         "MCP client"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "286",
+         "y": "252",
+         "lang": "ru"
+        },
+        "c": [
+         "один на сервер"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "286",
+         "y": "252",
+         "lang": "en"
+        },
+        "c": [
+         "one per server"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,2,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "590",
+         "y": "30",
+         "width": "160",
+         "height": "300",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "606",
+         "y": "58",
+         "lang": "ru"
+        },
+        "c": [
+         "MCP-сервер"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "606",
+         "y": "58",
+         "lang": "en"
+        },
+        "c": [
+         "MCP server"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "606",
+         "y": "78"
+        },
+        "c": [
+         "notes"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "606",
+         "y": "108"
+        },
+        "c": [
+         "tools:"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "126"
+        },
+        "c": [
+         "search_notes"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "144"
+        },
+        "c": [
+         "read_note"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "162"
+        },
+        "c": [
+         "add_note"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "606",
+         "y": "188"
+        },
+        "c": [
+         "resources:"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "206"
+        },
+        "c": [
+         "notes://index"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "606",
+         "y": "232"
+        },
+        "c": [
+         "prompts:"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "250"
+        },
+        "c": [
+         "summarize"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M476 246H584",
+       "marker-start": "url(#mc-c)",
+       "marker-end": "url(#mc-c)",
+       "data-from": "1",
+       "data-to": "1"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "238",
+       "data-from": "1",
+       "data-to": "1"
+      },
+      "c": [
+       "stdio"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "270",
+       "data-from": "1",
+       "data-to": "1"
+      },
+      "c": [
+       "server/discover"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "606",
+       "y": "300",
+       "data-from": "1"
+      },
+      "c": [
+       "2026-07-28"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M476 246H584",
+       "marker-end": "url(#mc-c)",
+       "data-from": "2",
+       "data-to": "2"
+      }
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M584 286H476",
+       "marker-end": "url(#mc-c)",
+       "data-from": "2",
+       "data-to": "2"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "238",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "tools/list"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "304",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "resources/read"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "266",
+       "y": "112",
+       "data-from": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "tools → для Claude"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "266",
+       "y": "112",
+       "data-from": "2",
+       "lang": "en"
+      },
+      "c": [
+       "tools → for Claude"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "266",
+       "y": "132",
+       "data-from": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "index → в system"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "266",
+       "y": "132",
+       "data-from": "2",
+       "lang": "en"
+      },
+      "c": [
+       "index → into system"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M244 140H156",
+       "marker-end": "url(#mc-c)",
+       "data-from": "3"
+      }
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M156 186H244",
+       "marker-end": "url(#mc-c)",
+       "data-from": "3"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "160",
+       "y": "132",
+       "data-from": "3"
+      },
+      "c": [
+       "messages"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "160",
+       "y": "204",
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       "tool_use"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "266",
+       "y": "160",
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       {
+        "t": "tspan",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "read_note(\"релиз\")"
+        ]
+       },
+       {
+        "t": "tspan",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "read_note(\"next-release\")"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M476 246H584",
+       "marker-end": "url(#mc-c)",
+       "data-from": "4",
+       "data-to": "4"
+      }
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M584 286H476",
+       "marker-end": "url(#mc-c)",
+       "data-from": "4",
+       "data-to": "4"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "238",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       "tools/call"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "304",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       "isError"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "160",
+       "y": "204",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       "is_error"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "266",
+       "y": "160",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       {
+        "t": "tspan",
+        "a": {
+         "lang": "ru"
+        },
+        "c": [
+         "search_notes(\"релиз\")"
+        ]
+       },
+       {
+        "t": "tspan",
+        "a": {
+         "lang": "en"
+        },
+        "c": [
+         "search_notes(\"release\")"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c flow",
+       "d": "M476 266H584",
+       "marker-start": "url(#mc-c)",
+       "marker-end": "url(#mc-c)",
+       "data-from": "5"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "480",
+       "y": "258",
+       "data-from": "5"
+      },
+      "c": [
+       "tools/call ×3"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl k",
+       "x": "160",
+       "y": "204",
+       "data-from": "5"
+      },
+      "c": [
+       "end_turn"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "266",
+       "y": "160",
+       "data-from": "5",
+       "lang": "ru"
+      },
+      "c": [
+       "ответ + заметка"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "266",
+       "y": "160",
+       "data-from": "5",
+       "lang": "en"
+      },
+      "c": [
+       "answer + a note"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Подключение"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. Connect"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Клиент запускает сервер дочерним процессом (stdio) или подключается по адресу (HTTP). В версии 2026-07-28 рукопожатия нет: клиент может спросить ",
+      {
+       "t": "code",
+       "c": [
+        "server/discover"
+       ]
+      },
+      ", какие версии и возможности есть у сервера, а дальше каждый запрос сам несёт версию. Со старым сервером SDK откатывается к рукопожатию ",
+      {
+       "t": "code",
+       "c": [
+        "initialize"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The client launches the server as a child process (stdio) or connects to a URL (HTTP). Revision 2026-07-28 has no handshake: the client may ask ",
+      {
+       "t": "code",
+       "c": [
+        "server/discover"
+       ]
+      },
+      " for the server’s versions and capabilities, and from then on every request carries its own version. With an older server the SDK falls back to the ",
+      {
+       "t": "code",
+       "c": [
+        "initialize"
+       ]
+      },
+      " handshake."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. Что есть у сервера"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. What the server offers"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "tools/list"
+       ]
+      },
+      " даёт имя, описание и JSON Schema каждого инструмента — ваш код переносит их в ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      " запроса к Claude. Ресурс решает подключить приложение: пример читает ",
+      {
+       "t": "code",
+       "c": [
+        "notes://index"
+       ]
+      },
+      " и кладёт список заметок в system prompt вместе с ",
+      {
+       "t": "code",
+       "c": [
+        "instructions"
+       ]
+      },
+      " сервера."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "tools/list"
+       ]
+      },
+      " returns each tool’s name, description and JSON Schema — your code copies them into the request’s ",
+      {
+       "t": "code",
+       "c": [
+        "tools"
+       ]
+      },
+      ". The application decides to attach a resource: the example reads ",
+      {
+       "t": "code",
+       "c": [
+        "notes://index"
+       ]
+      },
+      " and puts the note list into the system prompt along with the server’s ",
+      {
+       "t": "code",
+       "c": [
+        "instructions"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Claude просит инструмент"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Claude asks for a tool"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ответ с ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"tool_use\""
+       ]
+      },
+      ": Claude хочет ",
+      {
+       "t": "code",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "read_note(\"релиз\")"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "read_note(\"next-release\")"
+         ]
+        }
+       ]
+      },
+      ". Для Claude это обычный инструмент из ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/agent-loop"
+       },
+       "c": [
+        "урока «Агентный цикл»"
+       ]
+      },
+      " — про MCP он не знает."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "A response with ",
+      {
+       "t": "code",
+       "c": [
+        "stop_reason: \"tool_use\""
+       ]
+      },
+      ": Claude wants ",
+      {
+       "t": "code",
+       "c": [
+        {
+         "t": "span",
+         "a": {
+          "lang": "ru"
+         },
+         "c": [
+          "read_note(\"релиз\")"
+         ]
+        },
+        {
+         "t": "span",
+         "a": {
+          "lang": "en"
+         },
+         "c": [
+          "read_note(\"next-release\")"
+         ]
+        }
+       ]
+      },
+      ". To Claude it’s an ordinary tool from ",
+      {
+       "t": "a",
+       "a": {
+        "href": "/learn/agent-loop"
+       },
+       "c": [
+        "The agent loop"
+       ]
+      },
+      " — it knows nothing about MCP."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Ошибка и исправление"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. An error and a fix"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Клиент шлёт ",
+      {
+       "t": "code",
+       "c": [
+        "tools/call"
+       ]
+      },
+      ". Заметки с таким id нет: сервер отвечает результатом с ",
+      {
+       "t": "code",
+       "c": [
+        "isError: true"
+       ]
+      },
+      " и текстом «найдите id через search_notes». Ваш код передаёт его как ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " с ",
+      {
+       "t": "code",
+       "c": [
+        "is_error"
+       ]
+      },
+      ", и Claude сам исправляется — вызывает ",
+      {
+       "t": "code",
+       "c": [
+        "search_notes"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The client sends ",
+      {
+       "t": "code",
+       "c": [
+        "tools/call"
+       ]
+      },
+      ". No note has that id: the server answers with a result marked ",
+      {
+       "t": "code",
+       "c": [
+        "isError: true"
+       ]
+      },
+      " and the text “find the id via search_notes”. Your code passes it on as a ",
+      {
+       "t": "code",
+       "c": [
+        "tool_result"
+       ]
+      },
+      " with ",
+      {
+       "t": "code",
+       "c": [
+        "is_error"
+       ]
+      },
+      ", and Claude corrects itself — it calls ",
+      {
+       "t": "code",
+       "c": [
+        "search_notes"
+       ]
+      },
+      "."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Готово"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Done"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Ещё три круга: найти, прочитать, сохранить итог (",
+      {
+       "t": "code",
+       "c": [
+        "add_note"
+       ]
+      },
+      "). Ответ с ",
+      {
+       "t": "code",
+       "c": [
+        "end_turn"
+       ]
+      },
+      ". Сервер всё это время работал у вас: заметки, файлы, база — на его стороне, а в контекст Claude попадает только то, что он вернул."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Three more rounds: find, read, save a summary (",
+      {
+       "t": "code",
+       "c": [
+        "add_note"
+       ]
+      },
+      "). A response with ",
+      {
+       "t": "code",
+       "c": [
+        "end_turn"
+       ]
+      },
+      ". The server ran on your side the whole time: notes, files, a database stay with it, and only what it returned reaches Claude’s context."
+     ]
+    }
+   ]
+  ]
+ },
+ "protocol:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "2025-11-25 и раньше"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "2025-11-25 and earlier"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            "2026-07-28"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "рукопожатие ",
+              {
+               "t": "code",
+               "c": [
+                "initialize"
+               ]
+              },
+              " + ",
+              {
+               "t": "code",
+               "c": [
+                "notifications/initialized"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the ",
+              {
+               "t": "code",
+               "c": [
+                "initialize"
+               ]
+              },
+              " + ",
+              {
+               "t": "code",
+               "c": [
+                "notifications/initialized"
+               ]
+              },
+              " handshake"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "рукопожатия нет: версия и возможности клиента — в ",
+              {
+               "t": "code",
+               "c": [
+                "_meta"
+               ]
+              },
+              " каждого запроса; ",
+              {
+               "t": "code",
+               "c": [
+                "server/discover"
+               ]
+              },
+              " — узнать версии и возможности сервера заранее (сервер обязан его поддерживать)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no handshake: the version and client capabilities travel in every request’s ",
+              {
+               "t": "code",
+               "c": [
+                "_meta"
+               ]
+              },
+              "; ",
+              {
+               "t": "code",
+               "c": [
+                "server/discover"
+               ]
+              },
+              " reports the server’s versions and capabilities up front (servers must implement it)"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сессии и заголовок ",
+              {
+               "t": "code",
+               "c": [
+                "Mcp-Session-Id"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "sessions and the ",
+              {
+               "t": "code",
+               "c": [
+                "Mcp-Session-Id"
+               ]
+              },
+              " header"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сессий нет: любой экземпляр сервера за балансировщиком отвечает на любой запрос; состояние между вызовами — явными идентификаторами в аргументах инструментов"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no sessions: any server replica behind a load balancer can answer any request; state across calls travels as explicit handles in tool arguments"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сервер сам шлёт запросы клиенту (elicitation, sampling, roots)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the server sends its own requests to the client (elicitation, sampling, roots)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Multi Round-Trip Requests: сервер отвечает ",
+              {
+               "t": "code",
+               "c": [
+                "resultType: \"input_required\""
+               ]
+              },
+              " со списком вопросов, клиент повторяет исходный запрос с ответами"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Multi Round-Trip Requests: the server answers ",
+              {
+               "t": "code",
+               "c": [
+                "resultType: \"input_required\""
+               ]
+              },
+              " with its questions, and the client retries the original request with the answers"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "HTTP GET-поток, ",
+              {
+               "t": "code",
+               "c": [
+                "resources/subscribe"
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the HTTP GET stream, ",
+              {
+               "t": "code",
+               "c": [
+                "resources/subscribe"
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                "subscriptions/listen"
+               ]
+              },
+              ": один долгий поток, клиент сам выбирает, о чём получать уведомления"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              {
+               "t": "code",
+               "c": [
+                "subscriptions/listen"
+               ]
+              },
+              ": one long-lived stream; the client opts in to the notification types it wants"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "ping"
+             ]
+            },
+            ", ",
+            {
+             "t": "code",
+             "c": [
+              "logging/setLevel"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "удалены"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "removed"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "результат без типа"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "untyped results"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "обязательное поле ",
+              {
+               "t": "code",
+               "c": [
+                "resultType"
+               ]
+              },
+              ": ",
+              {
+               "t": "code",
+               "c": [
+                "\"complete\""
+               ]
+              },
+              " или ",
+              {
+               "t": "code",
+               "c": [
+                "\"input_required\""
+               ]
+              }
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a required ",
+              {
+               "t": "code",
+               "c": [
+                "resultType"
+               ]
+              },
+              ": ",
+              {
+               "t": "code",
+               "c": [
+                "\"complete\""
+               ]
+              },
+              " or ",
+              {
+               "t": "code",
+               "c": [
+                "\"input_required\""
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Ещё устарели: roots, sampling, logging (",
+      {
+       "t": "a",
+       "a": {
+        "href": "#primitives"
+       },
+       "c": [
+        "выше"
+       ]
+      },
+      "), транспорт HTTP+SSE, регистрация клиентов по Dynamic Client Registration (вместо неё — Client ID Metadata Documents). ",
+      {
+       "t": "code",
+       "c": [
+        "tools/list"
+       ]
+      },
+      " теперь советуют отдавать в постоянном порядке — так лучше работает кеш промпта."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "Also deprecated: roots, sampling, logging (",
+      {
+       "t": "a",
+       "a": {
+        "href": "#primitives"
+       },
+       "c": [
+        "above"
+       ]
+      },
+      "), the HTTP+SSE transport, and Dynamic Client Registration (replaced by Client ID Metadata Documents). Servers should now return ",
+      {
+       "t": "code",
+       "c": [
+        "tools/list"
+       ]
+      },
+      " in a deterministic order — that helps prompt cache hit rates."
+     ]
+    },
+    " "
+   ]
+  }
+ ],
+ "claude-code:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            "Scope"
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Где работает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Loads in"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Общий с командой"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Shared with the team"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Где хранится"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Stored in"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "local"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "(по умолчанию)"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "(default)"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "только этот проект"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "this project only"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "~/.claude.json"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "project"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "только этот проект"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "this project only"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "да, через git"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "yes, via version control"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              ".mcp.json"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "в корне проекта"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "in the project root"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "user"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "все ваши проекты"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "all your projects"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "нет"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "no"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "~/.claude.json"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      "Один и тот же сервер в нескольких местах: побеждает local, потом project, потом user, потом серверы плагинов и коннекторы claude.ai. Записи не сливаются — берётся целиком одна."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      "The same server in several places: local wins, then project, then user, then plugin servers and claude.ai connectors. Entries aren’t merged — one is taken whole."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

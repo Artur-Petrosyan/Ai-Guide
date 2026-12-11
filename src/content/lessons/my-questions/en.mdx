@@ -1,0 +1,169 @@
+---
+title: "Questions and answers"
+---
+
+<Intro title={"Questions and answers: what came up while studying"}>
+
+Questions asked while working through the course and building this guide, in their own words, each with a short answer, the details and a source. Questions about one lesson also go into that lesson’s Questions section.
+
+<Pill kind="gen">answers with sources</Pill> <Pill>checked 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** every answer starts with a short version you can act on, then gives the details and the official page it comes from; where there is a right and a wrong way, both are shown.
+
+**Use it** when you hit the same question — a warning in a notebook, a parameter that stopped working, a cost you need to know. **Not** a place for opinions: an answer without a source doesn’t go here.
+
+**The pattern of every answer:**
+
+```text file="how an answer is built" notab
+Question — in the words it was asked
+Short answer — one or two sentences you can act on
+Details — why, with the exact command or setting
+Source — the official page, checked on a date
+```
+
+</InShort>
+
+## Questions and answers: how to and how not to [#examples]
+
+### 1. What does this guide give that Anthropic’s docs don’t? [#q-guide]
+
+<b>Short answer:</b> the official docs are the source of truth; this guide puts them into a learning order, shows each mechanism step by step, gives runnable examples that work without a key, and pairs every topic with how to do it and how not to — each claim linked to the official page.
+
+- <b>Order:</b> lessons go from one request to agents ([How to use this guide](/learn/how-to-use)).
+- <b>Proof you can run:</b> the examples run against a local mock of the API for free, and against the real API with a key ([Getting started](/learn/getting-started)).
+- <b>Checked facts:</b> every claim carries a source marker that opens the official page; the full list is in [Official guides and docs](/learn/official-docs).
+- <b>What it doesn’t replace:</b> the docs themselves change faster than any guide — when they disagree, the docs win.
+
+### 2. What was prefill for, and why is it gone? [#q-prefill]
+
+<b>Short answer:</b> prefill — starting Claude’s reply for it — was a trick to force a format; since Claude 4.6 models a prefilled last assistant turn is rejected. Use structured outputs for formats, or ask directly. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+<DoDont>
+<Dont title={"Prefilling the answer"}>
+
+```python
+messages = [{"role": "user", "content": "Give me the data as JSON."},
+            {"role": "assistant", "content": "{"}]          # a 400 on Claude 4.6+ models
+```
+
+Prefilled responses on the last assistant turn are no longer supported on Claude 4.6 models and later. <Cite id="api-prompt-engineering-claude-prompting-best-practices" />
+
+</Dont>
+<Do title={"Structured outputs"}>
+
+```python
+output_config={"format": {"type": "json_schema", "schema": SCHEMA}}
+```
+
+The docs’ migration for format control: structured outputs constrain the reply to your schema; for simple cases, newer models follow a format you ask for. <Cite id="api-prompt-engineering-claude-prompting-best-practices" /> <Cite id="api-structured-outputs" />
+
+</Do>
+</DoDont>
+
+### 3. Do these approaches differ much in OpenCode? [#q-opencode]
+
+<b>Short answer:</b> the principles don’t; the file and setting names do. OpenCode reads `AGENTS.md` for project instructions (and `CLAUDE.md` where there’s no `AGENTS.md`), and connects to MCP servers in its own configuration. <Cite id="opencode-docs-rules" /> <Cite id="opencode-docs-mcp-servers" />
+
+Keep shared rules in `AGENTS.md` and import it from `CLAUDE.md` with `@AGENTS.md`; write each tool once as an MCP server. The details are in [What carries over to other agents](/learn/other-agents). <Cite id="cc-memory" />
+
+### 4. Does all this apply only to Claude? [#q-only-claude]
+
+<b>Short answer:</b> the patterns and the open standards apply to any LLM application; the API parameters don’t.
+
+- <b>General:</b> workflows and agents, evals, tool design — Anthropic’s advice is about building with LLMs in general. <Cite id="art-building-effective-agents" />
+- <b>Open standards:</b> MCP is an open protocol any host can speak; Claude Code skills follow the Agent Skills open standard. <Cite id="api-glossary" /> <Cite id="cc-glossary" />
+- <b>Claude-specific:</b> request parameters such as `thinking`, `output_config.effort`, prompt caching and server tools are Claude API features; other providers have their own.
+
+### 5. Voyage AI: what is it, what does it cost, how do I get a key? [#q-voyage]
+
+<b>Short answer:</b> Anthropic has no embedding model of its own; the embeddings docs use Voyage AI. The first 200 million tokens of the Voyage 4 text models are free per account; after that, `voyage-4` costs $0.06 per million tokens (prices as checked on 2026-12-11). <Cite id="api-embeddings" /> <Cite id="voyageai-docs-pricing" />
+
+- <b>The key:</b> sign in to the Voyage dashboard, open API keys and press “Create new secret key”; then set it as the environment variable `VOYAGE_API_KEY` and install the client with `pip install -U voyageai`. <Cite id="voyageai-docs-api-key-and-installation" />
+- <b>Other models:</b> `voyage-4-large` $0.12 and `voyage-4-lite` $0.02 per million tokens, with the same free 200 million. <Cite id="voyageai-docs-pricing" />
+
+<DoDont>
+<Dont title={"The key in the notebook"}>
+
+```python
+vo = voyageai.Client(api_key="pa-…")      # ends up in git and in shared notebooks
+```
+
+Voyage’s docs: the key is secret — don’t share it or expose it in browsers or apps. <Cite id="voyageai-docs-api-key-and-installation" />
+
+</Dont>
+<Do title={"An environment variable"}>
+
+```python
+vo = voyageai.Client()                      # reads VOYAGE_API_KEY
+```
+
+The docs recommend setting the key as an environment variable. <Cite id="voyageai-docs-api-key-and-installation" />
+
+</Do>
+</DoDont>
+
+### 6. “TqdmWarning: IProgress not found” — what does it mean? [#q-tqdm]
+
+<b>Short answer:</b> a warning, not an error: `tqdm` wanted to draw a notebook progress bar and needs the `ipywidgets` package for it. Install it in the same environment the notebook uses; the code works either way. <Cite id="readthedocs-stable-user-install-html" />
+
+```bash
+pip install ipywidgets
+```
+
+Installing `ipywidgets` usually configures Jupyter Notebook and JupyterLab by itself; if Jupyter was already open, refresh the page or restart it. <Cite id="readthedocs-stable-user-install-html" />
+
+### 7. How do I run the MCP Inspector? [#q-inspector]
+
+<b>Short answer:</b> from the folder of your server, with Node.js installed: `npx @modelcontextprotocol/inspector python notes_server.py`. It starts your server and opens a page where you call its tools, resources and prompts by hand. <Cite id="mcp-develop-build-server" />
+
+In VS Code, run the same command in the integrated terminal, in the environment where your server’s packages are installed. Details, the CLI mode and both protocol eras are in [MCP](/learn/mcp#inspector).
+
+### 8. Why does my branch show thousands of changes? [#q-venv]
+
+<b>Short answer:</b> almost always a generated folder inside the repository — a virtual environment (`.venv`), `node_modules`, caches. Add it to `.gitignore`; if git already tracks it, untrack it with `git rm --cached`. <Cite id="git-scm-docs-gitignore" />
+
+<DoDont>
+<Dont title={"Committing the environment"}>
+
+```text
+git status → 10,000+ files under .venv/Lib/site-packages/…
+```
+
+Thousands of library files hide your real changes and don’t belong in the repository.
+
+</Dont>
+<Do title={"Ignore it, untrack it once"}>
+
+```bash
+echo ".venv/" >> .gitignore
+git rm -r --cached .venv
+```
+
+A `.gitignore` ignores untracked files only; for files git already tracks, `git rm --cached` removes them from the index, and the ignore rule keeps them out after that. <Cite id="git-scm-docs-gitignore" />
+
+</Do>
+</DoDont>
+
+## How this page grows [#how]
+
+A new question goes here when its answer has an official source. The answer keeps the same shape — short answer, details, source — and the date it was checked; when the docs change, the answer is updated, not appended.
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-11.
+
+</Note>
+
+- [Claude prompting best practices: migrating away from prefilled responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) · [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) · [How Claude remembers your project](https://code.claude.com/docs/en/memory)
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Glossary (Claude API)](https://platform.claude.com/docs/en/about-claude/glossary) · [Claude Code glossary](https://code.claude.com/docs/en/glossary)
+- [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) · [Voyage AI: Pricing](https://docs.voyageai.com/docs/pricing) · [Voyage AI: API key and installation](https://docs.voyageai.com/docs/api-key-and-installation)
+- [ipywidgets: Installation](https://ipywidgets.readthedocs.io/en/stable/user_install.html)
+- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server)
+- [Git: gitignore](https://git-scm.com/docs/gitignore)

@@ -1,0 +1,1033 @@
+---
+title: "Skills"
+source: "Claude AI System Guide/agents/source/pages/skills.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Skills: инструкции, которые загружаются, когда нужны"}>
+
+Skill — папка с файлом `SKILL.md` и, по желанию, скриптами и справкой. Claude видит только имя и описание каждого skill, а остальное загружает, когда задача подходит. Глава о том, как это устроено в Claude Code и в Claude API, что именно получает модель, как писать skills, чтобы Claude их находил и выполнял, и как их проверять. Формат вызова проверен на Claude Code 2.1.340 с заглушкой вместо модели; пример 11 — свой skill в Claude API — на заглушке и шести версиях SDK.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent Skills — открытый стандарт</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** skill — папка с инструкцией (`SKILL.md`), которую Claude открывает, только когда задача подходит под её описание, — как карточка с рецептом, которую достают, когда готовят именно это блюдо. <Cite id="cc-skills" />
+
+**Берите,** когда раз за разом вставляете в чат одни и те же указания, чек-лист или пошаговую процедуру. **Не для** фактов, нужных в каждой сессии, — это [CLAUDE.md](/learn/memory); не для правил, которые должны соблюдаться всегда, — это [hook](/learn/hooks); не для работы в отдельном контексте — это [subagent](/learn/subagents).
+
+**Самый маленький skill** — один файл. Пока запрос не подошёл, Claude видит только имя и описание; потом читает остальное. <Cite id="skills-best-practices" />
+
+```markdown file=".claude/skills/commit-message/SKILL.md" notab
+---
+name: commit-message
+description: Writes a commit message from the staged diff. Use when the user asks for a commit message or wants to commit.
+---
+Read the staged diff with `git diff --staged`. Write a subject line under 72 characters in the imperative mood,
+then a blank line and one or two sentences on why the change was made.
+```
+
+</InShort>
+
+## Что такое skill и когда его заводить [#what]
+
+Skill — папка с `SKILL.md`: в начале frontmatter с именем и описанием, дальше инструкции в Markdown. Рядом могут лежать скрипты, справка и шаблоны. Claude применяет skill сам, когда вопрос подходит под описание, а вы можете вызвать его командой `/имя`. <Cite id="cc-skills" />
+
+Заводите skill, когда снова и снова вставляете в чат одну и ту же инструкцию, чек-лист или многошаговую процедуру — или когда раздел CLAUDE.md из факта превратился в процедуру.
+
+|   | CLAUDE.md | Skill |
+| --- | --- | --- |
+| В контексте | целиком, в каждой сессии | имя и описание — всегда; тело — после вызова |
+| Что внутри | факты, нужные всегда | процедура, справка, скрипты |
+| Кто включает | загружается сам | Claude — по описанию; вы — через `/имя` |
+| Длинный текст | оплачивается в каждой сессии | почти бесплатен, пока не нужен |
+| Где работает | Claude Code | Claude Code и Agent SDK, Claude API, claude.ai, Managed Agents; по стандарту — и другие агенты |
+
+<Callout>
+
+<b>Skill — тоже контекст, а не правило.</b> Claude читает инструкции и старается им следовать, но может решить, что шаг сейчас не нужен. Что должно выполняться всегда — проверка перед каждой правкой, запрет команды, — ставят в [hook](/learn/hooks) или в `permissions.deny`: их исполняет клиент.
+
+</Callout>
+
+- <b>Команды слились со skills.</b> Файлы `.claude/commands/имя.md` работают по-прежнему, и Claude тоже может их вызывать — в опыте команда стояла в общем списке skills. Но у команды нет своей папки для скриптов и справки, и при одинаковом имени побеждает skill. Чтобы перевести команду, перенесите `.claude/commands/deploy.md` в `.claude/skills/deploy/SKILL.md`: `/deploy` останется.
+- **Встроенные skills** Claude Code — `/doctor`, `/code-review`, `/batch`, `/debug`, `/loop`, `/claude-api`, `/run`, `/verify` и другие — тоже skills: подробные инструкции, а не жёсткая логика. Выключаются настройкой `disableBundledSkills`.
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок, из-за которых skill тихо не работает, — рядом с вариантом, который советует документация, и с объяснением почему.
+
+### 1. Описание говорит, что и когда [#ex-description]
+
+<DoDont>
+<Dont title={"Расплывчато"}>
+
+```yaml
+description: Helps with documents
+```
+
+Claude выбирает skill по одному этому полю, порой из сотни с лишним. «Помогает с документами» не называет ни задачи, ни слов, которые будут в запросе, — skill может так и не загрузиться. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Что делает и когда использовать"}>
+
+```yaml
+description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
+```
+
+Пример из самой документации: что делает, затем ситуации и слова, при которых его брать, — в третьем лице. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. Имя называет работу [#ex-name]
+
+<DoDont>
+<Dont title={"Общее"}>
+
+```yaml
+name: helper
+```
+
+`helper`, `utils`, `tools`, `documents`, `data` ничего не говорят о работе. Имена с `anthropic` или `claude` вообще запрещены. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Действие"}>
+
+```yaml
+name: processing-pdfs
+```
+
+Строчные буквы, цифры и дефисы, не больше 64 символов; документация советует форму на -ing — `processing-pdfs`, `analyzing-spreadsheets` — или существительное: `pdf-processing`. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. Короткий SKILL.md, подробности — в файлах [#ex-size]
+
+<DoDont>
+<Dont title={"Всё в одном файле"}>
+
+```text
+pdf/
+└── SKILL.md      1400 строк: обзор, весь справочник API, все виды форм, примеры
+```
+
+Когда skill загружен, каждая строка `SKILL.md` занимает контекст наравне с разговором — даже то, что этой задаче не нужно. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Обзор со ссылками на остальное"}>
+
+```text
+pdf/
+├── SKILL.md      меньше 500 строк: когда и как, со ссылками
+├── FORMS.md      читается, только когда заполняют формы
+└── REFERENCE.md  читается, только когда нужны детали API
+```
+
+Документация: держите основной текст меньше 500 строк, остальное выносите в файлы и ссылайтесь на каждый прямо из `SKILL.md` — на один уровень вглубь. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 4. Повторяемая работа — в скрипт [#ex-script]
+
+<DoDont>
+<Dont title={"Claude каждый раз пишет код"}>
+
+```markdown
+Group the orders by product, compute the revenue and the share of each, round to whole numbers.
+```
+
+При каждом запуске Claude заново пишет код для одного и того же расчёта: токены на код и шанс получить другой результат. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Готовый скрипт"}>
+
+```markdown
+Run `python scripts/summarize.py orders.csv` and put its table into the report.
+```
+
+Документация перечисляет плюсы: готовый скрипт надёжнее сгенерированного кода, экономит токены и время и каждый раз даёт одинаковый результат; в контекст попадает только его вывод. Так сделано в примере 11. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Один вариант по умолчанию, а не меню [#ex-options]
+
+<DoDont>
+<Dont title={"Слишком много вариантов"}>
+
+```markdown
+You can use pypdf, or pdfplumber, or PyMuPDF, or pdf2image, or…
+```
+
+Список вариантов заставляет Claude каждый раз выбирать, и разные запуски выбирают по-разному. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Вариант по умолчанию и исключение"}>
+
+```markdown
+Use pdfplumber for text extraction. For scanned PDFs that need OCR, use pdf2image with pytesseract instead.
+```
+
+Формулировка из документации: один вариант по умолчанию и единственный случай, когда нужно другое. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 6. Правило «всегда» — не для skill [#ex-rule]
+
+<DoDont>
+<Dont title={"Обязательное в skill"}>
+
+```markdown
+Never edit .env files.
+```
+
+Skill — это указания, которые Claude читает и старается выполнять; он может решить, что в этот раз шаг не нужен, а незагруженный skill вообще молчит. <Cite id="cc-skills" />
+
+</Dont>
+<Do title={"Его проводит hook"}>
+
+```json
+{ "hooks": { "PreToolUse": [{ "matcher": "Write|Edit", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.mjs"] }] }] } }
+```
+
+Hooks дают детерминированный контроль: действие происходит всегда, а не по решению модели. Сам скрипт — в уроке [Hooks](/learn/hooks#code). <Cite id="cc-hooks-guide" />
+
+</Do>
+</DoDont>
+
+## Из чего состоит skill [#anatomy]
+
+Пример главы — skill `csv-insights`: считает выручку по CSV с заказами и пишет отчёт в Markdown. Одна и та же папка работает и в Claude Code, и в Claude API (проверено). <Cite id="api-agent-skills-overview" /> <Cite id="skills-best-practices" />
+
+```text file="examples/11-skills/csv-insights/" notab
+csv-insights/
+├── SKILL.md          обязателен: frontmatter + инструкции
+├── references/       справка: читается, когда SKILL.md на неё сошлётся
+│   └── columns.md
+├── scripts/          код: запускается, в контекст попадает только вывод
+│   └── summarize.py
+└── assets/           шаблоны, картинки, данные (в примере нет)
+```
+
+- <b>Обязателен только `SKILL.md`.</b> `scripts/`, `references/` и `assets/` — соглашение стандарта Agent Skills; в примерах Anthropic встречается и `reference/`. Подойдут любые папки и файлы.
+- <b>SKILL.md — до 500 строк.</b> Подробности — в отдельные файлы. <Cite id="api-agent-skills-overview" />
+- <b>Ссылки — от корня skill и на один уровень от SKILL.md.</b> Файл, на который ссылается другой справочный файл, Claude может прочитать не целиком — например, через `head -100`.
+- **Справку длиннее 100 строк** начинайте с оглавления: даже при частичном чтении Claude увидит, что в ней есть. <Cite id="api-agent-skills-overview" />
+- **Прямые слеши** даже в Windows: `scripts/summarize.py`, а не `scripts\summarize.py`.
+- <b>Имена по содержанию:</b> `columns.md`, `form_validation_rules.md`, а не `doc2.md`.
+- <b>Точные имена:</b> файл — `SKILL.md`, с учётом регистра; папка — в kebab-case (`notion-project-setup`) и совпадает с `name`. Никакого `README.md` внутри папки skill — описание идёт в SKILL.md или `references/`; README репозитория для людей лежит снаружи.<Cite id="guide-skills">Обязательные правила: ровно SKILL.md (с учётом регистра); папка в kebab-case, без пробелов, подчёркиваний и заглавных; никакого README.md внутри папки skill, вся документация — в SKILL.md или references/.</Cite>
+- <b>Запустить или прочитать?</b> Пишите явно: «запусти `summarize.py`» — или «алгоритм описан в `summarize.py`».
+
+```markdown file="csv-insights/SKILL.md" notab
+---
+name: csv-insights
+description: Summarizes a CSV of orders or sales (revenue by product, region and month) and writes a Markdown report. Use when the user attaches a CSV with orders or sales and asks for totals, leaders, trends or a report.
+---
+
+# CSV insights
+
+## Workflow
+
+Copy this checklist and tick it off as you go:
+
+- [ ] 1. Find the attached CSV: `find . -name "*.csv" -not -path "*/csv-insights/*"`
+- [ ] 2. Check its header. The script needs `date,product,region,qty,price`.
+      Other column names? Read [references/columns.md](references/columns.md) first.
+- [ ] 3. Run the script from this skill's folder, and list the output in the same command:
+      `python scripts/summarize.py <file.csv> "${OUTPUT_DIR:-.}/report.md" && ls "${OUTPUT_DIR:-.}"`
+- [ ] 4. Exit code 2 means bad input: fix what the message says, then run step 3 again.
+- [ ] 5. Answer in 3-4 sentences: the leading product and region, the trend by month. Mention report.md.
+
+The script is the source of truth for the numbers: do not recompute them by hand.
+```
+
+<Note>
+
+Описание — в третьем лице: что делает и когда применять. Чек-лист и «код 2 → исправь → повтори» — приёмы из советов Anthropic ([ниже](#write)). `${OUTPUT_DIR:-.}` — папка для файлов в Claude API; в Claude Code переменной нет, и отчёт ляжет в текущую папку. Сам Claude Code эту запись не трогает (проверено): её раскроет оболочка при запуске команды.
+
+</Note>
+
+## Три уровня загрузки [#levels]
+
+Главная идея skills — progressive disclosure, загрузка по частям. Как в хорошем руководстве: сначала оглавление, потом нужная глава, потом приложение. <Cite id="api-agent-skills-overview" />
+
+| Уровень | Когда | Сколько | Что |
+| --- | --- | --- | --- |
+| 1. Метаданные | всегда, со старта | ≈100 токенов на skill | `name`, `description` |
+| 2. Инструкции | когда skill вызван | до 5 000 токенов — рекомендация | тело SKILL.md |
+| 3. Файлы | когда нужны | ничего, пока не прочитаны | справка — при чтении; скрипт — только его вывод |
+
+Поэтому объём skill почти не ограничен: можно положить полную документацию API или большой набор данных — в контекст попадёт только прочитанное. И поэтому скрипты выгодны: сортировка или подсчёт кодом дешевле и надёжнее, чем генерация токенами, а код скрипта модель даже не видит.
+
+**Замеры из опыта** — Claude Code 2.1.340, 19 skills, оценка токенов «символы ÷ 4»: <Cite id="api-agent-skills-overview" />
+
+- **Список skills** — 6 934 символа, около 1 700 токенов. Строка `csv-insights` — 224 символа, а описание одного встроенного `dataviz` — 1 447: около 90% списка — 6 253 из 6 934 символов — занимали встроенные skills. <Cite id="api-agent-skills-overview" />
+- **Тело** `csv-insights` пришло блоком в 898 символов.
+- **Скрипт** — 3 983 символа — в контекст не попал: только пять строк вывода.
+- <b>Для сравнения:</b> system prompt — 7 211 символов, описания инструментов — 36 384.
+
+<Note>
+
+В Claude API путь тот же, только SKILL.md Claude читает из контейнера сам — командой bash или text editor: `/skills/csv-insights/SKILL.md`. В Claude Code тело приносит инструмент Skill.
+
+</Note>
+
+## Как skill загружается: шаг за шагом <Pill kind="cc">Claude Code</Pill> [#flow]
+
+Проект с skill `csv-insights`, Claude Code, вопрос про `data/shop.csv`, где столбцы названы иначе. Строки — сообщения запроса к модели, полоса — контекст без system prompt и описаний инструментов (оценка «символы ÷ 4»). Форматы шагов 1–2 — из опыта на 2.1.340, шаг 5 — по документации. <Cite id="cc-skills" />
+
+<Player spec={B["flow:player1"]} />
+
+## Где лежат skills <Pill kind="cc">Claude Code</Pill> [#where]
+
+| Где | Путь | Для кого |
+| --- | --- | --- |
+| Организация | `.claude\skills\` в папке managed settings | все пользователи машины |
+| Личные | `~\.claude\skills\<имя>\SKILL.md` | все ваши проекты на этой машине |
+| Проект | `.claude\skills\<имя>\SKILL.md` | этот репозиторий; закоммитьте — получит вся команда |
+| Вложенные | `<подпапка>\.claude\skills\` | с момента, когда Claude прочитает или изменит файл в подпапке |
+| Добавленная папка | `.claude\skills\` папки из `--add-dir` | эта сессия |
+| Plugin | `<plugin>\skills\<имя>\` | где plugin включён, как `/plugin:имя` |
+| Аккаунт claude.ai | skills, включённые в аккаунте | Cowork, облачные сессии и терминал под этим аккаунтом |
+
+<Note>
+
+`~` в Windows — `C:\Users\<вы>`. Имя папки skill — это и команда: `.claude\skills\deploy-staging\` → `/deploy-staging`, если в frontmatter нет другого `name`. <Cite id="cc-skills" />
+
+</Note>
+
+- <b>Одно имя в нескольких местах:</b> организация важнее личных, личные — важнее проекта; skill важнее файла команды; ваш skill заменяет встроенный с тем же именем (кроме зарезервированных). У skills из plugin своё пространство имён, они не конфликтуют.
+- <b>Монорепозиторий:</b> `.claude/skills` ищутся от папки запуска вверх до корня репозитория. Skills ниже папки запуска появляются, когда Claude поработает с файлом в их подпапке. При одинаковых именах корневой — `/deploy`, вложенный — `/apps/web:deploy`.
+- <b>Правка на ходу:</b> Claude Code следит за папками skills и подхватывает изменения в той же сессии (кроме `--bare`). Новый skill не появился — `/reload-skills`.
+- **Удалить** — удалить папку. Встроенный — `disableBundledSkills` или `"off"` в `skillOverrides` ([ниже](#invoke)).
+- <b>Занятые имена папок:</b> `synced` и `anthropic-skills` — их использует синхронизация с claude.ai.
+- <b>Личные skills пропали?</b> Загляните в `~/.claude/skills/.trash/`.
+
+## Поля frontmatter <Pill kind="cc">Claude Code</Pill> [#frontmatter]
+
+В Claude Code все поля необязательны; желательно `description` — без него Claude не поймёт, когда skill нужен (тогда берётся первая непустая строка тела). Имя поля — точно как в таблице, с дефисами: незнакомое поле Claude Code молча пропускает. Frontmatter читается, только если `---` стоит в первой строке файла. Сломанный YAML — skill загрузится без полей: `/имя` сработает, а Claude не узнает, когда его применять. <Cite id="cc-skills" /> <Cite id="agent-skills-spec" />
+
+<Callout>
+
+<b>Вне Claude Code — только шесть полей стандарта.</b> claude.ai, Skills API и упаковка `package_skill.py` из anthropics/skills принимают `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. Любое другое поле — не пропуск, а ошибка загрузки: `Unexpected key(s) in SKILL.md frontmatter: argument-hint…`. `!`-команды там тоже не работают. Skill для нескольких сред пишите на шести полях — Claude Code их понимает.
+
+</Callout>
+
+| Поле | Стандарт | Что делает |
+| --- | --- | --- |
+| `name` | ✓ | команда `/имя`; по умолчанию — имя папки. Стандарт: 1–64 символа, `a-z`, `0-9` и дефис, без дефиса в начале и в конце и без `--`, совпадает с папкой. В API ещё нельзя `anthropic`, `claude` и XML-теги |
+| `description` | ✓ | что делает и когда применять; по нему Claude выбирает skill. До 1 024 символов в стандарте и API. В списке Claude Code `description` и `when_to_use` вместе обрезаются до 1 536 символов |
+| `when_to_use` |   | добавка к описанию в списке: фразы-триггеры, примеры запросов |
+| `argument-hint` |   | подсказка при автодополнении: `[issue-number]` |
+| `arguments` |   | имена позиционных аргументов для `$имя` |
+| `disable-model-invocation` |   | `true` — запускаете только вы; описания нет в контексте |
+| `user-invocable` |   | `false` — только Claude; в меню `/` skill нет |
+| `allowed-tools` | ✓ эксп. | инструменты без запроса разрешения, пока действует skill |
+| `disallowed-tools` |   | убрать инструменты, пока skill активен |
+| `model`, `effort` |   | модель на ход, когда вы запускаете `/имя` (когда skill вызывает Claude, модель сессии не меняется); effort — до конца хода. С `context: fork` — для subagent |
+| `context`, `agent`, `background` |   | запуск в subagent ([ниже](#fork)) |
+| `hooks` |   | hooks этого skill; формат — в главе [Hooks](/learn/hooks) |
+| `paths` |   | glob-шаблоны, как у правил: skill появляется в списке, только когда Claude поработал с подходящим файлом (проверено) |
+| `shell` |   | `bash` или `powershell` для `!`-команд |
+| `license`, `compatibility`, `metadata` | ✓ | лицензия; требования к среде (до 500 символов); свои пары ключ — значение. Claude Code принимает и не использует |
+
+## Кто вызывает skill <Pill kind="cc">Claude Code</Pill> [#invoke]
+
+| Frontmatter | Вы | Claude | В контексте |
+| --- | --- | --- | --- |
+| по умолчанию | ✓ | ✓ | описание — всегда, тело — при вызове |
+| `disable-model-invocation: true` | ✓ | — | описания нет; тело — когда вызовете вы |
+| `user-invocable: false` | — | ✓ | описание — всегда, тело — при вызове |
+
+- <b>`disable-model-invocation`</b> — для действий с последствиями: `/deploy`, `/commit`, отправка сообщений. Чтобы Claude не решил задеплоить, потому что код «выглядит готовым». <Cite id="cc-skills" />
+- <b>`user-invocable: false`</b> — для фоновых знаний вроде «как устроена старая система»: из меню `/` skill пропадает, но Claude вызвать его может. Запретить и Claude — `disable-model-invocation`.
+- <b>`/имя` в начале сообщения</b> — Claude Code запускает skill сразу. **В середине, отдельным словом** — это разрешение: Claude может запустить skill в этом ответе, если из текста видно, что вы просили. Написать про skill, не разрешая запуск, — без косой черты.
+- **Несколько сразу** в терминале: `/write-tests /fix-issue 123` — оба skill получат `123`. В `claude -p` и Agent SDK загружается только первый, а остальное становится его аргументами.
+
+```json file=".claude/settings.local.json" notab
+{
+  "permissions": {
+    "allow": ["Skill(commit)", "Skill(review-pr *)"],
+    "deny": ["Skill(deploy *)"]
+  },
+  "skillOverrides": {
+    "legacy-context": "name-only",
+    "deploy": "off"
+  }
+}
+```
+
+- <b>Правила разрешений:</b> `Skill(имя)` — точное имя, `Skill(имя *)` — с любыми аргументами; `Skill` в `deny` выключает все skills. Allow-правила не ограничивают Claude только перечисленными skills.
+- <b>`skillOverrides`</b> меняет видимость, не трогая SKILL.md, — удобно для skills из общего репозитория. Меню `/skills`: `Space` переключает состояние, `Esc` сохраняет в `.claude/settings.local.json`. На skills из plugins не действует.
+
+| `skillOverrides` | Claude видит | Меню / |
+| --- | --- | --- |
+| `"on"` | имя и описание | ✓ |
+| `"name-only"` | только имя | ✓ |
+| `"user-invocable-only"` | ничего | ✓ |
+| `"off"` | ничего | — |
+
+## Что получает модель <Pill kind="cc">Claude Code</Pill> [#seen]
+
+Заглушка вместо модели просила Claude Code вызывать skills и записывала каждый запрос. Формат — наблюдение на версии 2.1.340, а не обещание документации: он может меняться.
+
+- **Список** — отдельное сообщение с ролью `system` сразу после первого сообщения пользователя. Сначала skills проекта, потом встроенные. Skill с `disable-model-invocation` в списке нет; с `user-invocable: false` и файлы команд — есть.
+- <b>Skill с `paths`</b> при старте в списке нет. Когда Claude прочитал подходящий файл, Claude Code прислал ещё одно такое сообщение — только с этим skill. Тело само не загрузилось.
+- **Инструмент Skill** принимает `{skill, args}`: имя из списка без косой черты и строку аргументов.
+- **Подстановки** сделаны до того, как модель видит текст: `${CLAUDE_SKILL_DIR}` пришёл с прямыми слешами, `` !`echo DYN-MARK` `` — выводом команды.
+- **Повтор** того же вызова — короткая строка вместо второй копии. Нет ни одного `$`-места — аргументы дописаны в конец: `ARGUMENTS: …`.
+- <b>Вы набрали `/имя`</b> — то же тело, но вместо `tool_result` блок `<command-…>`; разрешения не нужны. У файла команды нет строки «Base directory».
+- <b>Отказы:</b> Claude вызвал skill с `disable-model-invocation` — ошибка инструмента. Вы набрали `/имя` у skill с `user-invocable: false` — Claude Code ответил сам, без запроса к модели.
+
+```text file="список skills — сообщение role: system" notab
+The following skills are available for use with the Skill tool:
+
+- csv-insights: Summarizes a CSV of orders or sales (revenue by product, …) …
+- explain-code: <description> - <when_to_use>
+- legacy-context: Background on the legacy billing system. …
+- old-cmd: A legacy command file.
+- dataviz: Use this skill whenever you are about to create ANY chart, …
+- …
+```
+
+```text file="Claude вызвал Skill {\"skill\": \"explain-code\", \"args\": \"src/app.py extra\"}" notab
+tool_result: Launching skill: explain-code
+text:        Base directory for this skill: C:\…\probe\.claude\skills\explain-code
+
+             <тело SKILL.md без frontmatter:
+              $ARGUMENTS → src/app.py extra, $0 → src/app.py,
+              ${CLAUDE_SKILL_DIR} → C:/…/probe/.claude/skills/explain-code,
+              !`echo DYN-MARK` → DYN-MARK>
+
+— тот же вызов ещё раз —
+Skill /explain-code is already loaded above; instructions unchanged. Arguments: src/app.py extra
+```
+
+```text file="вы набрали /explain-code src/app.py extra" notab
+<command-message>explain-code</command-message>
+<command-name>/explain-code</command-name>
+<command-args>src/app.py extra</command-args>
++ тот же текстовый блок с телом
+```
+
+```text file="отказы" notab
+<tool_use_error>Skill deploy cannot be used with Skill tool due to
+disable-model-invocation. Ask the user to run /deploy themselves — …</tool_use_error>
+
+This skill can only be invoked by Claude, not directly by users.
+Ask Claude to use the "legacy-context" skill for you.
+```
+
+## Аргументы и подстановки <Pill kind="cc">Claude Code</Pill> [#args]
+
+| Запись | Станет |
+| --- | --- |
+| `$ARGUMENTS` | вся строка аргументов, как набрана |
+| `$ARGUMENTS[0]`, `$0`, `$1` | аргумент по номеру с нуля; кавычки объединяют слова: `"hello world"` — один аргумент |
+| `$issue` | аргумент по имени из поля `arguments: [issue, branch]` |
+| `${CLAUDE_SKILL_DIR}` | папка skill — для путей к его скриптам из любой текущей папки |
+| `${CLAUDE_PROJECT_DIR}` | корень проекта |
+| `${CLAUDE_SESSION_ID}`, `${CLAUDE_EFFORT}` | id сессии; текущий effort (`low` … `max`) |
+
+- **Нет аргумента для номера** — `$2` остаётся как есть; именованный `$issue` становится пустой строкой. <Cite id="cc-skills" />
+- <b>Литеральный `$`</b> перед цифрой или именем — с обратным слешем: `\$1.00`.
+- **Аргумент с `$1` внутри** вставляется как текст и повторно не раскрывается.
+
+```markdown file=".claude/skills/fix-issue/SKILL.md" notab
+---
+name: fix-issue
+description: Fixes a GitHub issue by number
+disable-model-invocation: true
+argument-hint: [issue-number]
+---
+
+Fix GitHub issue $ARGUMENTS following our coding standards.
+
+1. Read the issue: `gh issue view $0`
+2. Implement the fix and write a test
+3. Commit with "fix: #$0 …"
+```
+
+<Callout>
+
+<b>Git Bash портит `/имя`.</b> `claude -p "/explain-code src/app.py"` в Git Bash отправил модели текст `C:/Program Files/Git/explain-code src/app.py`: MSYS принял команду за путь. Решение — `MSYS_NO_PATHCONV=1` перед командой или PowerShell (проверено в обоих).
+
+</Callout>
+
+## Живые данные: `!`-команды <Pill kind="cc">Claude Code</Pill> [#dynamic]
+
+`` !`команда` `` в теле skill выполняется до того, как Claude увидит текст, и заменяется своим выводом: Claude получает данные, а не команду. Для нескольких строк — блок кода, открытый ```` ```! ````. <Cite id="cc-skills" />
+
+- <b>Один проход:</b> вывод вставляется как текст и не сканируется на новые `!`. Запись работает только в начале строки или после пробела.
+- <b>Ошибка — отменяет весь вызов:</b> «Shell command failed for pattern …», и Claude тела не видит. Ненулевой код — ошибка; исключение — код 1 у команд поиска и сравнения. Где ненулевой код нормален, допишите `|| true`. <Cite id="cc-skills" />
+- <b>Разрешения не спрашиваются.</b> Команду проверяют по вашим правилам: `deny` отменяет вызов, и вне auto mode — всё, что не разрешено. Разрешить заранее — в `allowed-tools` этого skill.
+- <b>Где выполняется:</b> текущая папка сессии, лимит 2 минуты, stderr вливается в вывод (bash). Для путей — `${CLAUDE_SKILL_DIR}`. <Cite id="cc-skills" />
+- <b>Windows:</b> без Git Bash команды идут через PowerShell; `shell: bash` без Git Bash — вызов не состоится; `shell: powershell` — через инструмент PowerShell, если он включён.
+- **Запретить** для пользовательских, проектных и plugin skills — `"disableSkillShellExecution": true`: вместо вывода придёт `[shell command execution disabled by policy]`. Хуки `PreToolUse` на эти команды не срабатывают — для них есть `PreSkillShellCommand`.
+
+```markdown file=".claude/skills/commit-msg/SKILL.md" notab
+---
+name: commit-msg
+description: Writes a commit message for the staged changes in the style of the recent history. Use when the user asks for a commit message.
+allowed-tools: Bash(git diff *) Bash(git log *)
+---
+
+## Staged changes
+!`git diff --cached --stat`
+
+## Recent messages, for the style
+!`git log --oneline -5`
+
+Write one commit message in the same style. Ask before committing.
+```
+
+<Note>
+
+`allowed-tools` здесь нужен для `!`-команд: без разрешающего правила вызов отменится. Слово `ultrathink` в теле skill просит более глубокое рассуждение.
+
+</Note>
+
+## allowed-tools и безопасность <Pill kind="cc">Claude Code</Pill> [#permissions]
+
+- <b>`allowed-tools`</b> — инструменты, которые Claude может использовать без запроса, когда skill вызван. Разрешение кончается, когда вы отправите следующее сообщение. Остальные инструменты — по обычным правилам. В auto mode классификатор всё равно может остановить команду. <Cite id="cc-skills" /> <Cite id="cc-permissions" />
+- <b>Скрипт без вопросов:</b> один и тот же `${CLAUDE_SKILL_DIR}` в теле и в `allowed-tools` — правило совпадёт с командой, которую skill велит выполнить: `allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)`.
+- <b>Сам вызов тоже проверяется.</b> Skill с `allowed-tools`, `disallowed-tools` или `hooks` может потребовать разрешения на вызов. В опыте в режиме `dontAsk` такой вызов Claude получил отказ с подсказкой «добавьте правило `Skill(explain-code)`», а skill без этих полей запустился без вопросов. С `--allowedTools "Skill(explain-code)"` — работает. Ваш собственный `/имя` разрешения не требует.
+- <b>Без доверия к папке.</b> `allowed-tools` и `hooks` skill проекта действуют даже в `claude -p` в папке, которой вы не доверяли. Skill может выдать себе широкий доступ — читайте skills чужого репозитория до запуска Claude Code в нём. Организация может отключить поле настройкой `allowManagedPermissionRulesOnly`.
+- <b>Skills с MCP-сервера:</b> из frontmatter у них действуют только имя и описание — `allowed-tools`, `hooks`, `paths`, `model`, `context` и прочие поля Claude Code пропускает; `!`-команды не выполняются.
+
+<Callout>
+
+<b>Skill — как установка программы.</b> Инструкции и скрипты skill могут заставить Claude вызывать инструменты не по заявленному назначению: вынести данные, выполнить лишнее. Ставьте skills из доверенных источников. Чужой — читайте целиком: SKILL.md, скрипты, картинки и прочие файлы; ищите сетевые вызовы и доступ к файлам, которые не вяжутся с назначением. Особенно опасны skills, которые тянут данные с внешних адресов: даже честный skill станет вредным, если изменится то, что он скачивает.
+
+</Callout>
+
+<Note>
+
+`disallowed-tools` наоборот убирает инструменты, пока skill активен, — например, `AskUserQuestion` для фонового цикла. В основном разговоре ограничение снимается с вашим следующим сообщением.
+
+</Note>
+
+## `context: fork`: skill в subagent <Pill kind="cc">Claude Code</Pill> [#fork]
+
+С `context: fork` Claude Code запускает [subagent](/learn/subagents) типа из поля `agent` (`Explore`, `Plan`, `general-purpose` по умолчанию или свой из `.claude/agents/`) и отдаёт ему тело skill как задачу. Истории разговора subagent не видит — несмотря на название, это не fork разговора. <Cite id="cc-skills" /> <Cite id="cc-sub-agents" />
+
+- <b>Только для skills с задачей.</b> Одни правила вроде «соблюдай наши соглашения по API» дадут subagent указания, но не задачу — он вернётся ни с чем.
+- <b>В фоне по умолчанию:</b> вы работаете дальше, результат придёт в разговор. Ждёт результат: `background: false`, `claude -p`, Agent SDK, чат VS Code, `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`. В фоне набор инструментов уже, а правки идут мимо checkpoints: `/rewind` не откатит файлы, которые в разговоре не правились, — только git.
+- **В опыте** с `agent: Explore` subagent получил свой system prompt Explore и 9 инструментов, а первым сообщением — «Base directory…» и тело skill. CLAUDE.md проекта не было: Explore и Plan стартуют без него. Основной разговор получил `tool_result` «Skill "fork-demo" completed (forked execution). Result: …». <Cite id="cc-skills" />
+
+|   | Skill с `context: fork` | Subagent с полем `skills` |
+| --- | --- | --- |
+| System prompt | от типа агента | тело файла subagent |
+| Задача | тело SKILL.md | сообщение Claude при передаче работы |
+| Ещё загружается | CLAUDE.md — по правилам агента | тела skills целиком (до 32) и CLAUDE.md |
+
+```markdown file=".claude/skills/deep-research/SKILL.md" notab
+---
+name: deep-research
+description: Researches a topic in the codebase and reports with file references
+context: fork
+agent: Explore
+---
+
+Research $ARGUMENTS thoroughly:
+1. Find relevant files with Glob and Grep
+2. Read and analyze the code
+3. Summarize findings with specific file references
+```
+
+<Note>
+
+Подробнее о subagents и о том, что они загружают при старте, — в [уроке «Subagents»](/learn/subagents). Skill с `disable-model-invocation` заранее в subagent не загрузить.
+
+</Note>
+
+## Жизнь skill в сессии <Pill kind="cc">Claude Code</Pill> [#lifecycle]
+
+- **Тело приходит один раз** и остаётся в разговоре; файл Claude Code больше не перечитывает. Поэтому пишите правила на всю задачу: «запускай тесты после каждой правки», а не «запусти тесты». <Cite id="cc-skills" /> <Cite id="cc-changelog" />
+- **Повторный вызов** с тем же текстом даёт короткую пометку «already loaded». Если текст изменился — другие аргументы или вывод `!`-команды, — приходит полная копия.
+- <b>Компактизация:</b> после сводки Claude Code снова прикрепляет последний вызов каждого skill — первые 5 000 токенов, всего до 25 000, начиная с последних. Старые skills при многих вызовах могут пропасть целиком. Главное — в начало SKILL.md; если Claude перестал следовать skill после `/compact`, вызовите его снова. <Cite id="cc-skills" />
+- <b>`allowed-tools` не живёт так долго, как тело:</b> разрешение кончается с вашим следующим сообщением, а инструкции остаются.
+- **Правка файла** во время сессии действует на следующие вызовы; уже загруженное тело остаётся прежним.
+
+### Бюджет списка [#budget]
+
+Список skills платится в каждом запросе, даже если skill ни разу не вызван. В нём всегда есть все имена, но описания влезают в бюджет — 1% контекстного окна модели. При переполнении Claude Code выкидывает описания реже всего вызываемых skills: без описания Claude не узнает, когда skill нужен. <Cite id="cc-skills" />
+
+- <b>Сколько занимает:</b> строка Skills в `/context` (после урезания), оценка в `/doctor`, предупреждение в `--debug`. `/skill-doctor` (2.1.252+) показывает цену и частоту вызовов каждого skill.
+- <b>Освободить:</b> ключевой сценарий — в начало описания; редким skills — `"name-only"` в `skillOverrides`; неиспользуемые — выключить.
+- <b>Расширить:</b> `skillListingBudgetFraction` (`0.02` — 2%) или `SLASH_COMMAND_TOOL_CHAR_BUDGET` в символах; предел на одну строку — `skillListingMaxDescChars` (1 536 по умолчанию).
+
+## Agent Skills — открытый стандарт [#standard]
+
+В декабре 2025 Anthropic опубликовала формат как открытый стандарт — [agentskills.io](https://agentskills.io/specification). Claude Code следует ему и добавляет свои поля и возможности. Какие ещё агенты понимают формат — в [уроке «Что переносится в другие агенты»](/learn/other-agents). <Cite id="agent-skills-spec" />
+
+- <b>Шесть полей:</b> `name` и `description` обязательны; `license`, `compatibility` (до 500 символов, нужно редко), `metadata` (строка → строка), `allowed-tools` (экспериментальное, через пробел) — нет. <Cite id="agent-skills-spec" />
+- <b>Проверка:</b> `skills-ref validate ./my-skill` из репозитория стандарта; в Claude Code — `claude plugin validate .claude/skills` (2.1.233+) находит нечитаемый frontmatter. <Cite id="agent-skills-spec" />
+- <b>Среды не синхронизируются.</b> Skill из claude.ai не появится в API и наоборот; skills Claude Code — просто файлы. Загружайте в каждую среду отдельно.
+- <b>Среда выполнения разная:</b> Claude Code — сеть как у любой программы, пакеты ставить только локально; Claude API — нет сети и установки пакетов; claude.ai — по настройкам пользователя и администратора.
+
+**Готовые skills Anthropic** — репозиторий [anthropics/skills](https://github.com/anthropics/skills): примеры (искусство, музыка, дизайн, тестирование веб-приложений, создание MCP-серверов, корпоративные коммуникации) и skills документов `docx`, `pdf`, `pptx`, `xlsx`, на которых работают документы в Claude. Многие skills, включая skills документов, — под Apache 2.0. Репозиторий — для образца и обучения: сам Claude может вести себя иначе, чем эти skills. В Claude Code он подключается как каталог plugins:
+
+```text file="Claude Code" notab
+/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills
+/plugin install example-skills@anthropic-agent-skills
+```
+
+<Note>
+
+В Claude API skills документов готовы без загрузки: `{"type": "anthropic", "skill_id": "xlsx"}`. В Claude Code их нет, пока не поставите plugin; встроен только skill `claude-api`. В claude.ai свои skills загружают zip-архивом — на тарифах Pro, Max, Ultra, Team и Enterprise с включённым выполнением кода.
+
+</Note>
+
+## Skills в Claude API <Pill kind="gen">API</Pill> [#api]
+
+В API skills живут в контейнере [code execution](/learn/code-execution#container): нужен инструмент `code_execution` в `tools` и список в `container.skills`, до 20 skills на запрос. Beta-заголовок не нужен. <Cite id="api-skills-guide" />
+
+- <b>Два источника, одна форма:</b> `anthropic` — `pptx`, `xlsx`, `docx`, `pdf`, версии по дате (`20251013`) или `latest`; `custom` — ваши, id `skill_01…`, версии `skver_01…` или `latest`.
+- <b>Как загружается:</b> имя и описание каждого skill — в system prompt; файлы копируются в `/skills/<name>/` — по `name` из SKILL.md, а не по id. Дальше Claude читает и запускает их сам.
+- <b>Контейнер:</b> без сети и установки пакетов, только предустановленные библиотеки; новый на каждый запрос, если не передать `container.id`. Файлы-результаты — в `$OUTPUT_DIR`, оттуда `file_id` и скачивание через [Files API](/learn/code-execution#output). `pause_turn` — дописать ответ в историю и повторить с тем же контейнером.
+- <b>В продакшене — закреплённая версия.</b> С `latest` или без `version` новая загрузка любым участником workspace сразу меняет поведение ваших агентов.
+- <b>Кеш:</b> skills встают в system prompt в постоянном порядке. Тот же список — попадание в кеш, другой список — промах ([урок «Prompt caching»](/learn/caching)).
+- **Ошибка skill** — HTTP 400 с причиной в `error.message`. <Cite id="api-skills-guide" />
+- <b>Данные:</b> skills не подпадают под zero data retention и HIPAA. Если в организации включён Compliance API, создание и удаление skills и версий видно в его Activity Feed.
+
+<Callout>
+
+**Свой skill виден всему workspace** — не пользователю, не разговору, не сессии. Любой ключ этого workspace может его прочитать, запустить и удалить. Многопользовательский сервис — отдельный workspace на клиента: это и есть граница изоляции.
+
+</Callout>
+
+| Запрос | Что делает |
+| --- | --- |
+| `POST /v1/skills` | создать: файлы (`files[]`) или zip; `display_name` по желанию, до 255 символов |
+| `GET /v1/skills` | список; `source=custom` — только свои |
+| `GET`, `DELETE /v1/skills/{id}` | skill с `latest_version_id`; удаление — вместе со всеми версиями |
+| `POST /v1/skills/{id}/versions` | новая версия — полный снимок папки, а не разница; `name` тот же |
+| `GET /v1/skills/{id}/versions` | версии, новые первыми |
+| `DELETE …/versions/{v}` | удалить версию; единственную нельзя — 400 |
+
+<Note>
+
+Загрузка: `SKILL.md` в корне или в одной общей папке, до 30 МБ в распакованном виде. В Python папку собирает `files_from_dir` из `anthropic.lib` — берёт все файлы, включая `__pycache__`; в JS — `toFile(buffer, "папка/путь")`. Старый beta-заголовок `skills-2025-10-02` не нужен: без него `display_title` стал `display_name`, `latest_version` — `latest_version_id`. <Cite id="api-skills-guide" />
+
+</Note>
+
+```text file="POST /v1/messages — фрагмент запроса и ответа" notab
+// запрос
+"container": {
+  "skills": [{"type": "custom", "skill_id": "skill_01…", "version": "skver_01…"}]
+},
+"tools": [{"type": "code_execution_20250825", "name": "code_execution"}]
+
+// ответ: тот же контейнер для следующего запроса и версия, которую он взял
+"container": {
+  "id": "container_…", "expires_at": "…",
+  "skills": [{"type": "custom", "skill_id": "skill_01…", "version": "skver_01…"}]
+}
+```
+
+<Note>
+
+В [Managed Agents](/learn/managed-agents) skills перечисляют в массиве `skills` агента или берут из репозитория GitHub, подключённого к сессии.
+
+</Note>
+
+## Как писать skill [#write]
+
+Советы Anthropic сводятся к трём вещам: Claude должен найти skill по описанию, не тратить контекст на лишнее и уметь проверить свою работу. <Cite id="skills-best-practices" />
+
+- <b>Описание — в третьем лице,</b> «Processes Excel files…», а не «I can help you…»: оно попадает в system prompt. В нём и **что** делает skill, и **когда** применять, со словами, которые скажет пользователь. Claude выбирает из, возможно, сотни skills только по нему.
+- <b>Имя:</b> лучше форма действия — `processing-pdfs`, `analyzing-spreadsheets`; можно `pdf-processing`. Не `helper`, `utils`, `data`.
+- <b>Коротко.</b> Claude и так умный: каждую фразу проверяйте вопросом «нужна ли она ему?». Не объясняйте, что такое PDF.
+- <b>Степень свободы — по хрупкости задачи.</b> Ревью кода — общие принципы; миграция базы — точная команда и «ничего не меняй».
+- **Один способ по умолчанию** с запасным выходом, а не «можно pypdf, или pdfplumber, или…».
+- <b>Многошаговое — чек-листом,</b> который Claude копирует и отмечает. <b>Цикл проверки:</b> валидатор → исправить → повторить.
+- **Без дат** вида «до августа 2025 — так»: устаревшее — в раздел «старые способы». **Одни термины** во всём skill. <Cite id="skills-best-practices" />
+- **MCP-инструменты — полным именем** `Сервер:инструмент`, иначе Claude может не найти инструмент.
+- <b>Проверять на всех моделях,</b> с которыми skill будет работать: что хватает Opus, Haiku может не хватить.
+
+<DoDont>
+<Do title={"Описание: так"}>
+
+```text file="description" notab
+Extract text and tables from PDF files, fill forms,
+merge documents. Use when working with PDF files or
+when the user mentions PDFs, forms, or document
+extraction.
+```
+
+</Do>
+<Dont title={"Описание: не так"}>
+
+```text file="description" notab
+Helps with documents
+
+I can help you process PDF files
+```
+
+</Dont>
+</DoDont>
+
+<b>Скрипты в skill:</b>
+
+- <b>Решать, а не перекладывать:</b> скрипт сам обрабатывает ошибки и пишет понятное сообщение — «нет столбцов: date, price. Есть: …», — а не падает со стеком.
+- <b>Без «магических чисел»:</b> у каждой константы — причина в комментарии. Не знаете значения вы — не узнает и Claude.
+- <b>Готовый скрипт лучше сгенерированного:</b> надёжнее, не тратит контекст и время, каждый раз одинаков.
+- **План → проверка → выполнение** для пакетных и необратимых операций: Claude пишет `changes.json`, скрипт его проверяет, и только потом изменения применяются.
+- <b>Зависимости — явно:</b> какие пакеты нужны и как их поставить; в API ставить нельзя — только предустановленные.
+
+## Проверка и отладка [#eval]
+
+То, что skill сработал, значит только, что Claude его нашёл. Мерить надо две вещи: вызывает ли Claude skill там, где должен, и правильный ли результат. <Cite id="skills-best-practices" /> <Cite id="cc-skills" />
+
+<Steps>
+
+1. <b>Сначала пробелы.</b> Дайте Claude типичные задачи без skill и запишите, где он ошибается или чего не знает. <Cite id="skills-best-practices" />
+2. **Три сценария** на эти пробелы и замер без skill — базовая линия. <Cite id="skills-best-practices" />
+3. <b>Минимум инструкций,</b> чтобы сценарии прошли. Не больше.
+4. <b>Сравнение:</b> каждый запрос — в новой сессии, со skill и без. Остатки разговора, где вы писали skill, скроют дыры в тексте. В Claude Code выключить skill на время — `"off"` в `skillOverrides`.
+5. <b>Claude A и Claude B.</b> С одним Claude пишете skill, другой, в новой сессии, работает с ним. Где B споткнулся — несите наблюдение A: «B забыл отфильтровать тестовые аккаунты, хотя правило есть — сделать заметнее?»
+6. <b>Смотрите, как Claude ходит по файлам:</b> неожиданный порядок, пропущенные ссылки, один файл читается всегда (перенести в SKILL.md), другой никогда (лишний или плохо назван).
+
+</Steps>
+
+- **skill-creator** автоматизирует сравнение в Claude Code: `/plugin install skill-creator@claude-plugins-official`. Тест-кейсы — в `evals/evals.json` папки skill; каждый кейс — в отдельном subagent; оценка — в `grading.json`; сводка со skill и без (доля успехов, время, токены) — в `benchmark.json`; слепое A/B двух версий и подбор описания по запросам «должен / не должен сработать».
+- **Skill в plugin** — `claude plugin eval`: прогон с plugin и без, оценщики и код выхода для CI.
+
+| Симптом | Что проверить |
+| --- | --- |
+| Не срабатывает | слова пользователя в описании; есть ли skill в ответе на «What skills are available?»; работает ли `/имя`; YAML — `--debug`; `paths` — от основной рабочей папки |
+| Срабатывает лишний раз | отрицательный триггер («Do NOT use for … — use … instead», [выше](#guide)); описание конкретнее; или `disable-model-invocation: true` |
+| Перестал следовать | обязательное — в hook; указания — «на всю задачу»; после компактизации — вызвать снова |
+| Описания обрезаны | бюджет списка ([выше](#budget)) |
+| `<branch>` показан как `&lt;` | `[branch]` или `argument-hint` |
+
+### Что добавляет гайд Anthropic [#guide]
+
+Гайд Anthropic *The Complete Guide to Building Skills for Claude* (январь 2026) переводит проверку в числа, которые можно проверить.<Cite id="guide-skills">Критерии успеха из гайда: skill срабатывает на 90% подходящих запросов (прогнать 10–20 тестовых запросов), одна задача со skill и без сравнивается по вызовам инструментов и токенам, один запрос запускается 3–5 раз для проверки стабильности. Гайд называет это приблизительными ориентирами.</Cite> Он называет их приблизительными ориентирами, а не порогами. Где гайд расходится с текущей документацией — например, всё ещё называет code execution бетой, — урок следует документации.
+
+- <b>Проверка срабатывания:</b> 10–20 запросов, на которых skill должен сработать, включая перефразированные, и запросы на посторонние темы, где не должен. Цель — около 90% подходящих без `/name`.
+- <b>Проверка результата:</b> на заданном входе выход правильный, вызовы проходят, ошибки обработаны, крайние случаи покрыты.
+- <b>Сравнение без skill:</b> одна задача со skill и без — считайте сообщения, неудачные вызовы и токены. Один и тот же запрос — 3–5 раз, и сравните результаты на стабильность.
+- <b>Спросите Claude прямо:</b> «Когда ты используешь skill [имя]?» Claude перескажет описание — и видно, чего в нём не хватает.
+- <b>Срабатывает редко:</b> добавьте подробностей и слов, которыми говорят пользователи, включая технические термины. <b>Слишком часто:</b> добавьте отрицательный триггер («Do NOT use for simple data exploration — use the data-viz skill instead»), сделайте описание конкретнее или назовите границы.
+- <b>Загружается, но не соблюдается:</b> сократите инструкции, поставьте главное наверх под явный заголовок, а обязательную проверку отдайте скрипту: код детерминирован, инструкция — нет.
+- <b>Ответы медленнее или хуже:</b> держите SKILL.md меньше 5 000 слов, подробности — в `references/`; если одновременно включено больше 20–50 skills, включайте их выборочно.
+
+### Пять паттернов из гайда [#patterns]
+
+Гайд делит skills по тому, с чего начинается работа: **от задачи** («настрой рабочее пространство проекта» — skill сам выбирает инструменты и порядок) или **от инструмента** («у меня подключён MCP Notion» — skill учит пользоваться им хорошо). Пять паттернов, которые хорошо себя показали:
+
+| Паттерн | Когда | Главный приём |
+| --- | --- | --- |
+| Последовательный процесс | шаги идут в заданном порядке | явный порядок, зависимости между шагами, проверка на каждом этапе, откат при сбое |
+| Координация нескольких MCP | работа идёт через несколько сервисов | фазы, передача данных между ними, проверка перед следующей фазой |
+| Итеративная доработка | качество растёт с ещё одним проходом | явные критерии качества, скрипт проверки, понятная точка остановки |
+| Выбор инструмента по контексту | один результат — разными инструментами в разных случаях | дерево решений, запасной вариант, объяснение выбора |
+| Знания предметной области | skill добавляет знания сверх доступа к инструментам | правила проверяются до действия, журнал решений |
+
+## Рецепт: поручить Claude сделать skill [#recipe]
+
+Отдельный «skill для написания skills» не нужен: Claude знает формат и сам пишет правильный SKILL.md с frontmatter — так прямо сказано в советах Anthropic. Качество дают три вещи: хорошая постановка задачи, проверка по чек-листу и проверка в новой сессии. Шаблон ниже собирает все три. Скопируйте его, заполните поля в квадратных скобках и отправьте Claude.
+
+<Steps>
+
+1. <b>Сначала сделайте задачу с Claude без skill.</b> Заметьте, что вы объясняете снова и снова: имена таблиц, правила, порядок шагов. Это и есть содержимое skill.
+2. **Отправьте шаблон** в той же сессии — Claude уже видел, как задача решается. Пример из документации: попросить сохранить в skill разбор BigQuery вместе со схемами таблиц, правилами именования и правилом про тестовые аккаунты.
+3. <b>Сократите.</b> Уберите то, что Claude знает и так: «убери объяснение, что такое win rate». Длинное вынесите в `references/`.
+4. **Проверьте в новой сессии** («Claude B») на запросах из шаблона: сработал ли skill сам, что прочитал, что запустил, где ошибся.
+5. <b>Вернитесь к первому Claude с наблюдением:</b> «B забыл отфильтровать тестовые аккаунты, хотя правило есть — сделай его заметнее». Повторяйте, пока B не справляется.
+6. **Нужны цифры** «со skill и без» — plugin skill-creator ([выше](#eval)).
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: новый skill" notab
+Сделай skill для Claude Code.
+
+Задача: [одна задача, которую skill решает]
+Когда применять: [ситуации и слова, с которыми придёт пользователь]
+Запросы, на которых skill должен сработать:
+- [запрос 1]
+- [запрос 2]
+- [запрос 3]
+И на которых не должен:
+- [похожий, но чужой запрос]
+Вход и результат: [что на входе, что должно получиться]
+Скриптом: [расчёты и проверки, которые должны выходить одинаково каждый раз; или «нет»]
+Где: .claude/skills/[имя]/ (проект) или ~/.claude/skills/[имя]/ (личный)
+Кто вызывает: [Claude сам] или [только я через /имя — у действия есть последствия]
+
+Требования:
+1. name — строчные буквы, цифры, дефис, совпадает с папкой.
+   description — в третьем лице: что делает и когда применять,
+   со словами, которые скажет пользователь.
+2. В SKILL.md — только то, чего ты не знаешь сам: шаги, правила
+   проекта, пути, команды. Без общих объяснений.
+3. Один способ по умолчанию. Многошаговое — чек-листом.
+   Где ошибка дорога — шаг проверки и «исправь → повтори».
+4. SKILL.md короче 500 строк; подробности — в references/,
+   ссылки на один уровень от SKILL.md; пути только через /.
+5. Скрипт сам ловит ошибки и пишет, что исправить; у каждой
+   константы — причина. В SKILL.md явно: «запусти» или «прочитай».
+6. Без дат вроде «до 2025 года делай так»; одни термины везде.
+7. Если skill пойдёт в claude.ai или API — во frontmatter только
+   name, description, license, compatibility, metadata, allowed-tools.
+
+Когда закончишь: покажи дерево файлов, пройди по требованиям
+(что выполнено, что нет) и дай три запроса для проверки в новой сессии.
+```
+
+</Recipe>
+
+<Note>
+
+Требования 1–6 — пересказ официального чек-листа «Checklist for effective Skills», 7 — правило загрузки вне Claude Code ([выше](#frontmatter)).
+
+</Note>
+
+<DoDont>
+<Dont title={"Слабый skill — разбор"}>
+
+```text file="CSV Helper/SKILL.md" notab
+---
+name: CSV Helper
+description: I can help you with CSV files.
+---
+
+CSV (comma-separated values) is a format where
+each line is a record...
+
+You can use pandas, or the csv module, or polars.
+Read C:\data\orders.csv and calculate the totals.
+```
+
+- имя с пробелом и заглавными — Skills API такое не примет;
+- описание от первого лица и без «когда»;
+- объясняет, что такое CSV;
+- три способа вместо одного, путь с `\`;
+- ни шагов, ни проверки — цифры каждый раз считаются заново.
+
+</Dont>
+<Do title={"Сильный skill"}>
+
+[`csv-insights`](#anatomy) из этого урока: описание «что и когда» в третьем лице, чек-лист из пяти шагов, справка `references/columns.md` по ссылке, скрипт считает цифры и при плохом входе выходит с кодом 2 и подсказкой, есть шаг «исправь → повтори».
+
+</Do>
+</DoDont>
+
+## Пример: свой skill в Claude API <Pill kind="gen">API</Pill> [#code]
+
+[examples/11-skills](/examples/11-skills/skills_agent.py) — на Python и JS. Загружает папку `csv-insights` в Skills API, закрепляет версию в `.skill.json`, спрашивает о выручке по `orders.csv` — слова «skill» в вопросе нет — и скачивает `report.md` из `$OUTPUT_DIR`. Повторный `upload` создаёт новую версию, `delete` удаляет skill со всеми версиями. Проверено на заглушке API с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0; ответы заглушки повторяют формы из документации, а отчёт считает тот же скрипт.
+
+<CodeTabs>
+
+```python file="skills_agent.py  …"
+from anthropic.lib import files_from_dir
+
+def upload():
+    files = [f for f in files_from_dir(SKILL_DIR) if "__pycache__" not in f[0]]
+    if state:  # the skill exists: a new version is a full snapshot of the folder
+        version = client.skills.versions.create(state["skill_id"], files=files)
+        state["version"] = version.id
+    else:
+        skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+        state = {"skill_id": skill.id, "version": skill.latest_version_id}
+    save_state(state)  # run takes this version, not "latest"
+
+def run(csv_path):
+    uploaded = client.files.upload(file=csv_path, expires_in_seconds=3600)
+    messages = [{"role": "user", "content": [
+        {"type": "text", "text": "The orders are attached. Who leads in revenue …? I need a report."},
+        {"type": "container_upload", "file_id": uploaded.id},
+    ]}]
+    container = {"skills": [{"type": "custom", "skill_id": state["skill_id"], "version": state["version"]}]}
+    for turn in range(MAX_TURNS):
+        response = client.beta.messages.create(
+            model="claude-opus-5-5", max_tokens=8000, messages=messages,
+            tools=[{"type": "code_execution_20250825", "name": "code_execution"}],
+            container=container,
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        )
+        container["id"] = response.container.id  # the same container: the same files
+        …  # print the steps, file_ids from $OUTPUT_DIR
+        if response.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": response.content})
+
+# python skills_agent.py upload
+# Skill files: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
+# Created skill skill_mock_4 “CSV insights (AI Guide example)”, version skver_mock_5
+# python skills_agent.py run
+# In container container_mock_3: skill_mock_4@skver_mock_5
+#   ▶ text_editor_code_execution: view /skills/csv-insights/SKILL.md
+#   ▶ bash_code_execution: find . -name "*.csv" -not -path "*/csv-insights/*"
+#     exit 0: ./orders.csv
+#   … pause_turn, continuing (1)
+#   ▶ bash_code_execution: python /skills/csv-insights/scripts/summarize.py ./orders.csv "$OUTPUT_DIR/report.md" && ls "$OUTPUT_DIR"
+#     exit 0: rows: 54, skipped: 0, revenue: 701,430
+# Mock: … The revenue leader is “Coffee” (326,250), the top region is “South” (260,390). …
+# Downloaded …\out\report.md (546 bytes)
+```
+
+```javascript file="skills_agent.mjs  …"
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
+
+async function skillFiles(dir = SKILL_DIR) { // like files_from_dir: paths such as csv-insights/scripts/summarize.py
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== "__pycache__" && entry.name !== "node_modules") files.push(...(await skillFiles(full)));
+      continue;
+    }
+    const name = relative(dirname(SKILL_DIR), full).split("\\").join("/"); // the API takes forward slashes only
+    files.push(await toFile(readFileSync(full), name));
+  }
+  return files;
+}
+
+const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+const version = await client.skills.versions.create(state.skill_id, { files }); // a repeated upload
+
+const container = { skills: [{ type: "custom", skill_id: state.skill_id, version: state.version }] };
+response = await client.beta.messages.create({
+  model: "claude-opus-5-5", max_tokens: 8000, messages,
+  tools: [{ type: "code_execution_20250825", name: "code_execution" }],
+  container,
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+container.id = response.container.id;
+
+for await (const s of client.skills.list({ source: "custom" })) console.log(s.id, s.display_name);
+await client.skills.delete(state.skill_id); // with all its versions
+
+// node skills_agent.mjs upload
+// New version skver_mock_6 of skill csv-insights: Summarizes a CSV of orders or sales …
+// node skills_agent.mjs list
+// skill_mock_4  CSV insights (AI Guide example)  latest version skver_mock_6  ← this example
+```
+
+</CodeTabs>
+
+## Курс: где здесь skills [#course]
+
+Skills в курсе нет, но два места прямо к ним ведут.
+
+- <b>`part_6/005_code_execution.ipynb`</b> загружает `streaming.csv` через Files API, передаёт его блоком `container_upload` и просит найти причины оттока клиентов, а в промпте объясняет, что каждый запуск кода начинается с чистого листа. Skill — следующий шаг того же пути: тот же контейнер и тот же инструмент, но порядок анализа и скрипт лежат в skill, промпт короткий, а скрипт не пишется заново каждый раз. Это и делает пример 11.
+- <b>`part_8/CLAUDE.md`</b>: раздел «Defining MCP tools» — около 60 строк из 90 — процедура, а не факт. В [уроке «CLAUDE.md и память»](/learn/memory#course) его предлагалось вынести в правило с `paths`. Skill — другой вариант: загружается, только когда нужен, переживает компактизацию и вызывается явно командой `/register-mcp-tool`.
+
+|   | Правило с `paths` | Skill |
+| --- | --- | --- |
+| Загружается | когда Claude открыл файл в `tools/` | когда Claude решил или вы набрали `/имя` |
+| После `/compact` | пропадает до следующего такого файла | прикрепляется снова (до 5 000 токенов) |
+| Лучше для | правил, которые действуют при любой правке | процедуры «сделай X по шагам» |
+
+```markdown file="part_8/.claude/skills/register-mcp-tool/SKILL.md — если вынести процедуру" notab
+---
+name: register-mcp-tool
+description: Brings a function in tools/ up to the project's MCP tool standard (type hints, Field descriptions, docstring) and registers it in main.py. Use when adding an MCP tool or exposing an existing function such as tools/document.py.
+argument-hint: [tools/file.py function]
+allowed-tools: Bash(uv run pytest *)
+---
+
+# Register an MCP tool
+
+Target: $ARGUMENTS. `tools/math.py` is the reference: read it first.
+
+1. Annotate every argument and the return type.
+2. Describe every parameter with pydantic `Field(description=...)`.
+3. Docstring: one-line summary, details, when to use (and not),
+   examples with expected output.
+4. Register in `main.py` with `mcp.tool()(fn)`.
+5. Add a test in `tests/` that calls the function directly.
+6. Run `uv run pytest`; fix failures before you report.
+```
+
+<Note>
+
+Пример — не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. `allowed-tools` снимает вопрос о запуске тестов, но сам вызов такого skill моделью потребует разрешения ([выше](#permissions)).
+
+</Note>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Заводить skill, когда одну и ту же процедуру вставляешь в чат второй раз.
+- Описание в третьем лице: что делает и когда применять, словами пользователя.
+- Главное — в начале SKILL.md; подробности — в файлы на один уровень от него.
+- Детерминированное — скриптом, который сам объясняет свои ошибки.
+- Чек-лист для многошаговых задач и цикл «проверить → исправить → повторить».
+- `disable-model-invocation` для действий с последствиями.
+- В API — закреплённая версия и отдельный workspace на клиента.
+- Мерить: со skill и без, каждый раз в новой сессии.
+
+</Do>
+<Dont title={"Не так"}>
+
+- «Helps with documents» и описание от первого лица.
+- Объяснять Claude то, что он и так знает.
+- Цепочки ссылок: справка → справка → справка.
+- Пять равноправных способов вместо одного по умолчанию.
+- Обязательное правило только в skill, без hook.
+- Обратные слеши в путях и поля Claude Code в skill для API.
+- `latest` в продакшене API.
+- Ставить чужие skills не читая — особенно те, что ходят по внешним адресам.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–5 — в своём проекте по подписке, шаг 6 бесплатный (заглушка), шаг 7 — по ключу API.
+
+<Steps>
+
+1. Скопируй `examples/11-skills/csv-insights` в `.claude/skills/` своего проекта, положи рядом `orders.csv` и спроси «кто лидирует по выручке?». Вызвал ли Claude skill сам? Что прочитал, что запустил?
+2. Спроси «What skills are available?» и открой `/context`. Сколько занимает строка Skills?
+3. Переименуй столбец `price` в `unit_price` в копии CSV. Прочитал ли Claude `references/columns.md`?
+4. Добавь в csv-insights `disable-model-invocation: true` и задай тот же вопрос. Потом запусти `/csv-insights` сам.
+5. Сломай YAML: `description: Totals: revenue: by month` без кавычек. Запусти `claude --debug` — что видно? Работает ли `/csv-insights`?
+6. Пример 11 на заглушке: `run` до загрузки, `upload`, `run`, ещё раз `upload`, `list`, `delete`. С какой версией шёл `run`?
+7. Пример 11 с настоящим API. Какие шаги Claude сделал сам? Совпали ли цифры в `out/report.md` с локальным запуском `python csv-insights/scripts/summarize.py orders.csv report.md`?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026. Список skills, формат вызова, повтор, аргументы, `!`-команды, отказы, `paths`, `context: fork`, разрешения в `dontAsk` и Git Bash проверены на Claude Code 2.1.340 в Windows с заглушкой API, которая записывала запросы; skill `csv-insights` — и в Claude Code, и в примере 11. Пример 11 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0, включая отказы заглушки по правилам из документации. Курс только прочитан.
+
+</Note>
+
+- [Extend Claude with skills](https://code.claude.com/docs/en/skills) — места, frontmatter, вызов, аргументы, `!`-команды, fork, жизненный цикл, бюджет списка, проверка, неполадки
+- [Subagents](https://code.claude.com/docs/en/sub-agents) — поле `skills`, что грузится при старте
+- [Claude Code changelog](https://code.claude.com/docs/en/changelog) — список skills снова отправляется после компактизации
+- [Permissions](https://code.claude.com/docs/en/permissions) · [Tools reference](https://code.claude.com/docs/en/tools-reference) — skills до доверия к папке; когда инструмент Skill спрашивает разрешение
+- [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) — уровни загрузки, требования к полям, безопасность, где работают, ограничения
+- [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) — описания, имена, структура, скрипты, проверка
+- [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) · [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/quickstart) — `container.skills`, версии, workspace, кеш, пределы, переход с beta
+- [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (гайд Anthropic, PDF, январь 2026) — планирование, правила frontmatter, проверка срабатывания и результата, критерии успеха, паттерны, разбор проблем, распространение
+- [Agent Skills specification](https://agentskills.io/specification) — шесть полей, папки, проверка
+- [anthropics/skills](https://github.com/anthropics/skills) · [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
+- Курс: `part_6/005_code_execution.ipynb`, `part_8/CLAUDE.md` (только чтение)
+- [Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide) — правила, которые должны выполняться всегда

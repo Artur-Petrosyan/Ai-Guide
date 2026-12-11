@@ -1,0 +1,417 @@
+---
+title: "How to choose a mechanism"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"How to choose a mechanism: where each instruction belongs"}>
+
+Claude Code gives you many places to put an instruction: CLAUDE.md, rules, skills, subagents, hooks, output styles, MCP servers, plugins. They differ in three things — when the instruction loads, what it costs in context, and how much authority it has. This lesson turns that into a short list of questions, shows the comparisons from the docs side by side, lists the triggers that tell you when to add each one, and maps the same choice onto your own agent on the API.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">the same choice in your own agent</Pill> <Pill>checked 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** ask what the instruction needs — to hold every time (a hook or a deny rule), to be known every session (CLAUDE.md, or a rule scoped by path), to be used sometimes or on command (a skill), to reach another system (MCP), to run apart from the conversation (a subagent), to shape the replies (an output style), or to travel to another repository (a plugin). <Cite id="cc-features-overview" />
+
+**Use it** whenever you’re about to write “always”, “never” or a long procedure into CLAUDE.md, or Claude keeps getting something wrong. **Not** a reason to use every mechanism at once: each one costs context or upkeep, so add one when a trigger shows up. <Cite id="cc-features-overview" />
+
+**The smallest decision:** one line, the right place.
+
+```text file="where it goes" notab
+"Use pnpm, not npm."        → CLAUDE.md
+"Never edit .env."          → permissions.deny / a hook
+"How we deploy: 14 steps"   → a skill: /deploy
+"API: validate with Zod"    → .claude/rules/ + paths
+```
+
+</InShort>
+
+## The mechanisms side by side [#what]
+
+Each mechanism trades context cost against authority. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
+
+| Mechanism | When it loads | Context cost | Authority | Best for |
+| --- | --- | --- | --- | --- |
+| CLAUDE.md | every session | every request | an instruction | build commands, conventions, project layout |
+| `.claude/rules/` with `paths` | when Claude works on matching files | only then | an instruction | guidelines for one part of the code |
+| Skill | description at start; content when used | low | an instruction, applied with judgement | reference material, procedures, `/name` workflows |
+| Subagent | when spawned | its own context | its own system prompt | side tasks that would flood the conversation |
+| Hook | on its event | zero unless it returns output | enforced: it runs whatever Claude decides | must-happen-every-time automation, guardrails |
+| Permission rules | before a tool runs | none | enforced in every mode | what tools may touch at all |
+| Output style | session start | every request | system prompt | tone, length, role |
+| MCP server | tool names at start; schemas on demand | low until used | — | external data and actions |
+| Plugin | — | what it contains | — | sharing a setup with other projects or people |
+
+<b>Instructions ask; hooks and permissions enforce.</b> Claude follows an instruction most of the time, but under pressure, in a long session or after a prompt injection in a file it read, a prompted rule can fail. A real guardrail is deterministic. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+## Examples: how to and how not to [#examples]
+
+Seven misplaced instructions, each next to where the docs put it.
+
+### 1. A guardrail is enforced, not requested [#ex-guardrail]
+
+<DoDont>
+<Dont title={"“Never” in CLAUDE.md"}>
+
+```markdown
+# CLAUDE.md
+- NEVER edit .env
+```
+
+An instruction in CLAUDE.md or a skill is a request, not a guarantee. <Cite id="cc-features-overview" />
+
+</Dont>
+<Do title={"A deny rule or a PreToolUse hook"}>
+
+```json
+{ "permissions": { "deny": ["Edit(./.env)", "Read(./.env)"] } }
+```
+
+If a rule must hold every time, make it a hook or a permission rule; a `PreToolUse` hook that blocks the edit is enforcement. <Cite id="cc-features-overview" /> <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. “Every time X, do Y” is a hook [#ex-every-time]
+
+<DoDont>
+<Dont title={"Asking Claude to remember"}>
+
+```markdown
+- After every edit, run prettier on the file.
+```
+
+The model choosing to run the formatter is not the same as the formatter running. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"A PostToolUse hook"}>
+
+```json
+{ "hooks": { "PostToolUse": [ { "matcher": "Edit|Write", "hooks": [ {
+  "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format.mjs"] } ] } ] } }
+```
+
+The docs’ example of a hook: automation that must run on every matching event, like a linter after every edit. The script reads the edited path from the hook’s input and runs the formatter on it; on Windows, call scripts through `node` — exec form can’t start the `npx` shim. <Cite id="cc-features-overview" /> <Cite id="cc-hooks" />
+
+</Do>
+</DoDont>
+
+### 3. A procedure is a skill [#ex-procedure]
+
+<DoDont>
+<Dont title={"A 30-line runbook in CLAUDE.md"}>
+
+```markdown
+# CLAUDE.md
+## How to deploy (30 lines of steps)
+```
+
+Every line of CLAUDE.md loads into every session, whether the task needs it or not. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"A skill you start with /deploy"}>
+
+```markdown
+# .claude/skills/deploy/SKILL.md
+---
+name: deploy
+description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+---
+1. …
+```
+
+Procedures belong in skills: only the description loads each session; the body loads when invoked. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 4. A rule for one part of the code has paths [#ex-paths]
+
+<DoDont>
+<Dont title={"An API rule for everyone"}>
+
+```markdown
+# .claude/rules/api.md
+All API handlers must validate input with Zod before processing.
+```
+
+An unscoped rule is mechanically the same as CLAUDE.md: always loaded, always costing tokens. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"Scoped with paths"}>
+
+```markdown
+---
+paths:
+  - "src/api/**"
+  - "**/*.handler.ts"
+---
+All API handlers must validate input with Zod before processing.
+```
+
+Rules with `paths` load only when Claude works with matching files. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 5. A side task with lots of output is a subagent [#ex-subagent]
+
+<DoDont>
+<Dont title={"The dependency audit in the main chat"}>
+
+```text
+Read every package.json and lockfile and list outdated or vulnerable packages.
+```
+
+Hundreds of lines you won’t need again land in your main conversation.
+
+</Dont>
+<Do title={"A subagent that returns a summary"}>
+
+```text
+Use a subagent to audit dependencies; report only packages to update, with the reason, one line each.
+```
+
+A side task that floods the conversation with output you won’t reference again goes through a subagent; only the summary comes back. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 6. Data from another system is MCP [#ex-mcp]
+
+<DoDont>
+<Dont title={"Copying from a browser tab"}>
+
+```text
+(paste) Here are today's 40 error rows from the dashboard…
+```
+
+You become the connector, and the data is stale the moment you paste it.
+
+</Dont>
+<Do title={"An MCP server, plus a skill on how to use it"}>
+
+```bash
+claude mcp add --transport http errors https://errors.example.com/mcp
+```
+
+The docs’ trigger: data you keep copying from a tab Claude can’t see means an MCP server. MCP gives the tools; a skill can hold your schema and query patterns. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 7. How Claude answers is an output style [#ex-style]
+
+<DoDont>
+<Dont title={"Answer-format rules in the project file"}>
+
+```markdown
+# CLAUDE.md
+- Keep every answer under five lines.
+```
+
+That’s about the response, not the project, and you may want it off for a long explanation.
+
+</Dont>
+<Do title={"An output style, switched when needed"}>
+
+```text
+/output-style concise
+```
+
+The docs: CLAUDE.md holds facts about the project; an output style sets length, tone or role, one active at a time and switchable. Check the built-in styles before writing your own: a custom style replaces Claude Code’s default software-engineering instructions unless it keeps them. <Cite id="cc-features-overview" /> <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Do>
+</DoDont>
+
+## Choosing a mechanism, question by question [#flow]
+
+Go down the questions; the first “yes” tells you where the instruction goes.
+
+<Player spec={B["flow:player1"]} />
+
+## When to add each one [#triggers]
+
+Each mechanism has a recognizable trigger, and most teams add them roughly in this order: <Cite id="cc-features-overview" />
+
+| Trigger | Add |
+| --- | --- |
+| Claude gets a convention or command wrong twice | a line in [CLAUDE.md](/learn/memory) |
+| You keep asking for shorter answers, more explanation or the same format | an output style |
+| You keep typing the same prompt to start a task | a user-invocable [skill](/learn/skills) |
+| You paste the same playbook into chat for the third time | a [skill](/learn/skills) |
+| You keep copying data from a browser tab Claude can’t see | an [MCP server](/learn/mcp) |
+| Claude reads many files to find where a symbol is defined | a code intelligence plugin for your language |
+| A side task floods the conversation with output you won’t need again | a [subagent](/learn/subagents) |
+| You want something to happen every time without asking | a [hook](/learn/hooks) |
+| A second repository needs the same setup | a [plugin](/learn/plugins) |
+
+The same triggers tell you when to update: a repeated mistake is a CLAUDE.md edit, not one more correction in chat; a workflow you keep tweaking by hand is a skill that needs a revision. <Cite id="cc-features-overview" />
+
+## The comparisons [#compare]
+
+The pairs that look alike, from the docs: <Cite id="cc-features-overview" />
+
+| | | The difference |
+| --- | --- | --- |
+| Skill | Subagent | A skill is content loaded into the current context; a subagent is a worker with its own context that returns a summary. They combine: a subagent can preload skills, and a skill can run in a forked context. |
+| CLAUDE.md | Skill | CLAUDE.md loads every session; a skill loads on demand and can be started with `/name`. Keep CLAUDE.md under 200 lines and move reference material to skills. |
+| CLAUDE.md | `.claude/rules/` | Unscoped rules load like CLAUDE.md; rules with `paths` load only for matching files. |
+| CLAUDE.md | Output style | CLAUDE.md says what Claude should know; an output style says how it responds. Neither is enforced. |
+| Subagent | Dynamic workflow | With subagents Claude decides turn by turn what runs next; in a workflow a script decides, runs many subagents and returns one result. |
+| MCP | Skill | MCP gives tools and data access; a skill gives knowledge of how to use them well. |
+| Hook | Skill | A hook runs on its event without Claude deciding; a skill is instructions Claude interprets. Put guardrails in hooks. |
+
+## What each one costs [#cost]
+
+Every mechanism takes some context, and too much adds noise as well as cost: skills may not trigger, or Claude may lose track of your conventions. <Cite id="cc-features-overview" />
+
+| Mechanism | When it loads | What loads | Cost |
+| --- | --- | --- | --- |
+| CLAUDE.md | session start | the content of each file | every request |
+| Output style | session start, again on a switch | the style’s instructions; nothing for Default | every request |
+| Skills | session start + when used | descriptions at start, content when used | low (descriptions every request) |
+| MCP servers | session start | tool names; full schemas on demand | low until a tool is used |
+| Subagents | when spawned | a fresh context with the skills it’s given | apart from the main session |
+| Hooks | on trigger | nothing | zero, unless the hook returns context |
+
+A skill with `disable-model-invocation: true` keeps even its description out of the context; only you can start it. <Cite id="cc-features-overview" />
+
+## Personal, project and organization [#precedence]
+
+The same mechanism can exist in several places. What Claude Code uses depends on the kind: <Cite id="cc-features-overview" />
+
+- <b>CLAUDE.md files and hooks:</b> all of them apply. Conflicting CLAUDE.md instructions may be followed either way, so keep them consistent.
+- <b>Skills, subagents and MCP servers with the same name:</b> one applies. An organization’s managed one wins; otherwise your personal skill beats the project’s, the project’s subagent beats your personal one, and for MCP the server you added for yourself in this project comes first. Plugin skills carry the plugin’s prefix, so they don’t collide.
+
+Personal preferences go to your own files (`CLAUDE.local.md`, user-level settings), not to the project’s CLAUDE.md. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+## Combine them [#combine]
+
+Real setups use several mechanisms, each for what it does best: <Cite id="cc-features-overview" />
+
+| Combination | How | Example |
+| --- | --- | --- |
+| Skill + MCP | MCP connects; the skill teaches how to use it | MCP to your database, a skill with the schema and query patterns |
+| Skill + Subagent | a skill starts subagents for parallel work | `/audit` starts security, performance and style subagents |
+| CLAUDE.md + Skills | always-on rules + reference on demand | “follow our API conventions” + a skill with the full style guide |
+| Hook + MCP | a hook triggers an action through MCP | a post-edit hook posts to Slack when critical files change |
+| Hook + Skill | the hook runs the linter; the skill says how to fix | a `PostToolUse` lint hook and a `/fix-lint` skill |
+
+## The same choice in your own agent [#api]
+
+On the Claude API you build these places yourself. The questions stay the same:
+
+| In Claude Code | In your own agent | Lesson |
+| --- | --- | --- |
+| CLAUDE.md | a stable system prompt, cached | [Prompt caching](/learn/caching) |
+| Skill | Agent Skills in the API, or a file your tool reads on demand | [Skills](/learn/skills) |
+| MCP server | tools, or MCP through your client or the MCP connector | [Tool use](/learn/tool-use), [MCP](/learn/mcp) |
+| Subagent | a `delegate` tool that runs a separate request with its own prompt and tools | [Subagents](/learn/subagents) |
+| Hook | checks your loop runs before and after each tool call, and before finishing | [Hooks](/learn/hooks) |
+| Dynamic workflow | a script that holds the plan and fans out requests | [Patterns](/learn/patterns), [Parallel agents](/learn/parallel-agents) |
+
+## Recipe: have Claude sort your instructions [#recipe]
+
+A template for an audit: Claude goes through what you have and proposes where each instruction belongs, before changing anything.
+
+<Steps>
+
+1. <b>Start with what exists:</b> CLAUDE.md files, `.claude/rules/`, skills, settings.
+2. <b>Ask for a table first</b> and decide yourself; moving a guardrail into a hook is a policy decision.
+3. **Re-check with `/context`** after the move: what loads every session now?
+
+</Steps>
+
+<Recipe>
+
+```text file="prompt: where should each instruction live" notab
+Audit my Claude Code setup: CLAUDE.md (all levels), .claude/rules/,
+.claude/skills/, .claude/agents/, .claude/settings.json.
+
+For every instruction, decide where it belongs, using the comparisons in
+code.claude.com/docs/en/features-overview:
+- must hold every time → permissions.deny or a hook (name the event)
+- needed every session → CLAUDE.md
+- only for some paths → .claude/rules/ with paths
+- a procedure or reference material → a skill
+- about the answer's format → an output style
+- personal → CLAUDE.local.md
+- outdated or contradicting another line → delete
+
+Show a table: instruction | now in | should be in | why. Flag conflicts.
+Don't change anything until I approve the table.
+```
+
+</Recipe>
+
+<Note>
+
+For a ready-made check of outdated or conflicting instruction files, Claude Code has `/doctor prompt-audit`. <Cite id="cc-memory" />
+
+</Note>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Put guardrails in hooks and deny rules.
+- Keep CLAUDE.md under 200 lines: facts and conventions every session needs.
+- Scope rules for part of the code with `paths`.
+- Turn procedures and reference material into skills.
+- Send side tasks with lots of output to subagents.
+- Connect systems you keep copying from with MCP.
+- Add a mechanism when its trigger shows up.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- “Never” and “always” in CLAUDE.md for things that must hold.
+- Runbooks and API references in CLAUDE.md.
+- Unscoped rules for one directory.
+- Answer-format rules in the project file.
+- Personal preferences in the shared CLAUDE.md.
+- Every mechanism at once “just in case”.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 40 minutes, in Claude Code.
+
+<Steps>
+
+1. Run `/context` in one of your projects. Which mechanism takes the most context every session?
+2. Take your CLAUDE.md and sort every line with the questions above. How many lines stay?
+3. Move one “never” line into a deny rule and test it: ask Claude to do the forbidden thing. What happens?
+4. Run the recipe’s audit and compare its table with your own sorting.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-11.
+
+</Note>
+
+- [Extend Claude Code](https://code.claude.com/docs/en/features-overview) — what each feature does, the triggers, the comparisons, context costs, precedence, combinations
+- [Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents](https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more) — context cost against authority, where instructions are misplaced
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — enforce the rules that can’t have exceptions
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`
+- [Output styles](https://code.claude.com/docs/en/output-styles) — the built-in styles, `/output-style`
+- [Hooks reference](https://code.claude.com/docs/en/hooks) — exec form on Windows

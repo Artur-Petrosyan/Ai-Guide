@@ -1,0 +1,417 @@
+---
+title: "Как выбрать механизм"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Как выбрать механизм: где место каждой инструкции"}>
+
+Claude Code даёт много мест для инструкции: CLAUDE.md, rules, skills, субагенты, hooks, output styles, MCP-серверы, plugins. Они различаются тремя вещами — когда инструкция загружается, сколько стоит в контексте и насколько обязательна. Этот урок превращает это в короткий список вопросов, показывает сравнения из документации рядом, перечисляет признаки, по которым понятно, когда что добавлять, и переносит тот же выбор на вашего агента на API.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">тот же выбор в своём агенте</Pill> <Pill>проверено 2026-12-11</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** спросите, что нужно инструкции, — выполняться всегда (hook или правило deny), быть известной в каждой сессии (CLAUDE.md или rule с путями), использоваться иногда или по команде (skill), дотянуться до другой системы (MCP), работать отдельно от разговора (субагент), задавать вид ответов (output style) или переехать в другой репозиторий (plugin). <Cite id="cc-features-overview" />
+
+**Нужно** каждый раз, когда вы собираетесь записать в CLAUDE.md «всегда», «никогда» или длинную процедуру, или Claude раз за разом ошибается в одном и том же. **Не** повод включить все механизмы сразу: каждый стоит контекста или поддержки, поэтому добавляйте его, когда появился признак. <Cite id="cc-features-overview" />
+
+**Самое маленькое решение:** одна строка — правильное место.
+
+```text file="куда это" notab
+"Use pnpm, not npm."        → CLAUDE.md
+"Never edit .env."          → permissions.deny / a hook
+"How we deploy: 14 steps"   → a skill: /deploy
+"API: validate with Zod"    → .claude/rules/ + paths
+```
+
+</InShort>
+
+## Механизмы рядом [#what]
+
+Каждый механизм меняет стоимость в контексте на обязательность. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
+
+| Механизм | Когда загружается | Стоимость в контексте | Обязательность | Лучше всего для |
+| --- | --- | --- | --- | --- |
+| CLAUDE.md | каждую сессию | каждый запрос | инструкция | команды сборки, соглашения, устройство проекта |
+| `.claude/rules/` с `paths` | когда Claude работает с подходящими файлами | только тогда | инструкция | правила для части кода |
+| Skill | описание при старте; содержимое при использовании | низкая | инструкция, которую применяют с суждением | справочный материал, процедуры, workflow через `/name` |
+| Субагент | при запуске | свой контекст | свой system prompt | побочные задачи, которые завалят разговор |
+| Hook | на своём событии | ноль, если ничего не возвращает | принуждение: выполняется, что бы ни решил Claude | автоматизация «каждый раз», ограничители |
+| Правила разрешений | до запуска инструмента | нет | принуждение в любом режиме | к чему инструменты вообще могут прикасаться |
+| Output style | при старте сессии | каждый запрос | system prompt | тон, длина, роль |
+| MCP-сервер | имена инструментов при старте; схемы по необходимости | низкая, пока не используется | — | внешние данные и действия |
+| Plugin | — | то, что он содержит | — | поделиться набором с другими проектами и людьми |
+
+<b>Инструкции просят; hooks и разрешения принуждают.</b> Claude выполняет инструкцию в большинстве случаев, но под давлением, в длинной сессии или после prompt injection в прочитанном файле правило из промпта может не сработать. Настоящий ограничитель детерминирован. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь инструкций не на своём месте — рядом с тем, куда их ставит документация.
+
+### 1. Ограничитель принуждают, а не просят [#ex-guardrail]
+
+<DoDont>
+<Dont title={"«Никогда» в CLAUDE.md"}>
+
+```markdown
+# CLAUDE.md
+- NEVER edit .env
+```
+
+Инструкция в CLAUDE.md или skill — просьба, а не гарантия. <Cite id="cc-features-overview" />
+
+</Dont>
+<Do title={"Правило deny или hook PreToolUse"}>
+
+```json
+{ "permissions": { "deny": ["Edit(./.env)", "Read(./.env)"] } }
+```
+
+Если правило должно соблюдаться всегда, делайте его hook или правилом разрешений; hook `PreToolUse`, блокирующий правку, — это принуждение. <Cite id="cc-features-overview" /> <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. «Каждый раз после X делай Y» — это hook [#ex-every-time]
+
+<DoDont>
+<Dont title={"Просить Claude помнить"}>
+
+```markdown
+- After every edit, run prettier on the file.
+```
+
+Модель, решившая запустить форматтер, — не то же самое, что форматтер, который запускается сам. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"Hook PostToolUse"}>
+
+```json
+{ "hooks": { "PostToolUse": [ { "matcher": "Edit|Write", "hooks": [ {
+  "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format.mjs"] } ] } ] } }
+```
+
+Пример hook из документации: автоматизация, которая должна срабатывать на каждое подходящее событие, как линтер после каждой правки. Скрипт берёт путь к правленому файлу из входа хука и запускает на нём форматтер; на Windows вызывайте скрипты через `node` — exec form не запустит обёртку `npx`. <Cite id="cc-features-overview" /> <Cite id="cc-hooks" />
+
+</Do>
+</DoDont>
+
+### 3. Процедура — это skill [#ex-procedure]
+
+<DoDont>
+<Dont title={"Регламент на 30 строк в CLAUDE.md"}>
+
+```markdown
+# CLAUDE.md
+## How to deploy (30 lines of steps)
+```
+
+Каждая строка CLAUDE.md загружается в каждую сессию, нужна она задаче или нет. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"Skill, который запускается через /deploy"}>
+
+```markdown
+# .claude/skills/deploy/SKILL.md
+---
+name: deploy
+description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+---
+1. …
+```
+
+Процедуры — в skills: в каждой сессии загружается только описание, тело — при вызове. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 4. Правило для части кода — с paths [#ex-paths]
+
+<DoDont>
+<Dont title={"Правило про API для всех"}>
+
+```markdown
+# .claude/rules/api.md
+All API handlers must validate input with Zod before processing.
+```
+
+Rule без путей механически то же, что CLAUDE.md: всегда загружено, всегда стоит токенов. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Dont>
+<Do title={"С указанием paths"}>
+
+```markdown
+---
+paths:
+  - "src/api/**"
+  - "**/*.handler.ts"
+---
+All API handlers must validate input with Zod before processing.
+```
+
+Rules с `paths` загружаются, только когда Claude работает с подходящими файлами. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 5. Побочная задача с большим выводом — субагент [#ex-subagent]
+
+<DoDont>
+<Dont title={"Аудит зависимостей в основном чате"}>
+
+```text
+Read every package.json and lockfile and list outdated or vulnerable packages.
+```
+
+Сотни строк, которые больше не понадобятся, попадают в основной разговор.
+
+</Dont>
+<Do title={"Субагент, возвращающий сводку"}>
+
+```text
+Use a subagent to audit dependencies; report only packages to update, with the reason, one line each.
+```
+
+Побочная задача, которая заваливает разговор ненужным выводом, идёт через субагента; назад приходит только сводка. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 6. Данные из другой системы — MCP [#ex-mcp]
+
+<DoDont>
+<Dont title={"Копировать из вкладки браузера"}>
+
+```text
+(paste) Here are today's 40 error rows from the dashboard…
+```
+
+Вы сами становитесь коннектором, а данные устаревают в момент вставки.
+
+</Dont>
+<Do title={"MCP-сервер и skill о том, как им пользоваться"}>
+
+```bash
+claude mcp add --transport http errors https://errors.example.com/mcp
+```
+
+Признак из документации: данные, которые вы раз за разом копируете из вкладки, невидимой для Claude, — повод для MCP-сервера. MCP даёт инструменты; skill может хранить вашу схему и шаблоны запросов. <Cite id="cc-features-overview" />
+
+</Do>
+</DoDont>
+
+### 7. Как Claude отвечает — output style [#ex-style]
+
+<DoDont>
+<Dont title={"Правила формата ответа в файле проекта"}>
+
+```markdown
+# CLAUDE.md
+- Keep every answer under five lines.
+```
+
+Это про ответ, а не про проект, и для длинного объяснения его захочется выключить.
+
+</Dont>
+<Do title={"Output style, переключаемый по необходимости"}>
+
+```text
+/output-style concise
+```
+
+Документация: CLAUDE.md хранит факты о проекте; output style задаёт длину, тон или роль, активен один, его можно переключать. Прежде чем писать свой стиль, посмотрите встроенные: свой стиль заменяет стандартные инструкции Claude Code для разработки, если не сохранить их явно. <Cite id="cc-features-overview" /> <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+</Do>
+</DoDont>
+
+## Выбор механизма, вопрос за вопросом [#flow]
+
+Идите по вопросам сверху вниз; первое «да» говорит, куда отправить инструкцию.
+
+<Player spec={B["flow:player1"]} />
+
+## Когда что добавлять [#triggers]
+
+У каждого механизма есть узнаваемый признак, и большинство команд добавляют их примерно в таком порядке: <Cite id="cc-features-overview" />
+
+| Признак | Добавить |
+| --- | --- |
+| Claude дважды ошибся в соглашении или команде | строку в [CLAUDE.md](/learn/memory) |
+| Вы раз за разом просите короче, подробнее или в одном и том же формате | output style |
+| Вы раз за разом набираете один и тот же промпт, чтобы начать задачу | skill, вызываемый вами |
+| Вы в третий раз вставляете в чат один и тот же регламент | [skill](/learn/skills) |
+| Вы раз за разом копируете данные из вкладки браузера, невидимой для Claude | [MCP-сервер](/learn/mcp) |
+| Claude читает много файлов, чтобы найти, где определён символ | плагин code intelligence для вашего языка |
+| Побочная задача заваливает разговор выводом, который больше не понадобится | [субагент](/learn/subagents) |
+| Вы хотите, чтобы что-то происходило каждый раз без просьб | [hook](/learn/hooks) |
+| Второму репозиторию нужен тот же набор | [plugin](/learn/plugins) |
+
+Те же признаки подсказывают, когда обновлять: повторяющаяся ошибка — это правка CLAUDE.md, а не ещё одна поправка в чате; workflow, который вы всё время подправляете руками, — это skill, которому нужна новая редакция. <Cite id="cc-features-overview" />
+
+## Сравнения [#compare]
+
+Пары, которые похожи, — из документации: <Cite id="cc-features-overview" />
+
+| | | Разница |
+| --- | --- | --- |
+| Skill | Субагент | Skill — содержимое, загружаемое в текущий контекст; субагент — исполнитель со своим контекстом, возвращающий сводку. Они сочетаются: субагент может заранее загрузить skills, а skill — работать в отдельном (fork) контексте. |
+| CLAUDE.md | Skill | CLAUDE.md загружается каждую сессию; skill — по необходимости и может запускаться через `/name`. Держите CLAUDE.md короче 200 строк, справочный материал переносите в skills. |
+| CLAUDE.md | `.claude/rules/` | Rules без путей загружаются как CLAUDE.md; rules с `paths` — только для подходящих файлов. |
+| CLAUDE.md | Output style | CLAUDE.md говорит, что Claude должен знать; output style — как отвечать. Ни то ни другое не принуждение. |
+| Субагент | Dynamic workflow | Со субагентами Claude по ходу решает, что запускать дальше; в workflow решает скрипт, запускает много субагентов и возвращает один результат. |
+| MCP | Skill | MCP даёт инструменты и доступ к данным; skill — знание, как ими правильно пользоваться. |
+| Hook | Skill | Hook срабатывает на своё событие, не спрашивая Claude; skill — инструкции, которые Claude толкует. Ограничители — в hooks. |
+
+## Сколько что стоит [#cost]
+
+Каждый механизм занимает часть контекста, и лишнее добавляет не только цену, но и шум: skills могут не срабатывать, а Claude — терять ваши соглашения. <Cite id="cc-features-overview" />
+
+| Механизм | Когда загружается | Что загружается | Стоимость |
+| --- | --- | --- | --- |
+| CLAUDE.md | при старте сессии | содержимое каждого файла | каждый запрос |
+| Output style | при старте, снова при переключении | инструкции стиля; для Default — ничего | каждый запрос |
+| Skills | при старте + при использовании | описания при старте, содержимое при использовании | низкая (описания в каждом запросе) |
+| MCP-серверы | при старте сессии | имена инструментов; полные схемы по необходимости | низкая, пока инструмент не используется |
+| Субагенты | при запуске | новый контекст с переданными skills | отдельно от основной сессии |
+| Hooks | при срабатывании | ничего | ноль, если hook не возвращает контекст |
+
+Skill с `disable-model-invocation: true` не держит в контексте даже описание; запустить его можете только вы. <Cite id="cc-features-overview" />
+
+## Личное, проектное, организационное [#precedence]
+
+Один и тот же механизм может лежать в нескольких местах. Что использует Claude Code, зависит от вида: <Cite id="cc-features-overview" />
+
+- <b>Файлы CLAUDE.md и hooks:</b> применяются все. Противоречащие инструкции CLAUDE.md Claude может выполнить и так и так, поэтому держите их согласованными.
+- <b>Skills, субагенты и MCP-серверы с одинаковым именем:</b> применяется один. Управляемый организацией побеждает; иначе ваш личный skill важнее проектного, проектный субагент важнее вашего личного, а у MCP первым идёт сервер, который вы добавили себе в этом проекте. У skills из plugins есть приставка plugin, поэтому они не конфликтуют.
+
+Личные предпочтения — в ваши собственные файлы (`CLAUDE.local.md`, пользовательские настройки), а не в CLAUDE.md проекта. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" />
+
+## Сочетайте [#combine]
+
+Настоящие наборы используют несколько механизмов, каждый для своего: <Cite id="cc-features-overview" />
+
+| Сочетание | Как | Пример |
+| --- | --- | --- |
+| Skill + MCP | MCP подключает; skill учит им пользоваться | MCP к вашей базе, skill со схемой и шаблонами запросов |
+| Skill + Субагент | skill запускает субагентов для параллельной работы | `/audit` запускает субагентов безопасности, производительности и стиля |
+| CLAUDE.md + Skills | правила «всегда» + справочник по необходимости | «следуй нашим соглашениям API» + skill с полным стайлгайдом |
+| Hook + MCP | hook запускает действие через MCP | hook после правки пишет в Slack, если изменились критичные файлы |
+| Hook + Skill | hook запускает линтер; skill говорит, как чинить | lint-hook `PostToolUse` и skill `/fix-lint` |
+
+## Тот же выбор в своём агенте [#api]
+
+На Claude API эти места вы строите сами. Вопросы остаются те же:
+
+| В Claude Code | В своём агенте | Урок |
+| --- | --- | --- |
+| CLAUDE.md | стабильный system prompt, кешированный | [Prompt caching](/learn/caching) |
+| Skill | Agent Skills в API или файл, который ваш инструмент читает по необходимости | [Skills](/learn/skills) |
+| MCP-сервер | инструменты, или MCP через ваш клиент или MCP connector | [Tool use](/learn/tool-use), [MCP](/learn/mcp) |
+| Субагент | инструмент `delegate`, запускающий отдельный запрос со своим промптом и инструментами | [Субагенты](/learn/subagents) |
+| Hook | проверки, которые ваш цикл делает до и после каждого вызова инструмента и перед завершением | [Hooks](/learn/hooks) |
+| Dynamic workflow | скрипт, который держит план и раздаёт запросы | [Паттерны](/learn/patterns), [Параллельные агенты](/learn/parallel-agents) |
+
+## Рецепт: пусть Claude разложит ваши инструкции [#recipe]
+
+Шаблон для аудита: Claude проходит по тому, что у вас есть, и предлагает место для каждой инструкции, прежде чем что-то менять.
+
+<Steps>
+
+1. <b>Начните с того, что есть:</b> файлы CLAUDE.md, `.claude/rules/`, skills, настройки.
+2. <b>Попросите сначала таблицу</b> и решите сами; перенос ограничителя в hook — решение о политике.
+3. **Проверьте `/context`** после переноса: что теперь грузится в каждую сессию?
+
+</Steps>
+
+<Recipe>
+
+```text file="промпт: где должна жить каждая инструкция" notab
+Audit my Claude Code setup: CLAUDE.md (all levels), .claude/rules/,
+.claude/skills/, .claude/agents/, .claude/settings.json.
+
+For every instruction, decide where it belongs, using the comparisons in
+code.claude.com/docs/en/features-overview:
+- must hold every time → permissions.deny or a hook (name the event)
+- needed every session → CLAUDE.md
+- only for some paths → .claude/rules/ with paths
+- a procedure or reference material → a skill
+- about the answer's format → an output style
+- personal → CLAUDE.local.md
+- outdated or contradicting another line → delete
+
+Show a table: instruction | now in | should be in | why. Flag conflicts.
+Don't change anything until I approve the table.
+```
+
+</Recipe>
+
+<Note>
+
+Для готовой проверки устаревших или противоречащих файлов инструкций в Claude Code есть `/doctor prompt-audit`. <Cite id="cc-memory" />
+
+</Note>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Ограничители — в hooks и правила deny.
+- CLAUDE.md короче 200 строк: факты и соглашения, нужные каждой сессии.
+- Правила для части кода — с `paths`.
+- Процедуры и справочный материал — в skills.
+- Побочные задачи с большим выводом — субагентам.
+- Системы, из которых вы копируете, — подключать через MCP.
+- Добавлять механизм, когда появился его признак.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- «Никогда» и «всегда» в CLAUDE.md для того, что обязано соблюдаться.
+- Регламенты и справочники API в CLAUDE.md.
+- Rules без путей для одной папки.
+- Правила формата ответа в файле проекта.
+- Личные предпочтения в общем CLAUDE.md.
+- Все механизмы сразу «на всякий случай».
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около 40 минут, в Claude Code.
+
+<Steps>
+
+1. Запустите `/context` в одном из своих проектов. Какой механизм занимает больше всего контекста в каждой сессии?
+2. Возьмите свой CLAUDE.md и разложите каждую строку по вопросам выше. Сколько строк осталось?
+3. Перенесите одну строку «никогда» в правило deny и проверьте: попросите Claude сделать запрещённое. Что произошло?
+4. Запустите аудит из рецепта и сравните его таблицу со своей раскладкой.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-11.
+
+</Note>
+
+- [Extend Claude Code](https://code.claude.com/docs/en/features-overview) — что делает каждая возможность, признаки, сравнения, стоимость в контексте, приоритеты, сочетания
+- [Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents](https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more) — стоимость в контексте против обязательности, где инструкции оказываются не на месте
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — принуждать правила без исключений
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — `/doctor prompt-audit`
+- [Output styles](https://code.claude.com/docs/en/output-styles) — встроенные стили, `/output-style`
+- [Hooks reference](https://code.claude.com/docs/en/hooks) — exec form на Windows

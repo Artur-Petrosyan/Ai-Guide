@@ -1,0 +1,82 @@
+---
+title: "Runnable examples"
+---
+
+<Intro title={"Nineteen programs, each in Python and JavaScript"}>
+
+Every lesson that builds something has a program in `examples/` that does exactly what the lesson shows. Each one
+comes in Python (`.py`) and JavaScript (`.mjs`), runs against the real API or against a local mock with no key and no
+cost, and was run against the mock on several SDK versions. You can read every file on the site at
+[/examples](/examples).
+
+</Intro>
+
+## Run without a key: the mock [#mock]
+
+The mock answers like the Messages API with scripts written in advance: it checks your code, not the model. The
+details are in [Getting started](/learn/getting-started#mock).
+
+```powershell
+node examples\mock-api\server.cjs
+```
+
+In a second terminal:
+
+```powershell
+$env:ANTHROPIC_BASE_URL = "http://127.0.0.1:8787"; $env:ANTHROPIC_API_KEY = "test"
+python examples\01-agent-loop\agent_loop.py "What is here?" .
+```
+
+Afterwards: `Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_API_KEY`.
+
+## Run against the API [#api]
+
+The SDK finds the credential itself; the code never holds a key. Sign in with `ant auth login`, or put an API key
+from Claude Console in `ANTHROPIC_API_KEY`. Never write the key in code or commit it.
+[Getting started](/learn/getting-started#what) shows both ways.
+
+## What you need [#needs]
+
+- **Python:** Python 3.10+ and `pip install -U anthropic`.
+- **JavaScript:** Node.js and `npm install @anthropic-ai/sdk`.
+- **Example 08 (MCP)** also needs the MCP SDK, **09** an installed Claude Code, **15** the Agent SDK
+  (`claude-agent-sdk` or `@anthropic-ai/claude-agent-sdk`). The exact versions each example was tested on are in
+  [examples/README.md](/examples).
+
+## The examples [#list]
+
+| # | Folder | Lesson | What it does |
+| --- | --- | --- | --- |
+| 01 | [01-agent-loop](/examples/01-agent-loop) | [The agent loop](/learn/agent-loop) | a hand-written loop: two tools, `tool_use` → `tool_result`, errors, a step limit |
+| 02 | [02-context](/examples/02-context) | [The context window](/learn/context-window) | `count_tokens`: what a question, a file and a tool description cost; no model call |
+| 03 | [03-tool-runner](/examples/03-tool-runner) | [The agent loop](/learn/agent-loop) | the same agent on the SDK tool runner |
+| 04 | [04-thinking](/examples/04-thinking) | [Thinking and effort](/learn/thinking) | one question at different effort levels, the thinking summary and its tokens |
+| 05 | [05-documents](/examples/05-documents) | [Images, PDF, citations](/learn/vision-pdf) | a question about an image, a PDF or a text file, with citations |
+| 06 | [06-caching](/examples/06-caching) | [Prompt caching](/learn/caching) | three questions about a cached document: cache reads, writes and the price |
+| 07 | [07-code-execution](/examples/07-code-execution) | [Code execution and Files API](/learn/code-execution) | a CSV in the Files API; Claude computes revenue in a container and draws a chart |
+| 08 | [08-mcp](/examples/08-mcp) | [MCP: server and client](/learn/mcp) | an MCP server of notes and an agent that uses it |
+| 09 | [09-claude-p](/examples/09-claude-p) | [Claude Code in action](/learn/claude-code) | a documentation check for CI: `claude --bare -p` with one tool and a JSON schema |
+| 10 | [10-memory](/examples/10-memory) | [CLAUDE.md and memory](/learn/memory) | an agent that remembers between runs: the memory tool and your own handler |
+| 11 | [11-skills](/examples/11-skills) | [Skills](/learn/skills) | your own skill uploaded to the Skills API and used in a request |
+| 12 | [12-subagents](/examples/12-subagents) | [Subagents](/learn/subagents) | an agent that delegates to subagents with their own prompts, tools and models |
+| 13 | [13-hooks](/examples/13-hooks) | [Hooks](/learn/hooks) | hooks in your own loop: before a tool, after it, and before the agent stops |
+| 14 | [14-managed-agents](/examples/14-managed-agents) | [Managed Agents](/learn/managed-agents) | an agent, an environment and a session in Claude Managed Agents |
+| 15 | [15-agent-sdk](/examples/15-agent-sdk) | [Agent SDK](/learn/agent-sdk) | Claude Code’s loop and tools as a library, with your own tool and a hook |
+| 16 | [16-plugins](/examples/16-plugins) | [Plugins](/learn/plugins) | a plugin with a skill, a subagent and a hook, and a marketplace for it |
+| 17 | [17-parallel-agents](/examples/17-parallel-agents) | [Parallel agents](/learn/parallel-agents) | reviewers in parallel and verifiers that cross-check them |
+| 18 | [18-patterns](/examples/18-patterns) | [Patterns: workflows and agents](/learn/patterns) | routing, a prompt chain and evaluator–optimizer on a support ticket |
+| 19 | [19-agentic-search](/examples/19-agentic-search) | [RAG and search for agents](/learn/rag-for-agents) | an agent with one search tool over a small help center |
+
+## What they touch [#safety]
+
+- **01–06, 12, 17, 18, 19** only read files; the tools never leave the folder you give them. **08** keeps its
+  notes in memory. **09** gives Claude Code one tool, `Read`.
+- **07** uploads your CSV to the Files API, saves the chart to `out/` and deletes both files from storage at the end.
+  **10** writes only to `memory/<user>/` and refuses paths that lead outside it. **11** writes `.skill.json` and
+  `out/`. **13** and **15** work in a temporary copy of `sample/`.
+- **11** and **14** create things in your Claude workspace (a skill; an agent and an environment). Delete them when
+  you are done: `python skills_agent.py delete`, `python managed_agent.py cleanup`.
+- **16:** `claude --plugin-dir` loads the plugin for one session; `claude plugin install` keeps it until
+  `claude plugin uninstall`.
+
+How to run each example, with its arguments, and what it was tested on is in [examples/README.md](/examples).

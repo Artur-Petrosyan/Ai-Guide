@@ -1,0 +1,404 @@
+{
+ "source": "source/g05_tools.html",
+ "tree": [
+  {
+   "t": "figure",
+   "c": [
+    {
+     "t": "div",
+     "a": {
+      "class": "fig-wide"
+     },
+     "c": [
+      " ",
+      {
+       "t": "svg",
+       "a": {
+        "viewBox": "0 0 1000 420",
+        "role": "img",
+        "aria-label": "Sequence: app sends messages and tools, Claude replies tool_use, app runs the function, sends tool_result, Claude answers with end_turn"
+       },
+       "c": [
+        {
+         "t": "defs",
+         "c": [
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-t",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "fill": "currentColor"
+             }
+            }
+           ]
+          },
+          {
+           "t": "marker",
+           "a": {
+            "id": "m-t2",
+            "viewBox": "0 0 10 10",
+            "refX": "9",
+            "refY": "5",
+            "markerWidth": "7",
+            "markerHeight": "7",
+            "orient": "auto"
+           },
+           "c": [
+            {
+             "t": "path",
+             "a": {
+              "d": "M0 0L10 5L0 10z",
+              "class": "cob"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "hot",
+          "x": "60",
+          "y": "14",
+          "width": "180",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "150",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваш код"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "150",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "Your code"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "440",
+          "y": "14",
+          "width": "180",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "530",
+          "y": "40",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "Claude"
+         ]
+        },
+        {
+         "t": "rect",
+         "a": {
+          "class": "box",
+          "x": "780",
+          "y": "14",
+          "width": "200",
+          "height": "40",
+          "rx": "8"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "880",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "Ваша функция"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "t",
+          "x": "880",
+          "y": "40",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "Your function"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "d": "M150 54V404M530 54V404M880 54V404",
+          "stroke": "currentColor",
+          "stroke-opacity": ".35",
+          "stroke-dasharray": "3 5"
+         }
+        },
+        {
+         "t": "rect",
+         "a": {
+          "x": "20",
+          "y": "72",
+          "width": "960",
+          "height": "262",
+          "rx": "10",
+          "fill": "none",
+          "stroke": "currentColor",
+          "stroke-opacity": ".5",
+          "stroke-dasharray": "6 5"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "part",
+          "x": "32",
+          "y": "92"
+         },
+         "c": [
+          "while stop_reason == \"tool_use\""
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M150 112H524",
+          "marker-end": "url(#m-t2)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "104",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "messages + tools[ ]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M530 166H156",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "148",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "stop_reason: \"tool_use\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "186",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "content: [text, tool_use {id, name, input}]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M150 220H874",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "700",
+          "y": "212",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "run_tool(name, input)"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M880 252H156",
+          "marker-end": "url(#m-t)",
+          "stroke-dasharray": "5 4"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "700",
+          "y": "270",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "результат или исключение"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "700",
+          "y": "270",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "result or exception"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr c",
+          "d": "M150 306H524",
+          "marker-end": "url(#m-t2)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "298",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "user: [tool_result {tool_use_id, content, is_error}]"
+         ]
+        },
+        {
+         "t": "path",
+         "a": {
+          "class": "arr",
+          "d": "M530 370H156",
+          "marker-end": "url(#m-t)"
+         }
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl k",
+          "x": "340",
+          "y": "362",
+          "text-anchor": "middle"
+         },
+         "c": [
+          "stop_reason: \"end_turn\""
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "390",
+          "text-anchor": "middle",
+          "lang": "ru"
+         },
+         "c": [
+          "финальный текст — цикл закончен"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "lbl s",
+          "x": "340",
+          "y": "390",
+          "text-anchor": "middle",
+          "lang": "en"
+         },
+         "c": [
+          "final text — loop ends"
+         ]
+        }
+       ]
+      },
+      " "
+     ]
+    },
+    {
+     "t": "figcaption",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "Синие стрелки — запросы к API. Функцию вызывает ваш код, а не Claude."
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "Blue arrows are API requests. Your code calls the function, not Claude."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+// Builds src/generated/search-index.json: one entry per lesson section (## heading) per language,
+// plus one entry per lesson title (including lessons not on the site yet), for full-text search with MiniSearch.
+// Runs from vite.config.js at startup and whenever a lesson file changes; can also run alone:
+//   node scripts/build-search-index.mjs
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { lessonSections as sections } from "../src/layout/searchSections.js";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const LESSONS = join(ROOT, "src", "content", "lessons");
+const OUT = join(ROOT, "src", "generated", "search-index.json");
+
+// How a lesson is cut into sections and turned into text: src/layout/searchSections.js (shared with the site,
+// which cuts the lessons by authors the same way).
+
+export async function buildSearchIndex() {
+  const { LESSONS: REGISTRY } = await import(`${pathToFileURL(join(ROOT, "src", "content", "tracks.js")).href}?t=${Date.now()}`);
+  const docs = [];
+  for (const lesson of REGISTRY) {
+    for (const lang of ["en", "ru"]) {
+      const lessonTitle = lesson.title[lang];
+      docs.push({ id: `${lesson.slug}:${lang}:`, slug: lesson.slug, lang, anchor: "", lesson: lessonTitle, title: lessonTitle, text: "", status: lesson.status });
+      const file = join(LESSONS, lesson.slug, `${lang}.mdx`);
+      if (lesson.status !== "ready" || !existsSync(file)) continue;
+      for (const s of sections(readFileSync(file, "utf8"))) {
+        if (!s.title) {
+          docs[docs.length - 1].text = s.text; // the intro belongs to the lesson entry
+          continue;
+        }
+        docs.push({ id: `${lesson.slug}:${lang}:${s.anchor}`, slug: lesson.slug, lang, anchor: s.anchor, lesson: lessonTitle, title: s.title, text: s.text, status: lesson.status });
+      }
+    }
+  }
+  mkdirSync(dirname(OUT), { recursive: true });
+  const json = JSON.stringify(docs);
+  const old = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
+  if (old !== json) writeFileSync(OUT, json);
+  return docs.length;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const n = await buildSearchIndex();
+  console.log(`search index: ${n} entries → ${OUT}`);
+}
+

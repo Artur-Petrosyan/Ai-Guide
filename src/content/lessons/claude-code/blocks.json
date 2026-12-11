@@ -1,0 +1,2499 @@
+{
+ "session:player1": {
+  "label": "One working pass in Claude Code: you, the agent loop with three phases, and the project",
+  "speed": 2800,
+  "stageClass": "stage scroll",
+  "stage": [
+   {
+    "t": "svg",
+    "a": {
+     "viewBox": "0 10 760 320",
+     "role": "img",
+     "aria-label": "You in the terminal, Claude Code with the phases gather context, take action and verify, and the part_8 project"
+    },
+    "c": [
+     {
+      "t": "defs",
+      "c": [
+       {
+        "t": "marker",
+        "a": {
+         "id": "cc-c",
+         "viewBox": "0 0 10 10",
+         "refX": "9",
+         "refY": "5",
+         "markerWidth": "7",
+         "markerHeight": "7",
+         "orient": "auto-start-reverse"
+        },
+        "c": [
+         {
+          "t": "path",
+          "a": {
+           "d": "M0 0L10 5L0 10z",
+           "class": "cob"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,3,6"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "10",
+         "y": "20",
+         "width": "150",
+         "height": "300",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "24",
+         "y": "48",
+         "lang": "ru"
+        },
+        "c": [
+         "Вы"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "24",
+         "y": "48",
+         "lang": "en"
+        },
+        "c": [
+         "You"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "68",
+         "lang": "ru"
+        },
+        "c": [
+         "терминал"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "24",
+         "y": "68",
+         "lang": "en"
+        },
+        "c": [
+         "terminal"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "rect",
+      "a": {
+       "class": "box",
+       "x": "260",
+       "y": "20",
+       "width": "260",
+       "height": "300",
+       "rx": "10"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "t",
+       "x": "276",
+       "y": "48"
+      },
+      "c": [
+       "Claude Code"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "276",
+       "y": "68",
+       "lang": "ru"
+      },
+      "c": [
+       "цикл агента"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "276",
+       "y": "68",
+       "lang": "en"
+      },
+      "c": [
+       "the agent loop"
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,2"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "276",
+         "y": "84",
+         "width": "228",
+         "height": "56",
+         "rx": "8"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "108",
+         "lang": "ru"
+        },
+        "c": [
+         "Собрать контекст"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "108",
+         "lang": "en"
+        },
+        "c": [
+         "Gather context"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "290",
+         "y": "128",
+         "lang": "ru"
+        },
+        "c": [
+         "чтение и поиск"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "290",
+         "y": "128",
+         "lang": "en"
+        },
+        "c": [
+         "reading and search"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "276",
+         "y": "152",
+         "width": "228",
+         "height": "56",
+         "rx": "8"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "176",
+         "lang": "ru"
+        },
+        "c": [
+         "Действовать"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "176",
+         "lang": "en"
+        },
+        "c": [
+         "Take action"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "290",
+         "y": "196",
+         "lang": "ru"
+        },
+        "c": [
+         "правки и команды"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "290",
+         "y": "196",
+         "lang": "en"
+        },
+        "c": [
+         "edits and commands"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "5,6"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "276",
+         "y": "220",
+         "width": "228",
+         "height": "56",
+         "rx": "8"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "244",
+         "lang": "ru"
+        },
+        "c": [
+         "Проверить"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "290",
+         "y": "244",
+         "lang": "en"
+        },
+        "c": [
+         "Verify results"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "290",
+         "y": "264"
+        },
+        "c": [
+         "uv run pytest"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "276",
+       "y": "304",
+       "data-from": "1",
+       "data-to": "1"
+      },
+      "c": [
+       "⏵⏵ auto mode on"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "276",
+       "y": "304",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "⏸ plan mode on"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "276",
+       "y": "304",
+       "data-from": "3"
+      },
+      "c": [
+       "⏵⏵ auto mode on"
+      ]
+     },
+     {
+      "t": "g",
+      "a": {
+       "data-lit": "1,2,4,5"
+      },
+      "c": [
+       {
+        "t": "rect",
+        "a": {
+         "class": "box",
+         "x": "600",
+         "y": "20",
+         "width": "150",
+         "height": "300",
+         "rx": "10"
+        }
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "614",
+         "y": "48",
+         "lang": "ru"
+        },
+        "c": [
+         "Проект"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "t",
+         "x": "614",
+         "y": "48",
+         "lang": "en"
+        },
+        "c": [
+         "Project"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "614",
+         "y": "68"
+        },
+        "c": [
+         "part_8"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "100"
+        },
+        "c": [
+         "CLAUDE.md"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "122"
+        },
+        "c": [
+         "main.py"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "144"
+        },
+        "c": [
+         "tools/math.py"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "166"
+        },
+        "c": [
+         "tools/document.py"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "k",
+         "x": "614",
+         "y": "188"
+        },
+        "c": [
+         "tests/"
+        ]
+       },
+       {
+        "t": "text",
+        "a": {
+         "class": "s",
+         "x": "614",
+         "y": "222"
+        },
+        "c": [
+         "git"
+        ]
+       }
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "614",
+       "y": "256",
+       "data-from": "3",
+       "lang": "ru"
+      },
+      "c": [
+       "чекпоинт ✓"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "614",
+       "y": "256",
+       "data-from": "3",
+       "lang": "en"
+      },
+      "c": [
+       "checkpoint ✓"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "614",
+       "y": "276",
+       "data-from": "4",
+       "lang": "ru"
+      },
+      "c": [
+       "2 файла изменены"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "614",
+       "y": "276",
+       "data-from": "4",
+       "lang": "en"
+      },
+      "c": [
+       "2 files changed"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "614",
+       "y": "298",
+       "data-from": "5"
+      },
+      "c": [
+       "3 passed"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "104",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "«Доведи инструмент"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "104",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "“Bring the tool up"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "122",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "до стандарта"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "122",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "to the standard and"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "140",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "и зарегистрируй."
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "140",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "register it. Done"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "158",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "Готово, когда"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "158",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "when pytest"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "176",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "pytest проходит»"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "176",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "passes”"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M166 110H254",
+       "marker-end": "url(#cc-c)",
+       "data-from": "1",
+       "data-to": "1"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "102",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "ru"
+      },
+      "c": [
+       "промпт"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "102",
+       "data-from": "1",
+       "data-to": "1",
+       "lang": "en"
+      },
+      "c": [
+       "prompt"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M594 104H526",
+       "marker-end": "url(#cc-c)",
+       "data-from": "1",
+       "data-to": "1"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "560",
+       "y": "96",
+       "text-anchor": "middle",
+       "style": "font-size:10.5px",
+       "data-from": "1",
+       "data-to": "1"
+      },
+      "c": [
+       "CLAUDE.md"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "104",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "Shift+Tab"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "124",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "→ plan mode"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "160",
+       "data-from": "2",
+       "data-to": "2"
+      },
+      "c": [
+       "Ctrl+G"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "180",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "правлю план"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "180",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "en"
+      },
+      "c": [
+       "edit the plan"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M526 104H594",
+       "marker-end": "url(#cc-c)",
+       "data-from": "2",
+       "data-to": "2"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "530",
+       "y": "96",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "чтение"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "530",
+       "y": "96",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "en"
+      },
+      "c": [
+       "reading"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M254 180H166",
+       "marker-end": "url(#cc-c)",
+       "data-from": "2",
+       "data-to": "2"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "172",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "ru"
+      },
+      "c": [
+       "план"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "172",
+       "data-from": "2",
+       "data-to": "2",
+       "lang": "en"
+      },
+      "c": [
+       "plan"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "104",
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       "Yes, and use"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "122",
+       "data-from": "3",
+       "data-to": "3"
+      },
+      "c": [
+       "auto mode"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "150",
+       "data-from": "3",
+       "data-to": "3",
+       "lang": "ru"
+      },
+      "c": [
+       "одобряю план"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "150",
+       "data-from": "3",
+       "data-to": "3",
+       "lang": "en"
+      },
+      "c": [
+       "approve the plan"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M166 110H254",
+       "marker-end": "url(#cc-c)",
+       "data-from": "3",
+       "data-to": "3"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "102",
+       "data-from": "3",
+       "data-to": "3",
+       "lang": "ru"
+      },
+      "c": [
+       "одобрить"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "102",
+       "data-from": "3",
+       "data-to": "3",
+       "lang": "en"
+      },
+      "c": [
+       "approve"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "104",
+       "data-from": "4",
+       "data-to": "5"
+      },
+      "c": [
+       "Esc"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "124",
+       "data-from": "4",
+       "data-to": "5",
+       "lang": "ru"
+      },
+      "c": [
+       "остановить"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "124",
+       "data-from": "4",
+       "data-to": "5",
+       "lang": "en"
+      },
+      "c": [
+       "stop it"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "142",
+       "data-from": "4",
+       "data-to": "5",
+       "lang": "ru"
+      },
+      "c": [
+       "в любой момент"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "142",
+       "data-from": "4",
+       "data-to": "5",
+       "lang": "en"
+      },
+      "c": [
+       "at any moment"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M526 176H594",
+       "marker-end": "url(#cc-c)",
+       "data-from": "4",
+       "data-to": "4"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "530",
+       "y": "168",
+       "data-from": "4",
+       "data-to": "4"
+      },
+      "c": [
+       "Edit ×2"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c flow",
+       "d": "M526 248H594",
+       "marker-start": "url(#cc-c)",
+       "marker-end": "url(#cc-c)",
+       "data-from": "5",
+       "data-to": "5"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "530",
+       "y": "240",
+       "data-from": "5",
+       "data-to": "5"
+      },
+      "c": [
+       "pytest"
+      ]
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c flow",
+       "d": "M276 248C262 248 262 180 276 180",
+       "marker-end": "url(#cc-c)",
+       "data-from": "5",
+       "data-to": "5"
+      }
+     },
+     {
+      "t": "path",
+      "a": {
+       "class": "arr c",
+       "d": "M254 180H166",
+       "marker-end": "url(#cc-c)",
+       "data-from": "6"
+      }
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "172",
+       "data-from": "6",
+       "lang": "ru"
+      },
+      "c": [
+       "итог и вывод"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "172",
+       "data-from": "6",
+       "lang": "en"
+      },
+      "c": [
+       "summary and"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "198",
+       "data-from": "6",
+       "lang": "ru"
+      },
+      "c": [
+       "тестов"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "lbl",
+       "x": "172",
+       "y": "198",
+       "data-from": "6",
+       "lang": "en"
+      },
+      "c": [
+       "test output"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "104",
+       "data-from": "6"
+      },
+      "c": [
+       "git diff"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "124",
+       "data-from": "6"
+      },
+      "c": [
+       "/code-review"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "156",
+       "data-from": "6",
+       "lang": "ru"
+      },
+      "c": [
+       "не то?"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "s",
+       "x": "24",
+       "y": "156",
+       "data-from": "6",
+       "lang": "en"
+      },
+      "c": [
+       "not right?"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "176",
+       "data-from": "6"
+      },
+      "c": [
+       "Esc Esc"
+      ]
+     },
+     {
+      "t": "text",
+      "a": {
+       "class": "k",
+       "x": "24",
+       "y": "196",
+       "data-from": "6"
+      },
+      "c": [
+       "/rewind"
+      ]
+     }
+    ]
+   }
+  ],
+  "caps": [
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "1. Задача вместе с проверкой"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "1. The task with its check"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "«Доведи ",
+      {
+       "t": "code",
+       "c": [
+        "binary_document_to_markdown"
+       ]
+      },
+      " до стандарта из CLAUDE.md и зарегистрируй в ",
+      {
+       "t": "code",
+       "c": [
+        "main.py"
+       ]
+      },
+      ". Готово, когда ",
+      {
+       "t": "code",
+       "c": [
+        "uv run pytest"
+       ]
+      },
+      " проходит». В начале сессии Claude Code загружает ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.md"
+       ]
+      },
+      " проекта. Сессия в терминале с v2.1.283 начинается в режиме ",
+      {
+       "t": "code",
+       "c": [
+        "auto"
+       ]
+      },
+      "."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "“Bring ",
+      {
+       "t": "code",
+       "c": [
+        "binary_document_to_markdown"
+       ]
+      },
+      " up to the standard in CLAUDE.md and register it in ",
+      {
+       "t": "code",
+       "c": [
+        "main.py"
+       ]
+      },
+      ". Done when ",
+      {
+       "t": "code",
+       "c": [
+        "uv run pytest"
+       ]
+      },
+      " passes.” Claude Code loads the project’s ",
+      {
+       "t": "code",
+       "c": [
+        "CLAUDE.md"
+       ]
+      },
+      " when the session starts. Since v2.1.283 a terminal session starts in ",
+      {
+       "t": "code",
+       "c": [
+        "auto"
+       ]
+      },
+      " mode."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "2. План"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "2. A plan"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Shift+Tab"
+       ]
+      },
+      ", пока строка статуса не покажет ",
+      {
+       "t": "code",
+       "c": [
+        "⏸ plan mode on"
+       ]
+      },
+      " (или ",
+      {
+       "t": "code",
+       "c": [
+        "/plan"
+       ]
+      },
+      " перед промптом). Claude читает файлы, ищет, где регистрируются инструменты, и пишет план; правки через инструменты для файлов заблокированы. ",
+      {
+       "t": "code",
+       "c": [
+        "Ctrl+G"
+       ]
+      },
+      " открывает план в редакторе — поправьте его до начала работы."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Shift+Tab"
+       ]
+      },
+      " until the status bar shows ",
+      {
+       "t": "code",
+       "c": [
+        "⏸ plan mode on"
+       ]
+      },
+      " (or ",
+      {
+       "t": "code",
+       "c": [
+        "/plan"
+       ]
+      },
+      " before the prompt). Claude reads files, finds where tools are registered and writes a plan; edits through the file tools are blocked. ",
+      {
+       "t": "code",
+       "c": [
+        "Ctrl+G"
+       ]
+      },
+      " opens the plan in your editor — fix it before the work starts."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "3. Одобрение"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "3. Approval"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Варианты: ",
+      {
+       "t": "b",
+       "c": [
+        "Yes, and use auto mode"
+       ]
+      },
+      " (дальше без вопросов, с классификатором), ",
+      {
+       "t": "b",
+       "c": [
+        "Yes, manually approve edits"
+       ]
+      },
+      " (каждую правку одобряете сами), ",
+      {
+       "t": "b",
+       "c": [
+        "No, keep planning"
+       ]
+      },
+      ". Каждый ваш промпт создаёт чекпоинт — к нему можно откатиться."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "The options: ",
+      {
+       "t": "b",
+       "c": [
+        "Yes, and use auto mode"
+       ]
+      },
+      " (no more prompts, with the classifier), ",
+      {
+       "t": "b",
+       "c": [
+        "Yes, manually approve edits"
+       ]
+      },
+      " (you approve each edit), ",
+      {
+       "t": "b",
+       "c": [
+        "No, keep planning"
+       ]
+      },
+      ". Every prompt you send creates a checkpoint you can roll back to."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "4. Правки"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "4. Edits"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude правит ",
+      {
+       "t": "code",
+       "c": [
+        "tools/document.py"
+       ]
+      },
+      " (описания параметров, docstring) и ",
+      {
+       "t": "code",
+       "c": [
+        "main.py"
+       ]
+      },
+      " (регистрация). В режиме auto перед каждым действием отдельная модель-классификатор решает, не рискованно ли оно. ",
+      {
+       "t": "code",
+       "c": [
+        "Esc"
+       ]
+      },
+      " в любой момент останавливает Claude; сделанное сохраняется, и можно направить его иначе."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude edits ",
+      {
+       "t": "code",
+       "c": [
+        "tools/document.py"
+       ]
+      },
+      " (parameter descriptions, the docstring) and ",
+      {
+       "t": "code",
+       "c": [
+        "main.py"
+       ]
+      },
+      " (registration). In auto mode a separate classifier model decides before each action whether it’s risky. ",
+      {
+       "t": "code",
+       "c": [
+        "Esc"
+       ]
+      },
+      " stops Claude at any moment; the work so far is kept, and you can redirect it."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "5. Проверка"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "5. Verification"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude запускает ",
+      {
+       "t": "code",
+       "c": [
+        "uv run pytest"
+       ]
+      },
+      ". Тест упал — читает вывод, правит, запускает снова, пока не станет зелёным. Без проверки Claude закончил бы, когда код выглядит готовым, а проверять пришлось бы вам."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude runs ",
+      {
+       "t": "code",
+       "c": [
+        "uv run pytest"
+       ]
+      },
+      ". A test fails — it reads the output, fixes, runs again until green. Without a check, Claude would stop when the code looks done, and checking would be on you."
+     ]
+    }
+   ],
+   [
+    {
+     "t": "b",
+     "c": [
+      {
+       "t": "span",
+       "a": {
+        "lang": "ru"
+       },
+       "c": [
+        "6. Доказательство"
+       ]
+      },
+      {
+       "t": "span",
+       "a": {
+        "lang": "en"
+       },
+       "c": [
+        "6. Evidence"
+       ]
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "ru"
+     },
+     "c": [
+      "Claude показывает итог и вывод тестов. Вы смотрите ",
+      {
+       "t": "code",
+       "c": [
+        "git diff"
+       ]
+      },
+      " или просите ",
+      {
+       "t": "code",
+       "c": [
+        "/code-review"
+       ]
+      },
+      ". Не то — ",
+      {
+       "t": "code",
+       "c": [
+        "Esc"
+       ]
+      },
+      " дважды (или ",
+      {
+       "t": "code",
+       "c": [
+        "/rewind"
+       ]
+      },
+      ") и откат кода, разговора или обоих к нужному промпту. Всё хорошо — коммит."
+     ]
+    },
+    {
+     "t": "p",
+     "a": {
+      "lang": "en"
+     },
+     "c": [
+      "Claude shows a summary and the test output. You look at ",
+      {
+       "t": "code",
+       "c": [
+        "git diff"
+       ]
+      },
+      " or ask for ",
+      {
+       "t": "code",
+       "c": [
+        "/code-review"
+       ]
+      },
+      ". Not right — ",
+      {
+       "t": "code",
+       "c": [
+        "Esc"
+       ]
+      },
+      " twice (or ",
+      {
+       "t": "code",
+       "c": [
+        "/rewind"
+       ]
+      },
+      ") and roll back the code, the conversation or both to the right prompt. All good — commit."
+     ]
+    }
+   ]
+  ]
+ },
+ "keys:html1": [
+  {
+   "t": "div",
+   "a": {
+    "class": "tbl names"
+   },
+   "c": [
+    " ",
+    {
+     "t": "table",
+     "c": [
+      {
+       "t": "thead",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Клавиша"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "Key"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "th",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "Что делает"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "What it does"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "tbody",
+       "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Esc"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "остановить Claude (сделанное сохраняется) или закрыть диалог"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "stop Claude (work so far is kept) or close a dialog"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Esc Esc"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "на пустом вводе — меню ",
+              {
+               "t": "code",
+               "c": [
+                "/rewind"
+               ]
+              },
+              "; с текстом — очистить ввод (вернуть — ",
+              {
+               "t": "code",
+               "c": [
+                "↑"
+               ]
+              },
+              ")"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "on an empty prompt, the ",
+              {
+               "t": "code",
+               "c": [
+                "/rewind"
+               ]
+              },
+              " menu; with text, clear it (bring it back with ",
+              {
+               "t": "code",
+               "c": [
+                "↑"
+               ]
+              },
+              ")"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Shift+Tab"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "Alt+M"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сменить режим прав"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "cycle permission modes"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+C"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "прервать; если ничего не идёт — первое нажатие очищает ввод, второе выходит"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "interrupt; when nothing is running, the first press clears the input and the second exits"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+G"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "открыть промпт или план в редакторе"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "open the prompt or plan in your editor"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+O"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "подробная расшифровка: вызовы инструментов, модель"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "detailed transcript: tool calls, model"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+R"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "поиск по истории ввода"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "search input history"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Alt+V"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "вставить картинку из буфера"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "paste an image from the clipboard"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+B"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "увести команду или агента в фон"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "send a command or agent to the background"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Ctrl+T"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "показать или скрыть список задач Claude"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "show or hide Claude’s task list"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Alt+P"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "Alt+O"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сменить модель · fast mode"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "switch model · fast mode"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "Enter"
+             ]
+            },
+            " ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "во время работы"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "while working"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "поставить сообщение в очередь, не прерывая ход"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "queue a message without interrupting the turn"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "!"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "@"
+             ]
+            },
+            " · ",
+            {
+             "t": "code",
+             "c": [
+              "/"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "команда оболочки · файл · команда или skill"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "shell command · file · command or skill"
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "ru"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Alt+T"
+       ]
+      },
+      " (thinking) на Opus 5.5, Sonnet 5.5, Haiku 5.5 и моделях Fable ничего не меняет: они рассуждают всегда."
+     ]
+    },
+    " ",
+    {
+     "t": "p",
+     "a": {
+      "class": "note",
+      "lang": "en"
+     },
+     "c": [
+      {
+       "t": "code",
+       "c": [
+        "Alt+T"
+       ]
+      },
+      " (thinking) does nothing on Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models: they always think."
+     ]
+    },
+    " "
+   ]
+  }
+ ]
+}

@@ -1,0 +1,842 @@
+# English for the Russian left in the code of the English lessons (the agents handbook had one set of code
+# comments for both editions). One pair per entry: "< " the line as it is (trimmed), "> " its English.
+# "@ " / "= " is a code-block label and its English. Applied by scripts/convert/translate-code.mjs to en.mdx only.
+# Program output shown in comments follows the English the examples print (examples/ use the same wording).
+
+# ---------- agent-loop ----------
+< for turn in range(MAX_TURNS):                     # условие остановки
+> for turn in range(MAX_TURNS):                     # stop condition
+< tools=TOOLS,                               # схемы инструментов
+> tools=TOOLS,                               # tool schemas
+< messages=messages,                         # вся история, каждый раз
+> messages=messages,                         # the whole history, every time
+< # ответ целиком, со всеми блоками
+> # the whole reply, with all its blocks
+< if response.stop_reason == "pause_turn":       # только у серверных инструментов
+> if response.stop_reason == "pause_turn":       # server tools only
+< if response.stop_reason != "tool_use":         # end_turn и остальные: конец
+> if response.stop_reason != "tool_use":         # end_turn and the rest: done
+< out = RUN[block.name](**block.input)   # выполнить вызов
+> out = RUN[block.name](**block.input)   # run the call
+< "tool_use_id": block.id,   # тот же id
+> "tool_use_id": block.id,   # the same id
+< # все результаты шага — одним сообщением, без текста после них
+> # all results of the step in one message, no text after them
+< for (let turn = 0; turn < MAX_TURNS; turn++) {     // условие остановки
+> for (let turn = 0; turn < MAX_TURNS; turn++) {     // stop condition
+< tools: TOOLS,                                  // схемы инструментов
+> tools: TOOLS,                                  // tool schemas
+< messages,                                      // вся история, каждый раз
+> messages,                                      // the whole history, every time
+< // ответ целиком, со всеми блоками
+> // the whole reply, with all its blocks
+< if (response.stop_reason === "pause_turn") continue;  // только у серверных инструментов
+> if (response.stop_reason === "pause_turn") continue;  // server tools only
+< if (response.stop_reason !== "tool_use") break;       // end_turn и остальные: конец
+> if (response.stop_reason !== "tool_use") break;       // end_turn and the rest: done
+< const out = RUN[block.name](block.input);      // выполнить вызов
+> const out = RUN[block.name](block.input);      // run the call
+< // все результаты шага — одним сообщением, без текста после них
+> // all results of the step in one message, no text after them
+< """Прочитать текстовый файл внутри рабочей папки.
+> """Read a text file inside the working folder.
+< path: Путь к файлу относительно рабочей папки
+> path: Path to the file, relative to the working folder
+< for message in runner:          # каждый ответ модели по очереди
+> for message in runner:          # each model reply in turn
+< print(message.content)          # последний ответ — итог
+> print(message.content)          # the last reply is the result
+< description: "Прочитать текстовый файл внутри рабочей папки.",
+> description: "Read a text file inside the working folder.",
+< properties: { path: { type: "string", description: "Путь к файлу" } },
+> properties: { path: { type: "string", description: "Path to the file" } },
+< console.log(final.content);     // await даёт последний ответ
+> console.log(final.content);     // await gives the last reply
+
+# ---------- caching ----------
+@ два способа включить
+= two ways to turn it on
+< # 1. Автоматически: одно поле на верхнем уровне.
+> # 1. Automatic: one top-level field.
+< #    Точка кеша сама встаёт на последний блок и едет вперёд с разговором.
+> #    The breakpoint sits on the last block and moves forward with the conversation.
+< # 2. Явно: cache_control на нужном блоке (до 4 точек в запросе).
+> # 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+< "cache_control": {"type": "ephemeral"}}],   # или {"type": "ephemeral", "ttl": "1h"}
+> "cache_control": {"type": "ephemeral"}}],   # or {"type": "ephemeral", "ttl": "1h"}
+< // 1. Автоматически: одно поле на верхнем уровне.
+> // 1. Automatic: one top-level field.
+< //    Точка кеша сама встаёт на последний блок и едет вперёд с разговором.
+> //    The breakpoint sits on the last block and moves forward with the conversation.
+< // 2. Явно: cache_control на нужном блоке (до 4 точек в запросе).
+> // 2. Explicit: cache_control on the block you choose (up to 4 breakpoints per request).
+< cache_control: { type: "ephemeral" } }],   // или { type: "ephemeral", ttl: "1h" }
+> cache_control: { type: "ephemeral" } }],   // or { type: "ephemeral", ttl: "1h" }
+@ ответ из ноутбука курса (Claude Sonnet 4.6)
+= a reply from the course notebook (Claude Sonnet 4.6)
+< cache_creation_input_tokens=6325,   # system prompt (~6 тыс.) записан
+> cache_creation_input_tokens=6325,   # system prompt (~6k) written
+< cache_read_input_tokens=1779,       # инструменты (~1,7 тыс.) прочитаны
+> cache_read_input_tokens=1779,       # tools (~1.7k) read
+< input_tokens=329,                   # после последней точки: вопрос
+> input_tokens=329,                   # after the last breakpoint: the question
+< # весь ввод: 1779 + 6325 + 329 = 8433
+> # all input: 1779 + 6325 + 329 = 8433
+< cache_creation_input_tokens: 6325,  // system prompt (~6 тыс.) записан
+> cache_creation_input_tokens: 6325,  // system prompt (~6k) written
+< cache_read_input_tokens: 1779,      // инструменты (~1,7 тыс.) прочитаны
+> cache_read_input_tokens: 1779,      // tools (~1.7k) read
+< input_tokens: 329,                  // после последней точки: вопрос
+> input_tokens: 329,                  // after the last breakpoint: the question
+< // весь ввод: 1779 + 6325 + 329 = 8433
+> // all input: 1779 + 6325 + 329 = 8433
+@ курс → сейчас
+= course → now
+< # курс: точки вручную на последнем инструменте и на system
+> # course: breakpoints by hand on the last tool and on system
+< last_tool = tools_clone[-1].copy()          # копия: исходный список не меняется
+> last_tool = tools_clone[-1].copy()          # a copy: the original list stays as it is
+< # сейчас: то же + автоматический кеш для растущего разговора
+> # now: the same + automatic caching for the growing conversation
+< cache_control={"type": "ephemeral"},     # третья точка — на последнем блоке
+> cache_control={"type": "ephemeral"},     # the third breakpoint: on the last block
+< // курс: точки вручную на последнем инструменте и на system
+> // course: breakpoints by hand on the last tool and on system
+< toolsClone[toolsClone.length - 1] = {        // копия: исходный список не меняется
+> toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays as it is
+< // сейчас: то же + автоматический кеш для растущего разговора
+> // now: the same + automatic caching for the growing conversation
+< cache_control: { type: "ephemeral" },      // третья точка — на последнем блоке
+> cache_control: { type: "ephemeral" },      // the third breakpoint: on the last block
+< "cache_control": {"type": "ephemeral"}}]   # собрать один раз
+> "cache_control": {"type": "ephemeral"}}]   # build it once
+< cache_control={"type": "ephemeral"},                  # автоматический кеш
+> cache_control={"type": "ephemeral"},                  # automatic caching
+< diagnostics={"previous_message_id": previous_id},     # None в первом запросе
+> diagnostics={"previous_message_id": previous_id},     # None in the first request
+< print(f"из кеша {read}  записано {written}  обычных {plain}  всего {read + written + plain}")
+> print(f"cache read {read}  written {written}  uncached {plain}  total {read + written + plain}")
+< print("diagnostics:", d.cache_miss_reason.type)       # например system_changed
+> print("diagnostics:", d.cache_miss_reason.type)       # for example system_changed
+< # вывод на запрос:  из кеша 0 / записано ~1100 → из кеша ~1100 / записано ~50 → system_changed
+> # output per request:  read 0 / written ~1100 → read ~1100 / written ~50 → system_changed
+< cache_control: { type: "ephemeral" } }];  // собрать один раз
+> cache_control: { type: "ephemeral" } }];  // build it once
+< cache_control: { type: "ephemeral" },                     // автоматический кеш
+> cache_control: { type: "ephemeral" },                     // automatic caching
+< diagnostics: { previous_message_id: previousId },         // null в первом запросе
+> diagnostics: { previous_message_id: previousId },         // null in the first request
+< console.log(`из кеша ${read}  записано ${written}  обычных ${u.input_tokens}`);
+> console.log(`cache read ${read}  written ${written}  uncached ${u.input_tokens}`);
+< if (reason) console.log("diagnostics:", reason.type);       // например system_changed
+> if (reason) console.log("diagnostics:", reason.type);       // for example system_changed
+
+# ---------- claude-code ----------
+< # установка; потом откройте новое окно терминала
+> # install; then open a new terminal window
+< claude doctor            # диагностика установки и настроек без запуска сессии
+> claude doctor            # checks the install and settings without starting a session
+< # первый запуск в папке проекта: вход через браузер
+> # first run in the project folder: sign in through the browser
+< cd C:\путь\к\проекту
+> cd C:\path\to\project
+@ .claude/settings.json — с Git for Windows (Git Bash)
+= .claude/settings.json — with Git for Windows (Git Bash)
+@ .claude/settings.json — без Git, PowerShell
+= .claude/settings.json — without Git, PowerShell
+< "-p", prompt,  # промпт сразу после -p: флаги со списком (--tools) не должны его забрать
+> "-p", prompt,  # the prompt right after -p: list flags (--tools) must not swallow it
+< "--json-schema", json.dumps(SCHEMA),          # итог → structured_output
+> "--json-schema", json.dumps(SCHEMA),          # result → structured_output
+< "--tools", "Read",                            # только чтение
+> "--tools", "Read",                            # read only
+< "--permission-mode", "dontAsk",               # остальное отклоняется
+> "--permission-mode", "dontAsk",               # everything else is denied
+< return 2                                      # ошибка API, нехватка ходов, бюджет
+> return 2                                      # API error, out of turns, budget
+< verdict = data.get("structured_output")           # нет поля — нет ответа по схеме
+> verdict = data.get("structured_output")           # no field: no answer in the schema
+< # python check_docs.py            (без аргумента — sample/tools.py)
+> # python check_docs.py            (no argument: sample/tools.py)
+< # tools.py:29: slugify: не описаны параметры (Args: или Field), нет раздела
+> # tools.py:29: slugify: parameters not described (Args: or Field), no
+< #   «Когда использовать», нет примера вызова
+> #   "When to use" section, no example call
+< # Итог: замечаний: 1. Ходов: 3, оценка расходов: $0.0045       (заглушка)
+> # Result: 1 issue. Turns: 3, estimated cost: $0.0045       (mock)
+< "-p", prompt, // промпт сразу после -p: флаги со списком (--tools) не должны его забрать
+> "-p", prompt, // the prompt right after -p: list flags (--tools) must not swallow it
+< "--json-schema", JSON.stringify(SCHEMA),        // итог → structured_output
+> "--json-schema", JSON.stringify(SCHEMA),        // result → structured_output
+< "--tools", "Read",                              // только чтение
+> "--tools", "Read",                              // read only
+< "--permission-mode", "dontAsk",                 // остальное отклоняется
+> "--permission-mode", "dontAsk",                 // everything else is denied
+< if (data.is_error || data.subtype !== "success") return 2; // ошибка API, нехватка ходов, бюджет
+> if (data.is_error || data.subtype !== "success") return 2; // API error, out of turns, budget
+< const verdict = data.structured_output;                    // нет поля — нет ответа по схеме
+> const verdict = data.structured_output;                    // no field: no answer in the schema
+< // node check_docs.mjs "C:\путь\к\part_8\tools\math.py"
+> // node check_docs.mjs "C:\path\to\part_8\tools\math.py"
+< // Итог: замечаний нет. Ходов: 3, оценка расходов: $0.0033    (заглушка)
+> // Result: no issues. Turns: 3, estimated cost: $0.0033    (mock)
+@ tools/document.py — по стандарту курса
+= tools/document.py — to the course's standard
+< # проверено 10.12.2026 на копии part_8: doctest проходит, uv run pytest — 3 passed,
+> # checked 2026-12-10 on a copy of part_8: doctest passes, uv run pytest: 3 passed,
+< # check_docs.py — замечаний нет
+> # check_docs.py: no issues
+@ тот же стандарт в TypeScript SDK v2
+= the same standard in TypeScript SDK v2
+< // описание инструмента — в description, описания параметров — в .describe()
+> // the tool's description goes in description, parameter descriptions in .describe()
+
+# ---------- code-execution ----------
+@ минимальный запрос
+= the smallest request
+< "content": "Посчитай 50-е число Фибоначчи кодом"}],
+> "content": "Compute the 50th Fibonacci number with code"}],
+< tools=[{"type": "code_execution_20260521",   # тип = версия
+> tools=[{"type": "code_execution_20260521",   # type = version
+< "name": "code_execution"}],          # имя фиксировано
+> "name": "code_execution"}],          # the name is fixed
+< print(response.container.id)   # контейнер можно использовать снова
+> print(response.container.id)   # the container can be reused
+< content: "Посчитай 50-е число Фибоначчи кодом" }],
+> content: "Compute the 50th Fibonacci number with code" }],
+< tools: [{ type: "code_execution_20260521",   // тип = версия
+> tools: [{ type: "code_execution_20260521",   // type = version
+< name: "code_execution" }],         // имя фиксировано
+> name: "code_execution" }],         // the name is fixed
+< console.log(response.container?.id);  // контейнер можно использовать снова
+> console.log(response.container?.id);  // the container can be reused
+@ скачать созданные файлы
+= download the files it created
+< for item in result.content:            # файлы из $OUTPUT_DIR
+> for item in result.content:            # files from $OUTPUT_DIR
+< name = Path(meta.filename).name     # только имя, без папок
+> name = Path(meta.filename).name     # the name only, no folders
+< client.files.delete(item.file_id)   # иначе лежит в хранилище
+> client.files.delete(item.file_id)   # otherwise it stays in storage
+< for (const item of result.content) {              // файлы из $OUTPUT_DIR
+> for (const item of result.content) {              // files from $OUTPUT_DIR
+< await writeFile(basename(meta.filename),        // только имя, без папок
+> await writeFile(basename(meta.filename),        // the name only, no folders
+< await client.files.delete(item.file_id);        // иначе лежит в хранилище
+> await client.files.delete(item.file_id);        // otherwise it stays in storage
+@ system prompt для двух сред (из документации)
+= a system prompt for both environments (from the docs)
+< # курс: своя таблица MIME-типов и кортеж (имя, файл, тип)
+> # course: its own MIME type table and a (name, file, type) tuple
+< # сейчас: путь и срок жизни, тип API определит сам
+> # now: a path and a lifetime; the API works out the type
+< expires_in_seconds=3600)   # удалится через час
+> expires_in_seconds=3600)   # deleted in an hour
+< {"type": "text", "text": "Найди главные причины оттока. "
+> {"type": "text", "text": "Find the main reasons for churn. "
+< "График сохрани в $OUTPUT_DIR и проверь: ls \"$OUTPUT_DIR\""},
+> "Save the chart to $OUTPUT_DIR and check: ls \"$OUTPUT_DIR\""},
+< # + цикл по pause_turn с container=response.container.id
+> # + a loop over pause_turn with container=response.container.id
+< # + скачать file_id из результатов, удалить файлы
+> # + download the file_ids from the results, delete the files
+< // сейчас: поток файла и срок жизни, тип API определит сам
+> // now: a file stream and a lifetime; the API works out the type
+< expires_in_seconds: 3600,                          // удалится через час
+> expires_in_seconds: 3600,                          // deleted in an hour
+< { type: "text", text: "Найди главные причины оттока. " +
+> { type: "text", text: "Find the main reasons for churn. " +
+< 'График сохрани в $OUTPUT_DIR и проверь: ls "$OUTPUT_DIR"' },
+> 'Save the chart to $OUTPUT_DIR and check: ls "$OUTPUT_DIR"' },
+< // + цикл по pause_turn с container: response.container.id
+> // + a loop over pause_turn with container: response.container.id
+< // + скачать file_id из результатов, удалить файлы
+> // + download the file_ids from the results, delete the files
+< for b in response.content:                # вызовы и результаты — в ответе
+> for b in response.content:                # calls and results are in the reply
+< # скачать file_id из результатов в out/, удалить их из хранилища
+> # download the file_ids from the results into out/, delete them from storage
+< # ▶ bash_code_execution: head -3 orders.csv …    код 0
+> # ▶ bash_code_execution: head -3 orders.csv …    exit 0
+< # … pause_turn, продолжаю (1)
+> # … pause_turn, continuing (1)
+< # ▶ bash_code_execution: python /tmp/analyze.py && cp … "$OUTPUT_DIR/" …   код 0
+> # ▶ bash_code_execution: python /tmp/analyze.py && cp … "$OUTPUT_DIR/" …   exit 0
+< # Скачан out\revenue_by_month.png
+> # Downloaded out\revenue_by_month.png
+< for (const b of response.content) { /* вызовы и результаты — в ответе */ }
+> for (const b of response.content) { /* calls and results are in the reply */ }
+< // скачать file_id из результатов в out/, удалить их из хранилища
+> // download the file_ids from the results into out/, delete them from storage
+
+# ---------- context-window ----------
+< messages=[{"role": "user", "content": "Что в этом проекте главное?"}],
+> messages=[{"role": "user", "content": "What matters most in this project?"}],
+< print(count.input_tokens)   # модель не вызывается, подсчёт бесплатный
+> print(count.input_tokens)   # the model isn't called; counting is free
+< messages: [{ role: "user", content: "Что в этом проекте главное?" }],
+> messages: [{ role: "user", content: "What matters most in this project?" }],
+< console.log(count.input_tokens); // модель не вызывается, подсчёт бесплатный
+> console.log(count.input_tokens); // the model isn't called; counting is free
+
+# ---------- mcp ----------
+@ сервер из трёх функций (mcp 2.x)
+= a server of three functions (mcp 2.x)
+< from mcp.server import MCPServer      # в SDK 1.x: FastMCP
+> from mcp.server import MCPServer      # in SDK 1.x: FastMCP
+< @mcp.tool()                           # инструмент: вызывает модель
+> @mcp.tool()                           # a tool: the model calls it
+< """Прочитать заметку по id."""     # описание = docstring
+> """Read a note by id."""     # description = docstring
+< @mcp.resource("notes://index")        # ресурс: читает приложение
+> @mcp.resource("notes://index")        # a resource: the app reads it
+< @mcp.prompt()                         # prompt: выбирает пользователь
+> @mcp.prompt()                         # a prompt: the user picks it
+< return f"Перескажи заметку {note_id} одной фразой"
+> return f"Sum up note {note_id} in one sentence"
+< mcp.run()                         # по умолчанию stdio
+> mcp.run()                         # stdio by default
+@ сервер из трёх функций (SDK v2)
+= a server of three functions (SDK v2)
+< serveStdio(() => {                    // фабрика: каждый раз новый экземпляр
+> serveStdio(() => {                    // a factory: a new instance each time
+< server.registerTool("read_note",    // инструмент: вызывает модель
+> server.registerTool("read_note",    // a tool: the model calls it
+< { description: "Прочитать заметку по id.",
+> { description: "Read a note by id.",
+< server.registerResource("index", "notes://index", {},   // ресурс: читает приложение
+> server.registerResource("index", "notes://index", {},   // a resource: the app reads it
+< server.registerPrompt("summarize",  // prompt: выбирает пользователь
+> server.registerPrompt("summarize",  // a prompt: the user picks it
+< content: { type: "text", text: `Перескажи заметку ${note_id} одной фразой` } }] }));
+> content: { type: "text", text: `Sum up note ${note_id} in one sentence` } }] }));
+@ один сервер, два транспорта
+= one server, two transports
+< # слушает 127.0.0.1:8000, адрес http://127.0.0.1:8000/mcp
+> # listens on 127.0.0.1:8000, address http://127.0.0.1:8000/mcp
+< mcp.run(transport="stdio")       # по умолчанию
+> mcp.run(transport="stdio")       # the default
+< # настройки транспорта — в run(), не в MCPServer(...):
+> # transport settings go in run(), not in MCPServer(...):
+< // stdio: фабрика, каждый вызов — новый экземпляр
+> // stdio: a factory, a new instance per call
+< console.error("сервер запущен");         // stderr, не stdout
+> console.error("server started");         // stderr, not stdout
+< // HTTP: web-стандартный обработчик (Request → Response)
+> // HTTP: a web-standard handler (Request → Response)
+< // на Node его оборачивают toNodeHandler из @modelcontextprotocol/node
+> // on Node, wrap it with toNodeHandler from @modelcontextprotocol/node
+< // и ставят проверку Host/Origin перед ним (или берут адаптер Express/Hono/Fastify)
+> // and put a Host/Origin check in front of it (or use the Express/Hono/Fastify adapter)
+@ notes_server.py  (фрагмент)
+= notes_server.py  (excerpt)
+< instructions="Перед чтением найдите id через search_notes.")
+> instructions="Before reading, find the id with search_notes.")
+< note_id: Annotated[str, Field(description="id заметки, например release")],
+> note_id: Annotated[str, Field(description="the note's id, for example release")],
+< """Прочитать заметку целиком по её id."""
+> """Read a whole note by its id."""
+< raise ToolError(f"Нет заметки {note_id!r}. Найдите id через search_notes.")
+> raise ToolError(f"No note {note_id!r}. Find the id with search_notes.")
+< @mcp.resource("notes://{note_id}", mime_type="text/plain")   # шаблон
+> @mcp.resource("notes://{note_id}", mime_type="text/plain")   # a template
+< raise ResourceNotFoundError(f"Нет заметки {note_id!r}")
+> raise ResourceNotFoundError(f"No note {note_id!r}")
+@ notes_server.mjs  (фрагмент)
+= notes_server.mjs  (excerpt)
+< { instructions: "Перед чтением найдите id через search_notes." });
+> { instructions: "Before reading, find the id with search_notes." });
+< description: "Прочитать заметку целиком по её id.",
+> description: "Read a whole note by its id.",
+< inputSchema: z.object({ note_id: z.string().describe("id заметки, например release") }),
+> inputSchema: z.object({ note_id: z.string().describe("the note's id, for example release") }),
+< : { content: [{ type: "text", text: `Нет заметки '${note_id}'. Найдите id через search_notes.` }],
+> : { content: [{ type: "text", text: `No note '${note_id}'. Find the id with search_notes.` }],
+< new ResourceTemplate("notes://{note_id}", { list: undefined }),   // шаблон
+> new ResourceTemplate("notes://{note_id}", { list: undefined }),   // a template
+@ mcp_agent.py  (фрагмент)
+= mcp_agent.py  (excerpt)
+< except MCPError as e:          # ошибка протокола — тоже модели
+> except MCPError as e:          # a protocol error goes to the model too
+< text, is_error = f"Ошибка MCP: {e}", True
+> text, is_error = f"MCP error: {e}", True
+< "content": text or "(пусто)", "is_error": is_error}
+> "content": text or "(empty)", "is_error": is_error}
+< async with Client(params) as mcp:  # вход запускает сервер, выход — останавливает
+> async with Client(params) as mcp:  # entering starts the server, leaving stops it
+< # ... цикл: claude.messages.create(..., tools=tools) → run_tool → tool_result
+> # ... the loop: claude.messages.create(..., tools=tools) → run_tool → tool_result
+@ mcp_agent.mjs  (фрагмент)
+= mcp_agent.mjs  (excerpt)
+< } catch (e) {                    // ошибка протокола — тоже модели
+> } catch (e) {                    // a protocol error goes to the model too
+< text = `Ошибка MCP: ${e.message}`; isError = true;
+> text = `MCP error: ${e.message}`; isError = true;
+< return { type: "tool_result", tool_use_id: block.id, content: text || "(пусто)", is_error: isError };
+> return { type: "tool_result", tool_use_id: block.id, content: text || "(empty)", is_error: isError };
+< // ... цикл: claude.messages.create({ ..., tools }) → runTool → tool_result
+> // ... the loop: claude.messages.create({ ..., tools }) → runTool → tool_result
+@ tool runner + MCP (проверено с mcp 2.3.0)
+= tool runner + MCP (tested with mcp 2.3.0)
+< messages=[{"role": "user", "content": "Когда релиз?"}],
+> messages=[{"role": "user", "content": "When is the release?"}],
+< final = await runner.until_done()   # цикл и вызовы — внутри runner
+> final = await runner.until_done()   # the loop and the calls happen inside the runner
+@ tool runner + MCP (проверено с client 2.5.0)
+= tool runner + MCP (tested with client 2.5.0)
+< messages: [{ role: "user", content: "Когда релиз?" }],
+> messages: [{ role: "user", content: "When is the release?" }],
+< tools: mcpTools(tools, mcp),          // цикл и вызовы — внутри runner
+> tools: mcpTools(tools, mcp),          // the loop and the calls happen inside the runner
+@ connector.py  (фрагмент)
+= connector.py  (excerpt)
+< "configs": {"search_notes": {"enabled": True},  # только чтение
+> "configs": {"search_notes": {"enabled": True},  # read only
+< if block.type == "mcp_tool_use":       # вызов сделал API
+> if block.type == "mcp_tool_use":       # the API made the call
+< elif block.type == "mcp_tool_result":  # и результат уже здесь
+> elif block.type == "mcp_tool_result":  # and the result is already here
+@ connector.mjs  (фрагмент)
+= connector.mjs  (excerpt)
+< configs: { search_notes: { enabled: true },      // только чтение
+> configs: { search_notes: { enabled: true },      // read only
+@ сервер на Python в Claude Code (PowerShell)
+= a Python server in Claude Code (PowerShell)
+< # только для себя, в этом проекте; всё после -- — команда запуска
+> # just for you, in this project; everything after -- is the start command
+< claude mcp add --transport stdio notes -- python C:\полный\путь\notes_server.py
+> claude mcp add --transport stdio notes -- python C:\full\path\notes_server.py
+< # для всей команды: Claude Code запишет сервер в .mcp.json проекта (проверено на v2.1.340)
+> # for the whole team: Claude Code writes the server to the project's .mcp.json (tested on v2.1.340)
+< # тот же сервер по HTTP (python notes_server.py --http)
+> # the same server over HTTP (python notes_server.py --http)
+< claude mcp list          # статус всех серверов
+> claude mcp list          # the status of every server
+< # в сессии:  /mcp   @notes:notes://index   /mcp__notes__summarize release
+> # in a session:  /mcp   @notes:notes://index   /mcp__notes__summarize release
+@ сервер на JS в Claude Code (PowerShell)
+= a JS server in Claude Code (PowerShell)
+< claude mcp add --transport stdio notes -- node C:\полный\путь\notes_server.mjs
+> claude mcp add --transport stdio notes -- node C:\full\path\notes_server.mjs
+< # удалённый сервер с токеном из переменной окружения
+> # a remote server with a token from an environment variable
+@ Inspector и тест (Python)
+= Inspector and a test (Python)
+< # Inspector (браузер):
+> # Inspector (browser):
+< # Inspector (CLI, новая эпоха протокола):
+> # Inspector (CLI, the new protocol era):
+< # test_notes.py — сервер в памяти (проверено на mcp 2.3.0)
+> # test_notes.py: the server in memory (tested on mcp 2.3.0)
+< bad = await client.call_tool("read_note", {"note_id": "нет-такой"})
+> bad = await client.call_tool("read_note", {"note_id": "no-such-note"})
+< assert not ok.is_error and "18 декабря" in ok.content[0].text
+> assert not ok.is_error and "December 18" in ok.content[0].text
+< // Inspector (браузер):
+> // Inspector (browser):
+< // Inspector (CLI) — обе эпохи протокола:
+> // Inspector (CLI): both protocol eras:
+< // Тест в памяти: InMemoryTransport.createLinkedPair() соединяет
+> // A test in memory: InMemoryTransport.createLinkedPair() connects
+< // Client и McpServer в одном процессе — без сети и дочернего процесса.
+> // Client and McpServer in one process, with no network and no child process.
+< # курс (core/tools.py): ошибка помечена как success, tool_output может быть не задан
+> # course (core/tools.py): an error is marked success, tool_output may be unset
+< # сейчас: ошибка протокола — тоже ошибка для модели
+> # now: a protocol error is an error for the model too
+< "content": f"Ошибка MCP: {e}", "is_error": True}
+> "content": f"MCP error: {e}", "is_error": True}
+< # курс (mcp_server.py) → mcp 2.x
+> # course (mcp_server.py) → mcp 2.x
+@ курс → сейчас (JS SDK v2)
+= course → now (JS SDK v2)
+< // v1: один пакет и ручное подключение транспорта
+> // v1: one package and wiring the transport by hand
+< // v2: два пакета, registerTool и serveStdio с фабрикой
+> // v2: two packages, registerTool and serveStdio with a factory
+@ запуск (Python)
+= running it (Python)
+< python mcp_agent.py                          # агент + notes_server.py (stdio)
+> python mcp_agent.py                          # agent + notes_server.py (stdio)
+< python mcp_agent.py node notes_server.mjs    # агент + сервер на JS
+> python mcp_agent.py node notes_server.mjs    # agent + the JS server
+< python notes_server.py --http                # сервер по HTTP: http://127.0.0.1:8000/mcp
+> python notes_server.py --http                # the server over HTTP: http://127.0.0.1:8000/mcp
+< python mcp_agent.py http://127.0.0.1:8000/mcp     # во втором терминале
+> python mcp_agent.py http://127.0.0.1:8000/mcp     # in a second terminal
+< python connector.py https://ваш-сервер/mcp   # MCP connector: только https
+> python connector.py https://your-server/mcp   # MCP connector: https only
+< # что печатает агент (заглушка API):
+> # what the agent prints (mock API):
+< # Сервер: notes, протокол 2026-07-28
+> # Server: notes, protocol 2026-07-28
+< # Шаг 1:  → read_note({'note_id': 'релиз'}) [ошибка]: … Нет заметки 'релиз'…
+> # Step 1:  → read_note({'note_id': 'next-release'}) [error]: … No note 'next-release'…
+< # Шаг 2:  → search_notes({'query': 'релиз'}) [ok]: release
+> # Step 2:  → search_notes({'query': 'release'}) [ok]: release
+< # Шаг 3:  → read_note({'note_id': 'release'}) [ok]: Релиз 2.4 назначен на 18 декабря…
+> # Step 3:  → read_note({'note_id': 'release'}) [ok]: Release 2.4 is set for December 18…
+< # Шаг 4:  → add_note({'note_id': 'release-summary', …}) [ok]: Заметка … создана.
+> # Step 4:  → add_note({'note_id': 'release-summary', …}) [ok]: Note … created.
+@ запуск (JS)
+= running it (JS)
+< node mcp_agent.mjs                           // агент + notes_server.mjs (stdio)
+> node mcp_agent.mjs                           // agent + notes_server.mjs (stdio)
+< node mcp_agent.mjs python notes_server.py    // агент + сервер на Python
+> node mcp_agent.mjs python notes_server.py    // agent + the Python server
+< node mcp_agent.mjs http://127.0.0.1:8000/mcp // сервер по HTTP (python notes_server.py --http)
+> node mcp_agent.mjs http://127.0.0.1:8000/mcp // the server over HTTP (python notes_server.py --http)
+< node connector.mjs https://ваш-сервер/mcp    // MCP connector: только https
+> node connector.mjs https://your-server/mcp    // MCP connector: https only
+< // что печатает агент (заглушка API):
+> // what the agent prints (mock API):
+< // Сервер: notes, эра протокола: modern
+> // Server: notes, protocol era: modern
+< // Шаг 1:  → read_note({"note_id":"релиз"}) [ошибка]: Нет заметки 'релиз'…
+> // Step 1:  → read_note({"note_id":"next-release"}) [error]: No note 'next-release'…
+< // Шаг 2:  → search_notes({"query":"релиз"}) [ok]: release
+> // Step 2:  → search_notes({"query":"release"}) [ok]: release
+
+# ---------- memory ----------
+@ первое сообщение user, сокращено
+= the first user message, shortened
+@ после Read tools\\a.py — рядом с tool_result
+= after Read tools\\a.py — next to the tool_result
+@ CLAUDE.md рядом с AGENTS.md
+= CLAUDE.md next to AGENTS.md
+@ ~/.claude/projects/<проект>/memory/
+= ~/.claude/projects/<project>/memory/
+< MEMORY.md             # оглавление: строка на заметку, грузится при старте
+> MEMORY.md             # the index: a line per note, loaded at startup
+< user_role.md          # одна заметка
+> user_role.md          # one note
+< feedback_testing.md   # одна заметка
+> feedback_testing.md   # one note
+< …                     # темы Claude читает сам, когда нужно
+> …                     # topic files Claude reads itself when needed
+@ MEMORY.md — пример
+= MEMORY.md — an example
+< - [Тесты и Redis](feedback_testing.md) — тестам нужен локальный Redis
+> - [Tests and Redis](feedback_testing.md) — the tests need a local Redis
+< - [Релиз 2.0](project_release.md) — заморозка кода с 15.12
+> - [Release 2.0](project_release.md) — code freeze from Dec 15
+@ feedback_testing.md — пример
+= feedback_testing.md — an example
+< # главная защита: любой путь модели должен остаться внутри self.root
+> # the main guard: every path from the model must stay inside self.root
+< if "%" in path:  # закодированные ../ не раскодируем, а не принимаем
+> if "%" in path:  # encoded ../ is refused, not decoded
+< # view, create, str_replace, insert, delete, rename — по одному методу
+> # view, create, str_replace, insert, delete, rename: one method each
+< system="Ты помощник с памятью между разговорами. Отвечай по-русски и кратко.",
+> system="You are an assistant with memory across conversations. Answer briefly.",
+< # python memory_agent.py "Запомни: демо для клиента в среду в 15:00"
+> # python memory_agent.py "Remember: the client demo is on Wednesday at 3 pm"
+< #   memory.create {'path': '/memories/notes.md', 'file_text': '# Заметки\n\n- демо …'}
+> #   memory.create {'path': '/memories/notes.md', 'file_text': '# Notes\n\n- client demo …'}
+< # python memory_agent.py "Когда демо для клиента?"
+> # python memory_agent.py "When is the client demo?"
+< # Заглушка: в памяти: демо для клиента в среду в 15:00.
+> # Mock: in memory: the client demo is on Wednesday at 3 pm.
+< # python memory_agent.py "Прочитай /memories/../../memory_agent.py"
+> # python memory_agent.py "Read /memories/../../memory_agent.py"
+< # Заглушка: память ответила ошибкой: Error: Path … would escape /memories directory
+> # Mock: memory answered with an error: Error: Path … would escape /memories directory
+< function real(p) { // главная защита: любой путь модели должен остаться внутри root
+> function real(p) { // the main guard: every path from the model must stay inside root
+< // ссылка внутри папки может вести наружу: настоящий путь самого глубокого существующего предка
+> // a link inside the folder can lead outside: the real path of the deepest existing ancestor
+< system: "Ты помощник с памятью между разговорами. Отвечай по-русски и кратко.",
+> system: "You are an assistant with memory across conversations. Answer briefly.",
+< // node memory_agent.mjs "Запомни: релиз переносится на пятницу"
+> // node memory_agent.mjs "Remember: the release moves to Friday"
+< //   memory.insert {"path":"/memories/notes.md","insert_line":3,"insert_text":"- релиз …\n"}
+> //   memory.insert {"path":"/memories/notes.md","insert_line":3,"insert_text":"- the release …\n"}
+< // Заглушка: запомнила «релиз переносится на пятницу» в /memories/notes.md.
+> // Mock: saved "the release moves to Friday" in /memories/notes.md.
+@ part_8/.claude/rules/mcp-tools.md — если вынести стандарт
+= part_8/.claude/rules/mcp-tools.md — if you move the standard out
+
+# ---------- skills ----------
+< ├── SKILL.md          обязателен: frontmatter + инструкции
+> ├── SKILL.md          required: frontmatter + instructions
+< ├── references/       справка: читается, когда SKILL.md на неё сошлётся
+> ├── references/       reference: read when SKILL.md points to it
+< ├── scripts/          код: запускается, в контекст попадает только вывод
+> ├── scripts/          code: it runs, only its output enters the context
+< └── assets/           шаблоны, картинки, данные (в примере нет)
+> └── assets/           templates, images, data (none in the example)
+@ список skills — сообщение role: system
+= the skill listing — a role: system message
+@ Claude вызвал Skill {\"skill\": \"explain-code\", \"args\": \"src/app.py extra\"}
+= Claude called Skill {\"skill\": \"explain-code\", \"args\": \"src/app.py extra\"}
+< <тело SKILL.md без frontmatter:
+> <the SKILL.md body without frontmatter:
+< — тот же вызов ещё раз —
+> — the same call again —
+@ вы набрали /explain-code src/app.py extra
+= you typed /explain-code src/app.py extra
+< + тот же текстовый блок с телом
+> + the same text block with the body
+@ отказы
+= denials
+@ POST /v1/messages — фрагмент запроса и ответа
+= POST /v1/messages — part of the request and the reply
+< // запрос
+> // request
+< // ответ: тот же контейнер для следующего запроса и версия, которую он взял
+> // reply: the same container for the next request, and the version it took
+< if state:  # skill уже есть: новая версия — полный снимок папки
+> if state:  # the skill exists: a new version is a full snapshot of the folder
+< skill = client.skills.create(files=files, display_name="CSV insights (пример справочника)")
+> skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+< save_state(state)  # run возьмёт эту версию, а не "latest"
+> save_state(state)  # run takes this version, not "latest"
+< {"type": "text", "text": "Во вложении заказы. Кто лидирует по выручке …? Нужен отчёт."},
+> {"type": "text", "text": "The orders are attached. Who leads in revenue …? I need a report."},
+< container["id"] = response.container.id  # тот же контейнер — те же файлы
+> container["id"] = response.container.id  # the same container: the same files
+< …  # печать шагов, file_id из $OUTPUT_DIR
+> …  # print the steps, file_ids from $OUTPUT_DIR
+< # Файлы skill: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
+> # Skill files: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
+< # Создан skill skill_mock_4 «CSV insights (пример справочника)», версия skver_mock_5
+> # Created skill skill_mock_4 "CSV insights (AI Guide example)", version skver_mock_5
+< # В контейнере container_mock_3: skill_mock_4@skver_mock_5
+> # In container container_mock_3: skill_mock_4@skver_mock_5
+< #     код 0: ./orders.csv
+> #     exit 0: ./orders.csv
+< #   … pause_turn, продолжаю (1)
+> #   … pause_turn, continuing (1)
+< #     код 0: rows: 54, skipped: 0, revenue: 701 430
+> #     exit 0: rows: 54, skipped: 0, revenue: 701,430
+< # Заглушка: … Лидер по выручке — «Кофе» (326 250), регион — «Юг» (260 390). …
+> # Mock: … The revenue leader is Coffee (326,250), the top region is South (260,390). …
+< # Скачан …\out\report.md (566 байт)
+> # Downloaded …\out\report.md (566 bytes)
+< async function skillFiles(dir = SKILL_DIR) { // как files_from_dir: путь вида csv-insights/scripts/summarize.py
+> async function skillFiles(dir = SKILL_DIR) { // like files_from_dir: paths such as csv-insights/scripts/summarize.py
+< const name = relative(dirname(SKILL_DIR), full).split("\\").join("/"); // в API — только прямые слеши
+> const name = relative(dirname(SKILL_DIR), full).split("\\").join("/"); // the API takes forward slashes only
+< const skill = await client.skills.create({ files, display_name: "CSV insights (пример справочника)" });
+> const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+< const version = await client.skills.versions.create(state.skill_id, { files }); // повторный upload
+> const version = await client.skills.versions.create(state.skill_id, { files }); // a repeated upload
+< await client.skills.delete(state.skill_id); // со всеми версиями
+> await client.skills.delete(state.skill_id); // with all its versions
+< // Новая версия skver_mock_6 skill csv-insights: Summarizes a CSV of orders or sales …
+> // New version skver_mock_6 of skill csv-insights: Summarizes a CSV of orders or sales …
+< // skill_mock_4  CSV insights (пример справочника)  последняя версия skver_mock_6  ← этот пример
+> // skill_mock_4  CSV insights (AI Guide example)  latest version skver_mock_6  ← this example
+@ part_8/.claude/skills/register-mcp-tool/SKILL.md — если вынести процедуру
+= part_8/.claude/skills/register-mcp-tool/SKILL.md — if you move the procedure out
+
+# ---------- subagents ----------
+@ PowerShell: subagent только на эту сессию
+= PowerShell: a subagent for this session only
+@ main · system-сообщение «# Environment»
+= main · the system message "# Environment"
+@ main · результат Agent (subagent на переднем плане)
+= main · the Agent result (a foreground subagent)
+@ main · фоновый subagent: сначала, потом
+= main · a background subagent: first, then
+< — следующим сообщением user —
+> — as the next user message —
+@ main · отказы
+= main · denials
+< # своё описание: сервер есть только у этого агента
+> # its own definition: only this agent has the server
+< # по имени: тот же сервер, что у основного разговора
+> # by name: the same server as the main conversation's
+@ fork · последнее сообщение user (сокращено)
+= fork · the last user message (shortened)
+< "explorer": {"description": "Ищет по файлам и отвечает на узкий вопрос со ссылками file:line. …",
+> "explorer": {"description": "Searches files and answers a narrow question with file:line references. …",
+< "system": "Ты — explorer. Задачу тебе поручил другой агент; кроме её текста ты ничего не знаешь. …"},
+> "system": "You are explorer. Another agent gave you this task; you know nothing beyond its text. …"},
+< "reviewer": {"description": "Проверяет указанные файлы по чек-листу работы с деньгами …",
+> "reviewer": {"description": "Reviews the given files against a money-handling checklist …",
+< "system": "Ты — reviewer кода, который считает деньги. … Чек-лист: суммы — Decimal или целые копейки …"},
+> "system": "You review code that handles money. … Checklist: amounts are Decimal or integer cents …"},
+< def create(model, **kw):  # у Haiku 5.5 нет server-side fallback
+> def create(model, **kw):  # Haiku 5.5 has no server-side fallback
+< messages = [{"role": "user", "content": task}]  # история subagent начинается с задачи — и только с неё
+> messages = [{"role": "user", "content": task}]  # a subagent's history starts with the task, and only the task
+< return json.dumps(report, ensure_ascii=False)  # наружу — только отчёт
+> return json.dumps(report, ensure_ascii=False)  # only the report goes back
+< return f"(subagent остановлен на пределе в {MAX_SUB_TURNS} ходов и отчёта не сдал)"
+> return f"(the subagent stopped at the {MAX_SUB_TURNS}-turn limit without a report)"
+< # основной цикл: несколько delegate в одном ответе — параллельно, результаты в порядке вызовов
+> # main loop: several delegate calls in one reply run in parallel; results in call order
+< # [основной] запрос 2: на входе 508 токенов, stop_reason=tool_use
+> # [main] request 2: 508 input tokens, stop_reason=tool_use
+< #   [explorer#1 · claude-haiku-5-5] задача: В проекте файлы shop/cart.py, shop/catalog.py, … Найди все места, где считаются суммы …
+> #   [explorer#1 · claude-haiku-5-5] task: The project has shop/cart.py, shop/catalog.py, … Find every place where amounts are computed …
+< #   [explorer#1] read_file {"path": "shop/catalog.py"} ← 8308 симв.
+> #   [explorer#1] read_file {"path": "shop/catalog.py"} ← 8308 chars
+< #   [explorer#1] отчёт: 7 находок, запросов 2
+> #   [explorer#1] report: 7 findings, 2 requests
+< # [основной] 2 вызова delegate в одном ответе — запускаю параллельно
+> # [main] 2 delegate calls in one reply: running them in parallel
+< #   [reviewer#2 · claude-opus-5-5] задача: Проверь по чек-листу файлы: shop/cart.py.
+> #   [reviewer#2 · claude-opus-5-5] task: Review against the checklist: shop/cart.py.
+< #   [reviewer#3 · claude-opus-5-5] задача: Проверь по чек-листу файлы: shop/catalog.py, shop/prices.py, shop/tax.py.
+> #   [reviewer#3 · claude-opus-5-5] task: Review against the checklist: shop/catalog.py, shop/prices.py, shop/tax.py.
+< #   [reviewer#2] отчёт: 2 находок, запросов 2
+> #   [reviewer#2] report: 2 findings, 2 requests
+< #   [reviewer#3] отчёт: 4 находок, запросов 2
+> #   [reviewer#3] report: 4 findings, 2 requests
+< # Заглушка: reviewer нашли 6 проблем (high 4, medium 2, low 0). Главное — деньги во float: shop/cart.py:6, …
+> # Mock: the reviewers found 6 problems (high 4, medium 2, low 0). The main one: money in float: shop/cart.py:6, …
+< # Subagents прочитали 18013 симв.; в основной разговор вернулось 2410 симв. отчётов.
+> # Subagents read 18013 chars; 2410 chars of reports came back to the main conversation.
+< explorer: { description: "Ищет по файлам и отвечает на узкий вопрос со ссылками file:line. …",
+> explorer: { description: "Searches files and answers a narrow question with file:line references. …",
+< model: "claude-haiku-5-5", tools: ["list_files", "read_file", "search_text"], system: "Ты — explorer. …" },
+> model: "claude-haiku-5-5", tools: ["list_files", "read_file", "search_text"], system: "You are explorer. …" },
+< reviewer: { description: "Проверяет указанные файлы по чек-листу работы с деньгами …",
+> reviewer: { description: "Reviews the given files against a money-handling checklist …",
+< model: MAIN_MODEL, tools: ["read_file", "search_text"], system: "Ты — reviewer кода, который считает деньги. …" },
+> model: MAIN_MODEL, tools: ["read_file", "search_text"], system: "You review code that handles money. …" },
+< function create(model, params) { // у Haiku 5.5 нет server-side fallback
+> function create(model, params) { // Haiku 5.5 has no server-side fallback
+< const messages = [{ role: "user", content: task }]; // история subagent начинается с задачи — и только с неё
+> const messages = [{ role: "user", content: task }]; // a subagent's history starts with the task, and only the task
+< if (report !== null) return JSON.stringify(report); // наружу — только отчёт
+> if (report !== null) return JSON.stringify(report); // only the report goes back
+< return `(subagent остановлен на пределе в ${MAX_SUB_TURNS} ходов и отчёта не сдал)`;
+> return `(the subagent stopped at the ${MAX_SUB_TURNS}-turn limit without a report)`;
+< // основной цикл: несколько delegate в одном ответе — параллельно (не больше MAX_PARALLEL), порядок как у вызовов
+> // main loop: several delegate calls in one reply run in parallel (at most MAX_PARALLEL), results in call order
+< // [основной] 2 вызова delegate в одном ответе — запускаю параллельно
+> // [main] 2 delegate calls in one reply: running them in parallel
+< // Заглушка: reviewer нашли 6 проблем (high 4, medium 2, low 0). Главное — деньги во float: shop/cart.py:6, …
+> // Mock: the reviewers found 6 problems (high 4, medium 2, low 0). The main one: money in float: shop/cart.py:6, …
+< // Subagents прочитали 18013 симв.; в основной разговор вернулось 2326 симв. отчётов.
+> // Subagents read 18013 chars; 2326 chars of reports came back to the main conversation.
+@ part_8/.claude/agents/test-runner.md — предложение
+= part_8/.claude/agents/test-runner.md — a proposal
+
+# ---------- thinking ----------
+< "thinking": "Разобью на части: сначала простая…",  # краткое изложение или ""
+> "thinking": "Let me split this: first the simple part…",  # a summary or ""
+< "signature": "WaUjzkypQ2mUEVM36O2Txu…"             # всё рассуждение, зашифровано
+> "signature": "WaUjzkypQ2mUEVM36O2Txu…"             # the whole reasoning, encrypted
+< "text": "По итогам разбора…"
+> "text": "Based on the analysis…"
+< thinking: "Разобью на части: сначала простая…",  // краткое изложение или ""
+> thinking: "Let me split this: first the simple part…",  // a summary or ""
+< signature: "WaUjzkypQ2mUEVM36O2Txu…",            // всё рассуждение, зашифровано
+> signature: "WaUjzkypQ2mUEVM36O2Txu…",            // the whole reasoning, encrypted
+< text: "По итогам разбора…",
+> text: "Based on the analysis…",
+@ промпты из документации
+= prompts from the docs
+< # меньше думать (в system prompt):
+> # think less (in the system prompt):
+< # больше думать (в system prompt):
+> # think more (in the system prompt):
+< # на один ход (в конце сообщения пользователя):
+> # for one turn (at the end of the user message):
+< // меньше думать (в system prompt):
+> // think less (in the system prompt):
+< // больше думать (в system prompt):
+> // think more (in the system prompt):
+< // на один ход (в конце сообщения пользователя):
+> // for one turn (at the end of the user message):
+@ было → стало
+= before → after
+< # было (курс, Claude Haiku 4.5)
+> # before (the course, Claude Haiku 4.5)
+< temperature=1.0,                                   # на API 2026-10-21 — 400
+> temperature=1.0,                                   # on API 2026-10-21: a 400
+< # стало (Claude Opus 5.5)
+> # after (Claude Opus 5.5)
+< max_tokens=16000,                                  # с запасом на рассуждение
+> max_tokens=16000,                                  # room for the reasoning
+< thinking={"type": "adaptive", "display": "summarized"},  # display — если нужен текст
+> thinking={"type": "adaptive", "display": "summarized"},  # display: if you need the text
+< output_config={"effort": "high"},                  # глубина вместо бюджета
+> output_config={"effort": "high"},                  # depth instead of a budget
+< // было (курс, Claude Haiku 4.5)
+> // before (the course, Claude Haiku 4.5)
+< temperature: 1.0,                                    // на API 2026-10-21 — 400
+> temperature: 1.0,                                    // on API 2026-10-21: a 400
+< // стало (Claude Opus 5.5)
+> // after (Claude Opus 5.5)
+< max_tokens: 16000,                                   // с запасом на рассуждение
+> max_tokens: 16000,                                   // room for the reasoning
+< thinking: { type: "adaptive", display: "summarized" }, // display — если нужен текст
+> thinking: { type: "adaptive", display: "summarized" }, // display: if you need the text
+< output_config: { effort: "high" },                   // глубина вместо бюджета
+> output_config: { effort: "high" },                   // depth instead of a budget
+< for effort in EFFORTS:                                 # например ["low", "high"]
+> for effort in EFFORTS:                                 # for example ["low", "high"]
+< max_tokens=16000,                              # потолок: рассуждение + ответ
+> max_tokens=16000,                              # the ceiling: reasoning + answer
+< betas=["server-side-fallback-2026-07-01"],     # запасная модель
+> betas=["server-side-fallback-2026-07-01"],     # a fallback model
+< print("thinking-блоков нет: модель решила ответить сразу")
+> print("no thinking blocks: the model chose to answer right away")
+< details = response.usage.output_tokens_details     # может отсутствовать
+> details = response.usage.output_tokens_details     # may be missing
+< print("оплачено:", response.usage.output_tokens,
+> print("billed:", response.usage.output_tokens,
+< "на рассуждение:", details.thinking_tokens if details else "?")
+> "for reasoning:", details.thinking_tokens if details else "?")
+< for (const effort of EFFORTS) {                        // например ["low", "high"]
+> for (const effort of EFFORTS) {                        // for example ["low", "high"]
+< max_tokens: 16000,                                 // потолок: рассуждение + ответ
+> max_tokens: 16000,                                 // the ceiling: reasoning + answer
+< betas: ["server-side-fallback-2026-07-01"],        // запасная модель
+> betas: ["server-side-fallback-2026-07-01"],        // a fallback model
+< if (thinking.length === 0) console.log("thinking-блоков нет: модель решила ответить сразу");
+> if (thinking.length === 0) console.log("no thinking blocks: the model chose to answer right away");
+< const details = response.usage.output_tokens_details; // может отсутствовать
+> const details = response.usage.output_tokens_details; // may be missing
+< console.log("оплачено:", response.usage.output_tokens,
+> console.log("billed:", response.usage.output_tokens,
+< "на рассуждение:", details?.thinking_tokens ?? "?");
+> "for reasoning:", details?.thinking_tokens ?? "?");
+
+# ---------- vision-pdf ----------
+@ картинка и PDF в сообщении
+= an image and a PDF in a message
+< "citations": {"enabled": True}},          # цитаты — по желанию
+> "citations": {"enabled": True}},          # citations: optional
+< {"type": "text", "text": "Совпадает ли план на Image 1 с отчётом?"},
+> {"type": "text", "text": "Does the plan in Image 1 match the report?"},
+< citations: { enabled: true } },             // цитаты — по желанию
+> citations: { enabled: true } },             // citations: optional
+< { type: "text", text: "Совпадает ли план на Image 1 с отчётом?" },
+> { type: "text", text: "Does the plan in Image 1 match the report?" },
+@ промпт из документации
+= a prompt from the docs
+< # ответ — text-блоки, у значений свои citations:
+> # the reply is text blocks; values carry their own citations:
+< // ответ — text-блоки, у значений свои citations:
+> // the reply is text blocks; values carry their own citations:
+@ документ со своими блоками
+= a document with its own blocks
+< "content": [                          # каждый блок — один кусок
+> "content": [                          # each block is one chunk
+< content: [                                // каждый блок — один кусок
+> content: [                                // each block is one chunk
+@ tool_result с картинкой
+= a tool_result with an image
+< {"type": "text", "text": "Скриншот страницы входа"},
+> {"type": "text", "text": "A screenshot of the sign-in page"},
+< { type: "text", text: "Скриншот страницы входа" },
+> { type: "text", text: "A screenshot of the sign-in page" },
+@ ответ с цитатами → текст со сносками
+= a reply with citations → text with footnotes
+< if block.type != "text":          # thinking-блоки и прочее
+> if block.type != "text":          # thinking blocks and the rest
+< if (block.type !== "text") continue;  // thinking-блоки и прочее
+> if (block.type !== "text") continue;  // thinking blocks and the rest
+< print(f"Файл: {path.name}; запрос займёт примерно {tokens} входных токенов")
+> print(f"File: {path.name}; the request takes about {tokens} input tokens")
+< print(f"  [{i}] «{c.cited_text.strip()}» — {where(c)}")   # стр. 3 или символы 25–107
+> print(f"  [{i}] \"{c.cited_text.strip()}\" — {where(c)}")   # p. 3 or characters 25–107
+< console.log(`Файл: ${basename(path)}; запрос займёт примерно ${input_tokens} входных токенов`);
+> console.log(`File: ${basename(path)}; the request takes about ${input_tokens} input tokens`);

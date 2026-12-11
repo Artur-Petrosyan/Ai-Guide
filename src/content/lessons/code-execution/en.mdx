@@ -1,0 +1,652 @@
+---
+title: "Code execution and Files API"
+source: "Claude AI System Guide/agents/source/pages/code-execution.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Code execution and the Files API: Claude runs code in an Anthropic container"}>
+
+The code execution tool gives Claude an isolated Linux container with Python and Bash on Anthropic’s servers. Claude writes and runs code, sees the output and fixes errors, all within one request: your code runs nothing and sends no `tool_result`. The Files API delivers your files there (CSV, Excel, images) and brings back what Claude created: charts, reports, spreadsheets.
+
+<Pill kind="gen">a Claude API tool</Pill> <Pill kind="cc">Claude Code runs code on your machine</Pill> <Pill>checked 2026-12-10</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** the code execution tool gives Claude a sandboxed Linux container on Anthropic’s servers, where it writes and runs Python and Bash and fixes its own errors — all inside one request, with nothing for your code to run. <Cite id="api-tool-use-code-execution-tool" />
+
+**Use it** for data analysis, charts, file conversion and calculations that should be computed, not guessed. **Not** for anything that needs the internet or your own machine: the container has no network access, only pre-installed libraries. <Cite id="api-tool-use-code-execution-tool" />
+
+**The smallest request:** add the tool, upload a file, ask.
+
+```python file="analyze.py" code=py notab
+file_id = client.files.upload(file=Path("sales.csv")).id
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4096,
+    tools=[{"type": "code_execution_20250825", "name": "code_execution"}],
+    messages=[{"role": "user", "content": [
+        {"type": "container_upload", "file_id": file_id},
+        {"type": "text", "text": "Total revenue by month, as a table."},
+    ]}],
+)
+```
+
+```javascript file="analyze.mjs" code=js notab
+const { id: fileId } = await client.files.upload({ file: createReadStream("sales.csv") });
+const response = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 4096,
+  tools: [{ type: "code_execution_20250825", name: "code_execution" }],
+  messages: [{ role: "user", content: [
+    { type: "container_upload", file_id: fileId },
+    { type: "text", text: "Total revenue by month, as a table." },
+  ] }],
+});
+```
+
+</InShort>
+
+## A server tool: the API runs the code <Pill kind="gen">API</Pill> [#what]
+
+An ordinary tool ([The agent loop](/learn/agent-loop)) runs in your code: the model asks, you run it and return a `tool_result`. Code execution is a **server** tool: the API runs each command in the container itself and hands the result straight to Claude. The response shows both the calls (`server_tool_use`) and their results. <Cite id="api-tool-use-code-execution-tool" />
+
+It takes one line in `tools`, with no beta header. Claude gets internal sub-tools:
+
+- `bash_code_execution` — shell commands (including `python script.py`);
+- `text_editor_code_execution` — view, create and edit files;
+- from version `20260120`, a Python REPL (`code_execution`) for programmatic tool calling ([below](#ptc)): Claude calls your tools from it, and the interpreter state persists across requests in one container.
+
+<Note>
+
+Claude runs code when it helps: hard math, data analysis, file parsing, charts, an explicit “run” or “compute”. Simple arithmetic and ordinary questions it answers directly. For a borderline case, ask explicitly: “run code to verify this”.
+
+</Note>
+
+<CodeTabs>
+
+```python file="the smallest request"
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4096,
+    messages=[{"role": "user",
+               "content": "Compute the 50th Fibonacci number with code"}],
+    tools=[{"type": "code_execution_20260521",   # type = version
+            "name": "code_execution"}],          # the name is fixed
+)
+for block in response.content:
+    print(block.type)
+# server_tool_use → …_tool_result → text
+print(response.container.id)   # the container can be reused
+```
+
+```javascript file="the smallest request"
+const response = await client.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 4096,
+  messages: [{ role: "user",
+               content: "Compute the 50th Fibonacci number with code" }],
+  tools: [{ type: "code_execution_20260521",   // type = version
+            name: "code_execution" }],         // the name is fixed
+});
+for (const block of response.content) console.log(block.type);
+// server_tool_use → …_tool_result → text
+console.log(response.container?.id);  // the container can be reused
+```
+
+</CodeTabs>
+
+## Examples: how to and how not to [#examples]
+
+Six mistakes with code execution, each next to what the docs say.
+
+### 1. The server runs the code, not you [#ex-server-tool]
+
+<DoDont>
+<Dont title={"Answering its calls with tool_result"}>
+
+```python
+for b in response.content:
+    if b.type == "server_tool_use":
+        messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": b.id, …}]})
+```
+
+Code execution is a server tool: the API runs every command and returns the results to Claude within the same request. <Cite id="api-tool-use-code-execution-tool" />
+
+</Dont>
+<Do title={"Read the result blocks and the text"}>
+
+```python
+for b in response.content:
+    if b.type == "bash_code_execution_tool_result": print(b.content)
+    elif b.type == "text": print(b.text)
+```
+
+You never run code or send back `tool_result` blocks for it yourself — only for your own client tools. <Cite id="api-tool-use-code-execution-tool" />
+
+</Do>
+</DoDont>
+
+### 2. pause_turn continues in the same container [#ex-pause-turn]
+
+<DoDont>
+<Dont title={"Continuing without the container"}>
+
+```python
+if response.stop_reason == "pause_turn":
+    response = client.messages.create(…, messages=messages + [{"role": "assistant", "content": response.content}])
+```
+
+Without the container ID the request runs in a new container, and the files from earlier in the turn are lost. <Cite id="api-tool-use-code-execution-tool" />
+
+</Dont>
+<Do title={"Send the response back as is, with container"}>
+
+```python
+while response.stop_reason == "pause_turn":
+    messages.append({"role": "assistant", "content": response.content})
+    response = client.messages.create(…, messages=messages, container=response.container.id)
+```
+
+The docs: provide the response back as is and send its container ID with that request. <Cite id="api-tool-use-code-execution-tool" />
+
+</Do>
+</DoDont>
+
+### 3. A file you need is copied to $OUTPUT_DIR [#ex-output]
+
+<DoDont>
+<Dont title={"Hoping the chart comes back"}>
+
+```text
+Make a chart of monthly revenue.
+```
+
+Only files at the top level of `$OUTPUT_DIR` are captured and returned as `file_id`s; a chart saved elsewhere stays in the container. <Cite id="api-tool-use-code-execution-tool" />
+
+</Dont>
+<Do title={"Ask for it there, and for an ls"}>
+
+```text
+Save the chart as revenue.png in $OUTPUT_DIR, and run `ls $OUTPUT_DIR` in the same command.
+```
+
+The docs: if your app depends on a file, prompt Claude to copy it into `$OUTPUT_DIR` and list the directory in the same command. <Cite id="api-tool-use-code-execution-tool" />
+
+</Do>
+</DoDont>
+
+### 4. No internet in the container [#ex-network]
+
+<DoDont>
+<Dont title={"Code that downloads"}>
+
+```text
+pip install prophet, then fetch today's rates from the ECB site and forecast.
+```
+
+The container has no internet access, so Claude can’t download packages or data at runtime. <Cite id="api-tool-use-code-execution-tool" />
+
+</Dont>
+<Do title={"Bring the data in; use what’s installed"}>
+
+```python
+rates_id = client.files.upload(file=Path("rates.csv")).id
+# then: "Forecast with pandas/numpy/scikit-learn from the uploaded rates.csv"
+```
+
+Upload what it needs with the Files API and work with the pre-installed libraries. <Cite id="api-tool-use-code-execution-tool" /> <Cite id="api-files" />
+
+</Do>
+</DoDont>
+
+### 5. A file_id is not a user’s to give [#ex-file-id]
+
+<DoDont>
+<Dont title={"Taking a file_id from the request"}>
+
+```python
+file_id = request.json["file_id"]          # came from the browser
+content = [{"type": "container_upload", "file_id": file_id}, …]
+```
+
+Files are not scoped to an end user: any key with access to the workspace can use any file uploaded there, so a guessed or leaked id opens someone else’s file. <Cite id="api-files" />
+
+</Dont>
+<Do title={"Your server keeps the mapping"}>
+
+```python
+file_id = db.file_for(user_id=current_user.id, name=request.json["name"])   # yours, checked
+```
+
+Keep which file belongs to whom on your side, and keep files that must stay apart in their own workspace with its own keys. <Cite id="api-files" />
+
+</Do>
+</DoDont>
+
+### 6. Two places that run code [#ex-two-envs]
+
+<DoDont>
+<Dont title={"code_execution plus your own bash, unexplained"}>
+
+```python
+tools=[{"type": "code_execution_20250825", "name": "code_execution"}, my_bash_tool]
+```
+
+Claude then works across two computers; files written in one don’t exist in the other, and it can mix them up. <Cite id="api-tool-use-code-execution-tool" />
+
+</Dont>
+<Do title={"Say which is which in the system prompt"}>
+
+```text
+When multiple code execution environments are available, be aware that:
+- Variables, files, and state do NOT persist between different execution environments
+- Use the code_execution tool for general-purpose computation in Anthropic's sandboxed environment
+- Use client-provided execution tools (e.g., bash) when you need access to the user's local system, files, or data
+```
+
+The docs’ own instruction for this case. <Cite id="api-tool-use-code-execution-tool" />
+
+</Do>
+</DoDont>
+
+## A file’s journey: from your disk to a chart <Pill kind="gen">API</Pill> [#flow]
+
+Four parties: your code, the Messages API with Claude, the container, and Files API storage. This is how the `examples/07-code-execution` example works. <Cite id="api-tool-use-code-execution-tool" /> <Cite id="api-files" />
+
+<Player spec={B["flow:player1"]} />
+
+## Tool versions <Pill kind="gen">API</Pill> [#versions]
+
+The version is the `type`. Every supported model accepts all three current versions, each adding to the one before. The docs advise using the newest version your code supports: older versions aren’t guaranteed to work with newer models. <Cite id="api-tool-use-code-execution-tool" />
+
+<Note>
+
+On Claude Haiku 4.5 (the course’s model) the REPL and programmatic tool calling aren’t available: the newer versions behave like `20250825` there. The current web search and web fetch (`…_20260209`) need code execution `20260120` or later. <Cite id="api-tool-use-code-execution-tool" />
+
+</Note>
+
+<Html tree={B["versions:html1"]} />
+
+## The container: what’s inside and how long it lives <Pill kind="gen">API</Pill> [#container]
+
+- <b>No internet.</b> No package installs — only the preinstalled ones: pandas, numpy, scipy, scikit-learn, statsmodels, matplotlib, seaborn, openpyxl, python-docx, python-pptx, pypdf, pdfplumber, reportlab, pillow, sympy and more. Utilities include unzip, 7zip, bc, rg, fd, sqlite. <Cite id="api-tool-use-code-execution-tool" />
+- <b>Isolation:</b> from your system and other containers; access only to the workspace directory; the container is scoped to the request’s workspace.
+- **Each request gets a new container** unless you pass `container` with the id from an earlier response. Then files (and, from version `20260120`, REPL state) carry over.
+- <b>Lifetime:</b> 30 days from creation. After \~5 minutes without requests the container is checkpointed, and a request with its id within the 30 days restores it. The response’s `expires_at` is a shorter rolling value, not those 30 days. An expired container can’t be restored: a request naming it errors, and you need a new one. <Cite id="api-tool-use-code-execution-tool" />
+- **Container data** is kept up to 30 days; the tool isn’t eligible for Zero Data Retention. <Cite id="api-tool-use-code-execution-tool" />
+
+<Html tree={B["container:html1"]} />
+
+## Files API: upload once, use many times <Pill kind="gen">API</Pill> [#files-api]
+
+The Files API stores a file on Anthropic’s side and returns a `file_id`. After that, requests carry a reference instead of the file. Out of beta: `client.files`, no header (images and PDFs by reference are covered in [Images, PDF, citations](/learn/vision-pdf#source-types)). <Cite id="api-files" />
+
+| Message block | For |
+| --- | --- |
+| `document` | PDF and text — Claude reads it itself |
+| `image` | images — Claude looks at them itself |
+| `container_upload` | any files for code: CSV, Excel, JSON, XML, images, text |
+
+- <b>Limits:</b> 500 MB per file, 1 TB per organization, about 500 Files API requests a minute. <Cite id="api-files" />
+- <b>Lifetime:</b> a file stays until deleted. The `expires_in_seconds` upload field (3,600 to 7,776,000 — an hour to 90 days) deletes it for you; the lifetime can’t be changed later. <Cite id="api-files" />
+- <b>Files are immutable:</b> no rename or edit — upload a new one and delete the old. Deleted files can’t be recovered.
+- **Download** works only for files that code execution or skills created (`downloadable: true`). Your own uploads give a 400.
+- <b>Price:</b> file operations are free; a file’s content in a Messages request is billed as input tokens.
+
+<Callout>
+
+<b>Security.</b> Files are visible to the whole workspace: any key in it can read any file. Never accept a `file_id` from users. For a multi-tenant app the docs advise one workspace per tenant.
+
+</Callout>
+
+## How to get files out of the container <Pill kind="gen">API</Pill> [#output]
+
+Each `bash_code_execution` call gets a new, empty `$OUTPUT_DIR`. When the command finishes, the files at the **top level** of that directory go to storage, and their `file_id`s appear in the result’s `content` list. Files anywhere else stay in the container. <Cite id="api-tool-use-code-execution-tool" />
+
+Claude doesn’t see that list. If a file matters, ask in the prompt to copy it into `$OUTPUT_DIR` and run `ls "$OUTPUT_DIR"` in the same command — the output confirms the capture. If it forgot, reuse the container and ask it to copy the file.
+
+<Note>
+
+Images, video and audio Claude created carry signed C2PA Content Credentials (“Claude provided this file”) when downloaded via the Claude API. Text, PDFs and office files aren’t signed. <Cite id="api-tool-use-code-execution-tool" />
+
+</Note>
+
+<CodeTabs>
+
+```python file="download the files it created"
+for block in response.content:
+    if block.type == "bash_code_execution_tool_result":
+        result = block.content
+        if result.type == "bash_code_execution_result":
+            for item in result.content:            # files from $OUTPUT_DIR
+                meta = client.files.retrieve_metadata(item.file_id)
+                name = Path(meta.filename).name     # the name only, no folders
+                client.files.download(item.file_id).write_to_file(name)
+                client.files.delete(item.file_id)   # otherwise it stays in storage
+```
+
+```javascript file="download the files it created"
+for (const block of response.content) {
+  if (block.type !== "bash_code_execution_tool_result") continue;
+  const result = block.content;
+  if (result.type !== "bash_code_execution_result") continue;
+  for (const item of result.content) {              // files from $OUTPUT_DIR
+    const meta = await client.files.retrieveMetadata(item.file_id);
+    const file = await client.files.download(item.file_id);
+    await writeFile(basename(meta.filename),        // the name only, no folders
+                    Buffer.from(await file.arrayBuffer()));
+    await client.files.delete(item.file_id);        // otherwise it stays in storage
+  }
+}
+```
+
+</CodeTabs>
+
+## What the response contains <Pill kind="gen">API</Pill> [#response]
+
+A call is a `server_tool_use` block with the sub-tool’s `name`, followed by a result block with the same `tool_use_id`. Streaming sends the command input in pieces (`input_json_delta`) and the result whole, in one event. <Cite id="api-tool-use-code-execution-tool" />
+
+| Result | Fields |
+| --- | --- |
+| `bash_code_execution_result` | `stdout`, `stderr`, `return_code` (0 = success), `content` (files) |
+| `text_editor_code_execution_view_result` | `file_type`, `content`, `num_lines`, `start_line`, `total_lines` |
+| `…_create_result` | `is_file_update` |
+| `…_str_replace_result` | `old_start`, `old_lines`, `new_start`, `new_lines`, `lines` (diff) |
+| `code_execution_result` | REPL: `stdout`, `stderr`, `return_code`, `content` |
+
+**Tool errors** arrive as a result with `…_tool_result_error` and an `error_code`, not as an SDK exception:
+
+| `error_code` | Means |
+| --- | --- |
+| `unavailable` | the tool is temporarily unavailable |
+| `execution_time_exceeded` | the call ran past the time cap |
+| `invalid_tool_input` | invalid parameters |
+| `too_many_requests` | rate limit exceeded |
+| `output_file_too_large` | bash: output too large |
+| `file_not_found` | text editor: no such file |
+
+<Note>
+
+The number of code runs is in `usage.server_tool_use.code_execution_requests`. SDK types may lack the field: read it defensively, as the example does.
+
+</Note>
+
+## What it costs <Pill kind="gen">API</Pill> [#pricing]
+
+On top of tokens, code execution is billed by **container time**, separately from tokens: <Cite id="api-tool-use-code-execution-tool" />
+
+- 1,550 free hours a month per organization; <Cite id="api-tool-use-code-execution-tool" />
+- then $0.05 per hour per container; <Cite id="api-tool-use-code-execution-tool" />
+- a 5-minute minimum per request;
+- if the request includes files, time is billed even if Claude ran no code.
+
+<Callout>
+
+<b>Free with search.</b> If the request includes web search or web fetch version `20260209` or later, code execution in that request costs nothing beyond tokens — both for their result filtering and for code Claude runs itself.
+
+</Callout>
+
+<Note>
+
+In Message Batches the price is the same as for regular requests. Programmatic tool calling is billed like code execution.
+
+</Note>
+
+## Programmatic tool calling: your tools from Claude’s code <Pill kind="gen">API</Pill> [#ptc]
+
+Normally every tool call is a round trip through the model, and every result lands in the context. With programmatic tool calling Claude writes Python that calls your tools as functions, filters and aggregates the results, and only the final output reaches the context. Needs version `20260120` or later; not on Haiku 4.5. <Cite id="api-tool-use-programmatic-tool-calling" />
+
+1. The tool gets `"allowed_callers": ["code_execution_20260120"]`. <Cite id="api-tool-use-programmatic-tool-calling" />
+2. When Claude’s code reaches a call, the API pauses and sends an ordinary `tool_use` with a `caller` field (which code run made it). <Cite id="api-tool-use-programmatic-tool-calling" />
+3. You run the tool and reply with a message of **only** `tool_result` blocks (text alongside is an error), with the same `container` and the same `tools`.
+4. The code carries on; intermediate results never reach Claude’s context and aren’t counted as tokens.
+
+<Note>
+
+A pending call waits about 4 minutes for your result, then Claude’s code gets a `TimeoutError`. `allowed_callers` guides the model; it isn’t a security boundary: be ready for a direct call to any tool you define. Not compatible with `strict: true` or `disable_parallel_tool_use: true`; `tool_choice` can’t force a programmatic call; MCP connector, computer use and browser use tools can’t be called programmatically.
+
+</Note>
+
+<DoDont>
+<Do title={"Good fit"}>
+
+- fan-out across many items: check 50 endpoints, look up 20 records;
+- large results that can be filtered or aggregated;
+- agentic search with repeated queries and filtering.
+
+</Do>
+<Dont title={"Poor fit"}>
+
+- strictly sequential work where every step needs reasoning over the last;
+- a couple of calls with small results: container startup costs more than it saves;
+- tools that need user feedback between calls.
+
+</Dont>
+</DoDont>
+
+<Note>
+
+Anthropic’s numbers: on a 75-tool project-management agent, about −38% billed input tokens at the same accuracy; on τ²-bench (one or two calls per turn), about +8% cost. The docs’ advice: measure on your own traffic with and without `allowed_callers`.
+
+</Note>
+
+## Code execution in your own agent <Pill kind="gen">API</Pill> [#agents]
+
+- <b>When to use it:</b> data analysis, charts, file reports, exact math — without your own sandbox and without risk to your machine. <Cite id="api-skills-guide" />
+- <b>When to use your own tool:</b> you need your files, network, database, or packages the container lacks. Then a bash tool of your own ([The agent loop](/learn/agent-loop)) in your own isolation.
+- **Both at once** means two different computers, and Claude can mix them up. The docs advise saying in the system prompt: state isn’t shared between environments, code execution is for computation, your tool is for your system, and data between them is passed explicitly. Especially when web search or web fetch turn on code execution by themselves.
+- <b>Your tool next to code execution:</b> if Claude calls your tool, the API returns the code execution call without its result; the result comes in a later response, after your `tool_result` blocks.
+- **Skills in the API** run in this same container and require the code execution tool — more in [Skills](/learn/skills).
+
+<CodeTabs>
+
+```python file="a system prompt for both environments (from the docs)"
+SYSTEM = """When multiple code execution environments are available, be aware that:
+- Variables, files, and state do NOT persist between different execution environments
+- Use the code_execution tool for general-purpose computation in Anthropic's sandboxed environment
+- Use client-provided execution tools (e.g., bash) when you need access to the user's local system, files, or data
+- If you need to pass results between environments, explicitly include outputs in subsequent tool calls rather than assuming shared state"""
+```
+
+```javascript file="a system prompt for both environments (from the docs)"
+const SYSTEM = `When multiple code execution environments are available, be aware that:
+- Variables, files, and state do NOT persist between different execution environments
+- Use the code_execution tool for general-purpose computation in Anthropic's sandboxed environment
+- Use client-provided execution tools (e.g., bash) when you need access to the user's local system, files, or data
+- If you need to pass results between environments, explicitly include outputs in subsequent tool calls rather than assuming shared state`;
+```
+
+</CodeTabs>
+
+## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
+
+Claude Code doesn’t use Anthropic’s container: code runs **on your machine** through the Bash and PowerShell tools, with your files, network and rights. Commands go through permission rules. <Cite id="cc-sandboxing" /> <Cite id="cc-tools-reference" />
+
+To restrict commands there’s a built-in **sandbox**. It’s off by default; turn it on with `/sandbox` or the `sandbox.enabled` setting. It sets where commands may write and which domains they may reach.
+
+<Callout>
+
+<b>Windows.</b> The sandbox runs on macOS, Linux and WSL2. On native Windows Claude Code runs commands unsandboxed; to get the sandbox, run Claude Code inside WSL2. <Cite id="cc-sandboxing" />
+
+</Callout>
+
+<Note>
+
+The sandbox covers shell commands only. Read, Edit, Write and WebFetch run outside it under permission rules; hooks and local MCP servers run outside it too. More in [Claude Code in action](/learn/claude-code).
+
+</Note>
+
+## The course code and today’s API [#course]
+
+The `part_6/005_code_execution.ipynb` notebook uploads `streaming.csv` via the Files API and asks Claude Haiku 4.5 to find churn drivers with `code_execution_20250825`. The shape still holds. What to know:
+
+- <b>“Every run starts with a clean slate”</b> in the course prompt holds for `20250825` and for Haiku 4.5: Python variables don’t carry between runs. From `20260120` on other models the Python REPL state can persist (together with programmatic tool calling).
+- <b>The course never collects the chart:</b> the notebook doesn’t look for a `file_id` in the response. To get the image, ask to save it in `$OUTPUT_DIR` and download it, as [above](#output).
+- <b>The course doesn’t handle `pause_turn`</b> and doesn’t pass `container`.
+- **The MIME table** in `upload()` is no longer required: without the header the type is detected, and in Python a plain `Path` works.
+- **The uploaded file stays in storage** — the course never deletes it. Set `expires_in_seconds` or delete it yourself.
+- `temperature` in `chat()` is a 400 error on API version `2026-10-21` ([Thinking and effort](/learn/thinking#course)).
+
+<CodeTabs>
+
+```python file="course → now"
+# course: its own MIME type table and a (name, file, type) tuple
+with open(file_path, "rb") as file:
+    meta = client.files.upload(file=(filename, file, mime_type))
+
+# now: a path and a lifetime; the API works out the type
+meta = client.files.upload(file=Path("streaming.csv"),
+                           expires_in_seconds=3600)   # deleted in an hour
+
+messages = [{"role": "user", "content": [
+    {"type": "text", "text": "Find the main reasons for churn. "
+     "Save the chart to $OUTPUT_DIR and check: ls \"$OUTPUT_DIR\""},
+    {"type": "container_upload", "file_id": meta.id},
+]}]
+tools = [{"type": "code_execution_20260521", "name": "code_execution"}]
+# + a loop over pause_turn with container=response.container.id
+# + download the file_ids from the results, delete the files
+```
+
+```javascript file="course → now"
+// now: a file stream and a lifetime; the API works out the type
+const meta = await client.files.upload({
+  file: createReadStream("streaming.csv"),
+  expires_in_seconds: 3600,                          // deleted in an hour
+});
+
+const messages = [{ role: "user", content: [
+  { type: "text", text: "Find the main reasons for churn. " +
+    'Save the chart to $OUTPUT_DIR and check: ls "$OUTPUT_DIR"' },
+  { type: "container_upload", file_id: meta.id },
+] }];
+const tools = [{ type: "code_execution_20260521", name: "code_execution" }];
+// + a loop over pause_turn with container: response.container.id
+// + download the file_ids from the results, delete the files
+```
+
+</CodeTabs>
+
+## Example: revenue from a CSV, and a chart [#code]
+
+The script uploads `orders.csv` (six months of orders) with a one-hour lifetime, asks for revenue by product and region plus a chart, prints each command Claude runs and its exit code, continues after `pause_turn` in the same container, downloads the chart to `out/`, and deletes the files from storage — even on error. The full version is in [examples/07-code-execution](/examples/07-code-execution/code_execution.py), with JS next to it. Paid: tokens (usually cents) and container time (within the free hours).
+
+<CodeTabs>
+
+```python file="code_execution.py  …"
+uploaded = client.files.upload(file=path, expires_in_seconds=3600)
+messages = [{"role": "user", "content": [
+    {"type": "text", "text": QUESTION},
+    {"type": "container_upload", "file_id": uploaded.id}]}]
+
+container_id = None
+try:
+    for turn in range(MAX_TURNS):
+        extra = {"container": container_id} if container_id else {}
+        response = client.beta.messages.create(model=MODEL, max_tokens=8000,
+            messages=messages, tools=[TOOL], **extra, ...)
+        container_id = response.container.id if response.container else container_id
+        for b in response.content:                # calls and results are in the reply
+            ...
+        if response.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": response.content})
+    # download the file_ids from the results into out/, delete them from storage
+finally:
+    client.files.delete(uploaded.id)
+
+# ▶ bash_code_execution: head -3 orders.csv …    exit 0
+# … pause_turn, continuing (1)
+# ▶ bash_code_execution: python /tmp/analyze.py && cp … "$OUTPUT_DIR/" …   exit 0
+# Downloaded out\revenue_by_month.png
+```
+
+```javascript file="code_execution.mjs  …"
+const uploaded = await client.files.upload({
+  file: createReadStream(path), expires_in_seconds: 3600 });
+const messages = [{ role: "user", content: [
+  { type: "text", text: QUESTION },
+  { type: "container_upload", file_id: uploaded.id }] }];
+
+let containerId = null;
+try {
+  for (let turn = 0; turn < MAX_TURNS; turn++) {
+    response = await client.beta.messages.create({ model: MODEL, max_tokens: 8000,
+      messages, tools: [TOOL], ...(containerId ? { container: containerId } : {}), ... });
+    if (response.container) containerId = response.container.id;
+    for (const b of response.content) { /* calls and results are in the reply */ }
+    if (response.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: response.content });
+  }
+  // download the file_ids from the results into out/, delete them from storage
+} finally {
+  await client.files.delete(uploaded.id);
+}
+```
+
+</CodeTabs>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Use the newest tool version your code supports.
+- Handle `pause_turn`: send the response back as is and pass `container`.
+- Ask for important files in `$OUTPUT_DIR` and an `ls` in the same command.
+- Delete uploaded and created files, or set `expires_in_seconds`.
+- Take only the bare name from a downloaded file’s filename, no folders.
+- Spell out the difference between environments in the system prompt if you also have your own bash tool.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Accept a `file_id` from users.
+- Expect code to download a package from the internet.
+- Send `tool_result` for code execution calls — the server runs them.
+- Lose `container` between continuations: the files vanish.
+- Try to download your own upload (400).
+- Use code execution under Zero Data Retention: container data is kept up to 30 days.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 20 minutes. Steps 1–3 are free on the mock API — it stores files, answers like a container (with `pause_turn`) and really computes revenue from the CSV; see [examples/README.md](/examples/README.md). Step 4 costs money.
+
+<Steps>
+
+1. Run `examples/07-code-execution` on the mock and open `out/revenue_by_month.png`.
+2. Remove the `container` pass-through on continuation. What does the mock answer, and why?
+3. Try downloading the source CSV with `client.files.download(uploaded.id)`. What error do you get?
+4. Run the example against the real API on your own CSV. How many commands did Claude run, and how many continuations were needed?
+5. Think: which of your agent’s tasks belong in the container, and which in a tool of your own?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-10.
+
+</Note>
+
+- [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) — versions, files, response, container, pricing
+- [Files API](https://platform.claude.com/docs/en/build-with-claude/files) — upload, limits, lifetime, security, migrating off the beta
+- [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)
+- [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) — skills require code execution
+- [Claude Code: sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
+- [Claude Code: tools reference](https://code.claude.com/docs/en/tools-reference) — Bash and PowerShell

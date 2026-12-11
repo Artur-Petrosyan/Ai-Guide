@@ -1,0 +1,639 @@
+---
+title: "Claude Code в работе"
+source: "Claude AI System Guide/agents/source/pages/claude-code.html"
+---
+
+import B from "./blocks.json";
+
+<Intro title={"Claude Code в работе: задача, проверка, контекст"}>
+
+Claude Code — готовый агент из [урока «Агентный цикл»](/learn/agent-loop): цикл, инструменты для файлов и терминала, права, контекст и сессии уже собраны. Глава о том, как с ним работать каждый день: ставить задачу вместе с проверкой, выбирать режим прав, планировать, держать контекст чистым, откатывать неудачные шаги и запускать Claude Code из скриптов. В конце — проект курса (`part_8`) от начала до конца и пример 09: проверка документации в CI через `claude -p`.
+
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill>Windows и PowerShell</Pill> <Pill>проверено 10.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** Claude Code — готовый агент в терминале и редакторе: он читает ваш проект, правит файлы и запускает команды в цикле, в рамках выбранного вами режима разрешений. <Cite id="cc-how-claude-code-works" />
+
+**Нужен** для настоящей работы в репозитории: баги, фичи, рефакторинг, ревью, скриптовые задачи через `claude -p`. **Не** без способа проверить результат — иначе тестами для него становитесь вы. <Cite id="cc-best-practices" />
+
+**Самая маленькая хорошая сессия:** конкретная задача, проверка, доказательство.
+
+```text file="промпт" notab
+Users report login fails after the session times out. Look at token refresh in src/auth/,
+write a failing test that reproduces it, then fix it. Done = pnpm test passes; show me the output.
+```
+
+</InShort>
+
+## Что это и что он видит <Pill kind="cc">Claude Code</Pill> [#what]
+
+Claude Code — агентная среда для программирования: он читает код, правит файлы и запускает команды. Внутри тот же цикл, что в главе 1, в три фазы: собрать контекст, действовать, проверить результат. Фазы перетекают друг в друга: на вопрос по коду хватает первой, исправление бага проходит все три много раз. Следующий шаг Claude выбирает по результату прошлого. <Cite id="cc-how-claude-code-works" />
+
+- <b>Видит:</b> папку проекта с подпапками (другие папки — по режиму прав), терминал (любую команду, которую можете запустить вы), состояние git (ветка, незакоммиченные изменения, история), `CLAUDE.md` или `AGENTS.md`, auto memory (первые 200 строк или 25 КБ `MEMORY.md`) и ваши расширения: MCP, skills, subagents. <Cite id="cc-how-claude-code-works" />
+- **Инструменты** пяти видов: файлы (читать, править, создавать), поиск (по именам и содержимому), выполнение (команды, тесты, git), веб (поиск, документация), анализ кода (ошибки типов после правки; нужны плагины code intelligence).
+- <b>Где работает:</b> терминал, desktop-приложение, расширения IDE (VS Code), claude.ai/code, Remote Control, CI/CD.
+
+<Callout>
+
+<b>Что уже решено за вас.</b> Сессия в терминале и VS Code начинается в режиме прав `auto`. Модель — Claude Opus 5.5 с effort `medium` на большинстве планов. Claude сам отдаёт работу subagents, когда видит причину, и сам сжимает разговор, когда он растёт; у большинства текущих моделей окно 1M токенов. Документация советует не трогать эти настройки, пока задача не стала стоить слишком дорого — тогда смотреть `/usage`. <Cite id="cc-how-claude-code-works" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть привычек, от которых зависит, как пройдёт сессия, — все из документации Claude Code.
+
+### 1. Конкретная задача [#ex-specific]
+
+<DoDont>
+<Dont title={"Тема, а не задача"}>
+
+```text
+fix the login bug
+```
+
+Claude приходится угадывать файл, симптом и что значит «починено»; вы платите за это кругами поправок. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Файл, симптом, что значит готово"}>
+
+```text
+users report login fails after the session times out. look at token refresh in src/auth/,
+write a failing test that reproduces it, then fix it
+```
+
+Пара из самой документации: назовите файл, опишите симптом и сразу скажите, как выглядит «починено». <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 2. Проверка, которую Claude может запустить [#ex-check]
+
+<DoDont>
+<Dont title={"«Сделай, чтобы работало»"}>
+
+```text
+Refactor the parser and make sure everything still works.
+```
+
+Claude останавливается, когда работа выглядит готовой; если запустить нечего, «выглядит» — всё, что у него есть, и каждая ошибка ждёт, пока её заметите вы. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"То, что отвечает «прошло» или «нет»"}>
+
+```text
+Refactor the parser. Run `pnpm vitest run src/parser` after each change; done when it passes
+and `pnpm tsc --noEmit` is clean. Paste the final output.
+```
+
+Документация: дайте Claude то, что можно запустить, — тест, код выхода сборки, линтер, — и он сам замкнёт цикл. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 3. План перед изменением незнакомого кода [#ex-plan]
+
+<DoDont>
+<Dont title={"Сразу править"}>
+
+```text
+Add multi-tenant support to the billing module.   (in a codebase Claude hasn't seen)
+```
+
+При большом изменении в незнакомом коде первые правки делаются раньше, чем кто-то понял устройство, — и каждую неверную придётся откатывать.
+
+</Dont>
+<Do title={"Сначала plan mode"}>
+
+```bash
+claude --permission-mode plan
+# "Read the billing module and propose a plan for multi-tenant support. Don't edit yet."
+```
+
+Plan mode разрешает чтение и предлагает план; документация называет его для изучения кода перед изменениями. <Cite id="cc-permission-modes" />
+
+</Do>
+</DoDont>
+
+### 4. Правило без исключений — в настройки [#ex-enforce]
+
+<DoDont>
+<Dont title={"Крик в CLAUDE.md"}>
+
+```markdown
+IMPORTANT!!! NEVER READ .env
+```
+
+CLAUDE.md — это рекомендации, и Claude может решить, что рекомендация здесь не к месту; больше нажима редко чинит строку, которую пропускают. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Правило deny (или хук)"}>
+
+```json
+{ "permissions": { "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./secrets/**)"] } }
+```
+
+Документация: то, что должно происходить каждый раз, делайте хуком, правилом deny или управляемой настройкой; правила deny действуют в любом режиме разрешений. <Cite id="cc-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Git, а не только чекпоинты [#ex-git]
+
+<DoDont>
+<Dont title={"Рассчитывать на /rewind"}>
+
+```text
+"run the migration script and clean up old files" … later: /rewind
+```
+
+Файл, изменённый только командами Bash, чекпоинты не отслеживают, и после отката он остаётся как есть. <Cite id="cc-checkpointing" />
+
+</Dont>
+<Do title={"Коммит перед рискованным шагом"}>
+
+```bash
+git add -A && git commit -m "before migration"
+```
+
+Чекпоинты — для быстрого восстановления в пределах сессии; для настоящей истории документация велит пользоваться системой контроля версий. <Cite id="cc-checkpointing" />
+
+</Do>
+</DoDont>
+
+### 6. Скрипты запускаются с --bare [#ex-bare]
+
+<DoDont>
+<Dont title={"claude -p в чужом репозитории"}>
+
+```bash
+cd someone-elses-repo && claude -p "summarize the README"
+```
+
+Без `--bare` `claude -p` запускает хуки проекта и подключает его MCP-серверы даже в папке, которой вы не доверяли, — без окна доверия. <Cite id="cc-headless" />
+
+</Dont>
+<Do title={"--bare и только нужные инструменты"}>
+
+```bash
+claude --bare -p "Summarize README.md" --allowedTools "Read"
+```
+
+Документация советует `--bare` для скриптовых вызовов, которым не нужны хуки; разрешённые инструменты перечисляйте явно. <Cite id="cc-headless" />
+
+</Do>
+</DoDont>
+
+## Установка и вход в Windows <Pill kind="cc">Claude Code</Pill> [#install]
+
+- <b>Аккаунт:</b> подписка Pro, Max, Ultra, Team, Enterprise или аккаунт Claude Console; бесплатный план claude.ai Claude Code не включает. Ещё вариант — облачный провайдер: Amazon Bedrock, Google Cloud Agent Platform, Microsoft Foundry. <Cite id="cc-quickstart" /> <Cite id="cc-setup" />
+- **Установка** из PowerShell, права администратора не нужны. Такая установка сама обновляется в фоне. Через WinGet (`winget install Anthropic.ClaudeCode`) обновлять придётся самому: `winget upgrade Anthropic.ClaudeCode`, либо включить `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE=1`.
+- **Git for Windows** — по желанию. С ним инструмент Bash работает через Git Bash, а рядом доступен инструмент PowerShell (для аккаунтов claude.ai и Console включён по умолчанию). Без Git команды идут через PowerShell. Если Git Bash не находится, путь задают в `settings.json`: `env.CLAUDE_CODE_GIT_BASH_PATH`.
+- **Песочница** для команд (`/sandbox`) в Windows есть только внутри WSL 2, в обычном Windows её нет. <Cite id="cc-quickstart" />
+- <b>Вход:</b> запустите `claude` и войдите в браузере. Если задан `ANTHROPIC_API_KEY` и вы разрешите его использовать, браузер не нужен — расход тогда идёт по ключу API.
+
+```powershell file="PowerShell" notab
+# установка; потом откройте новое окно терминала
+irm https://claude.ai/install.ps1 | iex
+claude --version
+claude doctor            # диагностика установки и настроек без запуска сессии
+
+# первый запуск в папке проекта: вход через браузер
+cd C:\путь\к\проекту
+claude
+```
+
+## Один рабочий проход: от задачи до доказательства <Pill kind="cc">Claude Code</Pill> [#session]
+
+Задача из курса: довести инструмент MCP-сервера до стандарта и зарегистрировать. Шаги — те, что советует документация Claude Code: задача вместе с проверкой, план, правки, проверка, доказательство.
+
+<Player spec={B["session:player1"]} />
+
+## Как ставить задачу <Pill kind="cc">Claude Code</Pill> [#prompt]
+
+Claude не знает, что у вас в голове. Хорошая задача называет: что сделать, где (файлы, функции), каким должен быть результат и как его проверить. <Cite id="cc-best-practices" /> <Cite id="cc-common-workflows" />
+
+| Расплывчато | Конкретно |
+| --- | --- |
+| добавь тесты | добавь в `tests/test_document.py` тест на неподдерживаемый тип файла; сначала посмотри, что функция делает сейчас, и проверь именно это; запусти `uv run pytest` |
+| почини сервер | `import mcp.server.fastmcp` падает с ImportError на `eval_type_backport`. Найди причину в версиях пакетов и предложи исправление, код не меняй |
+| сделай нормальную документацию | доведи `binary_document_to_markdown` до стандарта из CLAUDE.md, как у `add` в `tools/math.py`; пример в docstring проверь через doctest |
+
+- <b>`@путь`</b> вставляет файл в запрос, если он влезает в лимит чтения (по умолчанию 25 000 токенов; текстовый файл больше 256 КБ не вставляется). `@папка` даёт список файлов. Вместе с файлом подтягиваются `CLAUDE.md` из его папки и папок выше. <Cite id="cc-best-practices" />
+- <b>Скриншот:</b> `Ctrl+V`, в Windows — `Alt+V`. <b>Вывод команды:</b> `!` в начале строки запускает команду без Claude и добавляет вывод в разговор, и Claude сразу на него отвечает: `! uv run pytest`.
+- <b>Глубина.</b> «Думай шаг за шагом» и «be thorough» — обычный текст, а не переключатели. Глубину задаёт effort: `/effort low` … `max` ([урок «Thinking и effort»](/learn/thinking)); слово `ultrathink` в промпте — больше рассуждения на один ход, без смены настройки.
+- <b>`be ambitious`</b> помогает: без этого Claude читает задачу скромно и делает минимально достаточное.
+- **Просите доказательство** — вывод тестов, скриншот, результат команды, а не «готово».
+
+## Дайте Claude проверку <Pill kind="cc">Claude Code</Pill> [#verify]
+
+Документация ставит это на первое место: дайте Claude проверку, которую он может запустить сам, — тесты, сборку, линтер, скрипт. Четыре способа, от мягкого к жёсткому: <Cite id="cc-best-practices" /> <Cite id="cc-hooks" />
+
+- <b>В промпте:</b> «готово, когда `uv run pytest` проходит».
+- <b>`/goal условие`</b> — после каждого хода отдельная модель сверяет условие с разговором, и Claude продолжает, пока оно не выполнено.
+- **Stop-хук** срабатывает каждый раз, когда Claude хочет закончить. Код возврата 2 не даёт остановиться, и Claude получает stderr хука: `Stop hook feedback: [команда]: …вывод pytest…`. После 8 блокировок подряд без вызова инструментов между ними Claude Code следующую блокировку пропускает и заканчивает ход; предел меняет `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`. Подробно о хуках — [урок «Hooks»](/learn/hooks). <Cite id="cc-best-practices" />
+- <b>`/code-review`</b> — ревью текущего diff на ошибки; <b>`/verify`</b> — собрать и запустить приложение и посмотреть на результат, а не только на тесты.
+
+<Callout>
+
+<b>CLAUDE.md — рекомендация, хук — правило.</b> Инструкцию из промпта, CLAUDE.md или skill читает модель и может решить, что к этому случаю она не относится. Хук, правило deny и managed settings выполняет сам Claude Code, каждый раз. Что должно случаться всегда — туда.
+
+</Callout>
+
+```json file=".claude/settings.json — с Git for Windows (Git Bash)" notab
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "uv run pytest -q 1>&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json file=".claude/settings.json — без Git, PowerShell" notab
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "$out = uv run pytest -q 2>&1 | Out-String; if ($LASTEXITCODE -ne 0) { [Console]::Error.Write($out); exit 2 }"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+<Note>
+
+Два варианта одного хука: для Git Bash (если стоит Git for Windows) и для PowerShell. Оба проверены 10.12.2026 на копии `part_8` с падающим тестом: остановка блокируется, вывод pytest доходит до модели; с зелёными тестами ход заканчивается сразу. <Cite id="cc-best-practices" />
+
+</Note>
+
+## Режимы прав <Pill kind="cc">Claude Code</Pill> [#modes]
+
+Режим решает, что Claude делает без вашего вопроса. `Shift+Tab` переключает по кругу: из auto — в default (в интерфейсе — Manual), дальше acceptEdits, plan; bypassPermissions и auto — если доступны. `dontAsk` включается только флагом. Если `Shift+Tab` в Windows не срабатывает — `Alt+M`. <Cite id="cc-permission-modes" />
+
+| Режим | Без вопроса | Для чего |
+| --- | --- | --- |
+| `default` (Manual) | чтение в рабочих папках и действия, которым одобрение не нужно (например, запуск subagent) | чувствительная работа, незнакомый код |
+| `acceptEdits` | чтение, правки файлов и `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed` в рабочей папке | правки смотрите потом в `git diff` |
+| `plan` | чтение; команды — после проверки классификатором, если auto доступен | изучить код до правок |
+| `auto` | всё, но каждое действие проверяет классификатор | длинные задачи, меньше вопросов |
+| `dontAsk` | чтение в рабочих папках и заранее разрешённые инструменты; всё, что спросило бы, отклоняется | CI и скрипты |
+| `bypassPermissions` | всё, кроме немногих исключений | только изолированный контейнер или VM |
+
+- <b>С чего начинается сессия:</b> флаг `--permission-mode`, потом `permissions.defaultMode` в настройках, потом встроенное значение: `auto` в терминале и VS Code (с v2.1.283; в Windows встроенный auto — с v2.1.233), `default` в `claude -p` и Agent SDK. Значения `auto` и `bypassPermissions` в `.claude/settings.json` проекта не действуют — репозиторий не может сам включить себе меньше вопросов. <Cite id="cc-permission-modes" />
+- <b>Что блокирует классификатор auto по умолчанию:</b> скачать и выполнить код (`curl | bash`), отправить чувствительные данные наружу, деплой и миграции в прод, force push, `git reset --hard` и другие команды, теряющие незакоммиченные изменения, `terraform destroy`, слияние PR без одобрения человека. Доверяет он рабочей папке и remotes, настроенным до начала сессии.
+- <b>Когда auto отступает:</b> 3 блокировки подряд или 20 за сессию — auto ставится на паузу, и Claude Code снова спрашивает вас (пороги не настраиваются). В `claude -p` спросить некого: действие просто не выполняется. <Cite id="cc-permission-modes" />
+- **Auto не гарантирует безопасность** — используйте его, когда доверяете направлению работы, а не вместо проверки рискованных операций. Нужна модель Opus 4.6+, Sonnet 4.6+, Haiku 5.5 или Fable (на Anthropic API).
+- **Правила deny работают в любом режиме**, даже в bypassPermissions. И ни один режим не одобряет сам: правила `ask`, вопрос `AskUserQuestion`, удаление критических путей (`rm -rf /`, `rm -rf ~`).
+
+### Правила, а не просьбы: гайд Zero Trust [#zero-trust]
+
+Гайд Anthropic *Zero Trust for AI Agents* говорит прямо: сказать агенту «не делай этого» — не то же самое, что запретить действие правами.<Cite id="guide-zero-trust">Порядок внедрения из гайда: записать разрешённые и запрещённые действия и обеспечить их правами (в Claude Code — settings.json); поводы позвать человека — через правила "ask" и хуки; проверять параметры инструментов хуком PreToolUse; минимум полномочий и запрет по умолчанию; песочница; по умолчанию каждый вызов инструмента требует одобрения человека.</Cite> Его список в терминах Claude Code:
+
+- <b>Разрешённые и запрещённые действия</b> записаны и обеспечены: правила `allow` и `deny` в `settings.json`, а не строки в CLAUDE.md.
+- <b>Когда звать человека:</b> правила `ask` или хук.
+- <b>Проверка параметров</b> до вызова: хук `PreToolUse`.
+- <b>Минимум полномочий:</b> запрет по умолчанию и только то, что нужно задаче; команды — в песочнице.
+- <b>Проверка «невозможно или просто долго»:</b> если защита лишь замедляет атаку (лимиты, много запросов), считайте, что она не сработает, и ограничьте сильнее.
+
+## Plan mode: сначала план <Pill kind="cc">Claude Code</Pill> [#plan]
+
+В plan mode Claude изучает код и предлагает изменения, но не начинает работу. Полезно для незнакомого кода и правок в нескольких файлах: вы правите план, пока он дешёвый, а не код после. <Cite id="cc-permission-modes" /> <Cite id="cc-common-workflows" />
+
+- <b>Включить:</b> `Shift+Tab` до `⏸ plan mode on`, `/plan` перед одним промптом, `claude --permission-mode plan`, или `"defaultMode": "plan"` в `.claude/settings.json` проекта.
+- <b>Править план:</b> `Ctrl+G` открывает его в вашем редакторе.
+- <b>Одобрить:</b> Yes, and use auto mode (если auto недоступен — Yes, auto-accept edits) · Yes, manually approve edits · No, keep planning. Одобрение выключает plan mode, и Claude начинает править; сессия получает название по плану, если вы её ещё не назвали. Уйти без одобрения: на открытом вопросе сначала `Esc` — `Shift+Tab` там одобряет план.
+- <b>Осторожно:</b> правки через инструменты для файлов в plan mode заблокированы, но команда оболочки во время планирования может изменить файлы. Кто её проверяет: если доступен auto — классификатор; если нет — вы (всё, кроме команд только для чтения); в терминальной сессии, где доступен bypassPermissions, — никто.
+
+## CLAUDE.md коротко <Pill kind="cc">Claude Code</Pill> [#claude-md]
+
+Файл инструкций проекта, который Claude Code загружает в начале каждой сессии. Подробно — в [уроке «CLAUDE.md и память»](/learn/memory); здесь — что нужно для работы. <Cite id="cc-best-practices" />
+
+- <b>`/init`</b> делает первую версию по коду проекта. Дальше работа в основном — вычёркивать: документация советует держать файл короче 200 строк. <Cite id="cc-best-practices" />
+- **Писать** только то, чего Claude не узнает из кода: команды сборки и тестов, правила, отличные от обычных, ловушки окружения. Структуру проекта описывать не нужно — Claude прочитает её сам.
+- <b>Без КАПСА и IMPORTANT:</b> текущие модели выполняют спокойно написанную строку, а нажим заставляет применять правило где не надо. Правило без исключений — в хук или deny.
+- **Личное** — в `CLAUDE.local.md` (в git не идёт); правила для части файлов — в `.claude/rules/*.md` с полем `paths:`.
+- <b>Проверить:</b> `/context` показывает, что и сколько занимает в контексте; `/doctor prompt-audit` ищет устаревшие и противоречивые инструкции.
+
+## Контекст, откат и сессии <Pill kind="cc">Claude Code</Pill> [#context]
+
+- <b>`/clear`</b> между несвязанными задачами: бесплатно, и следующая задача не платит за историю прошлой. Если одно и то же пришлось поправлять дважды, третья поправка обычно не помогает — `/clear` и один новый промпт с тем, что вы узнали. <Cite id="cc-checkpointing" /> <Cite id="cc-sessions" />
+- <b>`/compact фокус`</b> сжимает разговор в сводку, например `/compact оставь изменения API и команды тестов`. Сжатие и само идёт автоматически; что сохранить при нём, можно написать в разделе «Compact Instructions» в CLAUDE.md. На длинной сессии `/compact` — большой запрос.
+- <b>`/context`</b> — что занимает окно; <b>`/btw вопрос`</b> — спросить в сторону, не добавляя ответ в разговор ([урок «Контекстное окно»](/learn/context-window)).
+- <b>Откат.</b> Каждый ваш промпт — чекпоинт (хранятся последние 100). `Esc` дважды на пустом вводе или `/rewind` (он же `/undo`): вернуть код, разговор или оба; или сжать разговор с выбранного места. Чекпоинты не откатывают файлы, которые меняли только команды оболочки, и обычно — правки subagents. Это не замена git: перед рискованным шагом — коммит. <Cite id="cc-checkpointing" />
+- **Сессии** сохраняются сами: `claude --continue` — последняя в этой папке, `claude --resume` — выбрать, `claude -n имя` или `/rename имя` — назвать, `/branch` — ветка разговора, чтобы попробовать другой путь. Хранятся в `~/.claude/projects/<проект>/<id>.jsonl` около 30 дней (`cleanupPeriodDays`). <Cite id="cc-checkpointing" />
+
+## Клавиши <Pill kind="cc">Claude Code</Pill> [#keys]
+
+Для Windows. `?` на пустом вводе показывает все. <Cite id="cc-interactive-mode" />
+
+<Html tree={B["keys:html1"]} />
+
+## Команды на каждый день <Pill kind="cc">Claude Code</Pill> [#commands]
+
+| Команда | Что делает |
+| --- | --- |
+| `/init` | первая версия CLAUDE.md по коду проекта |
+| `/plan задача` | plan mode для этой задачи |
+| `/goal условие` | работать, пока условие не выполнено |
+| `/clear` · `/compact` · `/context` | новый разговор · сжать · что в контексте |
+| `/rewind` · `/branch` · `/resume` | откат · ветка разговора · другая сессия |
+| `/code-review` · `/verify` | ревью diff · запустить и проверить приложение |
+| `/effort` · `/model` | глубина рассуждения · модель |
+| `/usage` | расход сессии и лимиты плана |
+| `/permissions` · `/hooks` · `/mcp` | правила allow/ask/deny · хуки · MCP-серверы |
+| `/memory` · `/skills` · `/tasks` | CLAUDE.md и auto memory · skills · фоновые задачи |
+| `/doctor` · `/status` | проверка установки и CLAUDE.md · версия, модель, аккаунт |
+
+## `claude -p`: Claude Code из скрипта <Pill kind="cc">Claude Code</Pill> [#headless]
+
+`claude -p "промпт"` выполняет задачу один раз и выходит: ответ — в stdout, код возврата 0 — успех, другой — ошибка. Так Claude Code встраивают в CI, git-хуки и скрипты. Это тот же Agent SDK, что в [уроке «Agent SDK»](/learn/agent-sdk), только из командной строки. <Cite id="cc-headless" />
+
+| Флаг | Что делает |
+| --- | --- |
+| `--bare` | не искать CLAUDE.md, auto memory, хуки, skills, subagents и MCP-серверы — только то, что передано флагами; быстрее старт. Подписку не использует: нужен `ANTHROPIC_API_KEY`. Рекомендован для скриптов и станет поведением `-p` по умолчанию |
+| `--output-format json` | JSON с полями `result`, `session_id`, `is_error`, `subtype`, `num_turns`, `total_cost_usd`; `stream-json` — события построчно (с `--verbose`) |
+| `--json-schema '{…}'` | итог по схеме — в поле `structured_output`; если Claude не выдал ответ по схеме, поля нет |
+| `--tools "Read,Edit"` | оставить только эти встроенные инструменты |
+| `--allowedTools` · `--disallowedTools` | разрешить без вопроса (`"Bash(npm test)"`) · запретить |
+| `--permission-mode dontAsk` | всё, что спросило бы, отклоняется |
+| `--max-turns` · `--max-budget-usd` | потолок ходов · расходов (по оценке на клиенте) |
+| `--append-system-prompt-file` | дописать файл к system prompt — так в `--bare` передают правила вместо CLAUDE.md |
+| `--no-session-persistence` | не сохранять сессию на диск |
+
+<Callout>
+
+<b>Без `--bare` в чужом репозитории опасно.</b> `claude -p` без `--bare` запускает хуки из `.claude/settings.json` проекта и подключает MCP-серверы из его `.mcp.json` — даже в папке, которой вы не доверяли: окна доверия и вопросов про серверы нет.
+
+</Callout>
+
+**Что видно на практике** (v2.1.340, запросы к заглушке API): <Cite id="cc-headless" />
+
+- Claude Code всегда просит поток (`stream: true`). Шлюз между ним и API не должен копить ответ целиком — иначе Claude Code «зависает».
+- В `--bare` у модели только Bash, Edit и Read; с `--tools Read` — только Read. `--json-schema` добавляет инструмент `StructuredOutput`: итог модель отдаёт его вызовом.
+- Ошибка API: `is_error: true`, но `subtype: "success"`, код возврата 1. Нехватка ходов: `subtype: "error_max_turns"`, код 1. Проверяйте `is_error`, а не только `subtype`. <Cite id="cc-headless" />
+- Если stdin не закрыт и пуст, `claude -p` ждёт 3 секунды и пишет предупреждение: из скрипта запускайте с закрытым stdin.
+- В `--bare` с `--mcp-config` описание MCP-инструмента доходит до модели только до первой пустой строки: «When to use» и пример из docstring курса модель не видит. В обычном режиме описание приходит целиком — и при загрузке через tool search, и при выключенном tool search. В документации этого нет; рассчитывайте, что в `--bare` модель видит только первый абзац.
+
+**Перед запуском без присмотра** документация советует ответить на пять вопросов: знает ли Claude, что значит «готово»? может ли проверить себя? что ему разрешено трогать? что его остановит (`--max-turns`, `--max-budget-usd`)? куда пойдёт результат и кто его одобрит?
+
+## Пример: проверка документации в CI [#code]
+
+[examples/09-claude-p](/examples/09-claude-p/check_docs.py) — скрипт для CI или pre-commit на Python и JS. Он запускает `claude --bare -p`: Claude читает файл (только Read, режим dontAsk) и по стандарту из `DOCS_STANDARD.md` возвращает итог по JSON-схеме. Код возврата: 0 — замечаний нет, 1 — есть, 2 — проверка не состоялась. Стандарт тот же, что в CLAUDE.md курса, поэтому скрипт проверяет и `part_8/tools`. Проверен на настоящем Claude Code 2.1.340 с заглушкой API вместо модели: без ключа и без затрат.
+
+<CodeTabs>
+
+```python file="check_docs.py  …"
+cmd = [
+    claude, "--bare",
+    "-p", prompt,  # the prompt right after -p: list flags (--tools) must not swallow it
+    "--output-format", "json",
+    "--json-schema", json.dumps(SCHEMA),          # result → structured_output
+    "--append-system-prompt-file", str(HERE / "DOCS_STANDARD.md"),
+    "--tools", "Read",                            # read only
+    "--permission-mode", "dontAsk",               # everything else is denied
+    "--max-turns", "6", "--max-budget-usd", "0.50",
+    "--no-session-persistence",
+]
+proc = subprocess.run(cmd, cwd=target.parent, stdin=subprocess.DEVNULL,
+                      capture_output=True, text=True, encoding="utf-8", timeout=600)
+data = json.loads(proc.stdout)
+if data.get("is_error") or data.get("subtype") != "success":
+    return 2                                      # API error, out of turns, budget
+verdict = data.get("structured_output")           # no field: no answer in the schema
+if verdict is None:
+    return 2
+return 0 if verdict["ok"] else 1
+
+# python check_docs.py            (no argument: sample/tools.py)
+# tools.py:29: slugify: parameters not described (Args: or Field),
+#   no “When to use” section, no example call
+# Result: issues: 1. Turns: 3, estimated cost: $0.0045       (mock)
+```
+
+```javascript file="check_docs.mjs  …"
+const args = [
+  "--bare",
+  "-p", prompt, // the prompt right after -p: list flags (--tools) must not swallow it
+  "--output-format", "json",
+  "--json-schema", JSON.stringify(SCHEMA),        // result → structured_output
+  "--append-system-prompt-file", path.join(HERE, "DOCS_STANDARD.md"),
+  "--tools", "Read",                              // read only
+  "--permission-mode", "dontAsk",                 // everything else is denied
+  "--max-turns", "6", "--max-budget-usd", "0.50",
+  "--no-session-persistence",
+];
+const r = spawnSync(claude, args, {
+  cwd: path.dirname(target), stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", timeout: 600_000,
+});
+const data = JSON.parse(r.stdout);
+if (data.is_error || data.subtype !== "success") return 2; // API error, out of turns, budget
+const verdict = data.structured_output;                    // no field: no answer in the schema
+if (verdict === undefined) return 2;
+return verdict.ok ? 0 : 1;
+
+// node check_docs.mjs "C:\path\to\part_8\tools\math.py"
+// Result: no issues. Turns: 3, estimated cost: $0.0033    (mock)
+```
+
+</CodeTabs>
+
+## Параллельно: subagents, worktrees, вторая сессия <Pill kind="cc">Claude Code</Pill> [#parallel]
+
+- **Subagents** окупаются, когда нужно: делать независимые части одновременно; держать длинный вывод (полный прогон тестов, широкий поиск) вне основного разговора; получить ревьюера, который не видел, как писался код; дать задаче меньше инструментов. Платите токенами: каждый subagent шлёт свои запросы, и модель та же или меньше — умнее ответ не станет. Подробно — [урок «Subagents»](/learn/subagents). <Cite id="cc-best-practices" />
+- **Ревьюер без права правки** — файл `.claude/agents/reviewer.md` с `tools: Read, Grep, Glob`: ограничение соблюдает Claude Code, а не просьба в промпте.
+- <b>Worktrees:</b> `claude --worktree имя` (`-w`) запускает сессию в отдельной копии репозитория `<repo>/.claude/worktrees/<имя>` — две задачи не мешают друг другу. После `claude -p --worktree` копию убираете сами: `git worktree remove`.
+- <b>`/batch`</b> делит большую правку на 5–30 независимых частей и после вашего одобрения отдаёт каждую фоновому subagent в своём worktree: тот делает часть, гоняет тесты и открывает PR (нужен git-репозиторий). `claude agents` (research preview) показывает всё фоновое на одном экране. Подробно — [урок «Параллельные агенты»](/learn/parallel-agents). <Cite id="cc-best-practices" />
+- **Вторая сессия** — самый простой независимый ревьюер: одна пишет, другая проверяет, не видев, как писалось.
+
+## Расход и лимиты <Pill kind="cc">Claude Code</Pill> [#costs]
+
+- <b>`/usage`</b> — первое, куда смотреть. На подписке — полосы лимитов плана и разбивка по skills, subagents, плагинам и MCP-серверам; на ключе API — стоимость сессии. <Cite id="cc-costs" />
+- **Ориентир** из документации: в компаниях в среднем около $13 на разработчика за активный день и $150–250 в месяц; у 90% — меньше $30 за активный день. <Cite id="cc-costs" />
+- <b>Каждый запрос шлёт весь разговор.</b> Пока кеш тёплый, это дешевле ([урок «Prompt caching»](/learn/caching)): кеш живёт около часа на подписке и 5 минут на ключе API; у subagents — 5 минут. <Cite id="cc-costs" />
+- <b>Запросы идут и без вас:</b> `/loop`, проверка цели `/goal` после каждого хода, фоновые subagents.
+- <b>Экономить:</b> `/clear` между задачами; Sonnet на рутине; `/effort low`, когда вы и так проверяете каждый шаг; `model: haiku` для простых subagents; редкие инструкции — из CLAUDE.md в skills ([урок «Skills»](/learn/skills)).
+
+## Проект курса: документировать и зарегистрировать инструмент [#course]
+
+Часть 8 курса — MCP-сервер документов `part_8` (`FastMCP("docs")`, `mcp[cli]==1.8.0`) и задача для Claude Code: довести `binary_document_to_markdown` из `tools/document.py` до стандарта, по которому написан `add` в `tools/math.py`, и зарегистрировать в `main.py`. CLAUDE.md проекта — хороший образец: команды, ловушка с версией Python, где регистрируются инструменты, стандарт документации и прямое указание, что сделать перед регистрацией.
+
+<Steps>
+
+1. <b>Окружение.</b> `uv venv --python 3.13`, дальше всё через `uv run`: он ставит версии из `uv.lock`. `uv pip install -e .` на lock-файл не смотрит и ставит новейший pydantic — 10.12.2026 это 2.14.4, и `mcp` 1.8.0 с ним не импортируется (`ImportError: eval_type_backport`). После `uv run` окружение возвращается к pydantic 2.11.3 из lock-файла. Python 3.13 — потому что у `onnxruntime` (markitdown → magika → onnxruntime) нет сборок для Windows под 3.15: у версии 1.32.0 на PyPI они есть для 3.11–3.14.
+2. <b>Сессия.</b> `claude` в папке `part_8`. `/init` не нужен — CLAUDE.md уже есть; `/context` покажет, что он загрузился.
+3. <b>План.</b> `Shift+Tab` до plan mode, промпт: «Доведи binary\_document\_to\_markdown до стандарта из CLAUDE.md, как add в tools/math.py, и зарегистрируй в main.py. Пример в docstring сделай настоящим и проверь через doctest. Готово, когда uv run pytest проходит». Проверьте план (`Ctrl+G`) и одобрите.
+4. <b>Правки и проверка.</b> Claude добавляет `Field(description=…)` параметрам, пишет docstring (что делает, когда использовать и когда нет, пример), регистрирует `mcp.tool()(binary_document_to_markdown)` и гоняет `uv run pytest` (3 теста) и doctest.
+5. <b>Проверка снаружи.</b> `git diff`; из корня проекта: `python examples\09-claude-p\check_docs.py путь\к\part_8\tools\document.py` — до правки замечание, после — «замечаний нет».
+6. <b>Подключить сервер к Claude Code:</b> `claude mcp add --transport stdio docs -- uv --directory C:\полный\путь\part_8 run main.py`, потом `/mcp`. Инструмент появится как `mcp__docs__binary_document_to_markdown`; описание из docstring модель получает целиком, так что «When to use» помогает ей выбрать инструмент ([урок «MCP: сервер и клиент»](/learn/mcp#claude-code)).
+
+</Steps>
+
+<Callout>
+
+<b>Параметр `bytes` модели не подходит.</b> В JSON Schema `binary_data: bytes` — это строка (`"type": "string", "format": "binary"`), а строку от модели pydantic превращает в байты как есть: base64 не раскодируется (проверено на `mcp` 1.8.0 и 2.3.0). Настоящий PDF модель в такой инструмент не передаст. Для модели удобнее путь к файлу в разрешённой папке или base64-строка, которую функция раскодирует сама (`base64.b64decode`). Задание курса — про документацию; это следующее улучшение.
+
+</Callout>
+
+<CodeTabs>
+
+```python file="tools/document.py — по стандарту курса"
+from io import BytesIO
+
+from markitdown import MarkItDown, StreamInfo
+from pydantic import Field
+
+
+def binary_document_to_markdown(
+    binary_data: bytes = Field(description="Raw bytes of a DOCX or PDF file"),
+    file_type: str = Field(description='File extension without the dot: "docx" or "pdf"'),
+) -> str:
+    """Convert a DOCX or PDF document to Markdown text.
+
+    Takes the raw bytes of a document and its file type, runs them through
+    markitdown and returns the document's text as Markdown.
+
+    When to use:
+    - When you have the contents of a DOCX or PDF file and need its text
+    - Before summarizing, searching or quoting such a document
+
+    When not to use:
+    - For plain text or Markdown: read the file directly
+    - For other formats: this server installs markitdown with docx and pdf support only
+
+    Examples:
+    >>> from pathlib import Path
+    >>> data = Path("tests/fixtures/mcp_docs.docx").read_bytes()
+    >>> binary_document_to_markdown(data, "docx")[:10]
+    '# Overview'
+    """
+    md = MarkItDown()
+    result = md.convert(BytesIO(binary_data), stream_info=StreamInfo(extension=file_type))
+    return result.text_content
+
+# main.py
+from tools.document import binary_document_to_markdown
+mcp.tool()(binary_document_to_markdown)
+
+# checked 2026-12-10 on a copy of part_8: doctest passes, uv run pytest: 3 passed,
+# check_docs.py: no issues
+```
+
+```javascript file="тот же стандарт в TypeScript SDK v2"
+// the tool's description goes in description, parameter descriptions in .describe()
+server.registerTool(
+  "add",
+  {
+    description: [
+      "Add two numbers together.",
+      "",
+      "Takes two numerical inputs and returns their sum.",
+      "",
+      "When to use:",
+      "- When you need to perform simple addition",
+      "",
+      "Examples:",
+      "add(2, 3) -> 5",
+    ].join("\n"),
+    inputSchema: z.object({
+      a: z.number().describe("First number to add"),
+      b: z.number().describe("Second number to add"),
+    }),
+    annotations: { readOnlyHint: true },
+  },
+  async ({ a, b }) => ({ content: [{ type: "text", text: String(a + b) }] }),
+);
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Ставить задачу вместе с проверкой и просить доказательство.
+- Планировать незнакомый код и правки в нескольких файлах (plan mode, `Ctrl+G`).
+- `/clear` между несвязанными задачами; после двух неудачных поправок — `/clear` и новый промпт.
+- Коммитить перед рискованным шагом: чекпоинты не откатывают то, что меняли команды.
+- Держать CLAUDE.md коротким, а обязательное — в хуках и правилах deny.
+- В скриптах: `--bare`, `--tools` или `--allowedTools`, `dontAsk`, потолки ходов и бюджета, проверка `is_error`, закрытый stdin.
+- Ставить зависимости курса через `uv run` — по `uv.lock`.
+
+</Do>
+<Dont title={"Не так"}>
+
+- «Сделай нормально» без признака готовности.
+- IMPORTANT и КАПС вместо хука или правила.
+- Третья поправка в той же сессии вместо `/clear`.
+- `claude -p` без `--bare` в чужом репозитории: его хуки и MCP-серверы запустятся без вопроса.
+- `bypassPermissions` на своей машине — только в изолированном контейнере или VM.
+- Полагаться на чекпоинты вместо git.
+- Отдавать модели файлы через параметр `bytes` в MCP-инструменте.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Работайте в копии `part_8`, а не в самом курсе. Шаги 1–4 и 6 идут по подписке, шаг 5 бесплатный (заглушка API), шаг 7 платный (ключ API).
+
+<Steps>
+
+1. Поставь Claude Code, запусти `claude doctor`. Через что Claude выполняет команды: Bash (Git Bash) или PowerShell?
+2. В копии `part_8` пройди `Shift+Tab` по кругу. Какие режимы видны в строке статуса и с какого началась сессия?
+3. Попроси в plan mode план задачи курса, открой его `Ctrl+G`, поправь один шаг и одобри «Yes, manually approve edits».
+4. После правок нажми `Esc` дважды. Откати только разговор — что стало с файлами?
+5. Запусти пример 09 на заглушке на `sample/tools.py`, на `math.py` и `document.py` курса. Какие коды возврата?
+6. Подключи Stop-хук с pytest, сломай тест и попроси Claude мелкую правку. Что Claude получил от хука?
+7. Запусти `check_docs.py` с настоящим API на `document.py` до и после работы Claude Code. Сколько стоил запуск?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 10.12.2026. Поведение `claude -p`, Stop-хука и пример 09 проверены на Claude Code 2.1.340 в Windows с заглушкой API; проект курса — на копии `part_8`.
+
+</Note>
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — цикл, инструменты, что видит Claude
+- [Best practices](https://code.claude.com/docs/en/best-practices) — проверка, CLAUDE.md, стоимость, запуск без присмотра, что больше не нужно
+- [Quickstart](https://code.claude.com/docs/en/quickstart) · [Advanced setup](https://code.claude.com/docs/en/setup) — установка в Windows, вход, обновления
+- [Common workflows](https://code.claude.com/docs/en/common-workflows) — `@`, картинки, plan mode
+- [Choose a permission mode](https://code.claude.com/docs/en/permission-modes) — режимы, auto и классификатор, plan mode
+- [Checkpointing](https://code.claude.com/docs/en/checkpointing) · [Manage sessions](https://code.claude.com/docs/en/sessions)
+- [Interactive mode](https://code.claude.com/docs/en/interactive-mode) · [Commands](https://code.claude.com/docs/en/commands) · [CLI reference](https://code.claude.com/docs/en/cli-reference)
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — `-p`, `--bare`, JSON и схема
+- [Hooks reference](https://code.claude.com/docs/en/hooks) — Stop, поле `shell` в Windows
+- [Manage costs effectively](https://code.claude.com/docs/en/costs) · [Gateway compatibility guide](https://code.claude.com/docs/en/llm-gateway-protocol) — поток и шлюзы
+- [PyPI: onnxruntime](https://pypi.org/project/onnxruntime/) — сборки для Windows по версиям Python
+- Курс: `part_8` — `CLAUDE.md`, `main.py`, `tools/`, `tests/`, `pyproject.toml`, `uv.lock` (только чтение)
+- [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) — гайд Anthropic (PDF)
