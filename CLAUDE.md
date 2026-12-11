@@ -24,6 +24,7 @@ dated journal (**Журнал**): read it before larger work, and add an entry t
 | Search quality | `node scripts/qa/search-check.mjs` | 36 sample queries against `src/generated/search-index.json` |
 | Layer rules | `npm run check:layers` | every file of `src/` in its MVC layer, no import against the rules |
 | Ignored files | `npm run check:tracked` | `.gitignore` hides no file of `src/`, `server/` or `scripts/` except `src/generated/` |
+| Recipe checks | `npm run check:recipes` | every recipe has a lab check run on its current text (`recipeChecks.js`); a changed recipe fails until it is run again |
 | Page fingerprints | `npm run check:pages -- --out before.json`, then `--compare before.json` after a change | see below |
 | External links | `scripts/qa/links.sh` | |
 | Mock API | `node examples/mock-api/server.cjs [port]` | port 8787 by default |

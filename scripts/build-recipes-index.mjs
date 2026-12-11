@@ -1,6 +1,7 @@
 // Builds src/generated/recipes.json: every <Recipe> block of every lesson, both languages, with the lesson and the
 // section it sits in — for the "All recipes for Claude" page (<RecipeIndex />).
 // Runs from vite.config.js together with the search index; can also run alone: node scripts/build-recipes-index.mjs
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,7 +31,9 @@ function recipesOf(src) {
       const file = (meta.match(/file="([^"]*)"/) || [])[1] || "prompt";
       const body = [];
       for (j = j + 1; j < lines.length && !/^\s*```\s*$/.test(lines[j]); j++) body.push(lines[j]);
-      out.push({ ...section, file, text: body.join("\n") });
+      const text = body.join("\n");
+      // a fingerprint of the text: a check in recipeChecks.js holds the one it was run on
+      out.push({ ...section, file, text, hash: createHash("sha256").update(text).digest("hex").slice(0, 12) });
       i = j;
     }
   }

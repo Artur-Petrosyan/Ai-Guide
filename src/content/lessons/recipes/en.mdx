@@ -1,12 +1,13 @@
 ---
-title: "All recipes for Claude"
+title: "Checked recipes for Claude"
 ---
 
-<Intro title={"Every brief from the lessons, on one page"}>
+<Intro title={"Every brief from the lessons, each checked in practice"}>
 
 A recipe is a ready task for Claude: you copy it, fill in the [square brackets] and send it, and Claude builds the
 thing for you — a skill, a hook, an MCP server, a subagent. Each recipe below is the same text as in its lesson, which
-explains when to use it and what the result should look like.
+explains when to use it and what the result should look like. Under each one: how it was checked in practice, the
+result, and what the check did not cover.
 
 </Intro>
 
@@ -26,6 +27,23 @@ explains when to use it and what the result should look like.
 The recipes are kept in the lessons and collected here when the site is built: a change to a lesson’s recipe shows
 up on this page by itself.
 </Note>
+
+## How the recipes were checked [#checked]
+
+- **A test project.** A small Node.js shop with money bugs planted on purpose: a refund with no limit, dollars parsed
+  as a float, a negative quantity.
+- **Each recipe as written.** Its [brackets] were filled in for that shop and the text was sent word for word to Claude
+  Code, in a fresh copy of the project each time. Where a recipe asks to see the plan first, the plan was read and then
+  approved.
+- **Checks on the result.** Automatic checks read what Claude made; live checks used it in a new session (the hook had
+  to block an edit, the skill had to fire, the MCP server had to answer in Claude Code, the agent had to run).
+- **An independent grade.** A separate reviewer graded each run against an answer key and listed what was wrong with
+  the recipe and what was wrong with the run.
+- **Fix and run again.** Every defect found in a recipe was fixed in its lesson and the recipe was run again, until the
+  defect was gone: four rounds. The date under a recipe is the day its current text was last run.
+
+What the lab could not cover is named under each recipe: the recipes that call the Claude API were run on a local
+stand-in for the API, not against the real model.
 
 ## Recipes [#list]
 

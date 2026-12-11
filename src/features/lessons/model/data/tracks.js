@@ -80,7 +80,7 @@ export const TRACKS = [
       { slug: "my-questions", title: { en: "Questions and answers", ru: "Вопросы и ответы" }, summary: { en: "Answers to my questions, collected while studying", ru: "Ответы на мои вопросы, собранные по ходу учёбы" }, status: "ready" },
       { slug: "official-docs", title: { en: "Official guides and docs", ru: "Официальные гайды и документация" }, summary: { en: "Every official doc, guide and article this site relies on, by topic", ru: "Все официальные документы, гайды и статьи, на которые опирается сайт, по темам" }, status: "ready" },
       { slug: "authoring", title: { en: "How lessons are built", ru: "Как устроены уроки" }, status: "ready" },
-      { slug: "recipes", title: { en: "All recipes for Claude", ru: "Все рецепты для Claude" }, status: "ready" },
+      { slug: "recipes", title: { en: "Checked recipes for Claude", ru: "Проверенные рецепты для Claude" }, status: "ready" },
       { slug: "examples", title: { en: "Runnable examples", ru: "Запускаемые примеры" }, status: "ready" },
       { slug: "sources", title: { en: "All sources", ru: "Все источники" }, status: "ready" },
     ],

@@ -14,6 +14,7 @@
     "test:search": "node --test scripts/qa/",
     "check:layers": "node scripts/qa/layers-check.mjs",
     "check:tracked": "node scripts/qa/tracked-check.mjs",
+    "check:recipes": "node scripts/qa/recipe-checks.mjs",
     "check:pages": "node scripts/qa/page-snapshot.mjs"
   },
   "dependencies": {
