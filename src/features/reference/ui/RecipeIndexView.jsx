@@ -38,7 +38,7 @@ const RecipeIndexView = ({ loading, recipes, labels, countLabel, code }) => {
       {recipes.map((r) => (
         <section key={r.key} className="ag-recipe">
           <div className="ag-recipe-head">
-            <RobotOutlined /> <b>{r.lesson}</b>
+            <RobotOutlined /> <b>{r.title || r.lesson}</b>
             <span>{labels.from}: <Link to={r.href}>{r.section}</Link></span>
           </div>
           <RecipeCheckView check={r.check} labels={labels} />

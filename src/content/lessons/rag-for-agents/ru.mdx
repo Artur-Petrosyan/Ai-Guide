@@ -388,6 +388,9 @@ Knowledge base: [folder / database / API], about [N] documents.
 One result is: [a section under a ## heading / a paragraph / a ticket].
 source: [a stable id or URL, e.g. kb/<file>#<section>]; title: ["Document › Section"].
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 First: if the whole knowledge base is under about 200,000 tokens, tell me —
 it may fit in the prompt (with prompt caching) and need no search at all.
 
@@ -412,7 +415,8 @@ Requirements:
    rather than changing the data to pass.
 
 Show me the result shape and the tool definition, then stop and wait for my
-OK before you write any code.
+OK before you write any code. After you write it, run the retrieval check
+and show the output.
 ```
 
 </Recipe>

@@ -81,6 +81,7 @@ export const TRACKS = [
       { slug: "official-docs", title: { en: "Official guides and docs", ru: "Официальные гайды и документация" }, summary: { en: "Every official doc, guide and article this site relies on, by topic", ru: "Все официальные документы, гайды и статьи, на которые опирается сайт, по темам" }, status: "ready" },
       { slug: "authoring", title: { en: "How lessons are built", ru: "Как устроены уроки" }, status: "ready" },
       { slug: "recipes", title: { en: "Checked recipes for Claude", ru: "Проверенные рецепты для Claude" }, status: "ready" },
+      { slug: "review-recipes", title: { en: "Review recipes: check what you already have", ru: "Рецепты-проверки: проверить то, что уже есть" }, status: "ready" },
       { slug: "examples", title: { en: "Runnable examples", ru: "Запускаемые примеры" }, status: "ready" },
       { slug: "sources", title: { en: "All sources", ru: "Все источники" }, status: "ready" },
     ],

@@ -347,7 +347,9 @@ code.claude.com/docs/en/features-overview:
 - outdated or contradicting another line → delete
 
 Show a table: instruction | now in | should be in | why. Flag conflicts.
-Don't change anything until I approve the table.
+Don't change anything until I approve the table. After I approve and you
+move the lines, search all these files again and show that each moved
+instruction is now in one place only.
 ```
 
 </Recipe>
@@ -358,9 +360,11 @@ For a ready-made check of outdated or conflicting instruction files, Claude Code
 
 </Note>
 
-## Recipe: set up a new project in one pass [#setup]
+## Recipe: set up an existing project in one pass [#setup]
 
 The recipes in the lessons on [CLAUDE.md](/learn/memory#recipe), [skills](/learn/skills#recipe) and [subagents](/learn/subagents#recipe) make one file each. This one sets up a whole repository in one session: `AGENTS.md` with what every coding agent needs, a `CLAUDE.md` only if some lines are for Claude Code alone, rules for parts of the code, skills and subagents. Claude stops after the plan, so you approve the list of files before any is written. <Cite id="cc-memory" /> <Cite id="cc-skills" /> <Cite id="cc-sub-agents" />
+
+It starts from what the repository already has: the code, the README, the build and CI files and any instruction files, which it moves instead of duplicating. A new repository works too. `/init` does part of this on its own: it writes a starting `CLAUDE.md` from the code (or suggests improvements to an existing one), and with `CLAUDE_CODE_NEW_INIT=1` it also offers skills and hooks and shows a proposal before writing. The recipe goes further: an `AGENTS.md` that other coding agents read too, rules for parts of the code, subagents, deny rules, and test prompts for each piece. <Cite id="cc-memory" />
 
 <Steps>
 
@@ -381,8 +385,11 @@ About the project:
 - Procedures we repeat: [e.g. "release", "add an endpoint", or "none"]
 - Jobs to hand to a helper with its own context: [e.g. "review a diff",
   "run the tests and report only failures", or "none"]
-- Parts of the code with their own rules: [folders, or "none"]
+- Parts of the code with their own rules: [each folder and its rules, or "none"]
 - Must always happen: [a check before commit, a banned command, or "none"]
+
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
 
 Step 1, plan only. Read the README, the build and CI files, and any
 existing CLAUDE.md, AGENTS.md and .claude/. Show a table:
@@ -392,8 +399,8 @@ Write nothing and wait for my approval.
 After I approve:
 2. AGENTS.md: what every agent needs in every session: build and test
    commands, conventions that differ from tool defaults, pitfalls.
-   Under 200 lines, each line concrete enough to check; no directory
-   layouts or dependency lists the code already shows.
+   Under 200 lines, each line concrete enough to check; leave out
+   directory layouts and dependency lists: agents read the code themselves.
 3. CLAUDE.md only for lines that concern Claude Code alone, with
    @AGENTS.md as its first line. With no such lines, no CLAUDE.md:
    Claude Code reads AGENTS.md on its own (v2.1.277 and later; on older
@@ -416,8 +423,9 @@ After I approve:
    .claude/settings.json; write it only after I agree.
 8. Each line in one place only; nothing contradicts another file.
 
-When done: show the file tree and how many lines load in every session
-(subagent descriptions included). Give test prompts: for each skill Claude
+When done: run the build and test commands you put in AGENTS.md and show
+that they work; then show the file tree and how many lines load in every
+session (subagent descriptions included). Give test prompts: for each skill Claude
 may start on its own, two that should trigger it and one that shouldn't;
 for a skill with disable-model-invocation, the /command to type and one
 prompt that must not start it; for each subagent one task to give it and

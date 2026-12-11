@@ -766,13 +766,17 @@ As a script: [calculations and checks that must come out the same every time; or
 Where: .claude/skills/[name]/ (project) or ~/.claude/skills/[name]/ (personal)
 Who invokes it: [Claude on its own] or [only me via /name — the action has side effects]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Requirements:
 1. name: lowercase letters, digits, hyphens, at most 64 characters,
    without the words anthropic or claude; matches the folder.
    description: third person, what it does and when to use it,
    in the words the user will say; at most 1,024 characters.
 2. SKILL.md holds only what you don't already know: steps, project
-   rules, paths, commands. No general explanations.
+   rules, paths, commands. Leave general explanations out: once the skill
+   loads, its text stays in context, so every line costs tokens each turn.
 3. One default approach. Multi-step work as a checklist.
    Where mistakes are costly, a check step and "fix → repeat".
 4. SKILL.md under 500 lines; details in references/, links one level
@@ -783,12 +787,16 @@ Requirements:
    called as "${CLAUDE_SKILL_DIR}/scripts/<file>" (works from any folder),
    and exactly that command is pre-approved in allowed-tools, e.g.
    allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/<file>" *).
-6. No dates like "before 2025 do this"; the same terms throughout.
+6. Instructions that stay true: outdated ways go to an "old patterns"
+   section, not "before 2025 do this". One term for each thing throughout:
+   consistency helps Claude follow the instructions.
 7. If the skill goes to claude.ai or the API, the frontmatter has only
    name, description, license, compatibility, metadata, allowed-tools.
 
-When done: show the file tree, walk through the requirements
-(met or not), and give three prompts to test it in a fresh session.
+When done: check the name, the description length and the SKILL.md line
+count with a command and show the output; then show the file tree, walk
+through the requirements (met or not), and give three prompts to test it
+in a fresh session.
 ```
 
 </Recipe>

@@ -539,6 +539,9 @@ What it does in the sandbox: [e.g. "computes with Python", "writes a report"]
 Network it needs: [no hosts / which hosts]
 Budget per session: [$ amount]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Requirements:
 1. Define the agent as agents/<name>.md for ant apply (frontmatter =
    configuration, body = system prompt) and the environment as
@@ -551,8 +554,8 @@ Requirements:
    nothing ever asks.
 3. Each custom tool: a description of 3–4 sentences (what, when, when not,
    each parameter, limits), returns only what the agent needs.
-4. The client: create a session, open the event stream BEFORE sending the
-   user.message; on every tool event (agent.custom_tool_use included) check
+4. The client: create a session, open the event stream before sending the
+   user.message (it delivers only events emitted after it opens); on every tool event (agent.custom_tool_use included) check
    evaluated_permission: "ask" → user.tool_confirmation, "deny" → run nothing;
    run an allowed custom tool and answer with user.custom_tool_result; stop on
    session.status_idle unless stop_reason is requires_action, handle
@@ -563,8 +566,9 @@ Requirements:
    session; if it is still running, first send user.interrupt by itself
    and wait for idle.
 
-When done: show the files, explain the tool and network choices, and tell
-me how to run it against a mock first and then against the API.
+When done: run it once against a stand-in for the Managed Agents API (no
+real session, no API key) and show the output; then show the files, explain
+the tool and network choices, and tell me how to run it against the real API.
 ```
 
 </Recipe>

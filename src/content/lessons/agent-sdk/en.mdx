@@ -474,9 +474,13 @@ What it may do: [read / search / write only REVIEW.md / run tests]
 Data or actions from our side: [what — these become custom tools]
 Limits: [max turns, max $ per run]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Requirements:
 1. system_prompt: the claude_code preset with append for the role.
-2. setting_sources=[] unless I say which settings to load.
+2. setting_sources=[] unless I say which settings to load: left unset, it
+   loads the user, project and local settings of whatever machine runs it.
 3. Tools: allowed_tools lists exactly what it needs; permission_mode
    "dontAsk"; cwd = the folder. dontAsk still runs calls that need no
    approval (reads in the folder, read-only Bash, Agent), so take away
@@ -487,17 +491,21 @@ Requirements:
    With tool search on (the default) these tools load through ToolSearch, so
    either pass ENABLE_TOOL_SEARCH=auto in the agent's environment (a few tools
    then load upfront) or add ToolSearch to the names your deny hook lets through.
-5. Hard rules in a PreToolUse hook function, not in the prompt; the hook
+5. Hard rules in a PreToolUse hook function, not in the prompt (a prompt is
+   followed most of the time, a hook runs on every call); the hook
    returns {} for no decision and a deny with a reason otherwise.
    Register it with on_failure="block" (Python Agent SDK 0.2.177+):
    otherwise a guard that crashes lets the call through.
 6. Print the text and tool calls; at the end print subtype, num_turns,
    usage, total_cost_usd (say it is an estimate) and session_id; support
    --resume <session_id>.
-7. max_turns and max_budget_usd set.
+7. Set max_turns and max_budget_usd, so a run that goes wrong stops at a
+   known size and cost.
 
-When done: show the code, explain the permission choices, and give me one
-prompt it should complete and one it must refuse.
+When done: check that the code compiles, call the hook function on two
+sample tool calls (one it must allow, one it must deny) and show the
+output; then show the code, explain the permission choices, and give me
+one prompt it should complete and one it must refuse.
 ```
 
 </Recipe>

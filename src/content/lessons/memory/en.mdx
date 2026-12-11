@@ -743,8 +743,11 @@ Corrections I keep repeating:
 - [a command, a convention, a pitfall, in my own words]
 - [...]
 Things only I need: [list, or "none"]
-Parts of the code with their own rules: [folders, or "none"]
+Parts of the code with their own rules: [each folder and its rules, or "none"]
 Must always happen: [a check before commit, a banned command, or "none"]
+
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
 
 Requirements:
 1. Facts needed in every session only: build and test commands,
@@ -752,8 +755,8 @@ Requirements:
 2. Every line concrete enough to verify ("run npm test before committing",
    not "test your changes").
 3. Under 200 lines, with headers and bullets.
-4. No directory layouts, dependency lists or architecture overviews that
-   the code already shows.
+4. Leave out directory layouts, dependency lists and architecture
+   overviews: Claude reads the code itself; write only what it doesn't show.
 5. No line that conflicts with another CLAUDE.md or a rule in .claude/rules/.
 6. Rules for one part of the code go to .claude/rules/ with paths;
    multi-step procedures become a skill; my personal lines go to
@@ -765,8 +768,9 @@ Requirements:
 8. If the repository has an AGENTS.md, the first line is @AGENTS.md:
    without the import, a CLAUDE.md stops Claude Code from reading it.
 
-When done: show the file, list what you moved elsewhere and why, and
-name each line I can check in the next session.
+When done: count the lines, check that every command and path in the file
+exists, and show the output; then show the file, list what you moved
+elsewhere and why, and name each line I can check in the next session.
 ```
 
 </Recipe>

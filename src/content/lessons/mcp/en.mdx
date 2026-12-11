@@ -871,6 +871,9 @@ Resources (the app attaches them): [list, or "none"]
 Prompts (the user picks them): [list, or "none"]
 Changes data: [no] or [which tools write or delete, and what needs confirmation]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Before writing code: check the SDK's README for the current package names and
 import paths (for TypeScript v2: the server from @modelcontextprotocol/server,
 the stdio transport from @modelcontextprotocol/server/stdio, schemas with
@@ -882,13 +885,16 @@ Requirements:
    what it does, what it returns, when to call it. Every parameter is
    described, with its format and an example.
 2. Errors reach the model: ToolError / isError: true with a message that
-   says what to do next. Never return an error as a plain string.
+   says what to do next, so the model can correct the call and retry. An
+   error returned as a plain string reads as a successful result.
 3. A stdio server writes nothing to stdout; logs go to stderr only.
 4. An HTTP server listens on 127.0.0.1, checks Host and Origin and requires
    real authentication (127.0.0.1 alone is not an auth boundary); it never
    forwards the client's token to other APIs.
 5. No secrets in code or in .mcp.json: environment variable references only.
-6. No roots, sampling, protocol logging or the HTTP+SSE transport.
+6. Leave out roots, sampling, protocol logging and the HTTP+SSE transport:
+   they are deprecated. Pass directories and files as tool parameters or
+   server configuration, and log to stderr.
 7. A test that runs the server in memory and calls every tool, including
    one call with a wrong argument, and a test that starts the real entry
    point (stdio or HTTP) and calls every tool through it once.

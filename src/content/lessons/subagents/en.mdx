@@ -771,6 +771,9 @@ Tools: [minimal: Read, Grep, Glob to read; Bash only if it must run things]
 Model: [haiku — search and routine / sonnet / inherit — same as the conversation]
 Must not: [edit files, commit, …]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Requirements:
 1. name: a unique id such as code-reviewer, without ':' (the file name
    needn't match). description: short and specific about when to call
@@ -787,8 +790,10 @@ Requirements:
    Write and Edit, which work outside the memory folder too, so a
    read-only agent goes without memory.
 
-When done: show the file, explain the tools and model choice, and give two
-prompts — one where you should call this agent, one where you shouldn't.
+When done: check that the frontmatter parses and that tools lists only
+what you chose, and show the output; then show the file, explain the tools
+and model choice, and give two prompts — one where you should call this
+agent, one where you shouldn't.
 ```
 
 </Recipe>

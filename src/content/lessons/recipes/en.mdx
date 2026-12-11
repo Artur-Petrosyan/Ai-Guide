@@ -11,6 +11,18 @@ result, and what the check did not cover.
 
 </Intro>
 
+<Note>
+**Bringing Claude Code into a project you already have?** Start with [Set up an existing project in one
+pass](/learn/choosing#setup), the first recipe in the list. It reads the repository, shows a plan, and after you approve it
+writes `AGENTS.md`, `CLAUDE.md`, rules, skills, subagents and the hooks or deny rules. It does more than `/init`; the
+lesson compares the two.
+</Note>
+
+<Note>
+**Already have a skill, a subagent, hooks or a CLAUDE.md?** The [review recipes](/learn/review-recipes) check it against
+the same requirements and list what to fix.
+</Note>
+
 ## How to use a recipe [#how]
 
 1. **Pick the recipe for what you are building** and read the lesson section it links to: the recipe assumes you know
@@ -40,7 +52,10 @@ up on this page by itself.
 - **An independent grade.** A separate reviewer graded each run against an answer key and listed what was wrong with
   the recipe and what was wrong with the run.
 - **Fix and run again.** Every defect found in a recipe was fixed in its lesson and the recipe was run again, until the
-  defect was gone: four rounds. The date under a recipe is the day its current text was last run.
+  defect was gone: five rounds. The date under a recipe is the day its current text was last run.
+- **Claude's own check.** Each recipe ends by having Claude check its work before it answers. In the lab Claude ran
+  without a person to approve commands, so where a check needed one (running node or python, say), Claude stopped,
+  said so and listed the commands; those were then run by hand, and the results are under each recipe.
 
 What the lab could not cover is named under each recipe: the recipes that call the Claude API were run on a local
 stand-in for the API, not against the real model.

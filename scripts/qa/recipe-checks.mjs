@@ -1,6 +1,7 @@
-// npm run check:recipes — every recipe on the "Checked recipes" page has a check, and that check was run on the
-// recipe's current text. A recipe whose text changed after its check fails here (and shows as out of date on the
-// page): run it again, then update its entry in src/features/reference/model/data/recipeChecks.js.
+// npm run check:recipes — every recipe on the "Checked recipes" and "Review recipes" pages has a check, and that
+// check was run on the recipe's current text (a review recipe's key is <slug>-review). A recipe whose text changed
+// after its check fails here (and shows as out of date on the page): run it again, then update its entry in
+// src/features/reference/model/data/recipeChecks.js.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

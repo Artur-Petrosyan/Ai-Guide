@@ -642,6 +642,9 @@ Event: [PreToolUse — block before / PostToolUse — react after /
 Tools it applies to (matcher): [Write|Edit / Bash / mcp__server__.*]
 What Claude should be told when it fires: [the reason, one sentence]
 
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
 Requirements:
 1. Put the logic in a script in .claude/hooks/ (Node .mjs or Python) and run
    it in exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.mjs"].
@@ -662,7 +665,8 @@ Requirements:
 
 When done: show the settings block and the script, and give me two
 PowerShell commands that pipe sample JSON into the script, one that should
-block and one that shouldn't, with the expected exit code and stdout.
+block and one that shouldn't, with the expected exit code and stdout; run
+both and show the output.
 ```
 
 </Recipe>

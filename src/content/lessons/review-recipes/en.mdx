@@ -1,0 +1,41 @@
+---
+title: "Review recipes: check what you already have"
+---
+
+<Intro title={"Give Claude your skill, subagent or CLAUDE.md and the criteria to check it against"}>
+
+A review recipe checks something you already have (a skill, a subagent, hooks, a CLAUDE.md, an MCP server and so on)
+against the same requirements the [build recipe](/learn/recipes) uses to make one. Claude reads the files and answers
+each requirement with met, not met, doesn't apply or unclear, pointing to the line that shows it. Where a command can
+check a requirement, Claude runs it; where something is unclear, it asks you. It changes nothing until you approve its
+list of fixes.
+
+</Intro>
+
+## How to use a review recipe [#how]
+
+1. **Pick the recipe for what you have** and put its path in the first bracket. Brackets inside the requirements
+   (a number of results, a file of questions) are optional: if you leave them, Claude asks or marks the requirement
+   unclear.
+2. **Send it to Claude Code in the project folder.** For example: copy "Review an existing skill", put your skill's
+   folder in the bracket and send it.
+3. **Read the verdicts, then answer.** Tell Claude which fixes to make; it makes them only after your OK. To see that
+   a fix holds, run the same review again.
+
+<Note>
+The requirements come straight from the build recipes and are rebuilt with the site: when a build recipe changes, its
+review recipe changes with it.
+</Note>
+
+## How the review recipes were checked [#checked]
+
+- **Something with known problems.** For each kind, the test project got an existing skill, subagent, CLAUDE.md and
+  so on with problems planted on purpose, each against one requirement, and an answer key listing them.
+- **The review as written.** The recipe's bracket was filled in with the path and the text was sent word for word to
+  Claude Code, with no reply after it.
+- **Graded against the key:** how many planted problems Claude found, what it flagged that wasn't a problem, whether
+  it changed any file before an OK, and whether it asked when something was unclear.
+
+## Review recipes [#list]
+
+<RecipeIndex kind="review" />
