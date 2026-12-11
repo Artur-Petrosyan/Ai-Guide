@@ -13,6 +13,7 @@
     "test:server": "node --test server/test/",
     "test:search": "node --test scripts/qa/",
     "check:layers": "node scripts/qa/layers-check.mjs",
+    "check:tracked": "node scripts/qa/tracked-check.mjs",
     "check:pages": "node scripts/qa/page-snapshot.mjs"
   },
   "dependencies": {
