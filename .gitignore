@@ -10,5 +10,6 @@ examples/10-memory/memory/
 __pycache__/
 .idea/
 src/generated/
-# the server database (users, sessions, uploaded lessons): never commit it
-data/
+# the server database (users, sessions, uploaded lessons): never commit it.
+# Root only: src/**/model/data/ is source code.
+/data/
