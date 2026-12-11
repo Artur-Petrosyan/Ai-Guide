@@ -443,7 +443,7 @@ using the Claude API directly (no framework).
 
 Input: [e.g. a support ticket as text]
 Steps: [1. classify into refund / technical / general (claude-haiku-5-5)
-        2. extract facts: order_id, problem, wants
+        2. extract facts: order_id, problem, wants (claude-haiku-5-5)
         3. write the reply from the facts (claude-sonnet-5-5)
         4. grade against the criteria below (claude-opus-5-5), revise]
 Gates (plain code between steps): [a refund without order_id → ask the customer]
@@ -455,9 +455,13 @@ Requirements:
    on Opus 5.5 / Sonnet 5.5, a forced tool only on models that accept it.
 2. One function per step; print each step's model and result in one line.
 3. Count requests and tokens; print them at the end.
-4. No retries hidden inside steps; a failed call stops the run with a message.
+4. No retries hidden inside steps: create the client with max_retries=0
+   (maxRetries: 0 in JavaScript/TypeScript; the SDK retries twice by default); a failed call stops the run with a
+   message. A reply with stop_reason refusal or max_tokens is a failed
+   step too: its output may not match the schema.
 
-Show me the step list and the schemas first; then write the code.
+Show me the step list and the schemas, then stop and wait for my OK before
+you write any code.
 ```
 
 </Recipe>
@@ -520,4 +524,5 @@ All opened and checked on 2026-12-11. Example 18 was run on the mock with three 
 - [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — workflows and agents, the augmented LLM, the five workflows, when to use agents, frameworks, appendix on tools
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — the orchestrator-worker architecture in production
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — JSON between steps; which models reject a forced tool
+- [Python SDK: retries](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python) — the SDK retries certain errors twice by default; `max_retries=0` turns that off
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers in Claude Code

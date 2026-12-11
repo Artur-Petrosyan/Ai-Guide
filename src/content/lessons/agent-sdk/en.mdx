@@ -477,13 +477,17 @@ Limits: [max turns, max $ per run]
 Requirements:
 1. system_prompt: the claude_code preset with append for the role.
 2. setting_sources=[] unless I say which settings to load.
-3. Tools: allowed_tools lists exactly what it needs; disallowed_tools takes
-   away the rest by bare name (Bash, WebFetch, WebSearch if not needed);
-   permission_mode "dontAsk".
+3. Tools: allowed_tools lists exactly what it needs; permission_mode
+   "dontAsk"; cwd = the folder. dontAsk still runs calls that need no
+   approval (reads in the folder, read-only Bash, Agent), so take away
+   every tool it must not have by bare name in disallowed_tools (Bash,
+   Agent, WebFetch, WebSearch if not needed).
 4. Custom tools: an in-process MCP server (@tool, create_sdk_mcp_server),
    each with a clear description; add mcp__<server>__<tool> to allowed_tools.
 5. Hard rules in a PreToolUse hook function, not in the prompt; the hook
    returns {} for no decision and a deny with a reason otherwise.
+   Register it with on_failure="block" (Python Agent SDK 0.2.177+):
+   otherwise a guard that crashes lets the call through.
 6. Print the text and tool calls; at the end print subtype, num_turns,
    usage, total_cost_usd (say it is an estimate) and session_id; support
    --resume <session_id>.

@@ -388,9 +388,14 @@ Knowledge base: [folder / database / API], about [N] documents.
 One result is: [a section under a ## heading / a paragraph / a ticket].
 source: [a stable id or URL, e.g. kb/<file>#<section>]; title: ["Document › Section"].
 
+First: if the whole knowledge base is under about 200,000 tokens, tell me —
+it may fit in the prompt (with prompt caching) and need no search at all.
+
 Requirements:
 1. One tool, search_docs(query, max_results): returns at most [3] results
    as search_result blocks with citations enabled, one text block per paragraph.
+   The tool_result holds only search_result blocks: mixing in other block
+   types is a validation error.
 2. Nothing found → a text block "No results found. Try fewer or different
    keywords." — never an exception.
 3. Ranking: BM25 over the text plus its title line. Keep the index build
@@ -404,7 +409,8 @@ Requirements:
 7. A retrieval check: for my questions in [file], is the expected source in
    the results? Print the hit rate.
 
-Show me the result shape and the tool definition first.
+Show me the result shape and the tool definition, then stop and wait for my
+OK before you write any code.
 ```
 
 </Recipe>

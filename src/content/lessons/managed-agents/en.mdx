@@ -545,16 +545,23 @@ Requirements:
    environments/<name>.yaml. Model: claude-opus-5-5.
 2. Built-in tools: only what the job needs; turn web_search and web_fetch
    off unless required. Set networking explicitly: limited, with only the
-   hosts above.
+   hosts above. Permission policies: auto for most tools, always_ask for a
+   tool whose every call I approve; custom tools take a permission_policy
+   too. By default built-in and custom tools are always_allow, and then
+   nothing ever asks.
 3. Each custom tool: a description of 3–4 sentences (what, when, when not,
    each parameter, limits), returns only what the agent needs.
 4. The client: create a session, open the event stream BEFORE sending the
-   user.message, answer agent.custom_tool_use with user.custom_tool_result,
-   handle evaluated_permission "ask" with user.tool_confirmation, stop on
+   user.message; on every tool event (agent.custom_tool_use included) check
+   evaluated_permission: "ask" → user.tool_confirmation, "deny" → run nothing;
+   run an allowed custom tool and answer with user.custom_tool_result; stop on
    session.status_idle unless stop_reason is requires_action, handle
    session.error.
-5. Set the session budget. At the end print usage and list_cost, then delete
-   the session (interrupt it first if it is still running).
+5. Set the budget when creating the session: a whole number of cents as a
+   string ("500" = $5). At the end print usage and list_cost, download the
+   files the session wrote (they are deleted with it), then delete the
+   session; if it is still running, first send user.interrupt by itself
+   and wait for idle.
 
 When done: show the files, explain the tool and network choices, and tell
 me how to run it against a mock first and then against the API.

@@ -865,6 +865,12 @@ Resources (the app attaches them): [list, or "none"]
 Prompts (the user picks them): [list, or "none"]
 Changes data: [no] or [which tools write or delete, and what needs confirmation]
 
+Before writing code: check the SDK's README for the current package names and
+import paths (for TypeScript v2: the server from @modelcontextprotocol/server,
+the stdio transport from @modelcontextprotocol/server/stdio, schemas with
+Zod v4). Add every package you use to package.json and keep the existing
+npm test passing.
+
 Requirements:
 1. Tool descriptions and the server instructions are written as prompts:
    what it does, what it returns, when to call it. Every parameter is
@@ -872,16 +878,22 @@ Requirements:
 2. Errors reach the model: ToolError / isError: true with a message that
    says what to do next. Never return an error as a plain string.
 3. A stdio server writes nothing to stdout; logs go to stderr only.
-4. An HTTP server listens on 127.0.0.1 and checks Host and Origin; it never
+4. An HTTP server listens on 127.0.0.1, checks Host and Origin and requires
+   real authentication (127.0.0.1 alone is not an auth boundary); it never
    forwards the client's token to other APIs.
 5. No secrets in code or in .mcp.json: environment variable references only.
 6. No roots, sampling, protocol logging or the HTTP+SSE transport.
 7. A test that runs the server in memory and calls every tool, including
    one call with a wrong argument.
+8. A tool that changes data and needs my approval on every call gets
+   _meta["anthropic/requiresUserInteraction"]: true in tools/list
+   (Claude Code then asks on every call).
 
-When done: list the tools with their descriptions as the model will see
-them, walk through the requirements (met or not), and give the
-claude mcp add command for this project.
+When done: run the test and start the server once (over stdio, or on
+127.0.0.1 for HTTP) and show the output; if you can't install or run
+something, list the commands I must run. Then list the tools with their
+descriptions as the model will see them, walk through the requirements
+(met or not), and give the claude mcp add command for this project.
 ```
 
 </Recipe>

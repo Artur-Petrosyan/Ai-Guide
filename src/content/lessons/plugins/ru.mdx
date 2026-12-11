@@ -451,9 +451,11 @@ for await (const message of query({ prompt, options })) {
 Требования:
 1. Устройство: .claude-plugin/plugin.json (name, description, version,
    author) — и только он в .claude-plugin/; skills/<имя>/SKILL.md;
-   agents/<имя>.md; hooks/hooks.json; .mcp.json.
+   agents/<имя>.md; hooks/hooks.json; .mcp.json (только если есть
+   MCP-серверы).
 2. Все пути в hooks и настройках MCP — через ${CLAUDE_PLUGIN_ROOT};
-   hooks запускают свои скрипты в exec form ("command" + "args").
+   hooks запускают свои скрипты в exec form ("command" + "args"); у
+   охранного hook остаётся или появляется "onFailure": "block".
 3. Описания skills и агентов — короткие и конкретные: они лежат в
    контексте каждой сессии, где плагин включён.
 4. Рядом с папкой плагина добавь .claude-plugin/marketplace.json с
@@ -461,6 +463,10 @@ for await (const message of query({ prompt, options })) {
 5. Учти новые имена: /<плагин>:<skill>, <плагин>:<агент>,
    mcp__plugin_<плагин>_<server>__<tool>; поправь matcher hooks и правила
    разрешений, где были старые имена.
+6. version в plugin.json держит пользователей на этой версии, пока она не
+   сменится: поднимай её с каждым выпуском.
+7. Когда плагин заработает, удали оригиналы из .claude/ и объект hooks из
+   settings.json: иначе загрузятся обе копии, а hooks сработают дважды.
 
 В конце покажи дерево и файлы, запусти claude plugin validate для плагина
 и для marketplace и скажи, какими командами попробовать его через

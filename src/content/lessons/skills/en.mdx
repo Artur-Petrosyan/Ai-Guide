@@ -767,17 +767,22 @@ Where: .claude/skills/[name]/ (project) or ~/.claude/skills/[name]/ (personal)
 Who invokes it: [Claude on its own] or [only me via /name — the action has side effects]
 
 Requirements:
-1. name: lowercase letters, digits, hyphens; matches the folder.
+1. name: lowercase letters, digits, hyphens, at most 64 characters,
+   without the words anthropic or claude; matches the folder.
    description: third person, what it does and when to use it,
-   in the words the user will say.
+   in the words the user will say; at most 1,024 characters.
 2. SKILL.md holds only what you don't already know: steps, project
    rules, paths, commands. No general explanations.
 3. One default approach. Multi-step work as a checklist.
    Where mistakes are costly, a check step and "fix → repeat".
 4. SKILL.md under 500 lines; details in references/, links one level
-   deep from SKILL.md; forward slashes only.
+   deep from SKILL.md; forward slashes only. The most important
+   instructions go first: after compaction only the start is kept.
 5. Scripts catch their own errors and say what to fix; every constant
-   has a reason. SKILL.md says plainly: "run" or "read".
+   has a reason. SKILL.md says plainly: "run" or "read". A script is
+   called as "${CLAUDE_SKILL_DIR}/scripts/<file>" (works from any folder),
+   and exactly that command is pre-approved in allowed-tools, e.g.
+   allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/<file>" *).
 6. No dates like "before 2025 do this"; the same terms throughout.
 7. If the skill goes to claude.ai or the API, the frontmatter has only
    name, description, license, compatibility, metadata, allowed-tools.

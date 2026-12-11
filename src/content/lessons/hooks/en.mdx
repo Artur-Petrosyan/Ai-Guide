@@ -645,18 +645,24 @@ What Claude should be told when it fires: [the reason, one sentence]
 Requirements:
 1. Put the logic in a script in .claude/hooks/ (Node .mjs or Python) and run
    it in exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.mjs"].
-2. Read the event JSON from stdin. To block: exit 2 with the reason on
-   stderr, or exit 0 with one JSON object on stdout (permissionDecision
-   "deny" for PreToolUse; decision "block" for PostToolUse and Stop).
+2. Read the event JSON from stdin. To block a PreToolUse call or a Stop:
+   exit 2 with the reason on stderr, or exit 0 with one JSON object on
+   stdout — for PreToolUse {"hookSpecificOutput": {"hookEventName":
+   "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
+   "..."}} (not at the top level); for Stop {"decision": "block", "reason":
+   "..."}. A PostToolUse hook can't block: the tool has already run, and
+   decision "block" only passes the reason to Claude.
    Print nothing else on stdout.
 3. On Windows, normalize backslashes in file paths before matching.
-4. If it's a guard that must not fail open, add "onFailure": "block".
+4. If it's a guard that must not fail open, add "onFailure": "block"
+   (Claude Code 2.1.295+). A Write|Edit guard doesn't see edits made through
+   shell commands: add an Edit(<path>) deny rule to the permissions too.
 5. If it's a Stop hook, check stop_hook_active so it can't loop.
 6. Nothing slow in a blocking hook; slow side work gets "async": true.
 
 When done: show the settings block and the script, and give me two
 PowerShell commands that pipe sample JSON into the script, one that should
-block and one that shouldn't, with the expected exit codes.
+block and one that shouldn't, with the expected exit code and stdout.
 ```
 
 </Recipe>

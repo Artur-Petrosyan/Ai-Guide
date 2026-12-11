@@ -645,19 +645,24 @@ if (name.startsWith(".env") || file.includes("/.git/")) {
 Требования:
 1. Логику положи в скрипт в .claude/hooks/ (Node .mjs или Python) и запускай
    его в exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<имя>.mjs"].
-2. Читай JSON события из stdin. Чтобы остановить: выход с кодом 2 и причина
-   в stderr или выход с кодом 0 и один JSON-объект в stdout (permissionDecision
-   "deny" для PreToolUse; decision "block" для PostToolUse и Stop).
+2. Читай JSON события из stdin. Чтобы остановить вызов PreToolUse или Stop:
+   выход с кодом 2 и причина в stderr или выход с кодом 0 и один JSON-объект
+   в stdout — для PreToolUse {"hookSpecificOutput": {"hookEventName":
+   "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
+   "..."}} (не на верхнем уровне); для Stop {"decision": "block", "reason":
+   "..."}. PostToolUse остановить не может: инструмент уже отработал, и
+   decision "block" только передаёт причину Claude.
    Больше ничего в stdout не печатай.
 3. На Windows приводи обратные слеши в путях к прямым до сравнения.
 4. Если это охранный hook, который не должен пропускать при сбое, добавь
-   "onFailure": "block".
+   "onFailure": "block" (Claude Code 2.1.295+). Охрана на Write|Edit не
+   видит правок через команды shell: добавь ещё правило deny Edit(<путь>).
 5. Если это Stop-hook, проверяй stop_hook_active, чтобы он не зациклился.
 6. Ничего долгого в блокирующем hook; долгую побочную работу — с "async": true.
 
 В конце покажи блок настроек и скрипт и дай две команды PowerShell, которые
 подают скрипту пример JSON: одну, которая должна остановить, и одну, которая
-не должна, с ожидаемыми кодами выхода.
+не должна, с ожидаемым кодом выхода и выводом в stdout.
 ```
 
 </Recipe>

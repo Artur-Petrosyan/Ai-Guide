@@ -451,9 +451,11 @@ Who will use it: [me in several projects / the team / everyone]
 Requirements:
 1. Layout: .claude-plugin/plugin.json (name, description, version,
    author) and only it in .claude-plugin/; skills/<name>/SKILL.md;
-   agents/<name>.md; hooks/hooks.json; .mcp.json.
+   agents/<name>.md; hooks/hooks.json; .mcp.json (only if there are MCP
+   servers).
 2. Every path in hooks and MCP config goes through ${CLAUDE_PLUGIN_ROOT};
-   hooks run their scripts in exec form ("command" + "args").
+   hooks run their scripts in exec form ("command" + "args"); a guard hook
+   keeps, or gets, "onFailure": "block".
 3. Keep skill and agent descriptions short and specific: they are in the
    context of every session where the plugin is on.
 4. Add a .claude-plugin/marketplace.json next to the plugin folder with a
@@ -461,6 +463,10 @@ Requirements:
 5. Remember the new names: /<plugin>:<skill>, <plugin>:<agent>,
    mcp__plugin_<plugin>_<server>__<tool>; update hook matchers and
    permission rules that used the old names.
+6. version in plugin.json keeps users on that version until it changes:
+   bump it with every release.
+7. Once the plugin works, delete the originals from .claude/ and the hooks
+   object from settings.json: otherwise both copies load and hooks run twice.
 
 When done: show the tree and the files, run claude plugin validate on the
 plugin and the marketplace, and tell me the commands to try it with

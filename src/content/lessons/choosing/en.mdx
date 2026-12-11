@@ -329,8 +329,9 @@ A template for an audit: Claude goes through what you have and proposes where ea
 <Recipe>
 
 ```text file="prompt: where should each instruction live" notab
-Audit my Claude Code setup: CLAUDE.md (all levels), .claude/rules/,
-.claude/skills/, .claude/agents/, .claude/settings.json.
+Audit my Claude Code setup: CLAUDE.md (all levels), CLAUDE.local.md,
+AGENTS.md, .claude/rules/, .claude/skills/, .claude/agents/,
+.claude/settings.json, and the same under ~/.claude/.
 
 For every instruction, decide where it belongs, using the comparisons in
 code.claude.com/docs/en/features-overview:
@@ -339,7 +340,10 @@ code.claude.com/docs/en/features-overview:
 - only for some paths → .claude/rules/ with paths
 - a procedure or reference material → a skill
 - about the answer's format → an output style
-- personal → CLAUDE.local.md
+- personal, this project → CLAUDE.local.md (in .gitignore);
+  personal, every project → ~/.claude/CLAUDE.md
+- AGENTS.md in the repo → keep it loaded: a CLAUDE.md or CLAUDE.local.md
+  stops Claude Code reading it unless a CLAUDE.md imports @AGENTS.md
 - outdated or contradicting another line → delete
 
 Show a table: instruction | now in | should be in | why. Flag conflicts.
@@ -362,7 +366,7 @@ The recipes in the lessons on [CLAUDE.md](/learn/memory#recipe), [skills](/learn
 
 1. <b>Fill in the brackets</b> in your own words. “none” is a fine answer: Claude then skips that part instead of inventing a skill or an agent.
 2. <b>Run it in Claude Code in the project folder</b> and read the plan table before you approve it: that is where you drop a skill nobody needs or move a line to the right file.
-3. **Check in a fresh session:** `/context` shows what now loads every time, and the test prompts show whether each skill and subagent is picked when it should be.
+3. **Check in a fresh session:** `/context` shows what now loads every time, `/memory` lists the instruction files (AGENTS.md should be among them), and the test prompts show whether each skill and subagent is picked when it should be.
 4. <b>For the next project</b>, if the same skills and agents repeat, [pack them into a plugin](/learn/plugins#recipe) instead of copying files.
 
 </Steps>
@@ -392,7 +396,8 @@ After I approve:
    layouts or dependency lists the code already shows.
 3. CLAUDE.md only for lines that concern Claude Code alone, with
    @AGENTS.md as its first line. With no such lines, no CLAUDE.md:
-   Claude Code reads AGENTS.md on its own.
+   Claude Code reads AGENTS.md on its own (v2.1.277 and later; on older
+   versions keep a CLAUDE.md with just the import).
 4. Rules for one part of the code: .claude/rules/<name>.md with paths.
 5. Each repeated procedure: .claude/skills/<name>/SKILL.md (the folder
    name becomes the /command). description: what it does and when to
@@ -402,14 +407,21 @@ After I approve:
 6. Each job to hand off: .claude/agents/<name>.md. A short description
    of when to call it. The body holds everything it needs: it won't see
    our conversation. List only the tools it needs (no Edit or Write if
-   it only reads; Bash can change files too). A short report format.
+   it only reads; Bash can change files too). If a read-only agent needs
+   git diff or git log, leave Bash out and have the caller pass the diff,
+   or give it Bash plus a PreToolUse hook in its frontmatter that allows
+   only those commands. A short report format.
 7. What must always happen: propose a hook or a permissions.deny rule
-   for .claude/settings.json; write it only after I agree.
+   (Read(<path>) / Edit(<path>); a Write(<path>) rule never matches) for
+   .claude/settings.json; write it only after I agree.
 8. Each line in one place only; nothing contradicts another file.
 
-When done: show the file tree and how many lines load in every session.
-Give test prompts: for each skill two that should trigger it and one
-that shouldn't; for each subagent one task to give it and one to keep.
+When done: show the file tree and how many lines load in every session
+(subagent descriptions included). Give test prompts: for each skill Claude
+may start on its own, two that should trigger it and one that shouldn't;
+for a skill with disable-model-invocation, the /command to type and one
+prompt that must not start it; for each subagent one task to give it and
+one to keep.
 ```
 
 </Recipe>

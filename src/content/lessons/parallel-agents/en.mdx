@@ -405,24 +405,33 @@ The template is the explicit opt-in the Workflow tool asks for, plus what keeps 
 <Recipe>
 
 ```text file="prompt: a workflow with a cross-check" notab
-Use a workflow for this.
+Use a workflow for this. (Type this at the Claude Code prompt or in an IDE panel: a prompt sent with
+claude -p, from an Agent SDK app or by a scheduled task doesn't start a workflow.) If this session
+has no Workflow tool, say so before anything else and offer the same plan with subagents; don't
+start until I agree.
 
 Task: [e.g. "find money-handling bugs in every file under src/billing/"]
 Split by: [one agent per file / per module / per question]
 What each agent returns: [JSON: path, line, claim, severity]
 Verification: for every finding, a separate agent that sees the code and the
 claim (not the first agent's reasoning) confirms or rejects it.
-Size: at most [N] agents; first run only on [a small part].
+Size: at most [N] review agents and at most [M] verifiers; first run only on
+[a small part]. If there are more findings than verifiers, verify the most
+severe first and list the rest as unverified (not rejected).
 
 Requirements:
-1. Phases: Review, Verify, Merge. Use pipeline() so each verification starts
-   as soon as its review returns.
+1. Phases: Review, Verify, Merge. Run each item's review and its
+   verification as one chain inside pipeline() (one per item), not as two
+   parallel() calls: parallel() waits for all its tasks.
 2. Give every agent a schema for its result.
 3. Each task says the objective, the files, the output format and what
    is out of scope, so agents don't duplicate each other.
 4. Agents only read, unless I say otherwise.
 5. Return only confirmed findings, most severe first, plus the count of
-   rejected ones with reasons.
+   rejected ones with reasons. A finding whose verifier returned nothing
+   (null) is listed as unverified, not rejected.
+6. Name the model for each phase: a smaller one where the strongest
+   isn't needed.
 
 Before running, show me the plan and a rough cost.
 ```

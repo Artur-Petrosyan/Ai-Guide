@@ -477,13 +477,17 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 Требования:
 1. system_prompt: пресет claude_code с append для роли.
 2. setting_sources=[], если я не скажу, какие настройки загружать.
-3. Инструменты: в allowed_tools — ровно то, что нужно; disallowed_tools
-   убирает остальное голыми именами (Bash, WebFetch, WebSearch, если не
-   нужны); permission_mode "dontAsk".
+3. Инструменты: в allowed_tools — ровно то, что нужно; permission_mode
+   "dontAsk"; cwd — эта папка. dontAsk всё равно пропускает вызовы, которым
+   не нужно одобрение (чтение в папке, Bash только на чтение, Agent), так
+   что всё, чего у агента быть не должно, убери голыми именами в
+   disallowed_tools (Bash, Agent, WebFetch, WebSearch, если не нужны).
 4. Свои инструменты: MCP-сервер в процессе (@tool, create_sdk_mcp_server),
    у каждого понятное описание; mcp__<server>__<tool> добавь в allowed_tools.
 5. Жёсткие правила — в функции hook PreToolUse, а не в промпте; hook
    возвращает {}, если решения нет, и deny с причиной в остальных случаях.
+   Регистрируй его с on_failure="block" (Python Agent SDK 0.2.177+):
+   иначе упавшая проверка пропустит вызов.
 6. Печатай текст и вызовы инструментов; в конце — subtype, num_turns, usage,
    total_cost_usd (с пометкой, что это оценка) и session_id; поддержи
    --resume <session_id>.

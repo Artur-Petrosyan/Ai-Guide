@@ -757,9 +757,13 @@ Requirements:
 5. No line that conflicts with another CLAUDE.md or a rule in .claude/rules/.
 6. Rules for one part of the code go to .claude/rules/ with paths;
    multi-step procedures become a skill; my personal lines go to
-   CLAUDE.local.md.
+   CLAUDE.local.md, added to .gitignore.
 7. What must always happen is not a CLAUDE.md line: propose a hook or a
-   permissions.deny rule instead.
+   permissions.deny rule instead (Read(<path>) and Edit(<path>): Edit also
+   covers Write, and a Write(<path>) rule never matches). Write it to
+   .claude/settings.json only after I agree.
+8. If the repository has an AGENTS.md, the first line is @AGENTS.md:
+   without the import, a CLAUDE.md stops Claude Code from reading it.
 
 When done: show the file, list what you moved elsewhere and why, and
 name each line I can check in the next session.
