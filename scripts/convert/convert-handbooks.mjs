@@ -248,7 +248,7 @@ class Lesson {
     };
     for (const n of nodes) {
       if (n.nodeName === "#comment" && n.data.trim() === "roadmap") {
-        // handbook 2 built its chapter cards here from build.cjs; the site draws them from src/content/tracks.js
+        // handbook 2 built its chapter cards here from build.cjs; the site draws them from src/features/lessons/model/data/tracks.js
         flush();
         chunks.push("<LessonMap />");
         continue;

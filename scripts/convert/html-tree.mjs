@@ -1,4 +1,4 @@
-// HTML of the earlier handbooks → markup trees for <Markup>, <Figure>, <Player> (see src/components/blocks/Markup.jsx).
+// HTML of the earlier handbooks → markup trees for <Markup>, <Figure>, <Player> (see src/features/blocks/ui/MarkupView.jsx).
 // Tree: a string, or { t: tag, a: { html attributes }, c: [children] }. Parsed with parse5 (the HTML spec parser):
 // SVG tag and attribute names come out in their proper case (viewBox, clipPath).
 import { parseFragment } from "parse5";

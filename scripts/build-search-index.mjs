@@ -5,17 +5,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { lessonSections as sections } from "../src/layout/searchSections.js";
+import { lessonSections as sections } from "../src/features/search/model/utils/searchSections.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LESSONS = join(ROOT, "src", "content", "lessons");
 const OUT = join(ROOT, "src", "generated", "search-index.json");
 
-// How a lesson is cut into sections and turned into text: src/layout/searchSections.js (shared with the site,
+// How a lesson is cut into sections and turned into text: src/features/search/model/utils/searchSections.js (shared with the site,
 // which cuts the lessons by authors the same way).
 
 export async function buildSearchIndex() {
-  const { LESSONS: REGISTRY } = await import(`${pathToFileURL(join(ROOT, "src", "content", "tracks.js")).href}?t=${Date.now()}`);
+  const { LESSONS: REGISTRY } = await import(`${pathToFileURL(join(ROOT, "src", "features", "lessons", "model", "data", "tracks.js")).href}?t=${Date.now()}`);
   const docs = [];
   for (const lesson of REGISTRY) {
     for (const lang of ["en", "ru"]) {

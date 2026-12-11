@@ -1,6 +1,6 @@
 // node --test scripts/qa/  — the search cuts a lesson by an author into sections whose ids are the ids the page
 // gives its headings. The page renders Markdown with react-markdown: remark-parse, remark-gfm, remark-rehype,
-// rehype-slug, rehype-sanitize (src/components/community/MarkdownView.jsx). The same pipeline runs here, and every
+// rehype-slug, rehype-sanitize (src/features/community/ui/MarkdownBodyView.jsx). The same pipeline runs here, and every
 // # and ## heading it produces must have a section with the same id and text, in the same order.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeSanitize from "rehype-sanitize";
 import { toString } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
-import { headingText, lessonSections, markdownSections } from "../../src/layout/searchSections.js";
+import { headingText, lessonSections, markdownSections } from "../../src/features/search/model/utils/searchSections.js";
 
 const pipeline = unified().use(remarkParse).use(remarkGfm).use(remarkRehype).use(rehypeSlug).use(rehypeSanitize);
 

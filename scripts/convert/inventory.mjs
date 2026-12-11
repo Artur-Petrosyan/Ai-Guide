@@ -207,7 +207,7 @@ const find = (nodes, test) => {
 };
 const jobs = [];
 // handbook 2's chapter plan was generated at build time from SECTIONS in agents/source/build.cjs:
-// its chapter descriptions must reach the site's lesson map (src/content/tracks.js)
+// its chapter descriptions must reach the site's lesson map (src/features/lessons/model/data/tracks.js)
 const AGENTS_BUILD = readFileSync(join(OLD, "agents", "source", "build.cjs"), "utf8");
 const SECTIONS = Function(`"use strict"; return (${AGENTS_BUILD.match(/const SECTIONS = (\[[\s\S]*?\n\]);/)[1]});`)(); // the handbook's literal, read as data
 const renamed = [];

@@ -1,6 +1,6 @@
 # Which official sources back each lesson section. scripts/place-cites.mjs puts a <Cite id="…" /> marker after
 # the section's first paragraph (all ids) and after up to two more paragraphs with numbers (the first id), in both
-# languages. Format: "lesson section: id, id". Ids are in src/content/sources.js (sources-lessons.js is generated).
+# languages. Format: "lesson section: id, id". Ids are in src/features/lessons/model/data/sources.js (sources-lessons.js is generated).
 
 agent-loop what: art-building-effective-agents
 agent-loop phases: cc-how-claude-code-works

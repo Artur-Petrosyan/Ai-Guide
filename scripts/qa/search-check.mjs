@@ -1,10 +1,10 @@
-// Sample queries against the search index with the site's own matching (src/layout/searchTerms.js).
+// Sample queries against the search index with the site's own matching (src/features/search/model/utils/searchTerms.js).
 // Run from the project root after a dev start or build (the index is generated): node scripts/qa/search-check.mjs
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 const MiniSearch = createRequire(`${process.cwd()}/package.json`)("minisearch");
-const { processTerm, buildQuery } = await import(pathToFileURL(`${process.cwd()}/src/layout/searchTerms.js`).href);
+const { processTerm, buildQuery } = await import(pathToFileURL(`${process.cwd()}/src/features/search/model/utils/searchTerms.js`).href);
 const docs = JSON.parse(readFileSync("src/generated/search-index.json", "utf8"));
 const ms = new MiniSearch({
   fields: ["title", "lesson", "text"], storeFields: ["slug", "lang", "anchor"], processTerm,

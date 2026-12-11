@@ -21,7 +21,7 @@ function searchIndex() {
       await buildSourceUsage();
     },
     async handleHotUpdate({ file }) {
-      if (/[\\/]content[\\/](lessons[\\/].*\.mdx|tracks\.js)$/.test(file)) {
+      if (/[\\/](content[\\/]lessons[\\/].*\.mdx|features[\\/]lessons[\\/]model[\\/]data[\\/]tracks\.js)$/.test(file)) {
         await buildSearchIndex();
         buildRecipesIndex();
         await buildSourceUsage();

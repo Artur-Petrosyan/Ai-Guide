@@ -10,7 +10,7 @@ const LESSONS = join(ROOT, "src", "content", "lessons");
 const OUT = join(ROOT, "src", "generated", "source-usage.json");
 
 export async function buildSourceUsage() {
-  const { SOURCES } = await import(`${pathToFileURL(join(ROOT, "src", "content", "sources.js")).href}?t=${Date.now()}`);
+  const { SOURCES } = await import(`${pathToFileURL(join(ROOT, "src", "features", "lessons", "model", "data", "sources.js")).href}?t=${Date.now()}`);
   const byUrl = new Map(Object.entries(SOURCES).map(([id, s]) => [s.url.split("#")[0].replace(/\/$/, ""), id]));
   const usage = {};
   const add = (id, slug) => {

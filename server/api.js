@@ -197,7 +197,7 @@ export function createApi({ db, sessions, limiter, config }) {
       return [200, { lessons: q.published.all().map((l) => lessonJson(l, user, { withBody: false })) }];
     }],
     // Published lessons with their text, for the site search: the browser cuts them into sections and adds them to
-    // its index (src/layout/searchSections.js). Public, like the lessons themselves; drafts and lessons under review never.
+    // its index (src/features/search/model/utils/searchSections.js). Public, like the lessons themselves; drafts and lessons under review never.
     ["GET", /^\/api\/search\/lessons$/, ({ user }) => [200, { lessons: q.published.all().map((l) => lessonJson(l, user, { withBody: true })) }]],
     ["GET", /^\/api\/lessons\/([a-z0-9-]+)$/, ({ user, params }) => {
       const l = findLesson(params[0]);
