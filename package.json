@@ -11,7 +11,9 @@
     "server": "node server/index.js",
     "admin": "node server/cli.js",
     "test:server": "node --test server/test/",
-    "test:search": "node --test scripts/qa/"
+    "test:search": "node --test scripts/qa/",
+    "check:layers": "node scripts/qa/layers-check.mjs",
+    "check:pages": "node scripts/qa/page-snapshot.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "6.3.4",
