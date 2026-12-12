@@ -14,7 +14,7 @@ A subagent is a helper with its own session, its own system prompt and its own p
 
 **In one sentence:** a subagent is an agent with `mode: subagent` that the main agent launches with the `subagent` tool; it runs in a child session with fresh context, always in the background, and only a short report comes back. <Cite id="opencode-docs-agents" />
 
-**Use it** for side work whose output you won’t need again: searching, logs, test runs, research — or to give a job its own, narrower permissions. **Not** for quick targeted changes, back-and-forth work, or phases that share a lot of context: a child starts with nothing but its task, so those stay in the main session. <Cite id="opencode-docs-tools" />
+**Use it** for side work whose output you won’t need again: searching, logs, test runs, research — or to give a job its own, narrower permissions. **Not** for quick targeted changes, back-and-forth work, or phases that share a lot of context: a child sees none of the conversation, only its task, so those stay in the main session. <Cite id="opencode-docs-tools" />
 
 **The smallest subagent:** one file with a description, `mode: subagent` and the rules it needs.
 
@@ -59,7 +59,7 @@ For reusable instructions inside the main session, use a [skill](/learn/skills):
 
 <Callout>
 
-<b>A subagent costs more than it looks.</b> It knows only what the prompt says, and you see only its report: detail is lost at both handoffs. Each child spends its own tokens. OpenCode’s own tool description tells the model to include all relevant context in a new child’s prompt, and not to sleep, poll or duplicate the child’s work ([what the model sees](#seen)). <Cite id="opencode-docs-tools" />
+<b>A subagent costs more than it looks.</b> It knows only what the prompt says, and you see only its report: detail is lost at both handoffs. Each child spends its own tokens. OpenCode’s own `subagent` tool, in its description and its result, tells the model to include all relevant context in a new child’s prompt, and not to sleep, poll or duplicate the child’s work ([what the model sees](#seen)). <Cite id="opencode-docs-tools" />
 
 </Callout>
 
@@ -350,8 +350,8 @@ Tested in a copy of the example 12 shop: the agent was listed as “- money-revi
 - <b>The ID is the path:</b> `.opencode/agents/team/reviewer.md` becomes `team/reviewer` (tested: `team/docs-writer` appeared in the list). A `name` field sets the ID explicitly; an `agents.<id>` entry must use that ID to merge with the file. <Cite id="opencode-docs-agents" />
 - **Project folders** are found from the current directory up to the filesystem root. <Cite id="opencode-docs-agents" />
 - <b>Merging:</b> definitions merge in configuration order; later scalar values replace earlier ones and permission rules append. <Cite id="opencode-docs-agents" />
-- <b>V1 folders</b> `agent/`, `mode/` and `modes/` are still read; files under `mode/` are primary agents. <Cite id="opencode-docs-migrate-v1" />
-- <b>Check what OpenCode made of it:</b> `opencode debug agents` prints every agent as resolved — mode, model, steps and the whole rule list. A file it can’t read is simply missing there; `--print-logs` shows the `agent file skipped` line with the reason (tested). The command comes from the CLI’s help, not from the docs pages.
+- <b>V1 folders</b> `agent/`, `mode/` and `modes/` are still read; files under `mode/` and `modes/` are primary agents. <Cite id="opencode-docs-migrate-v1" />
+- <b>Check what OpenCode made of it:</b> `opencode debug agents` prints every agent as resolved — mode, model, steps and the whole rule list. A file it can’t read is simply missing there; `--standalone --print-logs` shows the `agent file skipped` line with the reason (tested). The command is on the docs’ CLI commands page; `--print-logs` comes from the CLI’s help, which says server logs need `--standalone`. <Cite id="opencode-cli-commands" />
 
 ```json file="opencode debug agents · money-reviewer (shortened)" notab
 {
@@ -609,7 +609,7 @@ Two sets of rules meet at a subagent. The parent’s `subagent` rules decide whi
 
 - <b>Always in the background.</b> There is no foreground mode and no setting for one: the call returns a `sessionID` at once, and the parent gets a report when the child goes idle, and again after each later round of work. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
 - <b>`opencode run` waited</b> for the children before it exited; the main agent got the reports and answered (tested).
-- <b>In parallel:</b> the main agent can launch several children before the first one reports. In the test, three ran at once and their reports came back as separate messages, in the order they finished.
+- <b>In parallel:</b> the main agent can launch several children before the first one reports. In the test, it launched three one after another, their runs overlapped, and their reports came back as separate messages, in the order they finished.
 - <b>As a chain:</b> “use the money-reviewer subagent, then have the test-writer subagent cover what it found” — the main agent passes what’s needed from one report into the next prompt.
 
 | Limit | Default and how to change |
@@ -684,7 +684,7 @@ permissions:
 OpenCode has no hooks in an agent’s frontmatter and no events like SubagentStart or SubagentStop. Two things do the job instead. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
 
 - <b>The agent’s rules</b> — enforcement, not a request. “SELECT only” in the body is a wish; denying everything and allowing one command pattern is a limit.
-- <b>Plugins</b> — their hooks receive the agent’s ID. `permission.hook("evaluate")` gets `agent`, `sessionID`, `action` and `resources` and may change the effect; it runs for allow and ask, while a configured deny is final. `tool.hook("execute.before")` sees each call with `tool`, `agent` and `input`. `session.hook("context")` runs before each model request with `agent`, `system`, `messages` and `tools`. <Cite id="opencode-docs-plugins-server" />
+- <b>Plugins</b> — their hooks receive the agent’s ID. `permission.hook("evaluate")` gets `agent`, `sessionID`, `action` and `resources` and may change the effect; it runs for allow and ask, while a configured deny is final. `tool.hook("execute.before")` sees each call with `tool` and `input` (and `agent`, seen on a run). `session.hook("context")` runs before each model request of the agent loop with `agent`, `system`, `messages` and `tools`. <Cite id="opencode-docs-plugins-server" />
 
 ```markdown file=".opencode/agents/db-reader.md" notab
 ---
@@ -729,7 +729,7 @@ sqlite3 -readonly data/shop.db "DELETE FROM orders"             → db-reader is
 
 <Note>
 
-The plugin’s hooks fired inside the child: `session.context` saw `agent: "db-reader"` with tools `["shell"]`, `tool.execute.before` and `permission.evaluate` saw the same agent and the child’s session. Plugins themselves are in [Hooks](/learn/hooks) and [Plugins](/learn/plugins).
+The plugin’s hooks fired inside the child: `session.hook("context")` saw `agent: "db-reader"` with tools `["shell"]`, `tool.hook("execute.before")` and `permission.hook("evaluate")` saw the same agent and the child’s session. Plugins themselves are in [Hooks](/learn/hooks) and [Plugins](/learn/plugins).
 
 </Note>
 
@@ -749,7 +749,7 @@ The Messages API has no “subagent” parameter: it’s a technique, not a feat
 
 <Callout>
 
-<b>Tell the model when to delegate.</b> For Claude Opus 5 the docs give a ready instruction for your system prompt: delegate only large tasks that are independent and can run in parallel; don’t delegate work you can finish in a handful of calls, and don’t use subagents to double-check your own work; if one subagent can do it, use one. OpenCode’s `subagent` tool description carries its own rules (don’t poll, don’t duplicate the child’s work); in your own agent you write the instruction — and still set limits.
+<b>Tell the model when to delegate.</b> For Claude Opus 5 the docs give a ready instruction for your system prompt: delegate only large tasks that are independent and can run in parallel; don’t delegate work you can finish in a handful of calls, and don’t use subagents to double-check your own work; if one subagent can do it, use one. OpenCode’s `subagent` tool carries its own rules in its description and result (don’t poll, don’t duplicate the child’s work); in your own agent you write the instruction — and still set limits.
 
 </Callout>
 
@@ -862,7 +862,7 @@ Describe the agent and OpenCode writes the file. The template adds what keeps a 
 <Steps>
 
 1. <b>One role per agent.</b> “Checks money code”, not “helps with code”.
-2. <b>Check the file:</b> `opencode debug agents` should list the agent with `mode: subagent`, its model, its steps and its rules after the base policy. Missing means the file was skipped — `--print-logs` says why.
+2. <b>Check the file:</b> `opencode debug agents` should list the agent with `mode: subagent`, its model, its steps and its rules after the base policy. Missing means the file was skipped — `--standalone --print-logs` says why.
 3. <b>Check the delegation:</b> on the template’s prompt the main agent should call `subagent` with your agent; on the unrelated one, not. It isn’t called — name the agent in your prompt or sharpen the description.
 4. <b>Check the report:</b> is it short, in the right format? All of it lands in the main session.
 5. **Commit** `.opencode/agents/` so the whole team has the agent.
@@ -904,21 +904,22 @@ Requirements:
    wins, so put the broad rule first.
 4. steps: a cap that fits the job. Keep the report short: all of it
    lands in the main conversation.
-5. If only some agents may launch it, add a subagent rule to their
-   permissions; hidden: true only hides it from the list.
+5. If only some agents may launch it, deny it with a top-level subagent
+   rule and allow it in their permissions; hidden: true only hides it
+   from the list.
 
 When done: run opencode debug agents and show this agent's entry (mode,
-model, steps, permissions); if it's missing, run it with --print-logs and
-fix what the "agent file skipped" line names. Then show the file, explain
-the permissions and model choice, and give two prompts — one where you
-should call this agent, one where you shouldn't.
+model, steps, permissions); if it's missing, run it with --standalone
+--print-logs and fix what the "agent file skipped" line names. Then show
+the file, explain the permissions and model choice, and give two
+prompts — one where you should call this agent, one where you shouldn't.
 ```
 
 </Recipe>
 
 <Note>
 
-The requirements come from the docs: a description the main agent chooses by, `mode` defaulting to primary, a base policy that allows everything, `edit` covering write and patch, the last matching rule winning, `hidden` not being security, and V1 fields that make OpenCode skip or ignore parts of the file.
+The requirements come from the docs and the test runs: a description the main agent chooses by, `mode` defaulting to primary, a base policy that allows everything, `edit` covering write and patch, the last matching rule winning, `hidden` not being security, and V1 fields that make OpenCode skip or ignore parts of the file.
 
 </Note>
 
@@ -1047,7 +1048,7 @@ All opened and checked on 2026-12-12. The `subagent` tool and its list, the chil
 - [OpenCode: Agents](https://opencode.ai/docs/agents/) — primary and subagent modes, child sessions in the background, built-ins, files and JSONC, every option, merging
 - [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, actions (`subagent`: the agent ID), defaults per agent, agent rules, approvals
 - [OpenCode: Tools](https://opencode.ai/docs/tools/) — the `subagent` tool, follow-ups by `sessionID`, nesting depth, `edit`, `execute`
-- [OpenCode: Config](https://opencode.ai/docs/config/) — `agents`, the system folder, `experimental.subagent_depth`
+- [OpenCode: Config](https://opencode.ai/docs/config/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — `agents`, the system folder, `experimental.subagent_depth`; `opencode debug agents`
 - [OpenCode: Commands](https://opencode.ai/docs/commands/) — `subagent: true`, the model order for a command’s child
 - [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [Skills](https://opencode.ai/docs/skills/) · [MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md and the CLAUDE.md fallback, the order of the system prompt, skill and MCP rules
 - [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — `permission`, `tool` and `session` hooks, session rules, forks, removal

@@ -5,7 +5,7 @@ title: "Checked recipes for OpenCode"
 <Intro title={"Every brief from the OpenCode lessons, each checked on a real OpenCode"}>
 
 A recipe is a ready task for OpenCode: you copy it, fill in the [square brackets] and send it, and the agent builds the
-thing for you: AGENTS.md files, a skill, a plugin with its rules, an MCP connection, an agent. Each recipe below is the
+thing for you: AGENTS.md files, a skill, a plugin with its rules, an MCP server, an agent. Each recipe below is the
 same text as in its lesson, which explains when to use it and what the result should look like. Under each one: how it
 was checked, the result, and what the check did not cover.
 
@@ -44,9 +44,10 @@ up on this page by itself.
 
 - **A real OpenCode, no real model.** OpenCode 2.5.1 ran in a test project against a local stand-in for the model API,
   which recorded every request and played the model's part. No key, no account, no cost.
-- **What each recipe asks for, built to its requirements.** For each recipe the result it describes (the AGENTS.md
-  files, the skill, the agent, the plugin and its rules, the MCP connection) was written by hand to every one of its
-  requirements and put into the test project.
+- **What each recipe asks for, built to its requirements.** For each recipe that builds something, the result it
+  describes (the AGENTS.md files, the skill, the agent, the plugin and its rules, the MCP server and its connection) was
+  written by hand to every one of its requirements and put into the test project. The parallel review builds nothing:
+  its template, filled in, was sent to OpenCode, and the stand-in played the main agent's calls.
 - **OpenCode on that result.** The recorded requests show whether OpenCode uses it as the recipe intends: the
   AGENTS.md files in the system prompt, the skill in the list and its body when it is used, the agent in the subagent
   list with its own prompt and only its tools, the rule or the plugin's hook refusing what it must refuse.

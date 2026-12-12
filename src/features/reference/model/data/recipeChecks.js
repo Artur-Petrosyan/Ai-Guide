@@ -311,7 +311,7 @@ export const RECIPE_CHECKS = {
   // OpenCode (keys opencode-…): run on OpenCode 2.5.1 against a local stand-in for the model API, on a result built by
   // hand to each recipe's requirements; how a real model follows the recipe is under "limits".
   "opencode-choosing-recipe": {
-    "hash": "173efbcdab13",
+    "hash": "d399fade053d",
     "checked": "2026-12-12",
     "en": {
       "how": "The audit's result was loaded in OpenCode 2.5.1: the setup project above, plus a project with a CLAUDE.md beside AGENTS.md, one in a folder, and a global AGENTS.md.",
@@ -325,7 +325,7 @@ export const RECIPE_CHECKS = {
     }
   },
   "opencode-choosing-setup": {
-    "hash": "4128a534f8cf",
+    "hash": "fc1430290f81",
     "checked": "2026-12-12",
     "en": {
       "how": "OpenCode 2.5.1 against a local stand-in for the model API, on a small existing service set up to each requirement: AGENTS.md at the root and in src/billing, CONTRIBUTING.md through instructions, two skills (one with side effects, hidden and behind an ask rule), a read-only reviewer subagent, deny rules and a plugin.",
@@ -339,7 +339,7 @@ export const RECIPE_CHECKS = {
     }
   },
   "opencode-hooks-recipe": {
-    "hash": "7648027172fc",
+    "hash": "e4b424232f7e",
     "checked": "2026-12-12",
     "en": {
       "how": "A lab project built to the recipe (two deny rules in opencode.json, one env-guard plugin with permission.evaluate), run on OpenCode 2.5.1 against a local stand-in for the model; a second run where the agent wrote both mid-session and tested them; a third with the plugin broken.",
@@ -409,7 +409,7 @@ export const RECIPE_CHECKS = {
     }
   },
   "opencode-subagents-recipe": {
-    "hash": "62b334cb2495",
+    "hash": "9a13c1cfcded",
     "checked": "2026-12-12",
     "en": {
       "how": "Built the agent the recipe asks for (money-reviewer: mode subagent, Sonnet, steps 8, edit and shell denied) in a copy of the example 12 shop, checked it with opencode debug agents, and ran OpenCode 2.5.1 against the local stub, which launched it with the subagent tool and then sent a follow-up by sessionID.",
@@ -493,7 +493,7 @@ export const RECIPE_CHECKS = {
     }
   },
   "opencode-subagents-review": {
-    "hash": "baacae7d6cb7",
+    "hash": "746047f1306e",
     "checked": "2026-12-12",
     "en": {
       "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",

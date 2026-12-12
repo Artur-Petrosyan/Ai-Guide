@@ -732,12 +732,12 @@ opencode mcp list        # every server and its connection state
 - <b>Time:</b> `startup` 30 s, `catalog` 30 s (listing tools, prompts, resources) and `execution` 12 h (calls and reads), in milliseconds under `mcp.timeout`; a server’s own `timeout` object overrides them.
 - <b>Shared connections:</b> directories with identical settings share one connection to a remote server (`pool`, on by default for remote and off for local), and only on the 2026-07-28 revision.
 - <b>Names:</b> a tool is `<server>_<tool>`; any character other than letters, digits, `_` and `-` becomes `_`. Prompts become `/<server>:<prompt>` commands.
-- <b>Session ID:</b> every call made for a session carries `_meta["ai.opencode/sessionID"]`, not as an argument; the lab tap saw it on `tools/call`. Remote servers receive it and may log it, so never use it for authentication.
+- <b>Session ID:</b> every tool call made for a session carries `_meta["ai.opencode/sessionID"]`, not as an argument; the lab tap saw it on `tools/call`, not on `resources/read`. Remote servers receive it and may log it, so never use it for authentication.
 - <b>Managing:</b> `/mcps` shows the servers and connects, disconnects or signs in to them; disconnecting there doesn’t change the config. The docs show `opencode mcp list` printing lines like `✓ context7  connected`.
 
 ### Code Mode: one line per server [#code-mode]
 
-By default a server’s tools are not on the model’s tool list. Each server becomes a namespace in the catalog of the `execute` tool, and the system prompt lists it with a tool count. The model finds tools with the global `search(…)` function and calls `tools.<server>.<tool>(…)` from JavaScript inside `execute`. The runtime has no filesystem access, imports or timers; it has `fetch`, and everything else goes through the catalog’s tools. Code Mode suits independent calls in parallel and processing results without putting every intermediate value into the context. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
+By default a server’s tools are not on the model’s tool list. Each server becomes a namespace in the catalog of the `execute` tool, and the system prompt lists it with a tool count. The model finds tools with the global `search(…)` function and calls `tools.<server>.<tool>(…)` from JavaScript inside `execute` (the count and `search` are from the 2.5.1 runs; the docs don’t describe them). The runtime has no direct filesystem access, imports or timers; it has `fetch`, and everything else goes through the catalog’s tools. Code Mode suits independent calls in parallel and processing results without putting every intermediate value into the context. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
 
 What the run showed, step by step (the recipe lab’s notes server):
 
@@ -783,7 +783,7 @@ return await tools.notes.read_note({ note_id: "next-release" })
 ```
 
 - Here the model saw the notes tools only through `search`: their catalog line says `none shown`. So the server’s instructions are its only advertisement, and the descriptions decide whether `search` finds the right tool.
-- Parameter descriptions, examples and Zod constraints (`@pattern`, `@minLength`) become comments in the signature.
+- Parameter descriptions (with the examples written in them) and Zod constraints (`@pattern`, `@minLength`) become comments in the signature.
 - A tool with an `outputSchema` gets a typed result (`Promise<{ ids: Array<string> }>`), and the call returns the structured object, so the script can use `ids[0]`. Without one the signature says `Promise<unknown>` and the call returns the text.
 - An `isError` result is thrown inside the script. The `execute` call itself still completes, so the model reads the server’s message, not an error flag.
 - Each `execute` call is a fresh program: nothing carries over to the next call.
@@ -852,7 +852,7 @@ stderr    ! permission requested: notes_add_note (*); auto-rejecting
 
 - An `ask` waits for a decision from the client: in the app, your answer. `opencode run` can’t ask, so it rejects, as above; `opencode run --auto` approves every request that no rule explicitly denies. <Cite id="opencode-docs-permissions" />
 - Denying all of a server’s tools removes its catalog line and its instructions (seen in the run with `notes_*` denied); the server stays connected. <Cite id="opencode-docs-mcp-servers" />
-- Rules under `agents.<id>.permissions` apply to one agent only. A managed policy `{ "action": "mcp.use", "resource": "github", … }` removes a server for everyone, however it was configured. <Cite id="opencode-docs-policies" />
+- Rules under `agents.<id>.permissions` apply to one agent only. A managed policy `{ "action": "mcp.use", "resource": "github", "effect": "deny" }` removes a server for everyone, however it was configured. <Cite id="opencode-docs-policies" />
 
 ### Context cost [#oc-context]
 
@@ -998,7 +998,7 @@ On SDK 2.x these are methods of `Client`: `read_resource(uri)`, `list_prompts()`
 
 ## Example: a notes server and an agent [#code]
 
-The [examples/08-mcp](/examples/08-mcp/mcp_agent.py) folder has six files: the notes server in Python and JS (`notes_server.*`: three tools, a resource and a template, a prompt), the agent (`mcp_agent.*`) that launches the server, hands its tools to Claude and runs the loop, and `connector.*` — the same question through the MCP connector. The agent works with either server and over HTTP: the protocol is the same. Tested on the mock API in all four agent × server combinations. Paid: a few Claude requests (usually cents). The JS server is also the one the OpenCode runs in this lesson used.
+The [examples/08-mcp](/examples/08-mcp/mcp_agent.py) folder has six files: the notes server in Python and JS (`notes_server.*`: three tools, a resource and a template, a prompt), the agent (`mcp_agent.*`) that launches the server, hands its tools to Claude and runs the loop, and `connector.*` — the same question through the MCP connector. The agent works with either server and over HTTP: the protocol is the same. Tested on the mock API in all four agent × server combinations. Paid: a few Claude requests (usually cents). The JS server is also the one the OpenCode runs in this lesson used, except the Code Mode walkthrough, which used a server built from the recipe.
 
 <CodeTabs>
 
@@ -1179,7 +1179,7 @@ About 30 minutes. Steps 1–4 are free: the server runs on your machine and the 
 3. Add `print("debug")` inside `read_note` in `notes_server.py` and run the agent. What happened? Remove it.
 4. Run the server with `--http` and the agent twice in a row. Why does `add_note` fail the second time, but not with stdio?
 5. Connect the server to OpenCode (`opencode mcp add notes -- python notes_server.py`), check `/mcps`, ask “When is the release?” and watch the `execute` calls. Then set `"codemode": false` on the server and ask again: what changed in the calls?
-6. Add `{ "action": "notes_add_note", "resource": "*", "effect": "ask" }` to `opencode.json` and ask OpenCode to save a summary note. Did it ask you first?
+6. Add `{ "action": "notes_add_note", "resource": "*", "effect": "ask" }` to the `permissions` list in `opencode.json` and ask OpenCode to save a summary note. Did it ask you first?
 
 </Steps>
 

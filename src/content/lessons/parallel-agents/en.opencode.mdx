@@ -4,7 +4,7 @@ title: "Parallel agents"
 
 <Intro title={"Parallel agents: many workers, one result you can trust"}>
 
-Several agents at once can cover more ground than one: more files, more sources, more hypotheses, in less time. They also cost many times more and can repeat each other or drift. This lesson covers when parallel work pays, the ways OpenCode runs it — several subagents launched in one turn, sessions side by side, forks and experimental automations — with git worktrees to keep edits apart, and how to build the same thing in your own code: a plan in code, workers in parallel, and an independent cross-check before anything is reported. Every fact was checked on the OpenCode V2 docs; formats were checked on OpenCode 2.5.1 with a local stub in place of the model; example 17 on the mock.
+Several agents at once can cover more ground than one: more files, more sources, more hypotheses, in less time. They also cost many times more and can repeat each other or drift. This lesson covers when parallel work pays, the ways OpenCode runs it — several subagents launched in one turn, sessions side by side, forks and experimental automations — with git worktrees to keep edits apart, and how to build the same thing in your own code: a plan in code, workers in parallel, and an independent cross-check before anything is reported. Every fact was checked on the OpenCode V2 docs, or on a run where the docs say nothing; formats were checked on OpenCode 2.5.1 with a local stub in place of the model; example 17 on the mock.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">your own agents on the Claude API</Pill> <Pill>checked 2026-12-12</Pill>
 
@@ -109,7 +109,7 @@ Session 1: Create a worktree named "logging" and move this session into it. Then
 Session 2: Create a worktree named "error-handling" and move this session into it. Then refactor its error handling.
 ```
 
-The first sentence is the docs’ own example for the worktree tools; each session then edits its own copy of the files. <Cite id="opencode-docs-tools" />
+The first sentence follows the docs’ own example for the worktree tools; each session then edits its own copy of the files. <Cite id="opencode-docs-tools" />
 
 </Do>
 </DoDont>
@@ -132,7 +132,7 @@ Parallel agents produce more claims, including wrong ones; nothing in the merge 
 8 agents find issues → independent agents try to refute each one → only survivors go in the report
 ```
 
-OpenCode has no built-in cross-check stage, so ask for one: a separate subagent that sees the file and the claim, not the reviewer’s reasoning ([recipe](#recipe)). Tested: such a verifier rejected “possible division by zero” on a line that divides by 100. Claude Code’s dynamic workflows build the same step in. <Cite id="cc-workflows" />
+OpenCode has no built-in cross-check stage, so ask for one: a separate subagent that sees the file and the claim, not the reviewer’s reasoning ([recipe](#recipe)). Tested on the stub, which played the model: such a verifier rejected “possible division by zero” on a line that divides by 100. Claude Code’s dynamic workflows can build the same step in. <Cite id="cc-workflows" />
 
 </Do>
 </DoDont>
@@ -304,7 +304,7 @@ assistant  Two reviewers are running in the background, one per file. I'll merge
 </background-result>
 ```
 
-```text file="the stub's log · when each request arrived (seconds from the first)" notab
+```text file="the stub's log · when the requests arrived (seconds from the first, shortened)" notab
 0.00  main     the user's prompt                     → two subagent calls
 0.40  child A  Review shop/cart.py …                  claude-haiku-5-5
 0.45  child B  Review shop/prices.py …                claude-haiku-5-5, answers slowly
@@ -414,7 +414,7 @@ git worktree list
 #  /home/you/.local/share/opencode/worktree/aab383/logging  aab383e (detached HEAD)
 ```
 
-- <b>Give the name with `=`.</b> Tested: `-w error-handling "…"` made a worktree with a generated name, `clever-wizard`, and “error-handling” became the first word of the prompt. Write `-w=logging` or `--worktree=logging`. The flag comes from `opencode run --help` (“Start a new session in a new git worktree, optionally with this name”); the docs pages don’t list it.
+- <b>Give the name with `=`.</b> Tested: `--worktree error-handling "…"` made a worktree with a generated name, `clever-wizard`, and “error-handling” became the first word of the prompt. Write `-w=logging` or `--worktree=logging`. The flag comes from `opencode run --help` (“Start a new session in a new git worktree, optionally with this name”); the docs pages don’t list it.
 - <b>Where:</b> without `worktree.directory`, under the server’s data directory, in `worktree/` plus the first six characters of the project ID. `worktree.directory` sets another parent; changing it doesn’t move existing worktrees. <Cite id="opencode-docs-config" />
 - <b>No branch.</b> Tested: the Git strategy checked out the current commit with a detached HEAD, and `git branch` still listed only `master`. Create a branch before you commit: `git switch -c logging`.
 - <b>The session moves with its instructions:</b> after `session.move` the next request said the old AGENTS.md no longer applies, loaded the worktree’s copy and gave a new environment block (above). The docs: moving a session keeps its instruction state, and guidance at the destination comes in as an update. The system prompt itself carries a hint to call `session.move` after creating a worktree you mean to work in (tested). <Cite id="opencode-docs-instructions" />
@@ -488,7 +488,7 @@ result   { "id": "aut_…", "name": "nightly review", "trigger": { "type": "cron
 ```
 
 - <b>Where the model finds them:</b> in 2.5.1 the Code Mode catalog lists “automation (5 tools, none shown)”, to be used “when the user asks you to schedule, remind, repeat or check back on something, instead of waiting, sleeping or polling”. `search("automation")` found `create`, `list`, `pause`, `resume` and `delete`, plus `opencode.list_mcp_events` for event triggers (tested).
-- <b>Time zone:</b> each trigger takes an optional `tz`; without it, the configured zone, then the server’s. Tested: creating it asked for no approval, and `tz` came out as the machine’s zone. Whether and how it fired wasn’t tested: that needs a server running at 2:00. <Cite id="opencode-build-api" />
+- <b>Time zone:</b> each timed trigger (`at`, `every`, `cron`) takes an optional `tz`; without it, the configured zone, then the server’s. Tested: creating it asked for no approval, and `tz` came out as the machine’s zone. Whether and how it fired wasn’t tested: that needs a server running at 2:00. <Cite id="opencode-build-api" />
 - <b>A child that doesn’t report:</b> a code action’s `send` with `to: { subagent }` “starts a permitted child that does not report back”. <Cite id="opencode-build-api" />
 - <b>Pause and resume:</b> on resume a missed `at` runs once and repeating timers wait for their next slot; “run now” runs an active timer automation once without changing its schedule. <Cite id="opencode-build-api" />
 - <b>Experimental:</b> the routes under `/api/experimental/automation` “may change without compatibility guarantees”; `"automations": false` in a directory’s config turns access off. <Cite id="opencode-build-api" />
@@ -680,7 +680,7 @@ This is a proposal, not an edit to the course: the course files stay as they are
 - Get results as data: one fixed format for every agent.
 - Cross-check findings with a separate subagent before reporting them.
 - Use a cheaper model for many small jobs and a strong one for judgement.
-- Give parallel edits their own worktrees, or split the files; deny `external_directory` if a worktree session must stay out of the main checkout.
+- Give parallel edits their own worktrees, or split the files; deny `external_directory` to keep a worktree session’s file tools out of the main checkout (it didn’t stop a shell command in the test).
 
 </Do>
 <Dont title={"Don’t"}>

@@ -185,7 +185,7 @@ OPENCODE_DISABLE_PROJECT_CONFIG=1 opencode run --standalone --agent reader "Summ
 # reader: ~/.config/opencode/agents/reader.md, every action denied, then read allowed
 ```
 
-Tested: with the variable set, the project’s config, plugin and AGENTS.md stayed out, and the request listed only `read`. The docs mention the variable only for AGENTS.md. A deny a repository must never lift goes into `policies` in your global config. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-policies" />
+Tested: with the variable set, the project’s config, plugin and AGENTS.md stayed out, and the request listed only `read`. The docs mention the variable only for instruction files. A deny a repository must never lift goes into `policies` in your global config. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-policies" />
 
 </Do>
 </DoDont>
@@ -289,7 +289,7 @@ Give the agent a check it can run itself: tests, a build, a linter, a script. Fi
 - <b>In AGENTS.md:</b> the docs name verification requirements as one of its jobs. It goes into the system prompt of every request; in the run the model followed it ([One pass](#session)).
 - <b>A custom command</b> that runs the check first. A `` !`command` `` block in a command file inserts the command’s output into the prompt before it is sent. These blocks run outside the agent’s permission flow, so use only commands you trust. <Cite id="opencode-docs-commands" />
 - <b>A reviewer that can’t edit:</b> a subagent with `edit` and `shell` denied, which the docs’ Agents page shows as its first example ([In parallel](#parallel)). <Cite id="opencode-docs-agents" />
-- <b>A plugin that checks after the turn.</b> OpenCode has no Stop hook. A server plugin can wait for the `session.execution.succeeded` event, run the check and send one follow-up message with `ctx.session.prompt`. The turn has already ended, the follow-up starts a new one, and the plugin must cap how often it does this ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" />
+- <b>A plugin that checks after the turn.</b> OpenCode has no Stop hook. A server plugin can wait for the `session.execution.succeeded` event, run the check and send one follow-up message with `ctx.session.prompt`. The turn has already ended, the follow-up starts a new one, and the plugin must cap how often it does this ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-build-api" />
 
 ```markdown file=".opencode/commands/check.md → /check" notab
 ---
@@ -324,7 +324,7 @@ OpenCode has no permission modes. What runs without asking is decided by the per
 | **Build** (`build`) | primary, the default | everything, outside the project too; asks before reading `.env` and `.env.*` (`.env.example` is allowed) |
 | **Plan** (`plan`) | primary | the same, but edits are denied except plan files; shell commands run |
 | **General** (`general`) | subagent | like Build, but no questions and no further subagents |
-| **Explore** (`explore`) | subagent | shell, reads, globs, grep, web fetches and searches; everything else denied; asks for `.env` reads |
+| **Explore** (`explore`) | subagent | shell, reads, globs, grep, web fetches and searches, paths outside the project; everything else denied; asks for `.env` reads |
 
 <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" />
 
@@ -356,7 +356,7 @@ OpenCode has no permission modes. What runs without asking is decided by the per
 | Reject | `reject` | rejects it and every other pending request in the session; you can attach feedback |
 
 - **Saved approvals never override a configured `deny`.** Review broad ones and remove those you no longer need.
-- <b>`--auto`</b> (on `opencode` and `opencode run`) approves every permission that is not explicitly denied. Tested: an `ask` command ran, the `deny` stayed. <Cite id="opencode-cli-commands" />
+- <b>`--auto`</b> (on `opencode run`; `opencode --help` lists it for `opencode` too) approves every permission that is not explicitly denied. Tested: an `ask` command ran, the `deny` stayed. <Cite id="opencode-cli-commands" />
 - <b>`"session": { "permissions": "autoaccept" }`</b> in `cli.json` makes the TUI accept every permission request. <Cite id="opencode-cli-config" />
 - <b>`opencode run` without `--auto`</b> can’t ask anyone. Tested: an `ask` was rejected, stderr said `! permission requested: shell (npm test); auto-rejecting`, and the model got “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” A `deny` reached the model as `Permission denied: shell`. Both came back as tool results with `is_error: true`.
 
@@ -432,11 +432,11 @@ Tested with `opencode run --agent plan`: `git status --short` ran, and `echo …
 
 The project instructions file OpenCode puts into the system prompt of every session. A folder without an AGENTS.md has its `CLAUDE.md` read instead, so a repository set up for Claude Code works as it is. In depth in [AGENTS.md and instructions](/learn/memory); here is what you need to get working. <Cite id="opencode-docs-instructions" />
 
-- **Where:** `~/.config/opencode/AGENTS.md` for every project; the project’s AGENTS.md files from the working folder up to the root; a lower folder’s AGENTS.md when the agent reads a file there. The docs’ advice: commit the project file so everyone gets the same guidance.
+- **Where:** `~/.config/opencode/AGENTS.md` for every project; the project’s AGENTS.md files from the working folder up to your home folder (or the project root); a lower folder’s AGENTS.md when the agent reads a file there. The docs’ advice: commit the project file so everyone gets the same guidance.
 - <b>No `/init`:</b> the V2 docs describe no command that drafts AGENTS.md from the code. Ask the agent ([the recipe](/learn/memory#recipe)).
 - **Write** only what the agent can’t learn from the code: build and test commands, conventions that differ from the usual, pitfalls, verification requirements. Concrete enough to check: “Run `bun typecheck` after changing TypeScript.”
 - <b>No CAPS or IMPORTANT:</b> a line that must always hold goes into a permission rule.
-- **Personal** lines go in a gitignored file listed under `instructions` in `opencode.json`, or in the global AGENTS.md; rules for one folder go into that folder’s AGENTS.md. There are no `@path` imports.
+- **Personal** lines go in a gitignored file listed under `instructions` in `opencode.json`, or in the global AGENTS.md; rules for one folder go into that folder’s AGENTS.md. The docs describe no `@path` imports.
 - <b>Check:</b> every file reaches the model as `Instructions from: <path>` and its text, so ask the agent to list those lines; `opencode debug config` lists the config files found. <Cite id="opencode-cli-commands" />
 
 ## Context, undo and sessions <Pill kind="oc">OpenCode</Pill> [#context]
@@ -447,7 +447,7 @@ The project instructions file OpenCode puts into the system prompt of every sess
 - <b>What fills the window:</b> the TUI docs describe no view like Claude Code’s `/context`. The API has an experimental `GET /api/experimental/session/<id>/context/usage`; in the lab it returned an estimated total and buckets: the skills list, the Code Mode catalog, the base prompt, AGENTS.md, files read, shell output. It may change without notice. <Cite id="opencode-build-api" />
 - <b>Undo.</b> `/undo` (`Ctrl+X`, `U`) reverts the latest message and the work after it, restores the files, and puts the prompt back to edit. `/redo` (`Ctrl+X`, `R`) cancels that; sending a new prompt commits it. To go further back, select an earlier message and choose Revert. <Cite id="opencode-docs-snapshots" />
 - <b>What undo covers:</b> tracked files and untracked ones up to 2 MiB in the session’s directory, if it is in a Git repository. Not ignored files, not other folders, not commits, branches, databases or processes. Snapshots live in a separate Git object store in OpenCode’s data folder: treat it as sensitive. It doesn’t replace git: commit before a risky step. <Cite id="opencode-docs-snapshots" />
-- **Sessions** are saved: `/sessions` (`Ctrl+X`, `L`) to switch, `Ctrl+O` for recent sessions and projects, tabs with `Ctrl+Tab`, `Ctrl+R` to rename. From the shell: `opencode run --continue` (the last one), `--session <id>`, `--fork` (a copy before continuing), and `opencode session list`, `export` (`--sanitize` redacts), `import`, `delete`. They live in the SQLite database in the data folder (`opencode debug paths db`); the docs give no retention period. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
+- **Sessions** are saved: `/sessions` (`Ctrl+X`, `L`) to switch, `Ctrl+O` for recent sessions and projects, tabs with `Ctrl+Tab`, `Ctrl+R` to rename. From the shell: `opencode run --continue` (the last one), `--session <id>`, `--fork` (a copy before continuing), and `opencode session list`, `export` (`--sanitize` redacts), `import`, `delete`. They live in the SQLite database in the data folder (`opencode debug paths db`); the docs give no retention period. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
 
 ## Keys <Pill kind="oc">OpenCode</Pill> [#keys]
 
@@ -518,14 +518,14 @@ Review $ARGUMENTS. Report bugs first.
 | --- | --- |
 | `--format json` | newline-delimited JSON events instead of text |
 | `--model provider/model#variant` | the model for this run; the config stays as it is |
-| `--agent name` | an agent that can run as primary |
+| `--agent name` | the agent for this run |
 | `--auto` | approve every permission not explicitly denied; without it every `ask` is rejected |
 | `--continue` · `--session id` · `--fork` | the last session · a given one · a copy of it (`--fork` from `--help`) |
 | `--file path` | attach a file (repeatable) |
-| `--archived` | create the session archived: it stays out of lists but still exists |
+| `--archived` | create the session archived: it stays out of session lists and the inbox but still exists (`opencode session list` shows it) |
 | `--standalone` | a private server for this run, instead of the background service |
 | `--worktree=name` | start in a new git worktree (listed by `opencode run --help` in 2.5.1) |
-| `--title` · `--thinking` | session title · show thinking blocks |
+| `--title` · `--thinking` | session title · show thinking blocks (both from `--help`) |
 
 - **In CI** the docs pass the provider key as a secret and use `--standalone`, so the private server receives it: `opencode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository…"` with `ANTHROPIC_API_KEY` from the CI secrets. <Cite id="opencode-cli-commands" />
 - <b>Caps:</b> an agent’s `steps` limits model steps; on the last one OpenCode removes the tools and asks for a summary. The V2 docs show no flag that caps spending for a run. <Cite id="opencode-docs-agents" />

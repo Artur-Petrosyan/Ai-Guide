@@ -4,7 +4,7 @@ title: "Skills in OpenCode"
 
 <Intro title={"Skills in OpenCode: instructions that load when they’re needed"}>
 
-A skill is a folder with a `SKILL.md` file and, optionally, scripts and reference files. OpenCode shows the model only each skill’s id, name and description; the model loads the rest with the `skill` tool when a task fits, and you can load one yourself with `@skill-id`. This lesson covers where OpenCode finds skills, what exactly the model receives, who may load a skill, how to write skills the agent finds and follows, and how to test them. The Agent Skills standard and skills in your own agent on the Claude API don’t depend on the coding agent and are the same as in the Claude Code version. Every OpenCode fact was checked on opencode.ai/docs (V2); the formats come from OpenCode 2.5.1 run against a local stand-in for the model API that logged every request. Example 11 — your own skill in the Claude API — ran on the mock API with six SDK versions.
+A skill is a folder with a `SKILL.md` file and, optionally, scripts and reference files. OpenCode shows the model only each skill’s id, name and description; the model loads the rest with the `skill` tool when a task fits, and you can load one yourself with `@skill-id`. This lesson covers where OpenCode finds skills, what exactly the model receives, who may load a skill, how to write skills the agent finds and follows, and how to test them. The Agent Skills standard and skills in your own agent on the Claude API don’t depend on the coding agent and are the same as in the Claude Code version. Every OpenCode fact was checked on opencode.ai/docs (V2) or on a run; the formats come from OpenCode 2.5.1 run against a local stand-in for the model API that logged every request. Example 11 — your own skill in the Claude API — ran on the mock API with six SDK versions.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">Agent Skills is an open standard</Pill> <Pill>checked 2026-12-12</Pill>
 
@@ -376,7 +376,7 @@ Project folders are searched from the current folder up to the filesystem root, 
 - <b>One id in several places:</b> the source registered later wins. From lower to higher: built-in skills; `.claude/skills` (global first, then from the farthest parent folder to the current one); `.agents/skills` (the same order); `~/.config/opencode/skills`; the project’s `.opencode/skills` (farthest first); the `skills` array, in config priority and array order. In the run a project `commit-message` replaced the global one. <Cite id="opencode-docs-skills" />
 - <b>Leaving out the `.claude` skills:</b> `OPENCODE_DISABLE_CLAUDE_CODE=1` skips them, along with every `CLAUDE.md`. In the run it also dropped those found in parent folders. <Cite id="opencode-docs-instructions" />
 - <b>The `skills` array</b> adds folders or catalogs. Relative paths start from the working folder, not from the config file; arrays from every config file are combined. V1’s `skills.paths` and `skills.urls` became this one array. <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-migrate-v1" />
-- <b>An HTTP catalog</b> is a base URL with an `index.json` listing each skill’s name, version and files; OpenCode downloads each file from the base URL plus the skill’s name. Paths must be relative and on the same site; raise `version` when files change, or the cache stays. Not run in the lab. <Cite id="opencode-docs-skills" />
+- <b>An HTTP catalog</b> is a base URL with an `index.json` listing each skill’s name, version and files; OpenCode downloads each file from the base URL plus the skill’s name. Paths must be relative and on the same origin; raise `version` when files change, or the cache stays. Not run in the lab. <Cite id="opencode-docs-skills" />
 - <b>MCP skills</b> appear as `server:skill`, for example `team:deploy`. Nothing is read from the server until a skill or one of its files is used, and every file is checked against the size and digest the server listed. Not run in the lab.
 - <b>Plugins</b> can list skills and add, change or remove them with `ctx.skill.transform`; `ctx.skill.reload()` rebuilds the list. <Cite id="opencode-docs-plugins-server" />
 
@@ -435,9 +435,9 @@ OpenCode reads four fields, and every one is optional at runtime. Without a `des
 All tested on 2.5.1, except the question an interactive session shows for `ask`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
 
 - <b>Hidden isn’t blocked.</b> The docs say a hidden skill “remains registered and can still be loaded explicitly by ID”. The `skill` tool’s description says the id must be listed or named by the user, but nothing enforced that: the model loaded a hidden skill nobody had mentioned. For actions with side effects — `deploy`, `commit`, sending messages — add a `deny` rule. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-tools" />
-- <b>`@skill-id` in your prompt</b> loads the skill for you. The `<skill_content>` block arrives as a text block before your words, in the same user message; the system prompt tells the model that such a skill needn’t be loaded again. Tested through the prompt API’s skill attachment, which is what a mention becomes: it carries the mention’s position in the text. `opencode run "@deploy …"` in 2.5.1 sent the words as typed, with no skill. <Cite id="opencode-docs-skills" /> <Cite id="opencode-build-api" />
+- <b>`@skill-id` in your prompt</b> loads the skill for you. The `<skill_content>` block arrives as a text block before your words, in the same user message; the system prompt tells the model that such a skill needn’t be loaded again. Tested through the prompt API’s skill attachment, which carries the mention’s position in the text; the TUI wasn’t run. `opencode run "@deploy …"` in 2.5.1 sent the words as typed, with no skill. <Cite id="opencode-docs-skills" /> <Cite id="opencode-build-api" />
 - <b>No `/skill-id`.</b> A slash runs a command ([above](#what)).
-- <b>`ask` without anyone to ask:</b> `opencode run` rejects the request — “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” Its `--auto` flag approves requests no rule denies. In an interactive session, “Allow always” saves the skill’s id as a project rule. <Cite id="opencode-docs-permissions" />
+- <b>`ask` without anyone to ask:</b> `opencode run` rejects the request — “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” Its `--auto` flag approves requests no rule denies. <Cite id="opencode-cli-commands" /> In an interactive session, “Allow always” saves the skill’s id as a project rule. <Cite id="opencode-docs-permissions" />
 
 ```jsonc file="opencode.jsonc" notab
 {
@@ -455,7 +455,7 @@ All tested on 2.5.1, except the question an interactive session shows for `ask`.
 ```
 
 - <b>Permission rules:</b> the `skill` action with the skill’s id as the resource; `*` and `?` are wildcards; the last matching rule wins, so broad rules go first. `allow` lists and loads without asking, `ask` lists and asks before loading, `deny` hides and rejects. Rules under `agents.<id>.permissions` apply to that agent only and run after the global ones. <Cite id="opencode-docs-permissions" />
-- <b>A policy removes a skill for everyone.</b> `skill.use` with `deny` takes it away from every agent however it was configured, and user or project config can’t allow it back; global and Console-managed policies override a project’s config. In the run it was gone from the list, from the tool and from `@`. <Cite id="opencode-docs-policies" />
+- <b>A policy removes a skill for everyone.</b> `skill.use` with `deny` takes it away from every agent however it was configured, and no permission rule can allow it back; global and Console-managed policies override a project’s config. In the run it was gone from the list, from the tool and from `@`. <Cite id="opencode-docs-policies" />
 
 ## What the model actually gets <Pill kind="oc">OpenCode</Pill> [#seen]
 
@@ -588,12 +588,12 @@ Load the csv-insights skill and write the revenue report for $ARGUMENTS.
 - **The body arrives with each load** and stays in the conversation. Loading it again adds a second full copy (tested). So write rules for the whole task: “run the tests after every edit”, not “run the tests”. <Cite id="opencode-docs-skills" />
 - <b>Compaction:</b> OpenCode summarizes the older conversation and keeps about the last 15,000 tokens beside the summary, with long tool output shortened. In the run the skill’s body didn’t survive: the next request held the system prompt — with the skills list — and one `<conversation-checkpoint>` message with the summary. If the agent stops following a skill after compaction, ask it to load the skill again, or write `@id`. <Cite id="opencode-docs-compaction" />
 - <b>The list is rebuilt for every step,</b> so it stays after compaction (tested), and a skill an agent may not load never appears. <Cite id="opencode-docs-skills" />
-- <b>Editing the file</b> mid-session doesn’t change a body already in the conversation. How soon OpenCode picks up a changed `SKILL.md` isn’t documented; a plugin can force it with `ctx.skill.reload()`. <Cite id="opencode-docs-plugins-server" />
+- <b>Editing the file</b> mid-session doesn’t change a body already in the conversation. How soon OpenCode picks up a changed `SKILL.md` isn’t documented; a plugin can reload skills with `ctx.skill.reload()`. <Cite id="opencode-docs-plugins-server" />
 - <b>No grant to expire:</b> without `allowed-tools`, the same rules apply all session.
 
 ### The listing budget [#budget]
 
-OpenCode has no listing budget. The docs set no limit on descriptions, and in the run a 3,235-character description arrived whole. Every listed skill costs its full entry in every request, even if it is never loaded. <Cite id="opencode-docs-skills" />
+The docs describe no listing budget and set no limit on descriptions; in the run a 3,235-character description arrived whole, in a list of about 15,400 characters. Every listed skill costs its full entry in every request, even if it is never loaded. <Cite id="opencode-docs-skills" />
 
 - <b>To free room:</b> the key use case first and the description short; `opencode/autoinvoke: "false"` for rare skills (you still have `@id`); a `deny` rule for an agent that never needs a skill; delete unused ones.
 - <b>Check where the list comes from:</b> skills in a parent folder’s `.claude/skills` count too; `OPENCODE_DISABLE_CLAUDE_CODE=1` leaves the `.claude` ones out.
@@ -736,8 +736,8 @@ A skill triggering only means the model found it. Measure two things: whether th
 | Triggers too often | a negative trigger (“Do NOT use for … — use … instead”, [below](#guide)); a more specific description; or hide it and add a `deny` rule |
 | Loads the wrong text | another source with the same id registered later ([precedence](#where)) |
 | Stops following it | must-haves into a permission rule or a plugin; guidance worded “for the whole task”; after compaction, load it again |
-| A catalog skill is missing | `index.json`, same-site relative paths, a raised `version` |
-| Unknown skills in the list | `.claude/skills` or `.agents/skills` in a parent folder; `OPENCODE_DISABLE_CLAUDE_CODE=1` for the `.claude` ones |
+| A catalog skill is missing | `index.json`, same-origin relative paths, a raised `version` |
+| Unknown skills in the list | `.opencode/skills`, `.claude/skills` or `.agents/skills` in a parent folder; `OPENCODE_DISABLE_CLAUDE_CODE=1` for the `.claude` ones |
 
 ### What Anthropic’s guide adds [#guide]
 
@@ -1044,7 +1044,7 @@ About an hour. Steps 1–5 in your own project with OpenCode and your model prov
 2. Ask “What skills are available?”. Which ones came from `.claude/skills` or `.agents/skills`, perhaps of a parent folder?
 3. Rename the `price` column to `unit_price` in a copy of the CSV. Did the agent read `references/columns.md` after the script’s exit 2?
 4. Add `metadata:` with `opencode/autoinvoke: "false"` to csv-insights and ask the same question. Then write `@csv-insights` yourself.
-5. Add `{ "action": "skill", "resource": "csv-insights", "effect": "deny" }` to `opencode.json` and ask the agent to load the skill by its id. What does it get back?
+5. Add `{ "action": "skill", "resource": "csv-insights", "effect": "deny" }` to the `permissions` array in `opencode.json` and ask the agent to load the skill by its id. What does it get back?
 6. Example 11 on the mock: `run` before uploading, `upload`, `run`, `upload` again, `list`, `delete`. Which version did `run` use?
 7. Example 11 against the real API. Which steps did Claude take on its own? Do the numbers in `out/report.md` match a local run of the script?
 

@@ -121,7 +121,7 @@ Read every file in src/ and tell me where dates are parsed.
 Use the explore subagent to find where dates are parsed in src/ and report file:line for each place.
 ```
 
-Субагент работает с чистым контекстом в своей дочерней сессии; к вам возвращается только его отчёт, сообщением `<background-result>`. Explore встроен в OpenCode и файлы не правит. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+Субагент работает с чистым контекстом в своей дочерней сессии; к вам возвращается только его отчёт (в нашем запуске 2.5.1 — сообщением `<background-result>`). Explore встроен в OpenCode и файлы не правит. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
 
 </Do>
 </DoDont>
@@ -195,7 +195,7 @@ Never log card numbers.
 - orders (1 tool, none shown)
 ```
 
-Code Mode показывает каждый сервер одной строкой, как эта из нашего запуска. Модель находит инструмент через `search` внутри инструмента `execute` и вызывает его из JavaScript, а там же может обработать результаты, не складывая каждое промежуточное значение в контекст. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
+Code Mode показывает каждый сервер одной строкой, как эта из нашего запуска. В наших запусках модель нашла инструмент через `search` внутри инструмента `execute` и вызвала его из JavaScript; `execute` может и обработать результаты, не складывая каждое промежуточное значение в контекст. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
 
 </Do>
 </DoDont>
@@ -264,7 +264,7 @@ content = extract_relevant(full_html_page)[:4000]   # what the next step needs
 
 - **AGENTS.md.** OpenCode грузит глобальный файл, затем все AGENTS.md от рабочей папки вверх до домашней (до корня проекта, если проект лежит вне домашней папки). В папке без AGENTS.md он читает CLAUDE.md, а без глобального файла — `~/.claude/CLAUDE.md`. <Cite id="opencode-docs-instructions" />
 - **Пока не загружены:** AGENTS.md глубже в проекте, тексты skills, файлы рядом со skill и сигнатуры инструментов MCP. Каждое приходит, когда его используют. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" />
-- **Skills из родительских папок.** OpenCode ищет ещё `.claude/skills` и `.agents/skills` во всех папках вверх до корня файловой системы. В нашей лаборатории найденные так skills удлинили список в восемь раз: 12 500 символов вместо 1 500. <Cite id="opencode-docs-skills" />
+- **Skills из родительских папок.** OpenCode ищет `.opencode/skills`, `.claude/skills` и `.agents/skills` во всех папках вверх до корня файловой системы. В нашей лаборатории найденные так skills удлинили список в восемь раз: 12 500 символов вместо 1 500. <Cite id="opencode-docs-skills" />
 
 ## Сессия целиком: как растёт контекст <Pill kind="oc">OpenCode</Pill> [#session]
 
@@ -272,7 +272,7 @@ content = extract_relevant(full_html_page)[:4000]   # what the next step needs
 
 | Шаг | Что попадает в окно | Как это выглядело в запросе |
 | --- | --- | --- |
-| Ваше сообщение | текст, который вы ввели; hook `session.prompt` у plugin может сначала его изменить | сообщение пользователя |
+| Ваше сообщение | текст, который вы ввели; сессионный hook `prompt` у plugin может сначала его изменить | сообщение пользователя |
 | (в стороне) Название сессии | отдельный запрос к маленькой модели; в это окно ничего не попадает | `Reply with only the title.` |
 | Инструмент skill | текст SKILL.md без frontmatter, его папка, выборка до десяти путей к файлам | `<skill_content name="Refund check">` … `<skill_files>` |
 | Чтение файла | пронумерованные строки | `Read file src/billing/refund.js, lines 1-6`, затем `1: …` |
@@ -283,7 +283,7 @@ content = extract_relevant(full_html_page)[:4000]   # what the next step needs
 | Запись инструкций через API | JSON-значение под ключом | `<context key="ticket">` |
 | Ответы и вызовы инструментов | все целиком | сообщения ассистента |
 
-Результат skill, вложенный AGENTS.md и отчёт субагента: первые два описаны в документации, а запуск показал все три в таком виде. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+Результат skill, вложенный AGENTS.md и отчёт субагента: все три описаны в документации (отчёт — как сообщение `<subagent>`), а запуск показал их в таком виде. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
 
 Записи инструкций добавляются через экспериментальный API (`PUT /api/experimental/session/<id>/instructions/entries/<key>`) или из plugin; в запросе они выглядят как блоки `<context key="…">`. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
 
@@ -385,7 +385,7 @@ OpenCode сжимает контекст сам, когда тот подход�
 | Справочный материал | skill: в списке только id, name и description; текст грузится при использовании |
 | MCP-серверы | Code Mode (по умолчанию): строка на сервер, инструменты находятся через `search` |
 | Посмотреть, что в окне | `opencode api get /api/session/<id>/context`: сообщения после последнего сжатия; `"debug": { "turn_tokens": true }` в `cli.json` показывает расход токенов за каждый ход |
-| Свои правила | hook `context` у plugin может менять system prompt, сообщения и инструменты каждого вызова модели (сохранённую историю — нет); hook `compaction` может написать сводку сам |
+| Свои правила | hook `context` у plugin может менять system prompt, сообщения и инструменты каждого вызова модели в цикле агента (сохранённую историю — нет); hook `compaction` может написать сводку сам |
 
 Команды и клавиши описаны в документации по TUI и клавишам; API, `cli.json` и hooks у plugins — в своих справочниках. `opencode session list` выводит id сессий. Разбивки окна по категориям, как `/context` в Claude Code, документация не описывает. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
 
@@ -397,10 +397,10 @@ OpenCode сжимает контекст сам, когда тот подход�
 | --- | --- | --- |
 | Загрузка по требованию | держать лёгкие ссылки (пути, запросы, адреса) и загружать данные инструментами, когда они нужны | AGENTS.md кладётся сразу, а файлы модель находит через glob, grep и read по ходу работы |
 | Компактизация | у предела сжать историю в сводку и продолжить в новом окне; самый лёгкий вид — очистка старых результатов инструментов | сводка плюс около 15 000 токенов недавнего разговора |
-| Заметки вне контекста | агент пишет заметки вне окна и потом читает их обратно (список задач, `NOTES.md`) | встроенного нет (в нашем запуске не было инструмента со списком задач); попросите вести файл заметок в AGENTS.md или в промпте |
+| Заметки вне контекста | агент пишет заметки вне окна и потом читает их обратно (список задач, `NOTES.md`) | по умолчанию нет (в нашем запуске не было инструмента со списком задач; `experimental.todo` добавляет инструмент `todowrite`); попросите вести файл заметок в AGENTS.md или в промпте |
 | Subagents | субагент может потратить десятки тысяч токенов на поиск и вернуть сводку, часто на 1 000–2 000 токенов | субагенты в дочерних сессиях; возвращается только отчёт |
 
-<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" />
+<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-config" />
 
 <Note>
 
@@ -425,7 +425,7 @@ OpenCode сжимает контекст сам, когда тот подход�
 - Чтобы убрать skill из списка для модели, задайте `metadata.opencode/autoinvoke: false` (или `disable-model-invocation: true`) и загружайте его сами через `@skill-id`; правило `deny` для `skill` скрывает его от модели совсем. `OPENCODE_DISABLE_CLAUDE_CODE=1` пропускает skills из `.claude` и все CLAUDE.md. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" />
 - **Кэш.** На Anthropic OpenCode сам расставляет точки prompt cache; в нашем запуске они стояли на промпте агента, последнем блоке system, последнем описании инструмента и последнем сообщении пользователя. Без настройки действует срок кэша провайдера по умолчанию, у Anthropic пять минут; `settings.cache.ttl` просит другой (запись на час стоит 2× цены входа, на пять минут — 1,25×). <Cite id="opencode-docs-models" />
 - Правка AGENTS.md посреди сессии приходит сообщением; в нашем запуске system prompt остался точно таким же. <Cite id="opencode-docs-instructions" />
-- `"warming": true` поддерживает кэш, пока вы делаете паузу (на 90% срока кэша или каждые четыре минуты, в течение 30 минут после вашего последнего запроса). Это настоящие запросы, которые стоят токенов; по умолчанию выключено. <Cite id="opencode-docs-warming" />
+- `"warming": true` поддерживает кэш, пока вы делаете паузу (на 90% `cache.ttl` или каждые четыре минуты, если его нет, в течение 30 минут после вашего последнего запроса). Это настоящие запросы, которые стоят токенов; по умолчанию выключено. <Cite id="opencode-docs-warming" />
 
 ## То же в API: считать токены <Pill kind="gen">API</Pill> [#api]
 

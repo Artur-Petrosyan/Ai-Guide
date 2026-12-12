@@ -30,7 +30,7 @@ export const ACTORS = [
   { id: "skill", icon: "tool", href: `${D}skills/`, en: "Skill: refund-check", ru: "Skill: refund-check" },
   { id: "mcp", icon: "cloud", href: `${D}mcp-servers/`, en: "MCP server: orders", ru: "MCP-сервер: orders" },
   { id: "hooks", icon: "thunder", href: `${D}build/plugins/server/`, en: "Plugin: guard", ru: "Plugin: guard",
-    parts: { en: ["session.prompt", "permission.evaluate"], ru: ["session.prompt", "permission.evaluate"] } },
+    parts: { en: ["session.hook(\"prompt\")", "permission.hook(\"evaluate\")"], ru: ["session.hook(\"prompt\")", "permission.hook(\"evaluate\")"] } },
   { id: "subagent", icon: "team", href: `${D}agents/`, en: "Subagent: money-reviewer", ru: "Subagent: money-reviewer" },
   { id: "files", icon: "folder", href: "/learn/context-window#session", en: "Project files", ru: "Файлы проекта" },
 ];
@@ -92,14 +92,14 @@ export const STEPS = [
     ru: ["Дата и окружение", "Последним в системном промпте: сегодняшняя дата и блок <env> с рабочей папкой, признаком git-репозитория и платформой."],
   },
   {
-    id: "prompt", phase: "prompt", actors: ["you", "harness", "hooks"], parts: { hooks: ["session.prompt"] }, path: ["you", "hooks", "harness"],
+    id: "prompt", phase: "prompt", actors: ["you", "harness", "hooks"], parts: { hooks: ["session.hook(\"prompt\")"] }, path: ["you", "hooks", "harness"],
     add: [
       b("prompt", "you", 45, "/learn/claude-code#prompt", "Your message", "Ваше сообщение"),
-      b("hook-prompt", "hook", 20, `${D}build/plugins/server/`, "session.prompt: ticket #4821 appended", "session.prompt: дописан тикет #4821"),
+      b("hook-prompt", "hook", 20, `${D}build/plugins/server/`, "session.hook(\"prompt\"): ticket #4821 appended", "session.hook(\"prompt\"): дописан тикет #4821"),
     ],
     href: `${D}build/plugins/server/`,
-    en: ["You send the message", "A plugin in .opencode/plugins/ can hook session.prompt and edit your message before OpenCode accepts it. This one appends the support ticket about the order; the edited text is stored as your message."],
-    ru: ["Вы отправляете сообщение", "Plugin из .opencode/plugins/ может подключиться к session.prompt и изменить ваше сообщение, пока OpenCode его не принял. Этот дописывает тикет поддержки про заказ; изменённый текст сохраняется как ваше сообщение."],
+    en: ["You send the message", "A plugin in .opencode/plugins/ can hook session.hook(\"prompt\") and edit your message before OpenCode accepts it. This one appends the support ticket about the order; the edited text is stored as your message."],
+    ru: ["Вы отправляете сообщение", "Plugin из .opencode/plugins/ может подключиться к session.hook(\"prompt\") и изменить ваше сообщение, пока OpenCode его не принял. Этот дописывает тикет поддержки про заказ; изменённый текст сохраняется как ваше сообщение."],
     prompt: true,
   },
   {
@@ -138,11 +138,11 @@ export const STEPS = [
     ru: ["Вызов MCP из кода", "Модель выполняет tools.orders.get_order({ id: \"A-1001\" }) внутри execute. OpenCode передаёт вызов серверу; то, что вернул скрипт, попадает в контекст."],
   },
   {
-    id: "script", phase: "script", actors: ["model", "harness", "hooks", "skill"], parts: { harness: ["permission check"], hooks: ["permission.evaluate"] }, path: ["model", "harness", "hooks", "skill"],
+    id: "script", phase: "script", actors: ["model", "harness", "hooks", "skill"], parts: { harness: ["permission check"], hooks: ["permission.hook(\"evaluate\")"] }, path: ["model", "harness", "hooks", "skill"],
     add: [b("script-out", "skill", 30, `${D}permissions/`, "scripts/check.mjs output: “ok, within limit”", "Вывод scripts/check.mjs: «ok, в пределах лимита»")],
     href: `${D}permissions/`,
-    en: ["A script, through the rules and the plugin", "SKILL.md says to run scripts/check.mjs. OpenCode's base rules allow shell commands, so there is no prompt; the plugin's permission.evaluate hook sees the call and lets it pass. Only the output enters the context, never the script's code."],
-    ru: ["Скрипт — через правила и plugin", "SKILL.md велит запустить scripts/check.mjs. Базовые правила OpenCode разрешают команды shell, поэтому запроса нет; hook permission.evaluate у plugin видит вызов и пропускает его. В контекст попадает только вывод, код скрипта — никогда."],
+    en: ["A script, through the rules and the plugin", "SKILL.md says to run scripts/check.mjs. OpenCode's base rules allow shell commands, so there is no prompt; the plugin's permission.hook(\"evaluate\") hook sees the call and lets it pass. Only the output enters the context, never the script's code."],
+    ru: ["Скрипт — через правила и plugin", "SKILL.md велит запустить scripts/check.mjs. Базовые правила OpenCode разрешают команды shell, поэтому запроса нет; hook permission.hook(\"evaluate\") у plugin видит вызов и пропускает его. В контекст попадает только вывод, код скрипта — никогда."],
   },
   {
     id: "read", phase: "edit", actors: ["model", "harness", "files", "memory"], path: ["files", "harness", "model"],
@@ -155,14 +155,14 @@ export const STEPS = [
     ru: ["Файл и AGENTS.md его папки", "Модель читает код возвратов. В src/billing/ есть свой AGENTS.md, и OpenCode добавляет его сразу после файла отдельным сообщением."],
   },
   {
-    id: "deny", phase: "edit", actors: ["model", "harness", "hooks", "files"], parts: { harness: ["permission check"], hooks: ["permission.evaluate"] }, path: ["model", "harness", "hooks"], blocked: true,
+    id: "deny", phase: "edit", actors: ["model", "harness", "hooks", "files"], parts: { harness: ["permission check"], hooks: ["permission.hook(\"evaluate\")"] }, path: ["model", "harness", "hooks"], blocked: true,
     add: [
       b("rule-deny", "system", 30, `${D}permissions/`, "Deny rule: edit .env refused", "Правило deny: правка .env отклонена"),
-      b("hook-deny", "hook", 60, `${D}build/plugins/server/`, "permission.evaluate denied: cat .env, .env.local", "permission.evaluate запретил: cat .env, .env.local"),
+      b("hook-deny", "hook", 60, `${D}build/plugins/server/`, "permission.hook(\"evaluate\") denied: cat .env, .env.local", "permission.hook(\"evaluate\") запретил: cat .env, .env.local"),
     ],
     href: `${D}permissions/`,
-    en: ["A rule and a plugin say no", "The model wants to keep the limit in .env. The rule {edit, *.env, deny} in opencode.json refuses it, and a configured deny is final: the plugin isn't asked. No rule denies cat .env or a new .env.local, so the plugin's permission.evaluate hook gets them and turns them into deny; its message is the error the model reads. The model uses config/refunds.json."],
-    ru: ["Правило и plugin говорят «нет»", "Модель хочет записать лимит в .env. Правило {edit, *.env, deny} в opencode.json отклоняет правку, и заданный в настройках deny окончателен: plugin даже не спрашивают. cat .env и новый .env.local ни одно правило не запрещает, поэтому их получает hook permission.evaluate у plugin и превращает в deny; его сообщение и есть ошибка, которую читает модель. Модель берёт config/refunds.json."],
+    en: ["A rule and a plugin say no", "The model wants to keep the limit in .env. The rule {edit, *.env, deny} in opencode.json refuses it, and a configured deny is final: the plugin isn't asked. No rule denies cat .env or a new .env.local, so the plugin's permission.hook(\"evaluate\") hook gets them and turns them into deny; its message is the error the model reads. The model uses config/refunds.json."],
+    ru: ["Правило и plugin говорят «нет»", "Модель хочет записать лимит в .env. Правило {edit, *.env, deny} в opencode.json отклоняет правку, и заданный в настройках deny окончателен: plugin даже не спрашивают. cat .env и новый .env.local ни одно правило не запрещает, поэтому их получает hook permission.hook(\"evaluate\") у plugin и превращает в deny; его сообщение и есть ошибка, которую читает модель. Модель берёт config/refunds.json."],
   },
   {
     id: "edit", phase: "edit", actors: ["model", "harness", "files"], path: ["model", "harness", "files"],
@@ -309,7 +309,7 @@ export const TEXTS = {
   "cmd-project": `Instructions from: ${SHOP}/AGENTS.md\n${AGENTS_PROJECT}`,
   env: `Today's date: Sat Dec 12 2026\n\nHere is some useful information about the environment you are running in:\n<env>\n  Working directory: ${SHOP}\n  Workspace root folder: ${SHOP}\n  Is directory a git repo: yes\n  Platform: linux\n</env>`,
   prompt: `Refund $12.50 on order A-1001, then have the money reviewer check the change.\n\n${TICKET}`,
-  "hook-prompt": `.opencode/plugins/guard.ts, session.prompt hook:\n  event.prompt.text += "\\n\\n${TICKET}"\n\nThe line became part of your message as OpenCode stores it:\n\n…\n${TICKET}`,
+  "hook-prompt": `.opencode/plugins/guard.ts, session.hook(\"prompt\") hook:\n  event.prompt.text += "\\n\\n${TICKET}"\n\nThe line became part of your message as OpenCode stores it:\n\n…\n${TICKET}`,
   plan: "The refund-check skill matches this request.\n\n→ skill({ \"id\": \"refund-check\" })",
   "skill-body": `<skill_content name="Refund check">\n# Skill: Refund check\n\n${body(SKILL)}\n\nBase directory for this skill: ${SHOP}/.opencode/skills/refund-check\nRelative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\nNote: file list is sampled.\n\n<skill_files>\n<file>${SHOP}/.opencode/skills/refund-check/references/policy.md</file>\n<file>${SHOP}/.opencode/skills/refund-check/scripts/check.mjs</file>\n</skill_files>\n</skill_content>`,
   "skill-ref": `Read file .opencode/skills/refund-check/references/policy.md, lines 1-4\n${numbered(POLICY)}`,

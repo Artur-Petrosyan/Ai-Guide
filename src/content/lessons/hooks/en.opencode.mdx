@@ -211,7 +211,7 @@ else if (!sentBack.has(sessionID)) {
 }
 ```
 
-`ctx.session.prompt` sends a user prompt to a session; there is no built-in cap, so the plugin keeps its own ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
+`ctx.session.prompt` sends a user prompt to a session; the docs name no limit on such follow-ups, so the plugin keeps its own ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
 
 </Do>
 </DoDont>
@@ -266,37 +266,37 @@ export default Plugin.define({
 
 <Steps>
 
-1. **Your message arrives.** `session.prompt` runs once, before OpenCode admits it, and appends the line about CHANGELOG.md. The edited text is what OpenCode stored and sent; the separate title request got it too. <Cite id="opencode-docs-plugins-server" />
-2. **Before every model request,** `session.context` runs: eight times in this run, one per request of the agent loop. Its line became a separate last block of the system prompt. <Cite id="opencode-docs-plugins-server" />
-3. **The model calls `edit .env`.** `tool.execute.before` sees the call, then the rule denies it. A configured deny is final, so `permission.evaluate` is never called. `tool.execute.after` gets `status: "error"`, and the event `session.tool.failed` follows.
-4. **The model calls `read .env`.** No rule of the project matches, but the base policy says `ask` for `*.env` reads. `permission.evaluate` gets `effect: "ask"` and sets `deny`. <Cite id="opencode-docs-permissions" />
-5. **The model runs `echo NEW_CHECKOUT=1 >> .env`.** `tool.execute.before`, then the permission check (a `shell.create.before` hook runs between the two, as another run showed): no rule covers shell, so the hook gets `effect: "allow"` with the command as its resource, and sets `deny`.
-6. **The model writes `config/flags.json` with a trailing comma.** Allowed; the tool runs; `tool.execute.after` parses the file and adds a note to the result.
-7. **The model runs `echo second`.** `tool.execute.before` replaces it with `echo rewritten`; the permission check sees the new command, and that is what runs.
+1. **Your message arrives.** `session.hook("prompt")` runs once, before OpenCode admits it, and appends the line about CHANGELOG.md. The edited text is what OpenCode stored and sent; the separate title request got it too. <Cite id="opencode-docs-plugins-server" />
+2. **Before every model request,** `session.hook("context")` runs: eight times in this run, one per request of the agent loop. Its line became a separate last block of the system prompt. <Cite id="opencode-docs-plugins-server" />
+3. **The model calls `edit .env`.** `tool.hook("execute.before")` sees the call, then the rule denies it. A configured deny is final, so `permission.hook("evaluate")` is never called. `tool.hook("execute.after")` gets `status: "error"`, and the event `session.tool.failed` follows.
+4. **The model calls `read .env`.** No rule of the project matches, but the base policy says `ask` for `*.env` reads. `permission.hook("evaluate")` gets `effect: "ask"` and sets `deny`. <Cite id="opencode-docs-permissions" />
+5. **The model runs `echo NEW_CHECKOUT=1 >> .env`.** `tool.hook("execute.before")`, then the permission check (a `shell.hook("create.before")` hook runs between the two, as another run showed): no rule covers shell, so the hook gets `effect: "allow"` with the command as its resource, and sets `deny`.
+6. **The model writes `config/flags.json` with a trailing comma.** Allowed; the tool runs; `tool.hook("execute.after")` parses the file and adds a note to the result.
+7. **The model runs `echo second`.** `tool.hook("execute.before")` replaces it with `echo rewritten`; the permission check sees the new command, and that is what runs.
 8. **The model ends its turn.** The event `session.execution.succeeded` arrives. No hook can hold the turn back ([Stop](#stop)).
 
 </Steps>
 
 ## Hook points and events [#events]
 
-A plugin registers hooks with `hook(name, callback)` on a domain of its context. Several plugins can register the same hook: OpenCode runs them in plugin order, so later hooks see the changes of earlier ones. These are the ones you’ll use most: <Cite id="opencode-docs-plugins-server" />
+A plugin registers hooks with `hook(name, callback)` on a domain of its context. Several plugins can register the same hook: OpenCode runs them in plugin order, so later hooks see the changes of earlier ones. Below, `session.hook("prompt")` is short for `ctx.session.hook("prompt", callback)`, and so on; don’t confuse it with the method `ctx.session.prompt()`, which sends a prompt. These are the ones you’ll use most: <Cite id="opencode-docs-plugins-server" />
 
 | Hook | When it runs | Can it stop the action? | Typical use |
 | --- | --- | --- | --- |
-| `session.prompt` | once, when your message is admitted, before attachments and skills are resolved | no typed rejection; it rewrites the draft | add context, redact text, attach a file |
-| `session.context` | before every request of the agent loop, tool-driven continuations included | no; it edits the outgoing request | a system line, remove a tool, set options |
-| `tool.execute.before` | before a tool runs, before its permission check (in the run) | not meant to; a throw fails the call (run) | inspect or replace the input |
-| `shell.create.before` | before a shell command starts | no | change the command, folder, timeout, shell or environment |
-| `permission.evaluate` | after the configured rules, for `allow` and `ask` decisions | yes: `effect: "deny"` with a `message` | guards; answer an `ask` |
-| `tool.execute.after` | after a tool completes or fails | no, it already ran; it can change the result | checks, a note for the model |
-| `session.compaction`, `session.title`, `session.generate` | for those requests | no | own summary or title |
+| `session.hook("prompt")` | once, when your message is admitted, before attachments and skills are resolved | no typed rejection; it rewrites the draft | add context, redact text, attach a file |
+| `session.hook("context")` | before every request of the agent loop, tool-driven continuations included | no; it edits the outgoing request | a system line, remove a tool, set options |
+| `tool.hook("execute.before")` | before a tool runs, before its permission check (in the run) | not meant to; a throw fails the call (run) | inspect or replace the input |
+| `shell.hook("create.before")` | before a shell command starts | no | change the command, folder, timeout, shell or environment |
+| `permission.hook("evaluate")` | after the configured rules, for `allow` and `ask` decisions | yes: `effect: "deny"` with a `message` | guards; answer an `ask` |
+| `tool.hook("execute.after")` | after a tool completes or fails | no, it already ran; it can change the result | checks, a note for the model |
+| `session.hook("compaction")`, `session.title`, `session.generate` | for those requests | no | own summary or title |
 | events: `ctx.event.subscribe` | any event of the server | no | notifications, logs, a follow-up after the turn |
 
 <Cite id="opencode-docs-plugins-server" />
 
 <Note>
 
-The docs don’t list the event types. In the run these arrived, among others: `session.execution.started`, `session.tool.called`, `session.tool.failed`, `session.tool.success`, `shell.created`, `shell.exited`, `session.execution.succeeded`. Subscribe with `types` to receive only those; unknown names are ignored with a warning in the server log. <Cite id="opencode-docs-plugins-server" />
+The API reference lists the event types, as the values of the event stream’s `types` filter. In the run these arrived, among others: `session.execution.started`, `session.tool.called`, `session.tool.failed`, `session.tool.success`, `shell.created`, `shell.exited`, `session.execution.succeeded`. Subscribe with `types` to receive only those; unknown names are ignored with a warning in the server log. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 
@@ -304,14 +304,14 @@ If you know Claude Code’s hooks, this is where each job goes:
 
 | Claude Code hook | In OpenCode |
 | --- | --- |
-| `SessionStart` (add context) | no hook; AGENTS.md, a `session.context` line, or a session instruction entry |
-| `UserPromptSubmit` | `session.prompt` |
-| `PreToolUse` | permission rules and `permission.evaluate`; `tool.execute.before` to rewrite the input |
-| `PermissionRequest` | `permission.evaluate` on an `ask` decision |
-| `PostToolUse`, `PostToolUseFailure` | `tool.execute.after` with `status` `completed` or `error` |
+| `SessionStart` (add context) | no hook; AGENTS.md, a `session.hook("context")` line, or a session instruction entry |
+| `UserPromptSubmit` | `session.hook("prompt")` |
+| `PreToolUse` | permission rules and `permission.hook("evaluate")`; `tool.hook("execute.before")` to rewrite the input |
+| `PermissionRequest` | `permission.hook("evaluate")` on an `ask` decision |
+| `PostToolUse`, `PostToolUseFailure` | `tool.hook("execute.after")` with `status` `completed` or `error` |
 | `Notification` | events; the experimental push hook for phone notifications |
 | `Stop` | no counterpart: see [Stop](#stop) |
-| `PreCompact` | `session.compaction` |
+| `PreCompact` | `session.hook("compaction")` |
 
 <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
 
@@ -360,9 +360,9 @@ There is no `/hooks` list. To see what OpenCode loaded, look for `loading plugin
 
 ## What a hook receives [#input]
 
-A hook gets one object, a draft it may change in place. This is what `permission.evaluate` got in the run when the model wrote `.env.local` (IDs shortened):
+A hook gets one object, a draft it may change in place. This is what `permission.hook("evaluate")` got in the run when the model wrote `.env.local` (IDs shortened):
 
-```json file="permission.evaluate, write .env.local (from the run)" notab
+```json file="the evaluate hook, write .env.local (from the run)" notab
 {
   "sessionID": "ses_d95d…",
   "agent": "build",
@@ -375,12 +375,12 @@ A hook gets one object, a draft it may change in place. This is what `permission
 }
 ```
 
-- **`permission.evaluate`**: `sessionID`, `agent`, `action`, `resources`, `metadata` (extra detail, here the patch) and `source` are read-only; you change `effect` and `message`. For `cat .env` the action was `shell` and the resource the command. <Cite id="opencode-docs-plugins-server" />
-- **`tool.execute.before`**: in the run, `tool` (`edit`, `write`, `shell`…), `input` (`path`, `oldString`, `newString`, `content`, `command`), `sessionID`, `agent`, `messageID`, `id` (the tool use ID) and `info` with the tool’s description and, for edit and write, its permission action `edit`. <Cite id="opencode-docs-plugins-server" />
-- **`tool.execute.after`**: the same plus `status`. On `completed`, `result` with `output`, `content` (the text parts) and sometimes `metadata`; on `error`, `error.message`. A permission error also carried the rules that applied. <Cite id="opencode-docs-plugins-server" />
-- **`session.prompt`**: `prompt` with `text`, `files`, agent mentions and skills, plus `metadata` and `delivery` (`steer` by default). Session and message IDs are read-only. <Cite id="opencode-docs-plugins-server" />
-- **`session.context`**: `system` (an array of parts; four in the run: the base prompt, the model, one block with Code Mode, skills, AGENTS.md and the environment, and a worktree note), `messages`, `tools`, `options`, plus `agent` and `model`. <Cite id="opencode-docs-plugins-server" />
-- **`shell.create.before`**: `command`, `cwd`, `timeout` (120000 in the run), `shell` (Git Bash on Windows in the run) and `env`. <Cite id="opencode-docs-plugins-server" />
+- **`permission.hook("evaluate")`**: `sessionID`, `agent`, `action`, `resources`, `metadata` (extra detail, here the patch) and `source` are read-only; you change `effect` and `message`. For `cat .env` the action was `shell` and the resource the command. <Cite id="opencode-docs-plugins-server" />
+- **`tool.hook("execute.before")`**: in the run, `tool` (`edit`, `write`, `shell`…), `input` (`path`, `oldString`, `newString`, `content`, `command`), `sessionID`, `agent`, `messageID`, `id` (the tool use ID) and `info` with the tool’s description and, for edit and write, its permission action `edit`. <Cite id="opencode-docs-plugins-server" />
+- **`tool.hook("execute.after")`**: the same plus `status`. On `completed`, `result` with `output`, `content` (the text parts) and sometimes `metadata`; on `error`, `error.message`. A permission error also carried the rules that applied. <Cite id="opencode-docs-plugins-server" />
+- **`session.hook("prompt")`**: `prompt` with `text`, `files`, agent mentions and skills, plus `metadata` and `delivery` (`steer` by default). Session and message IDs are read-only. <Cite id="opencode-docs-plugins-server" />
+- **`session.hook("context")`**: `system` (an array of parts; four in the run: the base prompt, the model, one block with Code Mode, skills, AGENTS.md and the environment, and a worktree note), `messages`, `tools`, `options`, plus `agent` and `model`. <Cite id="opencode-docs-plugins-server" />
+- **`shell.hook("create.before")`**: `command`, `cwd`, `timeout` (120000 in the run), `shell` (Git Bash on Windows in the run) and `env`. <Cite id="opencode-docs-plugins-server" />
 
 ## How a hook answers [#output]
 
@@ -388,23 +388,23 @@ There are no exit codes and no JSON on stdout: a hook answers by changing the dr
 
 | Hook | What you change | Effect |
 | --- | --- | --- |
-| `permission.evaluate` | `effect` (`allow`, `ask`, `deny`), `message` | `deny` blocks the call, and `message` becomes the reason; on an `ask`, `message` shows in the request |
-| `session.prompt` | `prompt.text`, `prompt.files`, `metadata`, `delivery` | becomes the stored user message |
-| `session.context` | `system`, `messages`, `tools`, `options` | only the outgoing request, not the stored history |
-| `tool.execute.before` | `input` | the tool runs with the new input |
-| `tool.execute.after` | `result` (on `completed`) | what the model gets from the tool |
-| `shell.create.before` | `command`, `cwd`, `timeout`, `shell`, `env` | the process that starts |
+| `permission.hook("evaluate")` | `effect` (`allow`, `ask`, `deny`), `message` | `deny` blocks the call, and `message` becomes the reason; on an `ask`, `message` shows in the request |
+| `session.hook("prompt")` | `prompt.text`, `prompt.files`, `metadata`, `delivery` | becomes the stored user message |
+| `session.hook("context")` | `system`, `messages`, `tools`, `options` | only the outgoing request, not the stored history |
+| `tool.hook("execute.before")` | `input` | the tool runs with the new input |
+| `tool.hook("execute.after")` | `result` (on `completed`) | what the model gets from the tool |
+| `shell.hook("create.before")` | `command`, `cwd`, `timeout`, `shell`, `env` | the process that starts |
 
 <Cite id="opencode-docs-plugins-server" />
 
 - **A configured `deny` is final:** the hook runs only for `allow` and `ask`, so a plugin can’t lift a rule’s deny. It can turn an `allow` into `deny`, or answer an `ask` with `allow` or `deny`. <Cite id="opencode-docs-plugins-server" />
-- **Rewrites are checked.** In the run the permission check saw the command after `tool.execute.before` or `shell.create.before` changed it, not the model’s original.
+- **Rewrites are checked.** In the run the permission check saw the command after `tool.hook("execute.before")` or `shell.hook("create.before")` changed it, not the model’s original.
 - **Several plugins** run in plugin order, and later hooks see earlier changes. <Cite id="opencode-docs-plugins-server" />
 - **A policy** applies after rules and saved approvals and turns `allow` or `ask` into `deny`; it never grants access. <Cite id="opencode-docs-permissions" />
 
 <Callout>
 
-<b>What a throw does, from the runs.</b> The docs don’t say. A `permission.evaluate` or `tool.execute.before` that threw failed the call: the tool didn’t run, and the model got the error text. A `tool.execute.after` that threw also reported an error to the model, but the tool had already run: the file was written. A plugin that fails to load is skipped, and the session goes on without it. So deny with `effect`, keep an after-hook from throwing, and keep fixed cases in rules.
+<b>What a throw does, from the runs.</b> The docs don’t say. A `permission.hook("evaluate")` or `tool.hook("execute.before")` that threw failed the call: the tool didn’t run, and the model got the error text. A `tool.hook("execute.after")` that threw also reported an error to the model, but the tool had already run: the file was written. A plugin that fails to load is skipped, and the session goes on without it. So deny with `effect`, keep an after-hook from throwing, and keep fixed cases in rules.
 
 </Callout>
 
@@ -415,21 +415,21 @@ Taken from the requests in the runs. A tool that was blocked or failed comes bac
 | What happened | The next request gets |
 | --- | --- |
 | a rule denied `edit .env` | `{"error":{"type":"permission.rejected","message":"Permission denied: edit"},"content":[]}` |
-| `permission.evaluate` set `deny` with a message | the same shape, with the hook’s `message`: `Blocked: .env files are protected. Put settings in config/.` |
+| `permission.hook("evaluate")` set `deny` with a message | the same shape, with the hook’s `message`: `Blocked: .env files are protected. Put settings in config/.` |
 | a rule said `ask` in `opencode run` | `permission.rejected`: “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” |
 | a `tool.use` policy denied the call | `permission.rejected`: “Blocked by configuration policy” |
 | a hook threw `new Error("guard bug")` | `{"error":{"type":"unknown","message":"guard bug"},"content":[]}` |
-| `session.prompt` appended a line | the user message ends with it; the title request had it too |
-| `session.context` pushed a system part | one more block at the end of `system` |
-| `tool.execute.before` replaced the input | the model’s call still shows `echo second`; the result is `rewritten` |
-| `tool.execute.after` added a part to `result.content` | the tool result has a second text block: “config/flags.json is not valid JSON: JSON Parse error: Property name must be a string literal. Fix the file.” |
-| `tool.execute.after` changed only `result.output` | nothing new |
+| `session.hook("prompt")` appended a line | the user message ends with it; the title request had it too |
+| `session.hook("context")` pushed a system part | one more block at the end of `system` |
+| `tool.hook("execute.before")` replaced the input | the model’s call still shows `echo second`; the result is `rewritten` |
+| `tool.hook("execute.after")` added a part to `result.content` | the tool result has a second text block: “config/flags.json is not valid JSON: JSON Parse error: Property name must be a string literal. Fix the file.” |
+| `tool.hook("execute.after")` changed only `result.output` | nothing new |
 | a plugin sent `ctx.session.prompt` after the turn | a plain user message, nothing marks it as the plugin’s |
 | an event subscription ran | nothing |
 
 <Note>
 
-The message of a deny is what the model reads, so make it something the model can act on (“Put settings in config/ instead”), and keep secrets and file contents out of it. Changes of `session.context` aren’t stored: they are made again for each request. <Cite id="opencode-docs-plugins-server" />
+The message of a deny is what the model reads, so make it something the model can act on (“Put settings in config/ instead”), and keep secrets and file contents out of it. Changes of `session.hook("context")` aren’t stored: they are made again for each request. <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 
@@ -470,13 +470,13 @@ In the run the model answered “Done: version 2.1.0…”, the plugin found no 
 
 <Callout>
 
-<b>A follow-up is not a blocked stop.</b> The model has already finished and said so; the follow-up reads as a user message; and nothing caps it, so the plugin must ([example 6](#ex-stop-loop)). The event fires after every turn, a plain question included.
+<b>A follow-up is not a blocked stop.</b> The model has already finished and said so; the follow-up reads as a user message; and the docs name no cap, so the plugin must ([example 6](#ex-stop-loop)). The event fires after every turn, a plain question included.
 
 </Callout>
 
 ## Checks that ask a model [#llm-hooks]
 
-OpenCode has no prompt or agent hook types. A hook may be async, though, and the docs’ own `permission.evaluate` example reads the session, asks a model through `ctx.generate.text` and sets `effect` and `message` from its answer. That is one more model request for each call the hook sees, so keep fixed cases in rules and send only the doubtful ones to a model. <Cite id="opencode-docs-plugins-server" />
+OpenCode has no prompt or agent hook types. A hook may be async, though, and the docs’ own `permission.hook("evaluate")` example reads the session, asks a model through `ctx.generate.text` (deprecated in favor of `ctx.experimental.generate.text`) and sets `effect` and `message` from its answer. That is one more model request for each call the hook sees, so keep fixed cases in rules and send only the doubtful ones to a model. <Cite id="opencode-docs-plugins-server" />
 
 ## Safety [#security]
 
@@ -491,7 +491,7 @@ OpenCode has no prompt or agent hook types. A hook may be async, though, and the
 <Steps>
 
 1. **Did it load?** Open the log (`opencode debug paths log` prints its folder) and look for `loading plugin` with your file, and for `failed to load plugin` with its `cause`. The docs point to the `role=server` lines for plugin, permission and tool activity. <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-cli" />
-2. **Which rules apply?** `opencode debug config` lists the config files OpenCode read, each with its `permissions`. In 2.5.1 it is in `opencode debug --help`, not on the CLI page.
+2. **Which rules apply?** `opencode debug config` lists the config files OpenCode read, each with its `permissions`. The CLI commands page lists it as “List configuration sources”. <Cite id="opencode-cli-commands" />
 3. **Log from the hook to a file** outside the project, as the lab plugin did: one JSON line per call shows what the hook got.
 4. **Test in a session:** ask for one call that must be blocked and one that must pass, and read what came back.
 
@@ -512,7 +512,7 @@ level=WARN run=2fd1a768 message="failed to load plugin" target="…\\.opencode\\
 
 ## Hooks in skills and agents [#in-skills]
 
-Skills and agents have no hooks in OpenCode: a skill’s frontmatter only names it and controls where it appears, and an agent’s options (description, mode, model, system prompt, permissions, steps and a few display and request settings) include none. For one agent, use its own `permissions` in its frontmatter or under `agents.<id>.permissions`: they are appended after the global rules, and a custom subagent uses its own permissions, not a subset of its parent’s. A plugin hook can also act per agent: `permission.evaluate` and the tool hooks carry `agent` (`build` in the runs). Loading a skill is itself a permission check, with the `skill` action. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+Skills and agents have no hooks in OpenCode: a skill’s frontmatter only names it and controls where it appears, and an agent’s options (description, mode, model, system prompt, permissions, steps and a few display and request settings) include none. For one agent, use its own `permissions` in its frontmatter or under `agents.<id>.permissions`: they are appended after the global rules, and a custom subagent uses its own permissions, not a subset of its parent’s. A plugin hook can also act per agent: `permission.hook("evaluate")` and the tool hooks carry `agent` (`build` in the runs). Loading a skill is itself a permission check, with the `skill` action. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
 
 ```json file="opencode.json — a reviewer that can’t edit" notab
 {
@@ -531,8 +531,8 @@ The Messages API has no hooks: tools run in your code, so a hook is simply your 
 
 <Steps>
 
-1. **Before a tool runs** (OpenCode: rules, `permission.evaluate`): the hook gets the name and input. On a deny, the tool doesn’t run and the reason goes back as a `tool_result` with `is_error`.
-2. **After it runs** (OpenCode: `tool.execute.after`): the hook gets the result too. It can’t undo the call; it adds its reason next to the result.
+1. **Before a tool runs** (OpenCode: rules, `permission.hook("evaluate")`): the hook gets the name and input. On a deny, the tool doesn’t run and the reason goes back as a `tool_result` with `is_error`.
+2. **After it runs** (OpenCode: `tool.hook("execute.after")`): the hook gets the result too. It can’t undo the call; it adds its reason next to the result.
 3. **When the model ends its turn** (`stop_reason` is not `tool_use`): your loop can do what OpenCode can’t, a `Stop` check. On a block, the reason goes back as a user message and the loop goes on, with a cap.
 4. **Matchers** are a table of event → tool names → functions; example 13 copies the layout of Claude Code’s hook settings.
 5. **A guard that throws denies** the call rather than letting it through, like the failed calls in the runs above.
@@ -706,7 +706,7 @@ OpenCode can write the rule and the plugin itself, and test them in the same ses
 
 ```text file="prompt: new guard" notab
 Add a guard to this OpenCode project: deny rules in opencode.json plus a
-plugin with a permission.evaluate hook.
+plugin that registers permission.hook("evaluate").
 
 What must never happen: [e.g. "any change to .env files" /
   "git push --force" / "reading anything under secrets/"]
@@ -830,9 +830,9 @@ This is a proposal, not an edit to the course: the course files stay as they are
 
 - Use rules and plugins for what must happen every time; leave conventions to AGENTS.md.
 - Put every case a pattern can express in a `deny` rule, after the broader rules.
-- Use `permission.evaluate` for what a pattern can’t express, and check every resource, shell included.
+- Use `permission.hook("evaluate")` for what a pattern can’t express, and check every resource, shell included.
 - Deny with `effect` and a `message` the model can act on.
-- Add notes for the model to `result.content` in `tool.execute.after`.
+- Add notes for the model to `result.content` in `tool.hook("execute.after")`.
 - Check the log for `failed to load plugin` after every change to a plugin.
 - Limit any follow-up a plugin sends after a turn.
 - Read `.opencode/` and `opencode.json` of a repository before running OpenCode in it.
@@ -845,7 +845,7 @@ This is a proposal, not an edit to the course: the course files stay as they are
 - A broad `allow` after your `deny`.
 - Helper files directly in `.opencode/plugins/`.
 - A `try/catch` that turns a hook’s error into an allow.
-- Letting `tool.execute.after` throw: the model hears “error” for a call that ran.
+- Letting `tool.hook("execute.after")` throw: the model hears “error” for a call that ran.
 - Secrets or file contents in a deny message.
 - Expecting a hook that keeps the model from finishing: there is none.
 
@@ -880,11 +880,11 @@ Empty for now. Answers to your questions on this lesson go here, each with a sou
 
 <Note>
 
-All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `permission.evaluate` on `allow` and `ask`, `session.prompt`, `session.context`, `tool.execute.before` and `after`, `shell.create.before`, events, a follow-up with `ctx.session.prompt`, a `tool.use` policy, hooks that throw, a plugin that fails to load, a plugin folder and the guard of the recipe were tested on OpenCode 2.5.1 on Windows against a local stand-in for the model API that logged requests. Example 13 ran on the mock in Python and JS. The course was only read.
+All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `permission.hook("evaluate")` on `allow` and `ask`, `session.hook("prompt")`, `session.hook("context")`, `tool.hook("execute.before")` and `after`, `shell.hook("create.before")`, events, a follow-up with `ctx.session.prompt`, a `tool.use` policy, hooks that throw, a plugin that fails to load, a plugin folder and the guard of the recipe were tested on OpenCode 2.5.1 on Windows against a local stand-in for the model API that logged requests. Example 13 ran on the mock in Python and JS. The course was only read.
 
 </Note>
 
-- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — the plugin context, hooks (session, permission, shell, tool), events, `ctx.session.prompt`, plugin order
+- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) · [API reference](https://opencode.ai/docs/build/api/) — the plugin context, hooks (session, permission, shell, tool), events and their types, `ctx.session.prompt`, plugin order
 - [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, matching, actions and resources, the scanner, defaults, agents, approvals, policies
 - [OpenCode: Building plugins](https://opencode.ai/docs/build/plugins/) — parts of a plugin, `Plugin.define`, how a local plugin folder loads
 - [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — the `plugins` key, discovery in `.opencode/plugins/`, control, reload
@@ -892,6 +892,6 @@ All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `pe
 - [OpenCode: Config](https://opencode.ai/docs/config/) — config locations and precedence
 - [OpenCode: Agents](https://opencode.ai/docs/agents/) · [Skills](https://opencode.ai/docs/skills/) — agent permissions, skill frontmatter and the `skill` action
 - [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, the CLAUDE.md fallback
-- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) — the log, `role=server`, `opencode debug paths`
+- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — the log, `role=server`, `opencode debug paths` and `debug config`
 - [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — callbacks, matchers, outputs, events per SDK
 - The course: `part_8` (read only)

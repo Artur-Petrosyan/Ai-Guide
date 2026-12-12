@@ -45,7 +45,7 @@ made generic.
 - **Skills load in the same two stages.** One line per skill (id, name, description); the `skill` tool adds the body,
   the skill's folder and a list of its files. <Cite id="opencode-docs-skills" />
 - **Plugins take the place of hooks.** The rules in `opencode.json` decide first, and a configured deny is final. A
-  plugin's `permission.evaluate` hook can deny what the rules allow, and `session.prompt` can edit your message. The
+  plugin's `permission.hook("evaluate")` hook can deny what the rules allow, and `session.hook("prompt")` can edit your message. The
   plugin API has no hook that holds back the end of a turn, so the check before finishing comes from AGENTS.md here.
   <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
 - **Subagents run in the background.** Each gets a child session with fresh context and its own body as the prompt;

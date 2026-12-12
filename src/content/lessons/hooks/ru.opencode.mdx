@@ -211,7 +211,7 @@ else if (!sentBack.has(sessionID)) {
 }
 ```
 
-`ctx.session.prompt` отправляет в сессию промпт пользователя; встроенного предела нет, так что plugin держит свой ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
+`ctx.session.prompt` отправляет в сессию промпт пользователя; предела для таких сообщений документация не называет, так что plugin держит свой ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
 
 </Do>
 </DoDont>
@@ -266,37 +266,37 @@ export default Plugin.define({
 
 <Steps>
 
-1. **Приходит ваше сообщение.** `session.prompt` срабатывает один раз, до того как OpenCode его примет, и дописывает строку про CHANGELOG.md. Изменённый текст OpenCode сохранил и отправил; отдельный запрос на заголовок тоже получил его. <Cite id="opencode-docs-plugins-server" />
-2. **Перед каждым запросом к модели** срабатывает `session.context`: в этом запуске восемь раз, по разу на каждый запрос цикла агента. Его строка стала отдельным последним блоком системного промпта. <Cite id="opencode-docs-plugins-server" />
-3. **Модель вызывает `edit .env`.** `tool.execute.before` видит вызов, затем правило его запрещает. Заданный deny окончателен, поэтому `permission.evaluate` не вызывается вовсе. `tool.execute.after` получает `status: "error"`, за ним идёт событие `session.tool.failed`.
-4. **Модель вызывает `read .env`.** Ни одно правило проекта не совпало, но базовая политика говорит `ask` для чтения `*.env`. `permission.evaluate` получает `effect: "ask"` и ставит `deny`. <Cite id="opencode-docs-permissions" />
-5. **Модель запускает `echo NEW_CHECKOUT=1 >> .env`.** `tool.execute.before`, затем проверка разрешений (между ними срабатывает hook `shell.create.before`, это показал другой запуск): на shell правил нет, поэтому hook получает `effect: "allow"` с командой в качестве ресурса и ставит `deny`.
-6. **Модель пишет `config/flags.json` с лишней запятой.** Разрешено; инструмент выполняется; `tool.execute.after` разбирает файл и добавляет заметку к результату.
-7. **Модель запускает `echo second`.** `tool.execute.before` заменяет команду на `echo rewritten`; проверка разрешений видит новую команду, и выполняется именно она.
+1. **Приходит ваше сообщение.** `session.hook("prompt")` срабатывает один раз, до того как OpenCode его примет, и дописывает строку про CHANGELOG.md. Изменённый текст OpenCode сохранил и отправил; отдельный запрос на заголовок тоже получил его. <Cite id="opencode-docs-plugins-server" />
+2. **Перед каждым запросом к модели** срабатывает `session.hook("context")`: в этом запуске восемь раз, по разу на каждый запрос цикла агента. Его строка стала отдельным последним блоком системного промпта. <Cite id="opencode-docs-plugins-server" />
+3. **Модель вызывает `edit .env`.** `tool.hook("execute.before")` видит вызов, затем правило его запрещает. Заданный deny окончателен, поэтому `permission.hook("evaluate")` не вызывается вовсе. `tool.hook("execute.after")` получает `status: "error"`, за ним идёт событие `session.tool.failed`.
+4. **Модель вызывает `read .env`.** Ни одно правило проекта не совпало, но базовая политика говорит `ask` для чтения `*.env`. `permission.hook("evaluate")` получает `effect: "ask"` и ставит `deny`. <Cite id="opencode-docs-permissions" />
+5. **Модель запускает `echo NEW_CHECKOUT=1 >> .env`.** `tool.hook("execute.before")`, затем проверка разрешений (между ними срабатывает hook `shell.hook("create.before")`, это показал другой запуск): на shell правил нет, поэтому hook получает `effect: "allow"` с командой в качестве ресурса и ставит `deny`.
+6. **Модель пишет `config/flags.json` с лишней запятой.** Разрешено; инструмент выполняется; `tool.hook("execute.after")` разбирает файл и добавляет заметку к результату.
+7. **Модель запускает `echo second`.** `tool.hook("execute.before")` заменяет команду на `echo rewritten`; проверка разрешений видит новую команду, и выполняется именно она.
 8. **Модель заканчивает ход.** Приходит событие `session.execution.succeeded`. Ни один hook не может удержать ход ([Stop](#stop)).
 
 </Steps>
 
 ## Точки hooks и события [#events]
 
-Plugin регистрирует hooks через `hook(name, callback)` у домена своего контекста. Один и тот же hook могут зарегистрировать несколько plugins: OpenCode запускает их в порядке plugins, так что более поздние hooks видят изменения более ранних. Вот самые нужные: <Cite id="opencode-docs-plugins-server" />
+Plugin регистрирует hooks через `hook(name, callback)` у домена своего контекста. Один и тот же hook могут зарегистрировать несколько plugins: OpenCode запускает их в порядке plugins, так что более поздние hooks видят изменения более ранних. Ниже `session.hook("prompt")` — сокращение от `ctx.session.hook("prompt", callback)`, и так далее; не путайте его с методом `ctx.session.prompt()`, который отправляет сообщение. Вот самые нужные: <Cite id="opencode-docs-plugins-server" />
 
 | Hook | Когда срабатывает | Может остановить действие? | Типичное применение |
 | --- | --- | --- | --- |
-| `session.prompt` | один раз, когда ваше сообщение принимается, до разбора вложений и skills | типизированного отказа нет; он переписывает черновик | добавить контекст, скрыть текст, приложить файл |
-| `session.context` | перед каждым запросом цикла агента, продолжения после инструментов тоже | нет; он правит исходящий запрос | строка в системный промпт, убрать инструмент, задать параметры |
-| `tool.execute.before` | до запуска инструмента, до проверки его разрешений (в запуске) | не для этого; исключение проваливает вызов (запуск) | посмотреть или заменить ввод |
-| `shell.create.before` | до старта команды shell | нет | поменять команду, папку, таймаут, shell или окружение |
-| `permission.evaluate` | после заданных правил, для решений `allow` и `ask` | да: `effect: "deny"` с `message` | охрана; ответ на `ask` |
-| `tool.execute.after` | после того как инструмент выполнился или упал | нет, он уже отработал; может поменять результат | проверки, заметка для модели |
-| `session.compaction`, `session.title`, `session.generate` | для этих запросов | нет | своё резюме или заголовок |
+| `session.hook("prompt")` | один раз, когда ваше сообщение принимается, до разбора вложений и skills | типизированного отказа нет; он переписывает черновик | добавить контекст, скрыть текст, приложить файл |
+| `session.hook("context")` | перед каждым запросом цикла агента, продолжения после инструментов тоже | нет; он правит исходящий запрос | строка в системный промпт, убрать инструмент, задать параметры |
+| `tool.hook("execute.before")` | до запуска инструмента, до проверки его разрешений (в запуске) | не для этого; исключение проваливает вызов (запуск) | посмотреть или заменить ввод |
+| `shell.hook("create.before")` | до старта команды shell | нет | поменять команду, папку, таймаут, shell или окружение |
+| `permission.hook("evaluate")` | после заданных правил, для решений `allow` и `ask` | да: `effect: "deny"` с `message` | охрана; ответ на `ask` |
+| `tool.hook("execute.after")` | после того как инструмент выполнился или упал | нет, он уже отработал; может поменять результат | проверки, заметка для модели |
+| `session.hook("compaction")`, `session.title`, `session.generate` | для этих запросов | нет | своё резюме или заголовок |
 | события: `ctx.event.subscribe` | любое событие сервера | нет | уведомления, логи, сообщение после хода |
 
 <Cite id="opencode-docs-plugins-server" />
 
 <Note>
 
-Документация не перечисляет типы событий. В запуске среди прочих пришли: `session.execution.started`, `session.tool.called`, `session.tool.failed`, `session.tool.success`, `shell.created`, `shell.exited`, `session.execution.succeeded`. Подпишитесь с `types`, чтобы получать только их; неизвестные имена игнорируются с предупреждением в логе сервера. <Cite id="opencode-docs-plugins-server" />
+Справочник API перечисляет типы событий — как значения фильтра `types` у потока событий. В запуске среди прочих пришли: `session.execution.started`, `session.tool.called`, `session.tool.failed`, `session.tool.success`, `shell.created`, `shell.exited`, `session.execution.succeeded`. Подпишитесь с `types`, чтобы получать только их; неизвестные имена игнорируются с предупреждением в логе сервера. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 
@@ -304,14 +304,14 @@ Plugin регистрирует hooks через `hook(name, callback)` у до�
 
 | Hook Claude Code | В OpenCode |
 | --- | --- |
-| `SessionStart` (добавить контекст) | hook нет; AGENTS.md, строка из `session.context` или запись инструкций сессии |
-| `UserPromptSubmit` | `session.prompt` |
-| `PreToolUse` | правила разрешений и `permission.evaluate`; `tool.execute.before`, чтобы переписать ввод |
-| `PermissionRequest` | `permission.evaluate` при решении `ask` |
-| `PostToolUse`, `PostToolUseFailure` | `tool.execute.after` со `status` `completed` или `error` |
+| `SessionStart` (добавить контекст) | hook нет; AGENTS.md, строка из `session.hook("context")` или запись инструкций сессии |
+| `UserPromptSubmit` | `session.hook("prompt")` |
+| `PreToolUse` | правила разрешений и `permission.hook("evaluate")`; `tool.hook("execute.before")`, чтобы переписать ввод |
+| `PermissionRequest` | `permission.hook("evaluate")` при решении `ask` |
+| `PostToolUse`, `PostToolUseFailure` | `tool.hook("execute.after")` со `status` `completed` или `error` |
 | `Notification` | события; экспериментальный push-hook для уведомлений на телефон |
 | `Stop` | аналога нет: см. [Stop](#stop) |
-| `PreCompact` | `session.compaction` |
+| `PreCompact` | `session.hook("compaction")` |
 
 <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
 
@@ -360,9 +360,9 @@ Plugin регистрирует hooks через `hook(name, callback)` у до�
 
 ## Что получает hook [#input]
 
-Hook получает один объект — черновик, который можно менять на месте. Вот что получил `permission.evaluate` в запуске, когда модель писала `.env.local` (ID сокращены):
+Hook получает один объект — черновик, который можно менять на месте. Вот что получил `permission.hook("evaluate")` в запуске, когда модель писала `.env.local` (ID сокращены):
 
-```json file="permission.evaluate, запись .env.local (из запуска)" notab
+```json file="hook evaluate, запись .env.local (из запуска)" notab
 {
   "sessionID": "ses_d95d…",
   "agent": "build",
@@ -375,12 +375,12 @@ Hook получает один объект — черновик, который
 }
 ```
 
-- **`permission.evaluate`**: `sessionID`, `agent`, `action`, `resources`, `metadata` (подробности, здесь патч) и `source` только для чтения; менять можно `effect` и `message`. Для `cat .env` действием был `shell`, а ресурсом — команда. <Cite id="opencode-docs-plugins-server" />
-- **`tool.execute.before`**: в запуске `tool` (`edit`, `write`, `shell`…), `input` (`path`, `oldString`, `newString`, `content`, `command`), `sessionID`, `agent`, `messageID`, `id` (ID вызова инструмента) и `info` с описанием инструмента, а для edit и write — с его действием разрешения `edit`. <Cite id="opencode-docs-plugins-server" />
-- **`tool.execute.after`**: то же плюс `status`. При `completed` — `result` с `output`, `content` (текстовые части) и иногда `metadata`; при `error` — `error.message`. Ошибка разрешения несла ещё и правила, которые сработали. <Cite id="opencode-docs-plugins-server" />
-- **`session.prompt`**: `prompt` с `text`, `files`, упоминаниями агентов и skills, плюс `metadata` и `delivery` (по умолчанию `steer`). ID сессии и сообщения только для чтения. <Cite id="opencode-docs-plugins-server" />
-- **`session.context`**: `system` (массив частей; в запуске их четыре: базовый промпт, модель, один блок с Code Mode, skills, AGENTS.md и окружением, заметка про worktree), `messages`, `tools`, `options`, плюс `agent` и `model`. <Cite id="opencode-docs-plugins-server" />
-- **`shell.create.before`**: `command`, `cwd`, `timeout` (в запуске 120000), `shell` (в запуске Git Bash на Windows) и `env`. <Cite id="opencode-docs-plugins-server" />
+- **`permission.hook("evaluate")`**: `sessionID`, `agent`, `action`, `resources`, `metadata` (подробности, здесь патч) и `source` только для чтения; менять можно `effect` и `message`. Для `cat .env` действием был `shell`, а ресурсом — команда. <Cite id="opencode-docs-plugins-server" />
+- **`tool.hook("execute.before")`**: в запуске `tool` (`edit`, `write`, `shell`…), `input` (`path`, `oldString`, `newString`, `content`, `command`), `sessionID`, `agent`, `messageID`, `id` (ID вызова инструмента) и `info` с описанием инструмента, а для edit и write — с его действием разрешения `edit`. <Cite id="opencode-docs-plugins-server" />
+- **`tool.hook("execute.after")`**: то же плюс `status`. При `completed` — `result` с `output`, `content` (текстовые части) и иногда `metadata`; при `error` — `error.message`. Ошибка разрешения несла ещё и правила, которые сработали. <Cite id="opencode-docs-plugins-server" />
+- **`session.hook("prompt")`**: `prompt` с `text`, `files`, упоминаниями агентов и skills, плюс `metadata` и `delivery` (по умолчанию `steer`). ID сессии и сообщения только для чтения. <Cite id="opencode-docs-plugins-server" />
+- **`session.hook("context")`**: `system` (массив частей; в запуске их четыре: базовый промпт, модель, один блок с Code Mode, skills, AGENTS.md и окружением, заметка про worktree), `messages`, `tools`, `options`, плюс `agent` и `model`. <Cite id="opencode-docs-plugins-server" />
+- **`shell.hook("create.before")`**: `command`, `cwd`, `timeout` (в запуске 120000), `shell` (в запуске Git Bash на Windows) и `env`. <Cite id="opencode-docs-plugins-server" />
 
 ## Как отвечает hook [#output]
 
@@ -388,23 +388,23 @@ Hook получает один объект — черновик, который
 
 | Hook | Что меняете | Что получится |
 | --- | --- | --- |
-| `permission.evaluate` | `effect` (`allow`, `ask`, `deny`), `message` | `deny` блокирует вызов, а `message` становится причиной; при `ask` `message` показывается в запросе |
-| `session.prompt` | `prompt.text`, `prompt.files`, `metadata`, `delivery` | становится сохранённым сообщением пользователя |
-| `session.context` | `system`, `messages`, `tools`, `options` | только исходящий запрос, не сохранённая история |
-| `tool.execute.before` | `input` | инструмент запускается с новым вводом |
-| `tool.execute.after` | `result` (при `completed`) | то, что модель получит от инструмента |
-| `shell.create.before` | `command`, `cwd`, `timeout`, `shell`, `env` | процесс, который стартует |
+| `permission.hook("evaluate")` | `effect` (`allow`, `ask`, `deny`), `message` | `deny` блокирует вызов, а `message` становится причиной; при `ask` `message` показывается в запросе |
+| `session.hook("prompt")` | `prompt.text`, `prompt.files`, `metadata`, `delivery` | становится сохранённым сообщением пользователя |
+| `session.hook("context")` | `system`, `messages`, `tools`, `options` | только исходящий запрос, не сохранённая история |
+| `tool.hook("execute.before")` | `input` | инструмент запускается с новым вводом |
+| `tool.hook("execute.after")` | `result` (при `completed`) | то, что модель получит от инструмента |
+| `shell.hook("create.before")` | `command`, `cwd`, `timeout`, `shell`, `env` | процесс, который стартует |
 
 <Cite id="opencode-docs-plugins-server" />
 
 - **Заданный `deny` окончателен:** hook срабатывает только для `allow` и `ask`, так что plugin не может снять deny правила. Он может превратить `allow` в `deny` или ответить на `ask` решением `allow` или `deny`. <Cite id="opencode-docs-plugins-server" />
-- **Переписанное проверяется.** В запуске проверка разрешений видела команду уже после того, как её поменял `tool.execute.before` или `shell.create.before`, а не исходную команду модели.
+- **Переписанное проверяется.** В запуске проверка разрешений видела команду уже после того, как её поменял `tool.hook("execute.before")` или `shell.hook("create.before")`, а не исходную команду модели.
 - **Несколько plugins** работают в порядке plugins, и более поздние hooks видят изменения более ранних. <Cite id="opencode-docs-plugins-server" />
 - **Policy** применяется после правил и сохранённых одобрений и превращает `allow` или `ask` в `deny`; доступа она не даёт никогда. <Cite id="opencode-docs-permissions" />
 
 <Callout>
 
-<b>Что делает исключение, по запускам.</b> Документация этого не говорит. `permission.evaluate` или `tool.execute.before`, бросившие исключение, проваливали вызов: инструмент не запускался, а модель получала текст ошибки. `tool.execute.after`, бросивший исключение, тоже сообщал модели об ошибке, но инструмент уже отработал: файл был записан. Plugin, который не загрузился, пропускается, и сессия идёт без него. Поэтому запрещайте через `effect`, не давайте after-hook падать, а известные случаи держите в правилах.
+<b>Что делает исключение, по запускам.</b> Документация этого не говорит. `permission.hook("evaluate")` или `tool.hook("execute.before")`, бросившие исключение, проваливали вызов: инструмент не запускался, а модель получала текст ошибки. `tool.hook("execute.after")`, бросивший исключение, тоже сообщал модели об ошибке, но инструмент уже отработал: файл был записан. Plugin, который не загрузился, пропускается, и сессия идёт без него. Поэтому запрещайте через `effect`, не давайте after-hook падать, а известные случаи держите в правилах.
 
 </Callout>
 
@@ -415,21 +415,21 @@ Hook получает один объект — черновик, который
 | Что произошло | Что получает следующий запрос |
 | --- | --- |
 | правило запретило `edit .env` | `{"error":{"type":"permission.rejected","message":"Permission denied: edit"},"content":[]}` |
-| `permission.evaluate` поставил `deny` с сообщением | то же устройство, с `message` из hook: `Blocked: .env files are protected. Put settings in config/.` |
+| `permission.hook("evaluate")` поставил `deny` с сообщением | то же устройство, с `message` из hook: `Blocked: .env files are protected. Put settings in config/.` |
 | правило сказало `ask` в `opencode run` | `permission.rejected`: «This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.» |
 | policy `tool.use` запретила вызов | `permission.rejected`: «Blocked by configuration policy» |
 | hook бросил `new Error("guard bug")` | `{"error":{"type":"unknown","message":"guard bug"},"content":[]}` |
-| `session.prompt` дописал строку | сообщение пользователя кончается ею; запрос на заголовок тоже её получил |
-| `session.context` добавил часть в `system` | ещё один блок в конце `system` |
-| `tool.execute.before` заменил ввод | в вызове модели по-прежнему `echo second`; результат — `rewritten` |
-| `tool.execute.after` добавил часть в `result.content` | в результате инструмента второй текстовый блок: «config/flags.json is not valid JSON: JSON Parse error: Property name must be a string literal. Fix the file.» |
-| `tool.execute.after` поменял только `result.output` | ничего нового |
+| `session.hook("prompt")` дописал строку | сообщение пользователя кончается ею; запрос на заголовок тоже её получил |
+| `session.hook("context")` добавил часть в `system` | ещё один блок в конце `system` |
+| `tool.hook("execute.before")` заменил ввод | в вызове модели по-прежнему `echo second`; результат — `rewritten` |
+| `tool.hook("execute.after")` добавил часть в `result.content` | в результате инструмента второй текстовый блок: «config/flags.json is not valid JSON: JSON Parse error: Property name must be a string literal. Fix the file.» |
+| `tool.hook("execute.after")` поменял только `result.output` | ничего нового |
 | plugin отправил `ctx.session.prompt` после хода | обычное сообщение пользователя, ничто не выдаёт, что оно от plugin |
 | сработала подписка на события | ничего |
 
 <Note>
 
-Сообщение запрета — это то, что прочитает модель, поэтому пишите его так, чтобы по нему можно было действовать («Put settings in config/ instead»), и не кладите туда секреты и содержимое файлов. Изменения `session.context` не сохраняются: они делаются заново для каждого запроса. <Cite id="opencode-docs-plugins-server" />
+Сообщение запрета — это то, что прочитает модель, поэтому пишите его так, чтобы по нему можно было действовать («Put settings in config/ instead»), и не кладите туда секреты и содержимое файлов. Изменения `session.hook("context")` не сохраняются: они делаются заново для каждого запроса. <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 
@@ -470,13 +470,13 @@ export default Plugin.define({
 
 <Callout>
 
-<b>Повторное сообщение — не остановленный конец хода.</b> Модель уже закончила и сказала об этом; сообщение читается как сообщение пользователя; и ничто его не ограничивает, так что ограничивать должен plugin ([пример 6](#ex-stop-loop)). Событие приходит после каждого хода, в том числе после простого вопроса.
+<b>Повторное сообщение — не остановленный конец хода.</b> Модель уже закончила и сказала об этом; сообщение читается как сообщение пользователя; и предела для него документация не называет, так что ограничивать должен plugin ([пример 6](#ex-stop-loop)). Событие приходит после каждого хода, в том числе после простого вопроса.
 
 </Callout>
 
 ## Проверки, которые спрашивают модель [#llm-hooks]
 
-Hooks типа prompt и agent в OpenCode нет. Но hook может быть асинхронным, и собственный пример `permission.evaluate` в документации читает сессию, спрашивает модель через `ctx.generate.text` и ставит `effect` и `message` по её ответу. Это ещё один запрос к модели на каждый вызов, который видит hook, поэтому известные случаи держите в правилах, а модели отдавайте только сомнительные. <Cite id="opencode-docs-plugins-server" />
+Hooks типа prompt и agent в OpenCode нет. Но hook может быть асинхронным, и собственный пример `permission.hook("evaluate")` в документации читает сессию, спрашивает модель через `ctx.generate.text` (он устарел, вместо него `ctx.experimental.generate.text`) и ставит `effect` и `message` по её ответу. Это ещё один запрос к модели на каждый вызов, который видит hook, поэтому известные случаи держите в правилах, а модели отдавайте только сомнительные. <Cite id="opencode-docs-plugins-server" />
 
 ## Безопасность [#security]
 
@@ -491,7 +491,7 @@ Hooks типа prompt и agent в OpenCode нет. Но hook может быть
 <Steps>
 
 1. **Загрузился ли?** Откройте лог (`opencode debug paths log` печатает его папку) и найдите `loading plugin` с вашим файлом и `failed to load plugin` с его `cause`. Документация отсылает к строкам `role=server` — там действия plugins, разрешений и инструментов. <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-cli" />
-2. **Какие правила действуют?** `opencode debug config` перечисляет прочитанные файлы конфигурации, у каждого — его `permissions`. В 2.5.1 она есть в `opencode debug --help`, но не на странице CLI.
+2. **Какие правила действуют?** `opencode debug config` перечисляет прочитанные файлы конфигурации, у каждого — его `permissions`. На странице CLI commands она описана как «List configuration sources». <Cite id="opencode-cli-commands" />
 3. **Пишите из hook в файл** вне проекта, как делал plugin лаборатории: одна строка JSON на вызов показывает, что hook получил.
 4. **Проверьте в сессии:** попросите один вызов, который должен быть запрещён, и один, который должен пройти, и прочитайте, что вернулось.
 
@@ -512,7 +512,7 @@ level=WARN run=2fd1a768 message="failed to load plugin" target="…\\.opencode\\
 
 ## Hooks в skills и агентах [#in-skills]
 
-У skills и агентов в OpenCode нет hooks: frontmatter skill только называет его и задаёт, где он виден, а среди параметров агента (описание, режим, модель, системный промпт, разрешения, шаги и несколько настроек отображения и запроса) hooks нет. Для одного агента используйте его собственные `permissions` во frontmatter или в `agents.<id>.permissions`: они добавляются после глобальных правил, а свой subagent работает со своими разрешениями, а не с частью разрешений родителя. Hook у plugin тоже может действовать по агентам: `permission.evaluate` и hooks инструментов получают `agent` (в запусках — `build`). Загрузка skill сама по себе — проверка разрешения, с действием `skill`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+У skills и агентов в OpenCode нет hooks: frontmatter skill только называет его и задаёт, где он виден, а среди параметров агента (описание, режим, модель, системный промпт, разрешения, шаги и несколько настроек отображения и запроса) hooks нет. Для одного агента используйте его собственные `permissions` во frontmatter или в `agents.<id>.permissions`: они добавляются после глобальных правил, а свой subagent работает со своими разрешениями, а не с частью разрешений родителя. Hook у plugin тоже может действовать по агентам: `permission.hook("evaluate")` и hooks инструментов получают `agent` (в запусках — `build`). Загрузка skill сама по себе — проверка разрешения, с действием `skill`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
 
 ```json file="opencode.json — проверяющий, который не может править" notab
 {
@@ -531,8 +531,8 @@ level=WARN run=2fd1a768 message="failed to load plugin" target="…\\.opencode\\
 
 <Steps>
 
-1. **До запуска инструмента** (в OpenCode: правила, `permission.evaluate`): hook получает имя и ввод. При запрете инструмент не запускается, а причина возвращается как `tool_result` с `is_error`.
-2. **После запуска** (в OpenCode: `tool.execute.after`): hook получает ещё и результат. Отменить вызов он не может; он добавляет свою причину рядом с результатом.
+1. **До запуска инструмента** (в OpenCode: правила, `permission.hook("evaluate")`): hook получает имя и ввод. При запрете инструмент не запускается, а причина возвращается как `tool_result` с `is_error`.
+2. **После запуска** (в OpenCode: `tool.hook("execute.after")`): hook получает ещё и результат. Отменить вызов он не может; он добавляет свою причину рядом с результатом.
 3. **Когда модель заканчивает ход** (`stop_reason` не `tool_use`): ваш цикл может то, чего не может OpenCode, — проверку `Stop`. При блокировке причина уходит сообщением пользователя, и цикл продолжается, с лимитом.
 4. **Matcher** — таблица «событие → имена инструментов → функции»; пример 13 повторяет устройство настроек hooks в Claude Code.
 5. **Охранная функция, которая упала, запрещает** вызов, а не пропускает его, как упавшие вызовы в запусках выше.
@@ -706,7 +706,7 @@ OpenCode может сам написать правило и plugin и пров
 
 ```text file="промпт: новая охрана" notab
 Добавь в этот проект OpenCode охрану: правила deny в opencode.json и
-plugin с hook permission.evaluate.
+plugin, который регистрирует permission.hook("evaluate").
 
 Чего никогда не должно происходить: [например, «любых изменений файлов .env» /
   «git push --force» / «чтения чего-либо в secrets/»]
@@ -832,9 +832,9 @@ export default Plugin.define({
 
 - Правила и plugins — для того, что должно происходить каждый раз; договорённости оставьте AGENTS.md.
 - Всё, что описывается шаблоном, — в правило `deny`, после более широких правил.
-- `permission.evaluate` — для того, что шаблоном не описать; проверяйте каждый ресурс, shell тоже.
+- `permission.hook("evaluate")` — для того, что шаблоном не описать; проверяйте каждый ресурс, shell тоже.
 - Запрещайте через `effect` и `message`, по которому модель может действовать.
-- Заметки для модели в `tool.execute.after` добавляйте в `result.content`.
+- Заметки для модели в `tool.hook("execute.after")` добавляйте в `result.content`.
 - После каждого изменения plugin ищите в логе `failed to load plugin`.
 - Ограничивайте повторные сообщения, которые plugin отправляет после хода.
 - Читайте `.opencode/` и `opencode.json` чужого репозитория, прежде чем запускать в нём OpenCode.
@@ -847,7 +847,7 @@ export default Plugin.define({
 - Широкий `allow` после вашего `deny`.
 - Вспомогательные файлы прямо в `.opencode/plugins/`.
 - `try/catch`, который превращает ошибку hook в разрешение.
-- Давать `tool.execute.after` падать: модель услышит «ошибка» про вызов, который выполнился.
+- Давать `tool.hook("execute.after")` падать: модель услышит «ошибка» про вызов, который выполнился.
 - Секреты или содержимое файлов в сообщении запрета.
 - Ждать hook, который не даст модели закончить: такого нет.
 
@@ -882,11 +882,11 @@ export default Plugin.define({
 
 <Note>
 
-Всё открыто и проверено 2026-12-12. Правила deny, `ask` базовой политики, `permission.evaluate` при `allow` и `ask`, `session.prompt`, `session.context`, `tool.execute.before` и `after`, `shell.create.before`, события, повторное сообщение через `ctx.session.prompt`, policy `tool.use`, hooks, которые бросают исключение, plugin, который не загрузился, папка plugin и охрана из рецепта проверены на OpenCode 2.5.1 под Windows с локальной заменой API модели, которая записывала запросы. Пример 13 запускался на заглушке на Python и JS. Курс только читался.
+Всё открыто и проверено 2026-12-12. Правила deny, `ask` базовой политики, `permission.hook("evaluate")` при `allow` и `ask`, `session.hook("prompt")`, `session.hook("context")`, `tool.hook("execute.before")` и `after`, `shell.hook("create.before")`, события, повторное сообщение через `ctx.session.prompt`, policy `tool.use`, hooks, которые бросают исключение, plugin, который не загрузился, папка plugin и охрана из рецепта проверены на OpenCode 2.5.1 под Windows с локальной заменой API модели, которая записывала запросы. Пример 13 запускался на заглушке на Python и JS. Курс только читался.
 
 </Note>
 
-- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — контекст plugin, hooks (session, permission, shell, tool), события, `ctx.session.prompt`, порядок plugins
+- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) · [API reference](https://opencode.ai/docs/build/api/) — контекст plugin, hooks (session, permission, shell, tool), события и их типы, `ctx.session.prompt`, порядок plugins
 - [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — правила, сравнение, действия и ресурсы, сканер, значения по умолчанию, агенты, одобрения, policies
 - [OpenCode: Building plugins](https://opencode.ai/docs/build/plugins/) — части plugin, `Plugin.define`, как загружается локальная папка plugin
 - [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — ключ `plugins`, поиск в `.opencode/plugins/`, управление, перезагрузка
@@ -894,6 +894,6 @@ export default Plugin.define({
 - [OpenCode: Config](https://opencode.ai/docs/config/) — где лежит конфигурация и что сильнее
 - [OpenCode: Agents](https://opencode.ai/docs/agents/) · [Skills](https://opencode.ai/docs/skills/) — разрешения агентов, frontmatter skill и действие `skill`
 - [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, CLAUDE.md как запасной вариант
-- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) — лог, `role=server`, `opencode debug paths`
+- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — лог, `role=server`, `opencode debug paths` и `debug config`
 - [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — функции обратного вызова, matcher, ответы, события в каждом SDK
 - Курс: `part_8` (только чтение)

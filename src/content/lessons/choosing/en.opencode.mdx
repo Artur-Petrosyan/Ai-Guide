@@ -74,7 +74,7 @@ AGENTS.md is guidance in the system prompt; nothing checks the edit against it. 
   { "action": "edit", "resource": "*.env", "effect": "deny" } ] }
 ```
 
-A `deny` blocks the operation; `edit` covers the edit, write and patch tools. A shell command is matched as its text, so `cat .env` passes these rules: give it a shell rule, or a plugin whose `permission.evaluate` hook turns it into a deny. On the test run the rules refused the edit and the read, and the plugin refused `cat .env` with its own message. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+A `deny` blocks the operation; `edit` covers the edit, write and patch tools. A shell command is matched as its text, so `cat .env` passes these rules: give it a shell rule, or a plugin whose `permission.hook("evaluate")` turns it into a deny. On the test run the rules refused the edit and the read, and the plugin refused `cat .env` with its own message. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
 
 </Do>
 </DoDont>
@@ -221,7 +221,7 @@ That's about you, not the project, and everyone who opens the repository gets it
 - Answer short; lists over paragraphs.
 ```
 
-Guidance that applies everywhere goes in the global file. OpenCode has no output styles; for another role, make a primary agent: its Markdown body becomes its system prompt, a non-empty one replaces the provider's base prompt, and you switch agents with `/agents` or Shift+Tab. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+Guidance that applies everywhere goes in the global file. The OpenCode docs describe no output styles; for another role, make a primary agent: its Markdown body becomes its system prompt, a non-empty one replaces the provider's base prompt, and you switch agents with `/agents` or Shift+Tab. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
 
 </Do>
 </DoDont>
@@ -232,7 +232,7 @@ Go down the questions; the first "yes" tells you where the instruction goes.
 
 | # | Question | If yes |
 | --- | --- | --- |
-| 1 | Must it hold every time, whatever the model decides? | a `permissions` rule in `opencode.json` (`deny` or `ask`); what no rule can express, a plugin with a `permission.evaluate` hook <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
+| 1 | Must it hold every time, whatever the model decides? | a `permissions` rule in `opencode.json` (`deny` or `ask`); what no rule can express, a plugin with `permission.hook("evaluate")` <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
 | 2 | Must something happen on every edit, prompt or tool call? | formatting: the `formatter` setting; anything else: a plugin hook (`tool.hook("execute.after")`, `session.hook("prompt")`) <Cite id="opencode-docs-formatters" /> <Cite id="opencode-docs-plugins-server" /> |
 | 3 | Does every session in this repository need it? | the root `AGENTS.md`; if a doc in the repo already says it, that file in `instructions` <Cite id="opencode-docs-instructions" /> |
 | 4 | Is it only about one part of the code? | an `AGENTS.md` in that folder <Cite id="opencode-docs-instructions" /> |
@@ -298,7 +298,7 @@ Every mechanism that reaches the model takes some context; MCP tools are the doc
 
 <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-plugins-server" />
 
-A skill with `disable-model-invocation: true` stays out of the list, but it is still registered and can be loaded by its ID: on the test run the model loaded such a skill without being shown it. For a skill with side effects, add a `skill` rule with `ask` for its ID; then OpenCode asks before it loads (an `opencode run` with no one to ask rejected it). `deny` hides and blocks it for you too. <Cite id="opencode-docs-skills" />
+A skill with `disable-model-invocation: true` stays out of the list, but it is still registered and can be loaded by its ID: on the test run the model loaded such a skill without being shown it. For a skill with side effects, add a `skill` rule with `ask` for its ID; then OpenCode asks before it loads (an `opencode run` with no one to ask rejected it). `deny` hides it and rejects loading it. <Cite id="opencode-docs-skills" />
 
 ## Personal, project and organization [#precedence]
 
@@ -323,7 +323,7 @@ Real setups use several mechanisms, each for what it does best:
 | AGENTS.md + Skill | an always-on pointer + the reference on demand | "for new endpoints use the add-endpoint skill" + the skill with the full checklist <Cite id="opencode-docs-skills" /> |
 | Folder AGENTS.md + Subagent | the folder's rules call the helper | `src/billing/AGENTS.md`: "after a change here, have the diff-reviewer subagent review the diff" <Cite id="opencode-docs-instructions" /> |
 | Subagent + permission rules | the agent's own rules limit what it can do | a reviewer with `edit` denied and `shell` denied except `git diff *` and `git log *` <Cite id="opencode-docs-agents" /> |
-| Permission rule + plugin | the rule covers paths; the plugin covers what a rule can't see | `edit *.env` denied; a `permission.evaluate` hook denies shell commands that name a `.env` file <Cite id="opencode-docs-plugins-server" /> |
+| Permission rule + plugin | the rule covers paths; the plugin covers what a rule can't see | `edit *.env` denied; `permission.hook("evaluate")` denies shell commands that name a `.env` file <Cite id="opencode-docs-plugins-server" /> |
 | Command + subagent | a command that runs in a background child | a `/audit` command with `subagent: true` <Cite id="opencode-docs-commands" /> |
 
 ## The same choice in your own agent [#api]
@@ -348,7 +348,7 @@ A template for an audit: OpenCode goes through what you have and proposes where 
 
 1. <b>Start with what exists:</b> the AGENTS.md files, any CLAUDE.md, `opencode.json`, `.opencode/`.
 2. <b>Ask for a table first</b> and decide yourself; moving a guardrail into a rule or a plugin is a policy decision.
-3. **Re-check after the move:** `opencode debug agents` lists every agent with the permission rules it ends up with, `opencode debug config` the configuration files OpenCode read. <Cite id="opencode-cli-commands" />
+3. **Re-check after the move:** `opencode debug agents` lists every agent with the permission rules it ends up with (seen on the test run), `opencode debug config` the configuration files OpenCode read. <Cite id="opencode-cli-commands" />
 
 </Steps>
 
@@ -363,13 +363,16 @@ Read: every AGENTS.md (the global ~/.config/opencode/AGENTS.md, the
 project root, subfolders), any CLAUDE.md, opencode.json (instructions,
 permissions, agents, commands, skills), .opencode/skills/,
 .opencode/agents/, .opencode/commands/, .opencode/plugins/,
-.claude/skills/, .agents/skills/, and the same under ~/.config/opencode/.
+.claude/skills/, .agents/skills/, the same under ~/.config/opencode/
+(opencode.json, skills/, agents/, commands/, plugins/), and
+~/.claude/skills/, ~/.agents/skills/.
 
 Requirements:
 1. Sort every instruction by what it needs (opencode.ai/docs):
    - must hold every time → a permissions rule in opencode.json (action,
      resource, effect deny or ask); what no rule can express → a plugin
-     with a permission.evaluate hook; formatting after edits → formatter
+     with ctx.permission.hook("evaluate"); formatting after edits →
+     formatter
    - needed every session in the whole repo → the root AGENTS.md
    - only for one folder → an AGENTS.md in that folder
    - already written in a repo doc (CONTRIBUTING.md…) → that file in
@@ -457,8 +460,9 @@ Requirements:
 6. What must never happen: deny rules in opencode.json (read and edit
    match paths, shell matches the command text; the last matching rule
    wins). What no rule can express, such as a protected file named inside
-   a shell command: a plugin in .opencode/plugins/ with a
-   permission.evaluate hook. Propose them and write them only after I agree.
+   a shell command: a plugin in .opencode/plugins/ with
+   ctx.permission.hook("evaluate"). Propose them and write them only after
+   I agree.
 7. Each line in one place only; nothing contradicts another file.
 
 When done: run the build and test commands you put in AGENTS.md and show
@@ -537,7 +541,7 @@ All opened and checked on 2026-12-12 (OpenCode V2 docs); the loading of each pie
 - [OpenCode: Skills](https://opencode.ai/docs/skills/) — locations, IDs from the folder, what is listed at each step, `disable-model-invocation`, `skill` permissions, precedence
 - [OpenCode: Agents](https://opencode.ai/docs/agents/) — Markdown agents, modes, subagents in child sessions, `system` replaces the base prompt, merging
 - [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, actions and resources, last match wins, defaults, approvals
-- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — hooks: `permission.evaluate`, `session.prompt`, `tool.execute.before` and `after`
+- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — hooks: `permission.hook("evaluate")`, `session.hook("prompt")`, `tool.hook("execute.before")` and `"execute.after"`
 - [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — loading from `.opencode/plugins/` and `plugins` in config
 - [OpenCode: Commands](https://opencode.ai/docs/commands/) — `.opencode/commands/`, arguments, `agent`, `model`, `subagent`, built-in commands can be replaced
 - [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — `opencode mcp add`, Code Mode, server instructions, context cost

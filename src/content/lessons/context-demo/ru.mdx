@@ -47,7 +47,7 @@ skill, агент и plugin в `.opencode/`, правила в `opencode.json`. 
 - **Skills грузятся в те же два этапа.** Одна строка на skill (id, name, description); инструмент `skill` добавляет
   текст, папку skill и список его файлов. <Cite id="opencode-docs-skills" />
 - **Plugins заменяют hooks.** Сначала решают правила в `opencode.json`, и заданный там deny окончателен. Hook
-  `permission.evaluate` у plugin может запретить то, что правила разрешили, а `session.prompt` — изменить ваше
+  `permission.hook("evaluate")` у plugin может запретить то, что правила разрешили, а `session.hook("prompt")` — изменить ваше
   сообщение. Hook, который удерживает конец хода, в API plugins нет, поэтому проверку перед завершением здесь задаёт
   AGENTS.md. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
 - **Subagents работают в фоне.** Каждый получает дочернюю сессию с чистым контекстом и свой текст вместо промпта;

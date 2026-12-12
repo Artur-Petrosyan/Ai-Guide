@@ -67,7 +67,7 @@ Seven mistakes, each next to what the docs say or what the test showed.
 - Keep files organized
 ```
 
-The model treats instruction files as context, so a line it can’t check against anything is easy to read loosely. Anthropic’s advice for Claude’s instruction files holds here, since the model is the same. <Cite id="cc-memory" />
+The model treats instruction files as context, so a line it can’t check against anything is easy to read loosely. Anthropic’s advice for Claude’s instruction files holds here when OpenCode runs a Claude model. <Cite id="cc-memory" />
 
 </Dont>
 <Do title={"Concrete enough to verify"}>
@@ -255,12 +255,12 @@ From the broadest scope to the narrowest. Unlike Claude Code, the project files 
 - **Below, on demand** — reading a file or listing a folder loads every AGENTS.md between that target and the workspace, nearest first. Each loads once while its entry stays in the history.
 - **Combined, not overriding** — every file reaches the model; nothing decides between them.
 - **Outside the project root** — only the global file loads. `OPENCODE_DISABLE_PROJECT_CONFIG=1` skips the project’s AGENTS.md files and keeps the global one.
-- **Not read** (tested): `AGENTS.local.md`, `.opencode/AGENTS.md`. The docs mention neither; list such a file in `instructions` to load it.
+- **Not read at the start** (tested): `AGENTS.local.md`, `.opencode/AGENTS.md`. The first never loads on its own; the second loads like any folder’s file once the agent reads a file in `.opencode/`. The docs mention neither; list such a file in `instructions` to load it.
 - **A large project** — folder AGENTS.md files and the `instructions` list instead of one long file ([below](#rules)).
 
 ## When each file enters the context <Pill kind="oc">OpenCode</Pill> [#load]
 
-A test project with a global AGENTS.md, a root AGENTS.md, three entries in `instructions` and AGENTS.md or CLAUDE.md files in subfolders. A stand-in for the model API played the model’s turns (read, read again, edit) and logged every request OpenCode sent. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+A test project with a global AGENTS.md, a root AGENTS.md, six entries in `instructions` and AGENTS.md or CLAUDE.md files in subfolders. A stand-in for the model API played the model’s turns (read, read again, edit) and logged every request OpenCode sent. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
 
 | Moment | What arrives | Where in the request |
 | --- | --- | --- |
@@ -558,7 +558,7 @@ Anthropic’s *Scaling Agentic Coding Across Your Organization* treats the proje
 
 <Steps>
 
-1. <b>Did the file load?</b> Every file reaches the model under an `Instructions from: <path>` line, so ask the agent to list those lines. For the configuration side, `opencode debug config` lists every config file OpenCode found, with its `instructions` (tested). <Cite id="opencode-cli-commands" />
+1. <b>Did the file load?</b> Every file reaches the model under an `Instructions from: <path>` line, so ask the agent to list those lines. For the configuration side, `opencode debug config` lists the configuration sources; on a 2.5.1 run, `opencode api get /api/config` returned every config file OpenCode found, with its `instructions`. <Cite id="opencode-cli-commands" /> <Cite id="opencode-build-api" />
 2. <b>Right name, right place?</b> `AGENTS.md`, not `AGENTS.local.md` or `.opencode/AGENTS.md`; between the workspace and the project root; a CLAUDE.md beside an AGENTS.md doesn’t load. Check that `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` or `OPENCODE_DISABLE_PROJECT_CONFIG` isn’t set in your shell or in the background service. <Cite id="opencode-docs-instructions" />
 3. <b>A folder’s AGENTS.md?</b> It loads only after the agent reads a file or lists a folder there. Edited after it loaded? Start a new session.
 4. <b>An `instructions` entry?</b> A relative path is searched from the workspace up to the project root. A missing file and a failed URL are skipped without a word (tested), and a URL has five seconds.
@@ -570,7 +570,7 @@ Anthropic’s *Scaling Agentic Coding Across Your Organization* treats the proje
 
 <Callout>
 
-<b>When AGENTS.md is the wrong tool.</b> Something that must never happen is a `permissions` rule with `deny`: OpenCode enforces it. Text that must be in every request regardless of the files is an agent’s `system` prompt (it replaces the base prompt; instructions are still added) or a server plugin’s `context` hook, which can add a system block before each model request. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
+<b>When AGENTS.md is the wrong tool.</b> Something that must never happen is a `permissions` rule with `deny`: OpenCode enforces it. Text that must be in every request regardless of the files is an agent’s `system` prompt (it replaces the base prompt; instructions are still added) or a server plugin’s `context` hook, which can add a system block before each model request of the agent loop. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
 
 </Callout>
 
@@ -726,7 +726,7 @@ The V2 docs describe no command that drafts AGENTS.md from the code, so you ask 
 
 1. <b>Collect the repeats.</b> For a week, note every correction you type again: a command, a convention, a pitfall. That list is the content.
 2. **Send the template** with the list. For an existing file, ask for a trim instead of a rewrite.
-3. <b>Check what loaded</b> in a new session: ask the agent for its `Instructions from:` lines; `opencode debug config` shows the `instructions` entries ([what to check](#debug)).
+3. <b>Check what loaded</b> in a new session: ask the agent for its `Instructions from:` lines; `opencode api get /api/config` shows each config file’s `instructions` ([what to check](#debug)).
 4. **Watch the next mistakes.** A line the agent still ignores is either vague, in conflict with another file, or a must-have that belongs in a `permissions` rule.
 
 </Steps>

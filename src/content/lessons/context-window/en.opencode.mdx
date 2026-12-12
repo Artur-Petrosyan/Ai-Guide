@@ -121,7 +121,7 @@ All 40 files land in your context, and stay there until compaction. <Cite id="op
 Use the explore subagent to find where dates are parsed in src/ and report file:line for each place.
 ```
 
-A subagent runs with fresh context in its own child session; only its report comes back, as a `<background-result>` message. Explore is built in and doesn't edit files. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+A subagent runs with fresh context in its own child session; only its report comes back (on our 2.5.1 run, as a `<background-result>` message). Explore is built in and doesn't edit files. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
 
 </Do>
 </DoDont>
@@ -195,7 +195,7 @@ With `codemode: false`, the server's tools go on the model's own tool list, each
 - orders (1 tool, none shown)
 ```
 
-Code Mode lists each server as one line, like this one from our run. The model finds a tool with `search` inside the `execute` tool and calls it from JavaScript, which can also process results without adding every intermediate value to the context. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
+Code Mode lists each server as one line, like this one from our run. In our runs the model found the tool with `search` inside the `execute` tool and called it from JavaScript; `execute` can also process results without adding every intermediate value to the context. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
 
 </Do>
 </DoDont>
@@ -264,7 +264,7 @@ Our test run showed the same order. The sizes are characters (not tokens) in tha
 
 - **AGENTS.md.** OpenCode loads the global file, then every AGENTS.md from the working folder up toward your home folder (up to the project root for projects outside it). In a folder without AGENTS.md it reads CLAUDE.md, and without a global file it reads `~/.claude/CLAUDE.md`. <Cite id="opencode-docs-instructions" />
 - **Not loaded yet:** AGENTS.md files deeper in the project, skill bodies, the files beside a skill, and the signatures of MCP tools. Each arrives when it's used. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" />
-- **Skills from parent folders.** OpenCode also searches `.claude/skills` and `.agents/skills` in every folder up to the filesystem root. In our lab, skills found that way made the list eight times longer: 12,500 characters instead of 1,500. <Cite id="opencode-docs-skills" />
+- **Skills from parent folders.** OpenCode searches `.opencode/skills`, `.claude/skills` and `.agents/skills` in every folder up to the filesystem root. In our lab, skills found that way made the list eight times longer: 12,500 characters instead of 1,500. <Cite id="opencode-docs-skills" />
 
 ## A whole session: how the context grows <Pill kind="oc">OpenCode</Pill> [#session]
 
@@ -272,7 +272,7 @@ One session from our test run: a refund task that loads a skill, reads a file, s
 
 | Step | What enters the window | How it looked in the request |
 | --- | --- | --- |
-| Your message | the text you typed; a plugin's `session.prompt` hook can edit it first | a user message |
+| Your message | the text you typed; a plugin's session `prompt` hook can edit it first | a user message |
 | (aside) Session title | a separate request to a small model; nothing enters this window | `Reply with only the title.` |
 | The skill tool | the body of SKILL.md without frontmatter, its folder, a sample of up to ten file paths | `<skill_content name="Refund check">` … `<skill_files>` |
 | A file read | numbered lines | `Read file src/billing/refund.js, lines 1-6`, then `1: …` |
@@ -283,7 +283,7 @@ One session from our test run: a refund task that loads a skill, reads a file, s
 | An instruction entry from the API | a JSON value under a key | `<context key="ticket">` |
 | Replies and tool calls | all of them | assistant messages |
 
-The skill result, the nested AGENTS.md and the subagent's report: the docs describe the first two, and the run showed all three in this form. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+The skill result, the nested AGENTS.md and the subagent's report: the docs describe all three (the report as a `<subagent>` message), and the run showed them in this form. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
 
 Instruction entries are attached through the experimental API (`PUT /api/experimental/session/<id>/instructions/entries/<key>`) or by a plugin; they render as `<context key="…">` blocks. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
 
@@ -385,7 +385,7 @@ OpenCode compacts on its own near the limit. You can act earlier, keep the windo
 | Reference material | a skill: only its id, name and description are listed; the body loads when used |
 | MCP servers | Code Mode (the default): one line per server, tools found with `search` |
 | See what's in the window | `opencode api get /api/session/<id>/context`: the messages after the last compaction; `"debug": { "turn_tokens": true }` in `cli.json` shows token usage per turn |
-| Your own rules | a plugin's `context` hook can change the system prompt, messages and tools of each model call (not the stored history); its `compaction` hook can write the summary itself |
+| Your own rules | a plugin's `context` hook can change the system prompt, messages and tools of each model call in the agent loop (not the stored history); its `compaction` hook can write the summary itself |
 
 The commands and keys are in the TUI and keybinds docs; the API, `cli.json` and plugin hooks in their own references. `opencode session list` prints session ids. The docs describe no per-category breakdown of the window like Claude Code's `/context`. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
 
@@ -397,10 +397,10 @@ From Anthropic's “Effective context engineering for AI agents”. These aren't
 | --- | --- | --- |
 | Just-in-time retrieval | keep lightweight references (paths, queries, links) and load data with tools when needed | AGENTS.md goes in up front; files are found with glob, grep and read as the model works |
 | Compaction | near the limit, summarize the history and go on in a fresh window; the lightest form is clearing old tool results | the summary plus about 15,000 tokens of recent conversation |
-| Structured note-taking | the agent writes notes outside the window and reads them back later (a to-do list, a `NOTES.md`) | none built in (our run listed no to-do tool); ask for a notes file in AGENTS.md or the prompt |
+| Structured note-taking | the agent writes notes outside the window and reads them back later (a to-do list, a `NOTES.md`) | none by default (our run listed no to-do tool; `experimental.todo` adds a `todowrite` tool); ask for a notes file in AGENTS.md or the prompt |
 | Sub-agent architectures | a subagent may spend tens of thousands of tokens exploring and return a summary, often 1,000–2,000 tokens | subagents in child sessions; only the report comes back |
 
-<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" />
+<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-config" />
 
 <Note>
 
@@ -425,7 +425,7 @@ Which to pick, per the article: compaction for long back-and-forth; note-taking 
 - To keep a skill out of the model's list, set `metadata.opencode/autoinvoke: false` (or `disable-model-invocation: true`) and load it yourself with `@skill-id`; a `deny` rule for `skill` hides it from the model altogether. `OPENCODE_DISABLE_CLAUDE_CODE=1` skips `.claude` skills and every CLAUDE.md. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" />
 - **Caching.** On Anthropic, OpenCode places the prompt-cache breakpoints itself; in our run they were on the agent's prompt, the last system block, the last tool definition and the latest user message. Without a setting, the provider's default cache lifetime applies, five minutes on Anthropic; `settings.cache.ttl` asks for another (a one-hour write costs 2× the input price, a five-minute one 1.25×). <Cite id="opencode-docs-models" />
 - An AGENTS.md edit made during a session arrives as a message; in our run the system prompt stayed exactly as it was. <Cite id="opencode-docs-instructions" />
-- `"warming": true` keeps the cache warm while you pause (at 90% of the cache lifetime, or every four minutes, for 30 minutes after your last request). Warming requests are real requests that cost tokens; it's off by default. <Cite id="opencode-docs-warming" />
+- `"warming": true` keeps the cache warm while you pause (at 90% of `cache.ttl`, or every four minutes without one, for 30 minutes after your last request). Warming requests are real requests that cost tokens; it's off by default. <Cite id="opencode-docs-warming" />
 
 ## The same in the API: counting tokens <Pill kind="gen">API</Pill> [#api]
 

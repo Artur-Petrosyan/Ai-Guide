@@ -74,7 +74,7 @@ AGENTS.md — указания в system prompt; ничто не сверяет 
   { "action": "edit", "resource": "*.env", "effect": "deny" } ] }
 ```
 
-`deny` блокирует операцию; `edit` покрывает инструменты edit, write и patch. Команда shell сверяется как текст, поэтому `cat .env` эти правила пропускают: дайте ей правило для shell или plugin, чей hook `permission.evaluate` превращает её в deny. В тестовом прогоне правила отклонили правку и чтение, а plugin отклонил `cat .env` со своим сообщением. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+`deny` блокирует операцию; `edit` покрывает инструменты edit, write и patch. Команда shell сверяется как текст, поэтому `cat .env` эти правила пропускают: дайте ей правило для shell или plugin, чей hook `permission.hook("evaluate")` превращает её в deny. В тестовом прогоне правила отклонили правку и чтение, а plugin отклонил `cat .env` со своим сообщением. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
 
 </Do>
 </DoDont>
@@ -221,7 +221,7 @@ opencode mcp add errors --url https://errors.example.com/mcp
 - Answer short; lists over paragraphs.
 ```
 
-Указания, которые действуют везде, — в глобальный файл. Output styles в OpenCode нет; для другой роли сделайте primary-агента: его Markdown-тело становится его system prompt, непустое тело заменяет базовый промпт провайдера, а переключаются агенты через `/agents` или Shift+Tab. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+Указания, которые действуют везде, — в глобальный файл. Output styles документация OpenCode не описывает; для другой роли сделайте primary-агента: его Markdown-тело становится его system prompt, непустое тело заменяет базовый промпт провайдера, а переключаются агенты через `/agents` или Shift+Tab. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
 
 </Do>
 </DoDont>
@@ -232,7 +232,7 @@ opencode mcp add errors --url https://errors.example.com/mcp
 
 | # | Вопрос | Если да |
 | --- | --- | --- |
-| 1 | Должно ли это соблюдаться всегда, что бы ни решила модель? | правило `permissions` в `opencode.json` (`deny` или `ask`); то, что не выразить правилом, — plugin с hook `permission.evaluate` <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
+| 1 | Должно ли это соблюдаться всегда, что бы ни решила модель? | правило `permissions` в `opencode.json` (`deny` или `ask`); то, что не выразить правилом, — plugin с hook `permission.hook("evaluate")` <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
 | 2 | Должно ли что-то происходить на каждую правку, промпт или вызов инструмента? | форматирование — настройка `formatter`; остальное — hook в plugin (`tool.hook("execute.after")`, `session.hook("prompt")`) <Cite id="opencode-docs-formatters" /> <Cite id="opencode-docs-plugins-server" /> |
 | 3 | Нужно ли это каждой сессии в этом репозитории? | корневой `AGENTS.md`; если это уже написано в документе репозитория — этот файл в `instructions` <Cite id="opencode-docs-instructions" /> |
 | 4 | Это только про одну часть кода? | `AGENTS.md` в этой папке <Cite id="opencode-docs-instructions" /> |
@@ -298,7 +298,7 @@ opencode mcp add errors --url https://errors.example.com/mcp
 
 <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-plugins-server" />
 
-Skill с `disable-model-invocation: true` не попадает в список, но остаётся зарегистрированным и загружается по ID: в тестовом прогоне модель загрузила такой skill, хотя его не видела. Для skill с побочными эффектами добавьте правило `skill` с `ask` для его ID; тогда OpenCode спрашивает перед загрузкой (`opencode run`, где спросить некого, загрузку отклонил). `deny` прячет и блокирует его и для вас. <Cite id="opencode-docs-skills" />
+Skill с `disable-model-invocation: true` не попадает в список, но остаётся зарегистрированным и загружается по ID: в тестовом прогоне модель загрузила такой skill, хотя его не видела. Для skill с побочными эффектами добавьте правило `skill` с `ask` для его ID; тогда OpenCode спрашивает перед загрузкой (`opencode run`, где спросить некого, загрузку отклонил). `deny` прячет его и отклоняет загрузку. <Cite id="opencode-docs-skills" />
 
 ## Личное, проектное, организационное [#precedence]
 
@@ -323,7 +323,7 @@ Skill с `disable-model-invocation: true` не попадает в список,
 | AGENTS.md + Skill | постоянная отсылка + справочник по необходимости | «для новых endpoint используй skill add-endpoint» + skill с полным чек-листом <Cite id="opencode-docs-skills" /> |
 | AGENTS.md папки + Субагент | правила папки зовут помощника | `src/billing/AGENTS.md`: «после правки здесь отдай дифф на ревью субагенту diff-reviewer» <Cite id="opencode-docs-instructions" /> |
 | Субагент + правила разрешений | собственные правила агента ограничивают, что он может | рецензент с запрещённым `edit` и запрещённым `shell`, кроме `git diff *` и `git log *` <Cite id="opencode-docs-agents" /> |
-| Правило разрешений + plugin | правило покрывает пути; plugin — то, чего правило не видит | `edit *.env` запрещён; hook `permission.evaluate` запрещает команды shell, в которых назван файл `.env` <Cite id="opencode-docs-plugins-server" /> |
+| Правило разрешений + plugin | правило покрывает пути; plugin — то, чего правило не видит | `edit *.env` запрещён; hook `permission.hook("evaluate")` запрещает команды shell, в которых назван файл `.env` <Cite id="opencode-docs-plugins-server" /> |
 | Command + субагент | command, которая работает в фоновой дочерней сессии | command `/audit` с `subagent: true` <Cite id="opencode-docs-commands" /> |
 
 ## Тот же выбор в своём агенте [#api]
@@ -348,7 +348,7 @@ Skill с `disable-model-invocation: true` не попадает в список,
 
 1. <b>Начните с того, что есть:</b> файлы AGENTS.md, CLAUDE.md, если он есть, `opencode.json`, `.opencode/`.
 2. <b>Попросите сначала таблицу</b> и решите сами; перенос ограничителя в правило или plugin — решение о политике.
-3. **Проверьте после переноса:** `opencode debug agents` перечисляет всех агентов с правилами разрешений, которые у них в итоге, `opencode debug config` — файлы конфигурации, которые прочитал OpenCode. <Cite id="opencode-cli-commands" />
+3. **Проверьте после переноса:** `opencode debug agents` перечисляет всех агентов с правилами разрешений, которые у них в итоге (видно в тестовом прогоне), `opencode debug config` — файлы конфигурации, которые прочитал OpenCode. <Cite id="opencode-cli-commands" />
 
 </Steps>
 
@@ -363,14 +363,16 @@ Skill с `disable-model-invocation: true` не попадает в список,
 проекта, вложенные папки), CLAUDE.md, если есть, opencode.json
 (instructions, permissions, agents, commands, skills), .opencode/skills/,
 .opencode/agents/, .opencode/commands/, .opencode/plugins/,
-.claude/skills/, .agents/skills/ и то же самое в ~/.config/opencode/.
+.claude/skills/, .agents/skills/, то же самое в ~/.config/opencode/
+(opencode.json, skills/, agents/, commands/, plugins/), а также
+~/.claude/skills/ и ~/.agents/skills/.
 
 Требования:
 1. Разложи каждую инструкцию по тому, что ей нужно (opencode.ai/docs):
    - должна соблюдаться всегда → правило permissions в opencode.json
      (action, resource, effect deny или ask); то, что правилом не
-     выразить → plugin с hook permission.evaluate; форматирование после
-     правок → formatter
+     выразить → plugin с ctx.permission.hook("evaluate"); форматирование
+     после правок → formatter
    - нужна каждой сессии во всём репозитории → корневой AGENTS.md
    - только для одной папки → AGENTS.md в этой папке
    - уже написана в документе репозитория (CONTRIBUTING.md…) → этот файл
@@ -465,8 +467,9 @@ AGENTS.md, CLAUDE.md, opencode.json и .opencode/, если они есть. П�
 6. Чего не должно быть никогда: правила deny в opencode.json (read и edit
    сверяют пути, shell — текст команды; побеждает последнее подходящее
    правило). То, что правилом не выразить, например защищённый файл,
-   названный внутри команды shell: plugin в .opencode/plugins/ с hook
-   permission.evaluate. Предложи их и пиши только после моего согласия.
+   названный внутри команды shell: plugin в .opencode/plugins/ с
+   ctx.permission.hook("evaluate"). Предложи их и пиши только после моего
+   согласия.
 7. Каждая строка — в одном месте; ничто не противоречит другому файлу.
 
 В конце: запусти команды сборки и тестов, которые записал в AGENTS.md, и
@@ -547,7 +550,7 @@ agents и покажи правила разрешений каждого аге
 - [OpenCode: Skills](https://opencode.ai/docs/skills/) — расположение, ID из папки, что показывается на каждом шаге, `disable-model-invocation`, разрешения `skill`, приоритеты
 - [OpenCode: Agents](https://opencode.ai/docs/agents/) — агенты в Markdown, режимы, субагенты в дочерних сессиях, `system` заменяет базовый промпт, слияние
 - [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — правила, действия и ресурсы, побеждает последнее совпадение, умолчания, одобрения
-- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — hooks: `permission.evaluate`, `session.prompt`, `tool.execute.before` и `after`
+- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — hooks: `permission.hook("evaluate")`, `session.hook("prompt")`, `tool.hook("execute.before")` и `"execute.after"`
 - [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — загрузка из `.opencode/plugins/` и `plugins` в конфигурации
 - [OpenCode: Commands](https://opencode.ai/docs/commands/) — `.opencode/commands/`, аргументы, `agent`, `model`, `subagent`, встроенные commands можно заменить
 - [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — `opencode mcp add`, Code Mode, инструкции сервера, стоимость в контексте

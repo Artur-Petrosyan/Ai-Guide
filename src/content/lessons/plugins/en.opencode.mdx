@@ -51,7 +51,7 @@ A plugin is one package, or one file, with up to four parts, each an export of t
 
 Where it differs from a Claude Code plugin:
 
-- <b>Code, not a folder of components.</b> A Claude Code plugin is Markdown and JSON files under a manifest. An OpenCode plugin has no list of components: its `setup` calls the API for each thing it adds (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
+- <b>Code, not a folder of components.</b> A Claude Code plugin is a folder of components (skills, agents, hooks, MCP servers), usually with a manifest. An OpenCode plugin has no list of components: its `setup` calls the API for each thing it adds (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
 - <b>No marketplace.</b> Plugins are npm packages, git repositories or local folders, listed in `plugins` or installed with `opencode plugin add`. <Cite id="opencode-docs-plugins" />
 - <b>No name prefix.</b> A plugin's skill `money-checklist` is `money-checklist`, not `money-tools:money-checklist`; tools can sit in a namespace. <Cite id="opencode-docs-plugins-server" />
 - <b>Hooks are functions,</b> not shell commands: they run in the server and change the event they receive (`event.effect = "deny"`). <Cite id="opencode-docs-plugins-server" />
@@ -116,7 +116,7 @@ A `plugins/` folder beside a project-root `opencode.json(c)` is not discovered. 
 opencode.json:  "plugins": ["./plugins/money-tools"]   ← or listed, as a folder
 ```
 
-OpenCode loads `.ts` and `.js` files and package folders directly inside `.opencode/plugins/` and `~/.config/opencode/plugins/`; anything else goes in `plugins`, as a folder: a configured path to a single file is skipped. <Cite id="opencode-docs-plugins" />
+OpenCode loads `.ts` and `.js` files and package folders directly inside `.opencode/plugins/` and `~/.config/opencode/plugins/`; a local plugin anywhere else goes in `plugins`, as a folder: a configured path to a single file is skipped. <Cite id="opencode-docs-plugins" />
 
 </Do>
 </DoDont>
@@ -179,7 +179,7 @@ A namespace becomes part of the tool's effective name. In the lab the catalog li
 options: { codemode: false }   // on every tool of the plugin
 ```
 
-A direct tool's whole definition goes into every request. In the lab `refund_limit` added 266 characters of schema to each request, the subagent's included. <Cite id="opencode-docs-tools" />
+A direct tool's whole definition goes into every request. In the lab the definition of `refund_limit` added 266 characters to each request, the subagent's included. <Cite id="opencode-docs-tools" />
 
 </Dont>
 <Do title={"Leave tools in Code Mode"}>
@@ -234,17 +234,17 @@ A plugin is code in the OpenCode server, and `@latest` or a range updates itself
 
 ```bash
 opencode plugin add some-plugin@1.2.0     # read first; an exact version stays put
-opencode plugin check                     # updates are reported, installed when you choose
+opencode plugin check                     # exact versions are skipped; other packages' updates are reported
 ```
 
-Exact versions and commit hashes are pinned; `plugin check` reports updates and `plugin update` installs them. An organization can deny plugins with a `plugin.use` policy. <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-policies" />
+Exact versions and commit hashes are pinned, and `plugin check` and `plugin update` skip them. A bare name or another tag stays on the version it installed; `plugin check` reports its updates and `plugin update` installs them. An organization can deny plugins with a `plugin.use` policy. <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-policies" />
 
 </Do>
 </DoDont>
 
 ## A plugin in a project, step by step <Pill kind="oc">OpenCode</Pill> [#flow]
 
-Two plugins in `.opencode/plugins/` of a test project, with no `plugins` entry in `opencode.json`: `money-tools/`, a folder with `index.ts` that adds a direct tool, a skill, a subagent and a permission hook (the same code as the package in [the example](#code), except that `refund_limit` is a direct tool and there is no command), and `orders.ts`, one file with two tools for Code Mode: one in the `shop` namespace and one with no options at all. Then one `opencode run` against the stand-in model. Below is what the server log and the recorded requests showed, shortened, with paths made generic. <Cite id="opencode-docs-plugins" />
+Two plugins in `.opencode/plugins/` of a test project, with no `plugins` entry in `opencode.json`: `money-tools/`, a folder with `index.ts` that adds a direct tool, a skill, a subagent and a permission hook (the same parts as the package in [the example](#code), except that `refund_limit` is a direct tool and there is no command), and `orders.ts`, one file with two tools for Code Mode: one in the `shop` namespace and one with no options at all. Then one `opencode run` against the stand-in model. Below is what the server log and the recorded requests showed, shortened, with paths made generic. <Cite id="opencode-docs-plugins" />
 
 ```ts file=".opencode/plugins/orders.ts" notab
 // .opencode/plugins/orders.ts — a single-file plugin, also found by discovery.
@@ -324,7 +324,7 @@ export default Plugin.define({
 | `.opencode/plugins/<name>/` | a plugin folder, discovered |
 | `~/.config/opencode/plugins/` | global plugins, the same layout |
 | `package.json` → `exports` | the parts: `.` or `./server`, `./tui`, `./gui-experimental`, `./rpc` |
-| a folder without `name` and `exports` | file names at its root: `server` (else `index`), `tui`, `rpc` as `.ts`, `.tsx` or `.js`; `gui-experimental.cjs` |
+| a folder without `name` and `exports` | file names at its root: `server` (else `index`), `tui`, `rpc` as `.ts`, `.tsx` or `.js`; `gui-experimental.cjs` (or `.js`) |
 
 <Cite id="opencode-docs-plugins" /> <Cite id="opencode-build-plugins" />
 
@@ -373,7 +373,7 @@ export default Plugin.define({
 <Steps>
 
 1. **Start in `.opencode/plugins/`:** a file or a folder, no config needed. Import `Plugin` from `@opencode/plugin`; in the lab it resolved with nothing installed. <Cite id="opencode-docs-plugins" />
-2. **Check it loaded.** `opencode plugin list` lists id, version (`local` for a folder) and source. Right after a server starts, the first calls printed `No plugins found` in the lab, then the list: the server loads plugins in the background. The log at `~/.local/share/opencode/log/opencode.log` has `loading plugin` for each plugin and `failed to load plugin` with the cause; with `--print-logs` the server prints its log as well, and in the lab a plugin's `console.log` showed up in that output (`opencode serve --print-logs`). <Cite id="opencode-docs-troubleshooting" />
+2. **Check it loaded.** `opencode plugin list` lists id, version (`local` for a local plugin) and source. Right after a server starts, the first calls printed `No plugins found` in the lab, then the list: the server loads plugins in the background. The log at `~/.local/share/opencode/log/opencode.log` has `loading plugin` for each plugin and `failed to load plugin` with the cause; in the lab `opencode serve --print-logs` printed that log too, and a plugin's `console.log` showed up in the same output. <Cite id="opencode-docs-troubleshooting" />
 3. **Edit and save.** Changes under watched config directories reload by themselves. In the lab, saving `orders.ts` with a `throw` in `setup` made the running server log `loading plugin` again, then `failed to load plugin` with the error; the server listed the plugin as `failed`. For unwatched local dependencies, restart: `opencode service restart`. <Cite id="opencode-docs-plugins" />
 4. **Options.** Pass them with the object form in `plugins` and read them from `ctx.options`, each with a default. In the lab `"options": { "maxRefundCents": 2000 }` made the tool answer `3000 is over the limit of 2000: needs a manager`. <Cite id="opencode-docs-plugins-server" />
 5. **Make it a package** when another project needs it: a folder with a `package.json` `name` and `exports`, listed in `plugins` by path, and later published with `npm publish`. Test the installed package, not only a linked copy. <Cite id="opencode-build-plugins" />
@@ -382,7 +382,7 @@ export default Plugin.define({
 
 <Note>
 
-A plugin written for OpenCode 1 doesn't run in V2: the config key is `plugins` (not `plugin`), the folder `.opencode/plugins/`, and the code `Plugin.define` with `setup`. The migration guide's check for a ported plugin: its id and source in the active plugin list, every hook, transform, tool and command exercised, cleanup seen on reload or removal, options tested in a clean project. <Cite id="opencode-plugins-migrate-v1" />
+A plugin written for OpenCode 1 doesn't run in V2: its code must be ported to `Plugin.define` with `setup`; the config key is `plugins` (not `plugin`), and V2 files go in `.opencode/plugins/`. The migration guide's check for a ported plugin: its id and source in the active plugin list, every hook, transform, tool and command exercised, cleanup seen on reload or removal, options tested in a clean project. <Cite id="opencode-plugins-migrate-v1" />
 
 </Note>
 
@@ -418,7 +418,7 @@ OpenCode has no marketplace: a plugin is an npm package, a git repository or a l
 - **Lists add up:** the `plugins` arrays of all applicable config files are applied from lowest to highest precedence instead of replacing one another. Relative paths resolve from the config file that holds them. <Cite id="opencode-docs-plugins" />
 - <b>A project's packages are installed by OpenCode,</b> unlike Claude Code's project scope, which only turns a plugin on: server startup loads cached package plugins and installs missing ones in the background. <Cite id="opencode-docs-plugins" />
 - **The command** manages global package plugins: `opencode plugin add <package>` installs a package and adds it to the global config; `list` (with `--builtin` for the built-in ones), `check`, `update` and `remove`. In the lab, with only local plugins, `opencode plugin check` printed `No package plugins found`. <Cite id="opencode-docs-plugins" />
-- **Updates:** a package that names what to follow — `@latest`, a range such as `@^1.2.0`, a git branch — is checked on startup and every 24 hours, installed and reloaded; if the new version fails to load, the previous one keeps running. A bare name, an exact version, other tags and commit hashes stay where they are; `plugin check` reports their updates and `plugin update` installs them. <Cite id="opencode-docs-plugins" />
+- **Updates:** a package that names what to follow — `@latest`, a range such as `@^1.2.0`, a git branch — is checked on startup and every 24 hours, installed and reloaded; if the new version fails to load, the previous one keeps running. A bare name, a repository without a branch and other tags stay on the version they installed; `plugin check` reports their updates and `plugin update` installs them. Exact versions and commit hashes are pinned: both commands skip them. <Cite id="opencode-docs-plugins" />
 - **Sources:** npm names with versions, tags or ranges, and git repositories by hosted shortcut, HTTPS or SSH, private ones through your own git credentials, with `::path:` for a subfolder. Local paths go straight into `plugins`; `plugin add` doesn't take tarballs or npm aliases. <Cite id="opencode-docs-plugins" />
 - **Desktop:** parts exported as `./gui-experimental` add panels, commands and settings to OpenCode Desktop; configure such a plugin in the global config to have it in every window. **Settings > Extensions > Plugins** turns off only its desktop UI. <Cite id="opencode-docs-plugins" />
 
@@ -461,7 +461,7 @@ Hooks cost no context but run on every event they watch, and a `prompt` hook's e
 A plugin is code that the OpenCode server loads and runs. <Cite id="opencode-build-plugins" />
 
 - **Where it runs:** in the OpenCode server — by default one shared background server for your user account, which owns sessions, plugins, permissions and tool execution. In the lab a plugin read its own files with `node:fs`. Policies can stop a plugin from loading, but they don't sandbox its code. <Cite id="opencode-docs-cli" /> <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-policies" />
-- **What its hooks can change:** a user prompt before it is stored, the system prompt, messages and tools of a model request, shell commands and their environment, tool input and results, and permission decisions — an `evaluate` hook can turn an `ask` into `allow`. Only an explicit deny in the config is out of its reach. <Cite id="opencode-docs-plugins-server" />
+- **What its hooks can change:** a user prompt before it is stored, the system prompt, messages and tools of a model request, shell commands and their environment, tool input and results, and permission decisions — an `evaluate` hook can turn an `ask` into `allow`. An explicit deny in the config is out of its reach. <Cite id="opencode-docs-plugins-server" />
 - **A repository can bring plugins:** files in `.opencode/plugins/` load on their own, and packages in the project's `opencode.json` are installed at startup. In the lab nothing asked before the two local plugins loaded. Before you run OpenCode in a repository you didn't write, read its `.opencode/plugins/` and its `plugins`. <Cite id="opencode-docs-plugins" />
 - **Updates change the code:** `@latest`, ranges and branches update themselves; pin an exact version or commit for a plugin you reviewed. <Cite id="opencode-docs-plugins" />
 - **For an organization:** `plugin.use` in a managed policy, by unversioned package name or absolute path. A git or URL plugin is matched by its exact source; wildcards don't allow those, only a bare `*` does. <Cite id="opencode-docs-policies" />

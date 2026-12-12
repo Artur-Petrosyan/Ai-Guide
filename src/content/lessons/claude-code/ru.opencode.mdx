@@ -185,7 +185,7 @@ OPENCODE_DISABLE_PROJECT_CONFIG=1 opencode run --standalone --agent reader "Summ
 # reader: ~/.config/opencode/agents/reader.md, every action denied, then read allowed
 ```
 
-Проверено: с этой переменной конфигурация проекта, плагин и AGENTS.md не загрузились, а в запросе был только `read`. Документация упоминает переменную только для AGENTS.md. Запрет, который репозиторий не должен снять никогда, ставят в `policies` глобальной конфигурации. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-policies" />
+Проверено: с этой переменной конфигурация проекта, плагин и AGENTS.md не загрузились, а в запросе был только `read`. Документация упоминает переменную только для файлов инструкций. Запрет, который репозиторий не должен снять никогда, ставят в `policies` глобальной конфигурации. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-policies" />
 
 </Do>
 </DoDont>
@@ -289,7 +289,7 @@ answer → Fixed: total() now multiplies price by qty (src/total.js:3). npm test
 - <b>В AGENTS.md:</b> требования к проверке документация называет среди его задач. Файл попадает в системный промпт каждого запроса; в прогоне модель ему последовала ([Один рабочий проход](#session)).
 - <b>Своя команда</b>, которая сначала запускает проверку. Блок `` !`command` `` в файле команды вставляет вывод команды в промпт до отправки. Такие блоки выполняются вне разрешений агента, так что берите только команды, которым доверяете. <Cite id="opencode-docs-commands" />
 - <b>Ревьюер без права правки:</b> subagent с запретом `edit` и `shell` — его страница Agents показывает первым же примером ([Параллельно](#parallel)). <Cite id="opencode-docs-agents" />
-- <b>Плагин, который проверяет после хода.</b> Stop-хука в OpenCode нет. Серверный плагин может дождаться события `session.execution.succeeded`, запустить проверку и отправить одно сообщение вдогонку через `ctx.session.prompt`. Ход к тому времени уже закончился, сообщение начинает новый, а ограничивать число таких повторов должен сам плагин ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" />
+- <b>Плагин, который проверяет после хода.</b> Stop-хука в OpenCode нет. Серверный плагин может дождаться события `session.execution.succeeded`, запустить проверку и отправить одно сообщение вдогонку через `ctx.session.prompt`. Ход к тому времени уже закончился, сообщение начинает новый, а ограничивать число таких повторов должен сам плагин ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-build-api" />
 
 ```markdown file=".opencode/commands/check.md → /check" notab
 ---
@@ -324,7 +324,7 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 | **Build** (`build`) | primary, по умолчанию | всё, в том числе вне проекта; спрашивает перед чтением `.env` и `.env.*` (`.env.example` разрешён) |
 | **Plan** (`plan`) | primary | то же, но правки запрещены, кроме файлов плана; команды оболочки выполняются |
 | **General** (`general`) | subagent | как Build, но без вопросов и без новых subagents |
-| **Explore** (`explore`) | subagent | оболочка, чтение, glob, grep, загрузка и поиск в вебе; остальное запрещено; спрашивает перед чтением `.env` |
+| **Explore** (`explore`) | subagent | оболочка, чтение, glob, grep, загрузка и поиск в вебе, пути вне проекта; остальное запрещено; спрашивает перед чтением `.env` |
 
 <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" />
 
@@ -345,7 +345,7 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 - <b>Побеждает последнее подходящее правило;</b> общие правила ставьте первыми, исключения — после. Если не подошло ни одно, ответ — `ask`. Когда одна операция проверяет несколько ресурсов (патч, задевающий несколько файлов), любой `deny` запрещает её, иначе любой `ask` вызывает вопрос. <Cite id="opencode-docs-permissions" />
 - **Порядок между файлами:** конфигурация с меньшим приоритетом загружается первой, правила агентов идут последними, а побеждает последнее совпадение. Значит, правило проекта идёт после правила из вашей глобальной конфигурации: в лаборатории `shell` `*` allow проекта перебило глобальный запрет `git push *`. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-config" />
 - <b>Шаблоны</b> сравниваются со всем значением: `*` — любые символы, включая `/`, `?` — один символ. Шаблон для оболочки, оканчивающийся пробелом и `*`, подходит и для команды без аргументов (`git status *` покрывает `git status`). В Windows сравнение без учёта регистра. <Cite id="opencode-docs-permissions" />
-- **Действия:** `read`, `edit` (покрывает edit, write и patch), `glob`, `grep`, `shell`, `subagent`, `skill`, `question`, `webfetch`, `websearch`, `external_directory` и `<server>_<tool>` для инструментов MCP. <Cite id="opencode-docs-permissions" />
+- **Действия**, среди них: `read`, `edit` (покрывает edit, write и patch), `glob`, `grep`, `shell`, `subagent`, `skill`, `question`, `webfetch`, `websearch`, `external_directory` и `<server>_<tool>` для инструментов MCP. <Cite id="opencode-docs-permissions" />
 
 **Одобрения.** Когда правило говорит `ask`, клиент спрашивает вас: <Cite id="opencode-docs-permissions" />
 
@@ -356,7 +356,7 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 | Reject | `reject` | отклоняет этот и все остальные ожидающие запросы сессии; можно приложить пояснение |
 
 - **Сохранённые одобрения никогда не перекрывают заданный `deny`.** Широкие одобрения пересматривайте и удаляйте ненужные.
-- <b>`--auto`</b> (у `opencode` и у `opencode run`) одобряет всё, что не запрещено явно. Проверено: команда с `ask` выполнилась, `deny` остался в силе. <Cite id="opencode-cli-commands" />
+- <b>`--auto`</b> (у `opencode run`; `opencode --help` показывает его и у `opencode`) одобряет всё, что не запрещено явно. Проверено: команда с `ask` выполнилась, `deny` остался в силе. <Cite id="opencode-cli-commands" />
 - <b>`"session": { "permissions": "autoaccept" }`</b> в `cli.json` заставляет TUI принимать любой запрос разрешения. <Cite id="opencode-cli-config" />
 - <b>`opencode run` без `--auto`</b> спросить некого. Проверено: `ask` был отклонён, в stderr появилась строка `! permission requested: shell (npm test); auto-rejecting`, а модель получила «This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.» `deny` дошёл до модели как `Permission denied: shell`. Оба пришли результатами инструмента с `is_error: true`.
 
@@ -432,11 +432,11 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 
 Файл инструкций проекта, который OpenCode кладёт в системный промпт каждой сессии. В папке без AGENTS.md читается её `CLAUDE.md`, так что репозиторий, настроенный для Claude Code, работает как есть. Подробно — в [уроке «AGENTS.md и инструкции»](/learn/memory); здесь — что нужно для работы. <Cite id="opencode-docs-instructions" />
 
-- **Где:** `~/.config/opencode/AGENTS.md` — для всех проектов; файлы AGENTS.md проекта от рабочей папки вверх до корня; AGENTS.md папки ниже — когда агент читает в ней файл. Совет документации: коммитьте файл проекта, чтобы у всех были одни указания.
+- **Где:** `~/.config/opencode/AGENTS.md` — для всех проектов; файлы AGENTS.md проекта от рабочей папки вверх до домашней папки (или до корня проекта); AGENTS.md папки ниже — когда агент читает в ней файл. Совет документации: коммитьте файл проекта, чтобы у всех были одни указания.
 - <b>`/init` нет:</b> команды, которая набрасывает AGENTS.md по коду, документация V2 не описывает. Попросите агента ([рецепт](/learn/memory#recipe)).
 - **Писать** только то, чего агент не узнает из кода: команды сборки и тестов, соглашения, отличные от обычных, ловушки, требования к проверке. Достаточно конкретно, чтобы проверить: «Run `bun typecheck` after changing TypeScript.»
 - <b>Без КАПСА и IMPORTANT:</b> строка, которая должна соблюдаться всегда, — в правило разрешений.
-- **Личное** — в файл, исключённый из git и перечисленный в `instructions` в `opencode.json`, или в глобальный AGENTS.md; правила для одной папки — в AGENTS.md этой папки. Импортов `@путь` нет.
+- **Личное** — в файл, исключённый из git и перечисленный в `instructions` в `opencode.json`, или в глобальный AGENTS.md; правила для одной папки — в AGENTS.md этой папки. Импортов `@путь` документация не описывает.
 - <b>Проверить:</b> каждый файл доходит до модели как `Instructions from: <путь>` и его текст — попросите агента перечислить эти строки; `opencode debug config` показывает найденные файлы конфигурации. <Cite id="opencode-cli-commands" />
 
 ## Контекст, откат и сессии <Pill kind="oc">OpenCode</Pill> [#context]
@@ -447,7 +447,7 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 - <b>Что заполняет окно:</b> вида, как `/context` в Claude Code, документация TUI не описывает. В API есть экспериментальный `GET /api/experimental/session/<id>/context/usage`; в лаборатории он вернул оценку общего размера и группы: список skills, каталог Code Mode, базовый промпт, AGENTS.md, прочитанные файлы, вывод оболочки. Может измениться без предупреждения. <Cite id="opencode-build-api" />
 - <b>Откат.</b> `/undo` (`Ctrl+X`, `U`) отменяет последнее сообщение и работу после него, возвращает файлы и кладёт промпт обратно для правки. `/redo` (`Ctrl+X`, `R`) это отменяет; новый промпт откат закрепляет. Чтобы откатиться дальше, выберите более раннее сообщение и Revert. <Cite id="opencode-docs-snapshots" />
 - <b>Что откатывается:</b> отслеживаемые файлы и неотслеживаемые до 2 МиБ в папке сессии, если она в Git-репозитории. Не игнорируемые файлы, не другие папки, не коммиты, ветки, базы данных и процессы. Снимки лежат в отдельном хранилище объектов Git в папке данных OpenCode — считайте его чувствительным. Это не замена git: перед рискованным шагом — коммит. <Cite id="opencode-docs-snapshots" />
-- **Сессии** сохраняются: `/sessions` (`Ctrl+X`, `L`) — переключиться, `Ctrl+O` — недавние сессии и проекты, вкладки — `Ctrl+Tab`, `Ctrl+R` — переименовать. Из оболочки: `opencode run --continue` (последняя), `--session <id>`, `--fork` (копия перед продолжением), а также `opencode session list`, `export` (`--sanitize` скрывает чувствительное), `import`, `delete`. Хранятся в SQLite-базе в папке данных (`opencode debug paths db`); срока хранения документация не называет. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
+- **Сессии** сохраняются: `/sessions` (`Ctrl+X`, `L`) — переключиться, `Ctrl+O` — недавние сессии и проекты, вкладки — `Ctrl+Tab`, `Ctrl+R` — переименовать. Из оболочки: `opencode run --continue` (последняя), `--session <id>`, `--fork` (копия перед продолжением), а также `opencode session list`, `export` (`--sanitize` скрывает чувствительное), `import`, `delete`. Хранятся в SQLite-базе в папке данных (`opencode debug paths db`); срока хранения документация не называет. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
 
 ## Клавиши <Pill kind="oc">OpenCode</Pill> [#keys]
 
@@ -518,14 +518,14 @@ Review $ARGUMENTS. Report bugs first.
 | --- | --- |
 | `--format json` | JSON-события построчно вместо текста |
 | `--model provider/model#variant` | модель для этого прогона; конфигурация не меняется |
-| `--agent name` | агент, который может работать как primary |
+| `--agent name` | агент для этого прогона |
 | `--auto` | одобрить всё, что не запрещено явно; без него любой `ask` отклоняется |
 | `--continue` · `--session id` · `--fork` | последняя сессия · заданная · её копия (`--fork` — из `--help`) |
 | `--file path` | прикрепить файл (можно несколько раз) |
-| `--archived` | создать сессию в архиве: её нет в списках, но она существует |
+| `--archived` | создать сессию в архиве: её нет в списках сессий и во входящих, но она существует (`opencode session list` её показывает) |
 | `--standalone` | собственный сервер для прогона вместо фонового сервиса |
 | `--worktree=name` | начать в новом git worktree (есть в `opencode run --help` версии 2.5.1) |
-| `--title` · `--thinking` | название сессии · показать блоки рассуждения |
+| `--title` · `--thinking` | название сессии · показать блоки рассуждения (оба — из `--help`) |
 
 - **В CI** документация передаёт ключ провайдера как секрет и использует `--standalone`, чтобы ключ получил собственный сервер: `opencode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository…"` с `ANTHROPIC_API_KEY` из секретов CI. <Cite id="opencode-cli-commands" />
 - <b>Ограничители:</b> `steps` агента ограничивает число шагов модели; на последнем OpenCode убирает инструменты и просит итог. Флага, ограничивающего расходы прогона, документация V2 не показывает. <Cite id="opencode-docs-agents" />

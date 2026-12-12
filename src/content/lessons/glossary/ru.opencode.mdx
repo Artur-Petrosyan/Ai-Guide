@@ -89,7 +89,7 @@ I'll write "You are a senior engineer…" in AGENTS.md to replace OpenCode's sys
 `AGENTS.md` добавляется после базового промпта агента или провайдера. OpenCode объединяет источники; ни один не отменяет другой. <Cite id="opencode-docs-instructions" />
 
 </Dont>
-<Do title={"Базовый промпт заменяет system агента"}>
+<Do title={"Замените базовый промпт полем system агента"}>
 
 ```text
 1. agent or provider prompt        ← an agent's "system" (a Markdown agent's body) replaces it
@@ -241,7 +241,7 @@ OpenCode 1 и 2 пользуются одной командой `opencode`, а 
 | Project (проект) | Папки одного репозитория Git вместе с его worktrees; папка без системы контроля версий — отдельный проект <Cite id="opencode-cli-tui" /> | — |
 | Provider (провайдер) | Откуда берутся модели: каталог models.dev, аккаунты, подключённые через `/connect` или `opencode auth login`, и свои в `providers` <Cite id="opencode-docs-providers" /> | — |
 | References | Именованные папки или репозитории Git вне проекта, которые агент получает как справочный контекст <Cite id="opencode-docs-references" /> | — |
-| Scanner | Сканер shell, который делит команду на подкоманды и проверяет каждую по правилам `shell`; команду, которую он не может разобрать, одобряют целиком <Cite id="opencode-docs-permissions" /> | [Hooks](/learn/hooks) |
+| Scanner | Сканер shell, который делит команду на подкоманды и проверяет каждую по правилам `shell`; команду, которую он не может разобрать, одобряют целиком, а если действует хоть одно правило `shell` deny, она падает с ошибкой сканера <Cite id="opencode-docs-permissions" /> | [Hooks](/learn/hooks) |
 | Server (сервер) | Фоновый сервер, один на учётную запись, которому принадлежат сессии, config, разрешения и запуск инструментов; к нему подключается каждый клиент. `--standalone` запускает отдельный, `opencode serve` — сервер на переднем плане <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-web" /> | — |
 | Server API | HTTP API сервера (`/api/…`): его вызывает `opencode api`, `@opencode/client` — его клиент на TypeScript, `@opencode/sdk` встраивает сервер в ваше приложение <Cite id="opencode-build-api" /> <Cite id="opencode-build-client" /> <Cite id="opencode-build-sdk" /> | — |
 | Session (сессия) | Один разговор со своей историей и папкой: `/new`, `/sessions`; `opencode run --continue` или `--session <id>`; хранится в базе данных (`opencode debug paths db`), выгружается через `opencode session export` <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-web" /> | [Контекстное окно](/learn/context-window) |

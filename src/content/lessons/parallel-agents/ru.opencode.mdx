@@ -4,7 +4,7 @@ title: "Parallel agents"
 
 <Intro title={"Параллельные агенты: много исполнителей, один результат, которому можно верить"}>
 
-Несколько агентов сразу охватывают больше, чем один: больше файлов, источников, гипотез — и быстрее. Но и стоят они в разы дороже, а ещё могут повторять друг друга и уходить в сторону. В уроке: когда параллельная работа окупается; как её ведёт OpenCode — несколько subagents, запущенных за один ход, сессии рядом друг с другом, форки и экспериментальные автоматизации; git worktrees, чтобы правки не пересекались; и как собрать то же в своём коде — план в коде, исполнители параллельно и независимая перекрёстная проверка до того, как что-то попадёт в отчёт. Каждый факт сверен с документацией OpenCode V2; форматы проверены на OpenCode 2.5.1 с локальной заглушкой вместо модели; пример 17 — на заглушке.
+Несколько агентов сразу охватывают больше, чем один: больше файлов, источников, гипотез — и быстрее. Но и стоят они в разы дороже, а ещё могут повторять друг друга и уходить в сторону. В уроке: когда параллельная работа окупается; как её ведёт OpenCode — несколько subagents, запущенных за один ход, сессии рядом друг с другом, форки и экспериментальные автоматизации; git worktrees, чтобы правки не пересекались; и как собрать то же в своём коде — план в коде, исполнители параллельно и независимая перекрёстная проверка до того, как что-то попадёт в отчёт. Каждый факт сверен с документацией OpenCode V2, а где она молчит — с прогоном; форматы проверены на OpenCode 2.5.1 с локальной заглушкой вместо модели; пример 17 — на заглушке.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">свои агенты на Claude API</Pill> <Pill>проверено 2026-12-12</Pill>
 
@@ -109,7 +109,7 @@ Session 1: Create a worktree named "logging" and move this session into it. Then
 Session 2: Create a worktree named "error-handling" and move this session into it. Then refactor its error handling.
 ```
 
-Первая фраза — собственный пример документации для инструментов worktree; дальше каждая сессия правит свою копию файлов. <Cite id="opencode-docs-tools" />
+Первая фраза построена по собственному примеру документации для инструментов worktree; дальше каждая сессия правит свою копию файлов. <Cite id="opencode-docs-tools" />
 
 </Do>
 </DoDont>
@@ -132,7 +132,7 @@ Session 2: Create a worktree named "error-handling" and move this session into i
 8 agents find issues → independent agents try to refute each one → only survivors go in the report
 ```
 
-Встроенного этапа перекрёстной проверки в OpenCode нет, поэтому попросите его: отдельный subagent видит файл и утверждение, но не рассуждения ревьюера ([рецепт](#recipe)). Проверено: такой проверяющий отклонил «возможное деление на ноль» в строке, где делят на 100. В Claude Code этот шаг встроен в dynamic workflows. <Cite id="cc-workflows" />
+Встроенного этапа перекрёстной проверки в OpenCode нет, поэтому попросите его: отдельный subagent видит файл и утверждение, но не рассуждения ревьюера ([рецепт](#recipe)). Проверено на заглушке, которая играла модель: такой проверяющий отклонил «возможное деление на ноль» в строке, где делят на 100. В Claude Code dynamic workflows могут включать этот шаг. <Cite id="cc-workflows" />
 
 </Do>
 </DoDont>
@@ -304,7 +304,7 @@ assistant  Two reviewers are running in the background, one per file. I'll merge
 </background-result>
 ```
 
-```text file="the stub's log · when each request arrived (seconds from the first)" notab
+```text file="the stub's log · when the requests arrived (seconds from the first, shortened)" notab
 0.00  main     the user's prompt                     → two subagent calls
 0.40  child A  Review shop/cart.py …                  claude-haiku-5-5
 0.45  child B  Review shop/prices.py …                claude-haiku-5-5, answers slowly
@@ -414,7 +414,7 @@ git worktree list
 #  /home/you/.local/share/opencode/worktree/aab383/logging  aab383e (detached HEAD)
 ```
 
-- <b>Имя — через `=`.</b> Проверено: `-w error-handling "…"` создал worktree со сгенерированным именем `clever-wizard`, а «error-handling» стало первым словом промпта. Пишите `-w=logging` или `--worktree=logging`. Флаг взят из `opencode run --help` («Start a new session in a new git worktree, optionally with this name»); на страницах документации его нет.
+- <b>Имя — через `=`.</b> Проверено: `--worktree error-handling "…"` создал worktree со сгенерированным именем `clever-wizard`, а «error-handling» стало первым словом промпта. Пишите `-w=logging` или `--worktree=logging`. Флаг взят из `opencode run --help` («Start a new session in a new git worktree, optionally with this name»); на страницах документации его нет.
 - <b>Где:</b> без `worktree.directory` — в папке данных сервера, в `worktree/` плюс первые шесть символов ID проекта. `worktree.directory` задаёт другую родительскую папку; её смена не переносит существующие worktrees. <Cite id="opencode-docs-config" />
 - <b>Ветки нет.</b> Проверено: стратегия Git выгрузила текущий коммит с detached HEAD, а `git branch` по-прежнему показывал только `master`. Перед коммитом создайте ветку: `git switch -c logging`.
 - <b>Сессия переезжает вместе с инструкциями:</b> после `session.move` следующий запрос сообщил, что старый AGENTS.md больше не действует, загрузил копию из worktree и дал новый блок окружения (выше). Документация: при переносе сессия сохраняет состояние инструкций, а указания из новой папки приходят как обновление. В самом system prompt есть подсказка вызвать `session.move`, если в созданном worktree собираетесь работать (проверено). <Cite id="opencode-docs-instructions" />
@@ -488,7 +488,7 @@ result   { "id": "aut_…", "name": "nightly review", "trigger": { "type": "cron
 ```
 
 - <b>Где их находит модель:</b> в 2.5.1 каталог Code Mode содержит «automation (5 tools, none shown)» с указанием пользоваться ими, «when the user asks you to schedule, remind, repeat or check back on something, instead of waiting, sleeping or polling». `search("automation")` нашёл `create`, `list`, `pause`, `resume` и `delete`, а для событийных триггеров — `opencode.list_mcp_events` (проверено).
-- <b>Часовой пояс:</b> у каждого триггера необязательный `tz`; без него — пояс из настроек, затем пояс сервера. Проверено: создание не спросило одобрения, а `tz` оказался поясом машины. Сработала ли автоматизация и как, не проверялось: для этого нужен сервер, работающий в 2:00. <Cite id="opencode-build-api" />
+- <b>Часовой пояс:</b> у триггеров по времени (`at`, `every`, `cron`) необязательный `tz`; без него — пояс из настроек, затем пояс сервера. Проверено: создание не спросило одобрения, а `tz` оказался поясом машины. Сработала ли автоматизация и как, не проверялось: для этого нужен сервер, работающий в 2:00. <Cite id="opencode-build-api" />
 - <b>Дочерняя сессия без отчёта:</b> `send` с `to: { subagent }` в действии code «starts a permitted child that does not report back». <Cite id="opencode-build-api" />
 - <b>Пауза и возобновление:</b> при возобновлении пропущенный `at` выполняется один раз, а повторяющиеся таймеры ждут следующего слота; «run now» один раз запускает активную автоматизацию по таймеру, не меняя её расписания. <Cite id="opencode-build-api" />
 - <b>Экспериментально:</b> маршруты под `/api/experimental/automation` «may change without compatibility guarantees»; `"automations": false` в настройках папки отключает доступ. <Cite id="opencode-build-api" />
@@ -682,7 +682,7 @@ the code. Return confirmed findings as path:line — what is missing.
 - Получать результат как данные: один фиксированный формат для всех агентов.
 - Перепроверять находки отдельным subagent до отчёта.
 - Брать дешёвую модель для множества мелких задач и сильную — для суждений.
-- Разводить параллельные правки по worktrees или делить файлы; запретить `external_directory`, если сессия в worktree не должна трогать основную копию.
+- Разводить параллельные правки по worktrees или делить файлы; запретить `external_directory`, чтобы файловые инструменты сессии в worktree не трогали основную копию (команду оболочки в опыте это не остановило).
 
 </Do>
 <Dont title={"Как не надо"}>
