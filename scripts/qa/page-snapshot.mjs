@@ -134,8 +134,9 @@ async function snapshot() {
         body: JSON.stringify({ login: ${JSON.stringify(process.env.AG_QA_LOGIN)}, password: ${JSON.stringify(process.env.AG_QA_PASSWORD || "")} }) }).then((r) => r.status)`);
       if (status !== 200) throw new Error(`Sign-in failed: ${status}`);
     }
-    for (const lang of ["en", "ru"]) {
-      await b.evaluate(`localStorage.setItem("ag.lang", "${lang}"); localStorage.setItem("ag.code", "py"); localStorage.setItem("ag.mode", "light")`);
+    // every page in both languages with Claude Code, then again with the OpenCode switch on ("en+opencode /learn/…")
+    for (const [lang, agent] of [["en", "claude"], ["ru", "claude"], ["en", "opencode"], ["ru", "opencode"]]) {
+      await b.evaluate(`localStorage.setItem("ag.lang", "${lang}"); localStorage.setItem("ag.code", "py"); localStorage.setItem("ag.agent", "${agent}"); localStorage.setItem("ag.mode", "light")`);
       for (const p of pages) {
         b.errors.length = 0;
         await b.go(BASE + p);
@@ -148,7 +149,7 @@ async function snapshot() {
           same = value && key === last ? same + 1 : 0;
           last = key;
         }
-        out[`${lang} ${p}`] = { ...value, ...(b.errors.length ? { errors: [...new Set(b.errors)] } : {}) };
+        out[`${lang}${agent === "opencode" ? "+opencode" : ""} ${p}`] = { ...value, ...(b.errors.length ? { errors: [...new Set(b.errors)] } : {}) };
         process.stdout.write(".");
       }
     }

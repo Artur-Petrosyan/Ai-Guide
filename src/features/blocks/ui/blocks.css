@@ -30,6 +30,7 @@
 .ag-prose .pill.cob { border-color: var(--cob); color: var(--cob); }
 .ag-prose .pill.gen { border-color: var(--do); color: light-dark(#166534, var(--do)); } /* darker text in light mode: 4.5:1+ */
 .ag-prose .pill.cc { border-color: var(--dont); color: light-dark(#b91c1c, var(--dont)); }
+.ag-prose .pill.oc { border-color: light-dark(#6a4ce2, #9887ef); color: light-dark(#5b3fd0, #9887ef); }
 .ag-prose h2 .pill, .ag-prose h3 .pill { font-size: 12px; font-weight: 500; vertical-align: middle; margin-left: 8px; }
 .ag-prose kbd { font: 13px "JetBrains Mono", Consolas, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
 .ag-prose .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px 28px; margin: 0 0 14px; }

@@ -1,5 +1,7 @@
 // Builds src/generated/search-index.json: one entry per lesson section (## heading) per language,
 // plus one entry per lesson title (including lessons not on the site yet), for full-text search with MiniSearch.
+// A lesson with an OpenCode version (en.opencode.mdx) is indexed twice, its entries marked agent "claude" and
+// "opencode"; the search shows the reader's agent and the entries with no agent (lessons the same for both).
 // Runs from vite.config.js at startup and whenever a lesson file changes; can also run alone:
 //   node scripts/build-search-index.mjs
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,17 +20,23 @@ export async function buildSearchIndex() {
   const { LESSONS: REGISTRY } = await import(`${pathToFileURL(join(ROOT, "src", "features", "lessons", "model", "data", "tracks.js")).href}?t=${Date.now()}`);
   const docs = [];
   for (const lesson of REGISTRY) {
-    for (const lang of ["en", "ru"]) {
-      const lessonTitle = lesson.title[lang];
-      docs.push({ id: `${lesson.slug}:${lang}:`, slug: lesson.slug, lang, anchor: "", lesson: lessonTitle, title: lessonTitle, text: "", status: lesson.status });
-      const file = join(LESSONS, lesson.slug, `${lang}.mdx`);
-      if (lesson.status !== "ready" || !existsSync(file)) continue;
-      for (const s of sections(readFileSync(file, "utf8"))) {
-        if (!s.title) {
-          docs[docs.length - 1].text = s.text; // the intro belongs to the lesson entry
-          continue;
+    const twoVersions = existsSync(join(LESSONS, lesson.slug, "en.opencode.mdx"));
+    const versions = twoVersions ? [["claude", ""], ["opencode", ".opencode"]] : [[null, ""]];
+    for (const [agent, suffix] of versions) {
+      for (const lang of ["en", "ru"]) {
+        const lessonTitle = (agent === "opencode" && lesson.opencode?.title?.[lang]) || lesson.title[lang];
+        const pre = `${lesson.slug}:${agent ? `${agent}:` : ""}${lang}:`;
+        const tag = agent ? { agent } : {};
+        docs.push({ id: pre, slug: lesson.slug, lang, ...tag, anchor: "", lesson: lessonTitle, title: lessonTitle, text: "", status: lesson.status });
+        const file = join(LESSONS, lesson.slug, `${lang}${suffix}.mdx`);
+        if (lesson.status !== "ready" || !existsSync(file)) continue;
+        for (const s of sections(readFileSync(file, "utf8"))) {
+          if (!s.title) {
+            docs[docs.length - 1].text = s.text; // the intro belongs to the lesson entry
+            continue;
+          }
+          docs.push({ id: `${pre}${s.anchor}`, slug: lesson.slug, lang, ...tag, anchor: s.anchor, lesson: lessonTitle, title: s.title, text: s.text, status: lesson.status });
         }
-        docs.push({ id: `${lesson.slug}:${lang}:${s.anchor}`, slug: lesson.slug, lang, anchor: s.anchor, lesson: lessonTitle, title: s.title, text: s.text, status: lesson.status });
       }
     }
   }

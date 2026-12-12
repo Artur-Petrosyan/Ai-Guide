@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import useSettings from "../../../settings/model/hooks/useSettings.js";
-import { LESSONS } from "../../../lessons/model/data/tracks.js";
+import { LESSONS, lessonTitle } from "../../../lessons/model/data/tracks.js";
 import { SOURCES } from "../../../lessons/model/data/sources.js";
 
 const LABELS = {
@@ -13,7 +13,7 @@ const ORDER = ["Claude Platform docs", "Claude Code docs", "Anthropic", "Anthrop
 // Every source the lessons rely on, grouped by publisher, each with the date it was checked and the lessons that use
 // it (scripts/build-source-usage.mjs), filtered by the reader's words.
 export default function useSourceIndex() {
-  const { lang } = useSettings();
+  const { lang, agent } = useSettings();
   const labels = LABELS[lang] || LABELS.en;
   const [usage, setUsage] = useState(null);
   const [query, setQuery] = useState("");
@@ -36,7 +36,7 @@ export default function useSourceIndex() {
   }, [query]);
 
   if (!usage) return { loading: true };
-  const lessonTitle = (slug) => LESSONS.find((l) => l.slug === slug)?.title[lang] || slug;
+  const titleOf = (slug) => { const l = LESSONS.find((x) => x.slug === slug); return l ? lessonTitle(l, lang, agent) : slug; };
   const total = groups.reduce((n, [, items]) => n + items.length, 0);
   return {
     loading: false,
@@ -45,7 +45,7 @@ export default function useSourceIndex() {
     onQueryChange: setQuery,
     groups: groups.map(([publisher, items]) => ({
       publisher,
-      sources: items.map((s) => ({ ...s, lessons: (usage[s.id] || []).map((slug) => ({ slug, title: lessonTitle(slug) })) })),
+      sources: items.map((s) => ({ ...s, lessons: (usage[s.id] || []).map((slug) => ({ slug, title: titleOf(slug) })) })),
     })),
   };
 }

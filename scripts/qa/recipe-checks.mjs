@@ -15,7 +15,7 @@ const recipes = JSON.parse(readFileSync(join(ROOT, "src", "generated", "recipes.
 const problems = [];
 const keys = new Set();
 for (const r of recipes) {
-  const key = `${r.slug}-${r.anchor}`;
+  const key = r.key;
   keys.add(key);
   const c = RECIPE_CHECKS[key];
   if (!c) problems.push(`${key}: no check — run the recipe and add an entry`);

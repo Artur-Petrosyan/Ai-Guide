@@ -13,7 +13,7 @@ export function loadEngine() {
     ([{ default: MiniSearch }, { default: docs }]) => {
       const ms = new MiniSearch({
         fields: ["title", "lesson", "text"],
-        storeFields: ["slug", "lang", "anchor", "lesson", "title", "text", "status"],
+        storeFields: ["slug", "lang", "agent", "anchor", "lesson", "title", "text", "status"],
         processTerm,
         searchOptions: { boost: { title: 3, lesson: 2 }, prefix: true, fuzzy: 0.2, combineWith: "AND" },
       });

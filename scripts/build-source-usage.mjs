@@ -17,8 +17,8 @@ export async function buildSourceUsage() {
     if (!SOURCES[id] || slug === "sources") return;
     (usage[id] ||= new Set()).add(slug);
   };
-  for (const slug of readdirSync(LESSONS)) {
-    const file = join(LESSONS, slug, "en.mdx");
+  // both versions of a lesson count: en.mdx and, where there is one, the OpenCode version en.opencode.mdx
+  for (const [slug, file] of readdirSync(LESSONS).flatMap((slug) => ["en.mdx", "en.opencode.mdx"].map((f) => [slug, join(LESSONS, slug, f)]))) {
     if (!existsSync(file)) continue;
     const src = readFileSync(file, "utf8");
     for (const m of src.matchAll(/<Cite id="([^"]+)"/g)) add(m[1], slug);

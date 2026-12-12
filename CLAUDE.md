@@ -90,6 +90,17 @@ three layers, and `npm run check:layers` enforces their rules:
 - To publish a lesson, register it in `src/features/lessons/model/data/tracks.js` with `status: "ready"`. Add `wide: true`
   for a lesson built around a large demo: it then has no "On this page" column and uses the whole width.
 
+**Two agents** (the header switch "Claude Code | OpenCode", setting `ag.agent`; `?agent=opencode` in a link)
+- A lesson about a coding agent's own mechanics has an OpenCode version beside it: `en.opencode.mdx` and
+  `ru.opencode.mdx`. Every other lesson is the same for both agents.
+- In `tracks.js`, `opencode: { title, summary }` gives its OpenCode title; `claudeOnly: true` marks a lesson about a
+  product only Claude has (it shows a note in OpenCode mode).
+- Keep the section ids of the Claude version where a section has a counterpart, and always the ids other pages link to.
+- `<Recipe agent="opencode">` (or `"claude"`) shows only with that agent; a recipe with no agent shows with both. The
+  recipes index keys OpenCode recipes `opencode-<slug>-<section>`; their checks run OpenCode against a local stand-in
+  for the model (`recipe-lab`), so how a real model follows them goes under `limits`.
+- OpenCode facts come from the V2 docs (`opencode.ai/docs/`, never `/v1/docs/`) and a run of OpenCode itself.
+
 **MDX syntax** (plugins in `scripts/mdx-plugins.js`)
 - Headings are `## Title [#id]`, with the same id in both languages, so links to a section work in either.
 - Code fences take meta:

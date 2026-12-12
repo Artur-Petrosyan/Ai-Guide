@@ -47,8 +47,8 @@ export function idFor(url) {
 const publisherFor = (url) => PUBLISHER.find(([re]) => re.test(new URL(url).hostname))?.[1] || new URL(url).hostname;
 
 const found = new Map(); // url (without #) → { title, lessons }
-for (const slug of readdirSync(LESSONS)) {
-  const file = join(LESSONS, slug, "en.mdx");
+// the Sources sections of both versions of a lesson: en.mdx and, where there is one, the OpenCode version
+for (const [slug, file] of readdirSync(LESSONS).flatMap((slug) => ["en.mdx", "en.opencode.mdx"].map((f) => [slug, join(LESSONS, slug, f)]))) {
   if (!existsSync(file)) continue;
   const text = readFileSync(file, "utf8");
   const start = text.indexOf("[#sources]");

@@ -2,13 +2,15 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Grid } from "antd";
 import useAuth from "../../../auth/model/hooks/useAuth.js";
+import useSettings from "../../../settings/model/hooks/useSettings.js";
 import useTexts from "../../../settings/model/hooks/useTexts.js";
-import { TRACKS } from "../../../lessons/model/data/tracks.js";
+import { TRACKS, lessonTitle } from "../../../lessons/model/data/tracks.js";
 
 // The frame of every page: is the screen wide (side menu) or narrow (drawer), the lesson menu in the reader's
 // language, which item is the current page, and the footer.
 export default function useAppLayout() {
   const { lang, t, ta } = useTexts();
+  const { agent } = useSettings();
   const { available } = useAuth();
   const screens = Grid.useBreakpoint();
   const wide = screens.lg !== false; // before the first measure, assume desktop
@@ -19,7 +21,7 @@ export default function useAppLayout() {
   const groups = TRACKS.map((track) => ({
     key: track.id,
     label: track.title[lang],
-    items: track.lessons.map((l) => ({ key: `/learn/${l.slug}`, label: l.title[lang] })),
+    items: track.lessons.map((l) => ({ key: `/learn/${l.slug}`, label: lessonTitle(l, lang, agent) })),
   })).concat({
     key: "more",
     label: t("examples"),

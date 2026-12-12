@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import useSettings from "../../../settings/model/hooks/useSettings.js";
 import { RECIPE_CHECKS } from "../data/recipeChecks.js";
 
+const LABELS_OPENCODE = {
+  // checked: OpenCode ran on a result built to the recipe, against a stand-in for the model (no real model ran it)
+  en: { title: "Recipe for OpenCode", hint: "Copy it, fill in the [brackets], send it to OpenCode in your project.", checked: "Checked in OpenCode 2.5.1" },
+  ru: { title: "Рецепт для OpenCode", hint: "Скопируйте, заполните [скобки] и отправьте в OpenCode в своём проекте.", checked: "Проверено в OpenCode 2.5.1" },
+};
+
 const LABELS = {
   en: {
     title: "Recipe for Claude",
@@ -21,12 +27,12 @@ const LABELS = {
   },
 };
 
-// The lesson's recipes for the card at the top of the page: each build recipe (with its lab check) and, if there is
+// The lesson's recipes for the card at the top of the page, for the reader's coding agent (in a lesson that has
+// recipes only for Claude, those show with either agent): each build recipe (with its lab check) and, if there is
 // one, the review recipe made from it. Built from the same index as the recipes page (scripts/build-recipes-index.mjs),
 // so the card and the lesson's own section always show the same text.
 export default function useLessonRecipes(slug) {
-  const { lang } = useSettings();
-  const labels = LABELS[lang] || LABELS.en;
+  const { lang, agent } = useSettings();
   const [all, setAll] = useState(null);
   const [open, setOpen] = useState(null); // the key whose text is shown
   const [copied, setCopied] = useState(null);
@@ -36,12 +42,15 @@ export default function useLessonRecipes(slug) {
   useEffect(() => {
     setOpen(null);
     setCopied(null);
-  }, [slug, lang]);
+  }, [slug, lang, agent]);
   if (!all) return { recipes: [] };
 
-  const mine = all.filter((r) => r.slug === slug);
+  const ofLesson = all.filter((r) => r.slug === slug);
+  const mine = ofLesson.some((r) => r.agent === agent) ? ofLesson.filter((r) => r.agent === agent) : ofLesson.filter((r) => r.always);
+  const shown = mine[0]?.agent || agent;
+  const labels = { ...(LABELS[lang] || LABELS.en), ...(shown === "opencode" ? LABELS_OPENCODE[lang] || LABELS_OPENCODE.en : {}) };
   const inLang = (list) => (list.some((r) => r.lang === lang) ? list.filter((r) => r.lang === lang) : list.filter((r) => r.lang === "en"));
-  const enHash = new Map(mine.filter((r) => r.lang === "en").map((r) => [`${r.slug}-${r.anchor}`, r.hash]));
+  const enHash = new Map(mine.filter((r) => r.lang === "en").map((r) => [r.key, r.hash]));
   const checkOf = (key) => {
     const c = RECIPE_CHECKS[key];
     return c ? { date: c.checked, stale: c.hash !== enHash.get(key) } : null;
@@ -56,7 +65,7 @@ export default function useLessonRecipes(slug) {
     else setOpen(key);
   };
   const item = (r) => {
-    const key = `${r.slug}-${r.anchor}`;
+    const key = r.key;
     return {
       key, title: r.title, file: r.file, text: r.text, check: checkOf(key),
       open: open === key, copied: copied === key,

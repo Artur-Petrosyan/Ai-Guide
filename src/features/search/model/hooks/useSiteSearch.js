@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import useAuth from "../../../auth/model/hooks/useAuth.js";
+import useSettings from "../../../settings/model/hooks/useSettings.js";
 import useTexts from "../../../settings/model/hooks/useTexts.js";
 import { loadCommunity, loadEngine, tokenize } from "../utils/searchEngine.js";
 import { snippetParts } from "../utils/searchSnippet.js";
 import { buildQuery } from "../utils/searchTerms.js";
 
-// The search box in the header: what the reader typed, the hits in their language (lessons by authors too, when the
-// server is there), "/" to focus, and going to the picked section.
+// The search box in the header: what the reader typed, the hits in their language and for their coding agent
+// (lessons by authors too, when the server is there), "/" to focus, and going to the picked section.
 export default function useSiteSearch() {
   const { lang, t } = useTexts();
+  const { agent } = useSettings();
   const { available } = useAuth();
   const withCommunity = available === true;
   const navigate = useNavigate();
@@ -40,7 +42,7 @@ export default function useSiteSearch() {
     loadEngine().then(async (ms) => {
       if (withCommunity) await loadCommunity(ms);
       if (!live) return;
-      const found = ms.search(buildQuery(q, tokenize), { filter: (r) => r.lang === lang }).slice(0, 12);
+      const found = ms.search(buildQuery(q, tokenize), { filter: (r) => r.lang === lang && (!r.agent || r.agent === agent) }).slice(0, 12);
       setHits(
         found.map((h) => {
           const community = h.status === "community";
@@ -58,7 +60,7 @@ export default function useSiteSearch() {
     return () => {
       live = false;
     };
-  }, [value, lang, withCommunity]);
+  }, [value, lang, agent, withCommunity]);
 
   return {
     value,
