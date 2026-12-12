@@ -13,6 +13,7 @@ export const TRACKS = [
     lessons: [
       { slug: "how-to-use", title: { en: "How to use this guide", ru: "Как пользоваться сайтом" }, status: "ready" },
       { slug: "system-map", title: { en: "System map", ru: "Карта системы" }, summary: { en: "The whole system in one picture: model, loop, harness and six extensions", ru: "Вся система на одной картинке: модель, цикл, harness и шесть расширений" }, status: "ready", from: `${G2}/index.html` },
+      { slug: "context-demo", title: { en: "Inside the context window: one request, start to finish", ru: "Внутри контекстного окна: один запрос от начала до конца" }, summary: { en: "An animated walk through everything that loads and runs: CLAUDE.md, skills, MCP, hooks, a subagent", ru: "Анимация всего, что загружается и срабатывает: CLAUDE.md, skills, MCP, hooks, subagent" }, status: "ready", wide: true },
       { slug: "getting-started", title: { en: "Getting started: key, SDK, mock API", ru: "С чего начать: ключ, SDK, заглушка" }, summary: { en: "Access to the API, the SDK, a first request, and running the examples without a key", ru: "Доступ к API, SDK, первый запрос и запуск примеров без ключа" }, status: "ready", course: "1" },
     ],
   },

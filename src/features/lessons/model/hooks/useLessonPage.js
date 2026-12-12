@@ -29,6 +29,7 @@ export default function useLessonPage() {
   const neighbour = (l) => (l ? { slug: l.slug, title: l.title[lang] } : null);
   return {
     found: true,
+    slug,
     articleKey: `${slug}:${lang}`,
     articleRef,
     t,
@@ -41,6 +42,8 @@ export default function useLessonPage() {
     fallback: Boolean(loaded && loaded.lang !== lang),
     prev: neighbour(LESSONS[i - 1]),
     next: neighbour(LESSONS[i + 1]),
-    toc: tocItems(headings),
+    // a wide lesson (a large demo) takes the whole width: no "On this page"
+    wide: Boolean(lesson.wide),
+    toc: lesson.wide ? null : tocItems(headings),
   };
 }

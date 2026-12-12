@@ -56,6 +56,8 @@
   grid-template-columns: minmax(0, 1fr) var(--ag-toc-width);
   gap: clamp(28px, 3.2vw, 56px);
 }
+/* a wide lesson (a large demo) has no "On this page" and uses the whole width */
+.ag-lesson-wide { grid-template-columns: minmax(0, 1fr); }
 .ag-crumbs { margin-bottom: 12px; }
 .ag-toc {
   position: sticky;

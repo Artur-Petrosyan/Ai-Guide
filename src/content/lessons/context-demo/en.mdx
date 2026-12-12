@@ -1,0 +1,32 @@
+---
+title: "Inside the context window: one request, start to finish"
+---
+
+<Intro title={"Everything Claude Code loads, runs and adds, in the order it happens"}>
+
+One request in a project that has it all: CLAUDE.md and rules, a skill with a reference file and a script, an MCP
+server, hooks on five events and a subagent. Press Play, or step with the arrows. The left side shows what happens and
+who takes part; the right side shows what that step puts into the context window. Every name is a link to its lesson.
+
+</Intro>
+
+<ContextDemo />
+
+## What to take from it [#takeaways]
+
+- **A lot loads before you type.** System prompt, environment, CLAUDE.md files, auto memory, and one line per skill,
+  subagent and MCP tool. Bodies and schemas wait until they're needed. <Cite id="cc-context-window" />
+- **A skill pays as it goes.** Its description is always there; SKILL.md arrives when the skill is used and stays; a
+  reference file costs nothing until read; a script's code never enters the context, only its output.
+  <Cite id="cc-skills" />
+- **Hooks are the part that doesn't depend on Claude.** A PreToolUse hook runs before the permission prompt and can
+  deny a call; the reason reaches Claude. A Stop hook can send Claude back to work. <Cite id="cc-permissions" />
+  <Cite id="cc-hooks" />
+- **A subagent keeps big reads out of your window.** It starts fresh, with its own prompt, the CLAUDE.md files and the
+  task, and only its report comes back. <Cite id="cc-sub-agents" />
+- **Compaction keeps what reloads.** Startup content reloads from disk and skill bodies come back up to a cap; the
+  conversation becomes a summary, and path rules return when their file is read again. <Cite id="cc-context-window" />
+
+The numbers are illustrative, as in the docs' own simulation. To see your real session, run `/context`: it breaks the
+window down by category and lists the CLAUDE.md and memory files that loaded. The docs have their own interactive
+version too: [Explore the context window](https://code.claude.com/docs/en/context-window). <Cite id="cc-context-window" />

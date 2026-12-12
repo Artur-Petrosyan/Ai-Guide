@@ -30,6 +30,11 @@ The model has no memory between requests. Everything it knows about the session 
 
 </InShort>
 
+<Note>
+**See it move:** [Inside the context window](/learn/context-demo) plays one request step by step, with a skill, MCP,
+hooks and a subagent, and shows what each step adds to the window.
+</Note>
+
 ## What context is <Pill kind="gen">common</Pill> [#what]
 
 Anthropic defines context as the set of tokens included when sampling from the model. In an agent it is everything sent in the next request: the system prompt, the tool definitions and the whole message history with tool results (see [the loop in API requests](/learn/agent-loop#api)). <Cite id="cc-context-window" />

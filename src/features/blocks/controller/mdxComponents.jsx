@@ -7,6 +7,7 @@ import RecipeIndex from "../../reference/controller/RecipeIndex.jsx";
 import SourceIndex from "../../reference/controller/SourceIndex.jsx";
 import AttentionWidget from "../../widgets/controller/AttentionWidget.jsx";
 import CacheCalc from "../../widgets/controller/CacheCalc.jsx";
+import ContextDemo from "../../widgets/controller/ContextDemo.jsx";
 import ImageCalc from "../../widgets/controller/ImageCalc.jsx";
 import Callout from "../ui/Callout.jsx";
 import DoDont from "../ui/DoDont.jsx";
@@ -60,6 +61,7 @@ const mdxComponents = {
   Recipe,
   ImageCalc,
   CacheCalc,
+  ContextDemo,
   AttentionWidget,
 };
 

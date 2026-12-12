@@ -312,3 +312,33 @@
 .ag-prose .ag-source-index li > a { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
 .ag-prose .ag-source-index-meta { font-size: 13px; color: var(--ag-muted, #64748b); white-space: nowrap; }
 .ag-prose .ag-source-index-lessons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+
+/* "Recipe for Claude" at the top of a lesson: copy, show the text, go to its section; the review recipe below */
+.ag-lrec {
+  margin: 4px 0 24px; padding: 16px 18px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ag-primary) 40%, var(--ag-border)); background: var(--ag-primary-soft);
+}
+.ag-lrec-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.ag-lrec-icon { font-size: 26px; color: var(--ag-primary); margin-top: 2px; }
+.ag-lrec-title { font-weight: 700; font-size: 1.12em; }
+.ag-lrec-hint { color: var(--ag-muted); font-size: 0.92em; }
+.ag-lrec-row { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--ag-primary) 22%, var(--ag-border)); }
+.ag-lrec-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.ag-lrec-name { font-size: 1.02em; }
+.ag-lrec-checked { color: var(--ag-do); font-size: 0.88em; white-space: nowrap; }
+.ag-lrec-stale { color: var(--ag-note); font-size: 0.88em; }
+.ag-lrec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ag-lrec-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid var(--ag-border); background: var(--ag-surface); color: var(--ag-text); font: inherit; font-size: 0.95em;
+  cursor: pointer;
+}
+.ag-lrec-btn:hover { border-color: var(--ag-primary); }
+.ag-lrec-primary { background: var(--ag-primary); border-color: var(--ag-primary); color: #fff; font-weight: 600; }
+:root[data-theme="dark"] .ag-lrec-primary { color: #0b1020; }
+.ag-lrec-link { font-weight: 600; font-size: 0.95em; }
+.ag-lrec-text { margin-top: 10px; }
+.ag-lrec-text .ag-code { margin: 0; }
+.ag-lrec-text .ag-code-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ag-lrec-review { padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--ag-primary) 30%, var(--ag-border)); }
+.ag-lrec-review-icon { color: var(--ag-do); }
