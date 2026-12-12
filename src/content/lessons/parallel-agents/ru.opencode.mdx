@@ -1,0 +1,746 @@
+---
+title: "Parallel agents"
+---
+
+<Intro title={"Параллельные агенты: много исполнителей, один результат, которому можно верить"}>
+
+Несколько агентов сразу охватывают больше, чем один: больше файлов, источников, гипотез — и быстрее. Но и стоят они в разы дороже, а ещё могут повторять друг друга и уходить в сторону. В уроке: когда параллельная работа окупается; как её ведёт OpenCode — несколько subagents, запущенных за один ход, сессии рядом друг с другом, форки и экспериментальные автоматизации; git worktrees, чтобы правки не пересекались; и как собрать то же в своём коде — план в коде, исполнители параллельно и независимая перекрёстная проверка до того, как что-то попадёт в отчёт. Каждый факт сверен с документацией OpenCode V2; форматы проверены на OpenCode 2.5.1 с локальной заглушкой вместо модели; пример 17 — на заглушке.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">свои агенты на Claude API</Pill> <Pill>проверено 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** параллельные агенты делят одну работу на независимые части, над которыми несколько агентов трудятся одновременно, — больше файлов, источников или гипотез за меньшее время, — а потом собирается и проверяется один результат. В OpenCode основной агент запускает несколько subagents за один ход; они работают в фоне, и каждый отчёт приходит отдельным сообщением. <Cite id="art-multi-agent-research-system" /> <Cite id="opencode-docs-agents" />
+
+**Нужны,** когда части действительно независимы: проход по всему коду, большая миграция, исследование с разных сторон, ревью с нескольких углов. **Не нужны** там, где всем агентам нужен один и тот же контекст или они сильно зависят друг от друга, — в программировании по-настоящему параллельных частей обычно меньше, чем в исследованиях; и помните о счёте: в анализе Anthropic мультиагентные системы тратили примерно в 15 раз больше токенов, чем чат. <Cite id="art-multi-agent-research-system" />
+
+**Самый маленький параллельный запуск:** независимые задачи в одном сообщении.
+
+```text file="промпт" notab
+In parallel, use three subagents — one per package (api/, web/, worker/):
+find uses of the deprecated `fetchUser()`; report each as `file:line`. Don't edit.
+```
+
+</InShort>
+
+## Когда несколько агентов окупаются [#what]
+
+Самый наглядный случай — исследовательская система Anthropic: ведущий агент на Claude Opus 4 с subagents на Claude Sonnet 4 обошёл одного агента на Opus 4 на 90,2% во внутренней оценке исследовательских задач — в основном на вопросах «вширь», где много независимых направлений. Цена — токены: агенты тратят примерно в 4 раза больше токенов, чем чат, многоагентные системы — примерно в 15 раз. В том же анализе одно только число потраченных токенов объясняло 80% разницы в результатах. <Cite id="art-multi-agent-research-system" />
+
+- <b>Окупается,</b> когда работа делится на независимые части: много файлов, много источников, конкурирующие гипотезы, проверка с разных сторон. <Cite id="art-multi-agent-research-system" />
+- <b>Не окупается</b> там, где всем агентам нужен общий контекст или они сильно зависят друг от друга. В большинстве задач программирования по-настоящему параллельных частей меньше, чем в исследованиях; такую работу держите в одной сессии. <Cite id="art-multi-agent-research-system" />
+- <b>Начинайте с простого.</b> Гайд Anthropic по агентам советует сначала одного агента, потом проверить, не хватит ли этому агенту skills, и только потом переходить к нескольким агентам. <Cite id="guide-agents" />
+
+<Callout>
+
+<b>Параллельные запуски умножают расход.</b> Каждый subagent — дочерняя сессия со своим контекстом, поэтому несколько сразу тратят в разы больше токенов, и всё это идёт в счёт вашего провайдера. Проверено: в записи каждой дочерней сессии лежали её собственные `tokens` и `cost`. Сначала посчитайте на маленьком куске. <Cite id="opencode-docs-agents" /> <Cite id="opencode-build-api" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь способов, которыми параллельные агенты тратят деньги или дают неверный результат, — рядом с тем, что советует Anthropic или что показал прогон OpenCode.
+
+### 1. Усилия по размеру задачи [#ex-scale]
+
+<DoDont>
+<Dont title={"Рой агентов для простого вопроса"}>
+
+```text
+Spin up 10 agents to find which version of Node this repo uses.
+```
+
+Ранние исследовательские агенты Anthropic делали ровно эту ошибку — запускали 50 субагентов на простые запросы, — а платить приходится за каждого. <Cite id="art-multi-agent-research-system" />
+
+</Dont>
+<Do title={"Один агент на факт, несколько — на широту"}>
+
+```text
+fact-finding → 1 agent, 3–10 tool calls · comparison → 2–4 subagents · broad research → more
+```
+
+Их решение: правила масштабирования прямо в промпте. Начните с небольшого среза и посмотрите на токены, прежде чем расширяться. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 2. Каждая задача описана полностью [#ex-brief]
+
+<DoDont>
+<Dont title={"По одной строке на агента"}>
+
+```text
+Agent 1: research the semiconductor shortage.  Agent 2: research the semiconductor shortage too.
+```
+
+Короткие расплывчатые указания приводили к тому, что субагенты понимали задачу неверно или делали одни и те же поиски. <Cite id="art-multi-agent-research-system" />
+
+</Dont>
+<Do title={"Цель, формат, инструменты, границы"}>
+
+```text
+Agent 1: the 2021 automotive chip crisis only. Sources: industry reports, 2021–2022.
+Output: 5 bullet facts with links. Don't cover 2025 supply chains — agent 2 has those.
+```
+
+Статья: каждому субагенту нужны цель, формат вывода, указания по инструментам и источникам и чёткие границы задачи. Инструмент `subagent` в OpenCode просит того же — полный промпт, — потому что новая дочерняя сессия начинает с чистого контекста. <Cite id="art-multi-agent-research-system" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 3. Один файл — один владелец [#ex-files]
+
+<DoDont>
+<Dont title={"Два агента правят один файл"}>
+
+```text
+Subagent A: add logging to src/server.ts.   Subagent B: refactor error handling in src/server.ts.
+```
+
+Оба правят одну и ту же копию, и один затирает правки другого. Документация Claude Code предупреждает о том же для команд агентов. <Cite id="cc-agent-teams" />
+
+</Dont>
+<Do title={"Разделить файлы или отдельные worktree"}>
+
+```text
+Session 1: Create a worktree named "logging" and move this session into it. Then add logging to src/server.ts.
+Session 2: Create a worktree named "error-handling" and move this session into it. Then refactor its error handling.
+```
+
+Первая фраза — собственный пример документации для инструментов worktree; дальше каждая сессия правит свою копию файлов. <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 4. Находки проверяют до отчёта [#ex-verify]
+
+<DoDont>
+<Dont title={"Собрать всё, что вернулось"}>
+
+```text
+8 agents each list security issues → paste all 8 lists into the report
+```
+
+Параллельные агенты дают больше утверждений, в том числе неверных; простое слияние их не разделяет.
+
+</Dont>
+<Do title={"Независимая перекрёстная проверка"}>
+
+```text
+8 agents find issues → independent agents try to refute each one → only survivors go in the report
+```
+
+Встроенного этапа перекрёстной проверки в OpenCode нет, поэтому попросите его: отдельный subagent видит файл и утверждение, но не рассуждения ревьюера ([рецепт](#recipe)). Проверено: такой проверяющий отклонил «возможное деление на ноль» в строке, где делят на 100. В Claude Code этот шаг встроен в dynamic workflows. <Cite id="cc-workflows" />
+
+</Do>
+</DoDont>
+
+### 5. Последовательная работа остаётся в одной сессии [#ex-sequential]
+
+<DoDont>
+<Dont title={"Цепочка subagents"}>
+
+```text
+Subagent A designs the schema → Subagent B writes the migration → Subagent C updates the queries
+```
+
+Каждый шаг ждёт предыдущий, а каждая дочерняя сессия начинает с чистого контекста, так что каждая заново читает то, что предыдущая уже знала. <Cite id="opencode-docs-agents" />
+
+</Dont>
+<Do title={"Одна сессия; параллельно — только свободные части"}>
+
+```text
+One session: schema → migration → queries. Then, in parallel: tests for each of the 6 services.
+```
+
+Статья: работа с множеством зависимостей между агентами сегодня плохо подходит для мультиагентных систем. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 6. Результаты — данными [#ex-format]
+
+<DoDont>
+<Dont title={"Проза от каждого агента"}>
+
+```text
+Each agent: write up what you found.
+```
+
+Каждый отчёт попадает в основную сессию отдельным сообщением; длинная проза заполняет её контекст, и её трудно сливать и сравнивать.
+
+</Dont>
+<Do title={"Один фиксированный формат для всех"}>
+
+```text
+Each agent returns JSON lines: {"file": "...", "line": 0, "issue": "...", "severity": "high|medium|low"}
+```
+
+Фиксированный формат вывода — часть каждой задачи в исследовательской системе Anthropic; заодно слияние занимает несколько строк кода. <Cite id="art-multi-agent-research-system" />
+
+</Do>
+</DoDont>
+
+### 7. Ждать отчётов, а не опрашивать [#ex-wait]
+
+<DoDont>
+<Dont title={"Спать и проверять"}>
+
+```text
+Launch three reviewers, then sleep 60 seconds and check on each one until they're done.
+```
+
+Результат каждого запуска говорит модели: «DO NOT sleep, poll, proactively check on its progress, or duplicate this subagent's work» (проверено). Проверки тратят ходы и не находят ничего, чего не принесёт отчёт.
+
+</Dont>
+<Do title={"Запустить, закончить ход, сливать по мере прихода"}>
+
+```text
+Launch the three reviewers in one turn and end your turn. Merge when all three reports are in.
+```
+
+Родитель получает отчёт, когда каждая дочерняя сессия затихает, поэтому может работать дальше или закончить ход, не дожидаясь. <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+## Способы в OpenCode [#ways]
+
+| Способ | Что даёт | Когда брать |
+| --- | --- | --- |
+| [Subagents](/learn/subagents), несколько за один ход | дочерние сессии в фоне, у каждой чистый контекст; каждый отчёт — отдельное сообщение | побочные задачи, которые основной агент должен разделить и слить |
+| Сессии рядом | вкладки в TUI; у каждой сессии своя история и своя папка | независимые задачи, которые вы раздаёте и проверяете сами |
+| Форки | новая сессия с копией истории другой | второй подход с той же точки |
+| Автоматизации (экспериментально) | промпт, скрипт Code Mode или команда оболочки в заданное время, с интервалом, по cron или по событию MCP | работа, которая должна выполниться позже или повторяться |
+| Свой скрипт | `opencode run`, SDK или HTTP API создают сессии и шлют им промпты | план должен жить в коде |
+
+<Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-build-api" /> <Cite id="opencode-build-sdk" />
+
+<b>Помощник, а не отдельный способ:</b> git worktrees дают сессии свою копию файлов — через инструменты Code Mode или `opencode run --worktree`. <Cite id="opencode-docs-tools" />
+
+<Note>
+
+<b>Аналога в OpenCode нет:</b> команды агентов, dynamic workflows, agent view, cross-session messaging и `/batch` — возможности Claude Code; документация OpenCode V2 не описывает ничего подобного. Чем их заменить — в разделах про [workflows](#workflows), [команды](#teams) и [сессии](#agent-view).
+
+</Note>
+
+## Как выбрать [#choose]
+
+<Steps>
+
+1. **Кто координирует?** Основной агент внутри одного разговора → subagents. Вы раздаёте и проверяете потом → сессии во вкладках. План держит скрипт → `opencode run`, SDK или API. Часы или событие → автоматизации. <Cite id="opencode-docs-agents" /> <Cite id="opencode-build-api" />
+2. **Нужно ли исполнителям общаться?** Дочерняя сессия отчитывается родителю каждый раз, когда затихает, а родитель может слать ей продолжения по `sessionID`; друг другу дочерние сессии не пишут. Отдельные сессии и форки не отчитываются никому. <Cite id="opencode-docs-tools" />
+3. **Правят ли они одни и те же файлы?** Тогда дайте каждому свой worktree. OpenCode не удерживает сессию в worktree от основной копии, если этого не делает правило ([worktrees](#worktrees)). <Cite id="opencode-docs-permissions" />
+
+</Steps>
+
+| | Subagents | Сессии | Автоматизации | Свой скрипт |
+| --- | --- | --- | --- | --- |
+| Кто решает, что дальше | основной агент, ход за ходом | вы | триггер | скрипт |
+| Где промежуточные результаты | в контексте основного агента | в каждой сессии | в `state` автоматизации и её последнем выводе | в переменных скрипта |
+| Что возвращается | `<background-result>` каждый раз, когда дочерняя сессия затихает | ничего; смотрите сами | промпт сессии или дочерняя сессия, которая не отчитывается | то, что прочитает скрипт |
+| Ограничения в документации | глубина вложенности 1 по умолчанию; про число одновременных — ничего | нет | экспериментально | нет |
+
+<Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-build-api" />
+
+## Несколько subagents за один ход, по шагам <Pill kind="oc">OpenCode</Pill> [#flow]
+
+OpenCode 2.5.1, промпт «Review shop/cart.py and shop/prices.py for money bugs in parallel, one reviewer subagent per file.» в проекте с subagent только для чтения (ниже). Заглушка вместо модели записывала каждый запрос и нарочно делала ревьюера `prices.py` медленным. Это наблюдение на версии 2.5.1, а не обещание документации. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+```markdown file=".opencode/agents/reviewer.md" notab
+---
+description: Reviews the files named in the task for one kind of problem and reports findings in the format the task asks for. Read-only. Use for parallel reviews, one file or module per call.
+mode: subagent
+model: anthropic/claude-haiku-5-5
+steps: 8
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+---
+
+You review code. Read the files named in the task yourself: nothing else from the conversation reaches you.
+Report only in the format the task gives, nothing else. Do not edit files.
+```
+
+<Steps>
+
+1. <b>Об этом просит базовый промпт.</b> Он говорит модели: «Run independent tool calls in parallel. They run at the same time, so they can't depend on each other.» — и что фоновая работа приходит сообщениями `<background-result>` от роли user, но это говорит не пользователь.
+2. <b>Один ответ, два вызова.</b> Модель ответила двумя вызовами `subagent` в одном сообщении.
+3. <b>Два результата сразу.</b> Следующий запрос содержал одно сообщение user с обоими результатами, у каждого свой `sessionID`: оба subagents уже работали.
+4. <b>Обе дочерние сессии стартуют вместе:</b> их первые запросы ушли с разницей 51 мс, раньше следующего запроса основного агента. Первым сообщением у каждой было «You are a subagent spawned by another session.» и её задача, и ни одной не предложили edit, write и shell — их запрещают правила reviewer.
+5. <b>Основной агент заканчивает ход</b> («Two reviewers are running in the background…»), а не ждёт.
+6. <b>Каждый отчёт — отдельное сообщение,</b> в том порядке, в каком дочерние сессии закончили. Каждый будил основного агента на ход.
+7. <b>Работа в промежутке:</b> на первый отчёт основной агент отправил этой дочерней сессии продолжение по её `sessionID`; отчёт по продолжению вернулся раньше первого отчёта медленного ревьюера.
+
+</Steps>
+
+```text file="main · one reply, two calls, two results (shortened)" notab
+assistant  [subagent] { "agent": "reviewer", "description": "Review cart.py",
+                        "prompt": "Review shop/cart.py for money-handling bugs. Report JSON lines … at most 5.
+                                   Out of scope: other files, style." }
+           [subagent] { "agent": "reviewer", "description": "Review prices.py",
+                        "prompt": "Review shop/prices.py for money-handling bugs. …" }
+user       [result] The subagent is working in the background (sessionID: ses_…BSfG). You will receive a
+           <background-result kind="subagent"> message when it goes idle, and again after each later round of work.
+           DO NOT sleep, poll, proactively check on its progress, or duplicate this subagent's work. …
+           [result] The subagent is working in the background (sessionID: ses_…E9Ky). …
+assistant  Two reviewers are running in the background, one per file. I'll merge their findings when both report.
+```
+
+```text file="main · the two reports, as later user messages" notab
+<background-result kind="subagent" sessionID="ses_…BSfG" state="completed" description="Review cart.py">
+{"path": "shop/cart.py", "line": 6, "claim": "money in float", "severity": "high"}
+{"path": "shop/cart.py", "line": 13, "claim": "possible division by zero", "severity": "medium"}
+</background-result>
+
+<background-result kind="subagent" sessionID="ses_…E9Ky" state="completed" description="Review prices.py">
+{"path": "shop/prices.py", "line": 2, "claim": "round() on a float: round(2.675, 2) gives 2.67", "severity": "medium"}
+</background-result>
+```
+
+```text file="the stub's log · when each request arrived (seconds from the first)" notab
+0.00  main     the user's prompt                     → two subagent calls
+0.40  child A  Review shop/cart.py …                  claude-haiku-5-5
+0.45  child B  Review shop/prices.py …                claude-haiku-5-5, answers slowly
+0.64  main     two tool results                       → ends its turn
+1.02  main     A's report                             → a follow-up to A by sessionID
+1.61  main     A's second report                      → waits
+4.81  main     B's report                             → merges
+```
+
+## Продолжение для дочерней сессии <Pill kind="oc">OpenCode</Pill> [#follow-up]
+
+Вызов `subagent` без `sessionID` запускает новую дочернюю сессию; с ним — продолжает эту, а продолжение для работающей сессии присоединяется к её текущему прогону. В опыте закончивший ревьюер `cart.py` получил продолжение обычным сообщением user после всей своей истории, и его следующий отчёт вернулся ещё одним `<background-result>` с тем же `sessionID` и новым описанием. Подробнее — в [Subagents](/learn/subagents#resume). <Cite id="opencode-docs-tools" />
+
+```text file="main · a follow-up, and the second report" notab
+assistant  [subagent] { "agent": "reviewer", "sessionID": "ses_…BSfG", "description": "Also check tax.py",
+                        "prompt": "Now check shop/tax.py the same way, same format." }
+…
+user       <background-result kind="subagent" sessionID="ses_…BSfG" state="completed" description="Also check tax.py">
+           {"path": "shop/tax.py", "line": 1, "claim": "TAX_RATE is a float", "severity": "high"}
+           </background-result>
+```
+
+- <b>Дочерние сессии — это сессии.</b> Проверено: в записи дочерней сессии основная сессия стояла как `parentID`, были свой агент и своя модель, свои `tokens` и `cost`. Удаление сессии удаляет и её дочерние. <Cite id="opencode-build-api" />
+- <b>Работа на ходу:</b> `GET /api/experimental/job` перечисляет активные фоновые задачи — среди них subagents, — при желании с фильтром по сессии-владельцу, и задачу можно отменить. Экспериментально. <Cite id="opencode-build-api" />
+
+## Dynamic workflows нет: что вместо [#workflows]
+
+В OpenCode нет dynamic workflows: нет инструмента, который выполняет скрипт из subagents, нет `agent()`, `pipeline()` и `parallel()`, нет сохранённых workflows. Эту работу делают две вещи. <Cite id="opencode-docs-tools" />
+
+<b>Основной агент как оркестратор.</b> Он запускает несколько subagents за один ход и начинает следующую фазу по мере прихода отчётов. Проверено на [рецепте](#recipe): три ревьюера стартовали в пределах 73 мс; два проверяющих для `cart.py` стартовали, пока два других ревьюера ещё работали; слияние пришло после последнего проверяющего. План и все отчёты живут в контексте основного агента, так что держите отчёты короткими.
+
+<b>Свой скрипт поверх сервера OpenCode</b> — план в коде: <Cite id="opencode-build-sdk" /> <Cite id="opencode-build-api" />
+
+```ts file="a script over the SDK (from the docs; not run here)" notab
+const session = await opencode.sessions.create({
+  location: { directory: "/workspace" },
+})
+await opencode.sessions.prompt({
+  sessionID: session.id,
+  text: "Review the current changes",
+})
+for await (const event of opencode.events.subscribe()) {
+  console.log(event.type)
+}
+```
+
+- <b>Промпт не блокирует:</b> маршрут отправки промпта возвращается, как только сообщение поставлено в очередь, а не когда агент закончил, поэтому скрипт может запустить несколько сессий и ждать событий. `GET /api/session/active` перечисляет сессии, чей агент работает прямо сейчас. <Cite id="opencode-build-api" />
+- <b>`opencode run` в скрипте оболочки:</b> `--format json` даёт JSON построчно, `--archived` убирает скриптовые запуски из списков сессий, `--auto` одобряет права, которые не запрещены явно. <Cite id="opencode-cli-commands" />
+- <b>Один сервер на папку данных:</b> по умолчанию CLI находит или запускает один общий фоновый сервер для вашего пользователя; `--standalone` запускает отдельный. Проверено: два `opencode run --standalone` одновременно на одной папке данных — второй остановился с «Standalone server exited before reporting readiness». <Cite id="opencode-docs-cli" />
+- <b>`execute` — не среда для workflows.</b> Code Mode запускает независимые вызовы инструментов вместе, но только инструментов своего каталога; в 2.5.1 его промпт говорит, что все инструменты вне каталога — `subagent` из их числа — вызываются напрямую и никогда внутри `execute`. <Cite id="opencode-docs-tools" />
+- <b>Сохраните промпт как команду</b> в `.opencode/commands/`, без `subagent: true`: запускать subagents должна основная сессия, а дочерняя при глубине вложенности 1 по умолчанию запускать их не может. <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-config" />
+
+| Ограничение | В OpenCode |
+| --- | --- |
+| subagents одновременно | документация ограничения не даёт |
+| вложенность | `experimental.subagent_depth`, по умолчанию 1: subagent не может запустить другого |
+| шаги одного агента | `steps` в его определении |
+| предупреждение о большом прогоне | не описано |
+
+<Cite id="opencode-docs-config" /> <Cite id="opencode-docs-agents" />
+
+## Команд агентов нет [#teams]
+
+В OpenCode нет команд агентов: нет ведущего, который запускает участников, нет общего списка задач, нет почтовых ящиков, через которые агенты пишут друг другу. Ближе всего — основной агент с subagents, и различия важны: <Cite id="opencode-docs-agents" /> <Cite id="cc-agent-teams" />
+
+|   | Subagents в OpenCode | Команды агентов в Claude Code |
+| --- | --- | --- |
+| Контекст | чистый; отчёт уходит родителю | свой; полностью независимы |
+| Общение | отчёт родителю; родитель шлёт продолжения по `sessionID` | пишут друг другу напрямую |
+| Координация | основной агент, ход за ходом | общий список задач, самоорганизация |
+
+<Cite id="opencode-docs-tools" /> <Cite id="cc-agent-teams" />
+
+- <b>Встроенный General</b> предлагается модели как «Use this agent to execute multiple units of work in parallel.» (проверено); запускать новых subagents он не может. <Cite id="opencode-docs-agents" />
+- <b>Проект, разбитый на части с владельцами:</b> по сессии на часть, каждая в своём worktree, а ведущий — вы.
+
+## Worktrees: отдельные копии файлов <Pill kind="oc">OpenCode</Pill> [#worktrees]
+
+Два пути. Внутри сессии модель пользуется инструментами worktree из пространства `opencode` в Code Mode — `worktree_create` с `name`, `worktree_list`, `worktree_remove` — и `opencode.session.move`, чтобы перенести сессию в новую папку. Из оболочки `opencode run --worktree` запускает новую сессию в новом worktree. <Cite id="opencode-docs-tools" />
+
+```text file="main · Code Mode: create a worktree and move into it (tested)" notab
+execute  const w = await tools.opencode.worktree_create({ name: "login" })
+         const moved = await tools.opencode.session.move({ directory: w.directory })
+         const list = await tools.opencode.worktree_list()
+result   { "w": { "directory": "/home/you/.local/share/opencode/worktree/7c0933/login" }, …
+           "list": { "worktrees": [ { "directory": "…/worktree/7c0933/login", "strategy": "git" },
+                                    { "directory": "/home/you/shop" } ] } }
+```
+
+```text file="main · the next request (shortened)" notab
+user    The working directory has been changed to /home/you/.local/share/opencode/worktree/7c0933/login.
+system  The instructions from /home/you/shop/AGENTS.md no longer apply.
+        New instructions apply from:
+        Instructions from: /home/you/.local/share/opencode/worktree/7c0933/login/AGENTS.md
+        …
+        The environment you are running in is now:
+        <env>
+          Working directory: /home/you/.local/share/opencode/worktree/7c0933/login
+        …
+```
+
+```bash file="the CLI: a new session in a new worktree (tested)" notab
+opencode run -w=logging "Add a NOTES.md for the logging work."
+#  worktree /home/you/.local/share/opencode/worktree/aab383/logging
+git worktree list
+#  /home/you/shop                                          aab383e [master]
+#  /home/you/.local/share/opencode/worktree/aab383/logging  aab383e (detached HEAD)
+```
+
+- <b>Имя — через `=`.</b> Проверено: `-w error-handling "…"` создал worktree со сгенерированным именем `clever-wizard`, а «error-handling» стало первым словом промпта. Пишите `-w=logging` или `--worktree=logging`. Флаг взят из `opencode run --help` («Start a new session in a new git worktree, optionally with this name»); на страницах документации его нет.
+- <b>Где:</b> без `worktree.directory` — в папке данных сервера, в `worktree/` плюс первые шесть символов ID проекта. `worktree.directory` задаёт другую родительскую папку; её смена не переносит существующие worktrees. <Cite id="opencode-docs-config" />
+- <b>Ветки нет.</b> Проверено: стратегия Git выгрузила текущий коммит с detached HEAD, а `git branch` по-прежнему показывал только `master`. Перед коммитом создайте ветку: `git switch -c logging`.
+- <b>Сессия переезжает вместе с инструкциями:</b> после `session.move` следующий запрос сообщил, что старый AGENTS.md больше не действует, загрузил копию из worktree и дал новый блок окружения (выше). Документация: при переносе сессия сохраняет состояние инструкций, а указания из новой папки приходят как обновление. В самом system prompt есть подсказка вызвать `session.move`, если в созданном worktree собираетесь работать (проверено). <Cite id="opencode-docs-instructions" />
+- <b>Изоляции нет.</b> Проверено: сессия, запущенная с `-w=iso`, записала `shop/hack.py` в основную копию по полному пути, и команда оболочки тоже туда записала. С правилом ниже та же запись вернулась с «Permission denied: external_directory», но команда оболочки всё равно записала. Базовая политика разрешает `external_directory`; путь вне папки сессии проверяется по этому действию. <Cite id="opencode-docs-permissions" />
+
+```jsonc file="opencode.jsonc · no file tools outside the session's folder" notab
+{
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+  ],
+}
+```
+
+- <b>Правило широкое:</b> оно действует на все сессии проекта и на любой путь вне папки сессии, а не только на основную копию. <Cite id="opencode-docs-permissions" />
+- <b>Игнорируемые файлы остаются в основной копии.</b> Свежий worktree — это выгрузка git: проверено, `.env` из `.gitignore` в нём не было. Аналога `.worktreeinclude` из Claude Code документация не описывает.
+- <b>Уборка — на вас.</b> Worktrees остались после окончания прогонов (проверено). `worktree_remove` удаляет worktree, который OpenCode записал за проектом; `force` выбрасывает незакоммиченные изменения, и инструмент велит модели ставить его, только когда пользователь подтвердил. Удаление идёт через право `edit`, ресурс — папка worktree. <Cite id="opencode-docs-tools" />
+- <b>В TUI</b> worktrees одного репозитория относятся к одному проекту: Ctrl+O, затем Right на проекте показывает его worktrees, а Ctrl+N там создаёт новый. <Cite id="opencode-cli-tui" />
+- <b>Другие стратегии:</b> плагин может зарегистрировать свою; стратегией по умолчанию становится последняя активная регистрация. <Cite id="opencode-docs-plugins-server" />
+
+## Сессии рядом [#agent-view]
+
+- <b>Сессия</b> — отдельный разговор со своей историей и своей папкой. `/new` или Ctrl+X, затем N начинает новую; прежние остаются доступны. Новые сессии стартуют в папке, где запущен OpenCode, если `session.new_location` не равно `inherit`. <Cite id="opencode-cli-tui" />
+- <b>Вкладки</b> включены по умолчанию, так что открыто может быть несколько сессий сразу: Ctrl+Tab и Ctrl+Shift+Tab переключают их, Ctrl+X, затем W закрывает, Ctrl+Shift+T открывает последнюю закрытую. Ctrl+X, затем L или `/sessions` возвращает к прежней сессии; Ctrl+A в этом списке переключает между текущей папкой и всеми проектами. <Cite id="opencode-cli-tui" />
+- <b>За ними один сервер:</b> по умолчанию OpenCode находит или запускает один общий фоновый сервер для вашей учётной записи, и он выполняет сессии и их инструменты. <Cite id="opencode-docs-cli" />
+- <b>Что работает сейчас:</b> `GET /api/session/active` перечисляет сессии, чей агент работает прямо сейчас. <Cite id="opencode-build-api" />
+- <b>Ни agent view, ни cross-session messaging:</b> документация не описывает ни единого экрана, чтобы раздавать фоновые сессии и следить за ними, ни способа одной сессии написать другой.
+
+## Форки [#fork]
+
+Форк — новая сессия с копией истории другой сессии: чтобы попробовать второй подход с той же точки. `opencode run -s <id> --fork "…"` делает форк перед продолжением (из справки CLI). Маршрут API для форка копирует историю до указанного сообщения или целиком; хук плагина `fork` выполняется после копирования и до возврата вызова. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
+
+```text file="the fork · its first request (shortened)" notab
+… the original session's 12 messages, copied …
+user  <fork-notice>
+      This conversation is a fork of another conversation, copied up to the previous message. The original
+      conversation keeps going on its own and may be active right now, as may other forks of it.
+      - Work started before the fork belongs to the original: background subagents, background shells, schedules,
+        and follow-ups promised there. Their results and notifications go to the original, never here, …
+      - Files, repositories, branches and external services are shared with the original. … put work that
+        diverges from it on a new branch or worktree.
+      …
+      </fork-notice>
+user  (the new prompt)
+```
+
+- <b>Проверено:</b> форк получил новый ID и название исходной сессии с «(fork #1)». В его записи исходная сессия указана в поле `fork`; `parentID` не было, так что он никому не отчитывается. Справочник API называет результат дочерней сессией.
+- <b>Общие файлы:</b> форк работает в той же копии файлов, что и исходная сессия, — уведомление само велит модели выносить расходящуюся работу в новую ветку или worktree.
+
+## Автоматизации (экспериментально) [#automation]
+
+Автоматизации выполняют работу позже или повторно, без вас: промпт, скрипт Code Mode или фиксированную команду оболочки — один раз, с интервалом, по cron или когда подключённый MCP-сервер присылает событие. Справочник API описывает их как экспериментальные. <Cite id="opencode-build-api" />
+
+| Когда срабатывает | Что делает |
+| --- | --- |
+| `at` — один раз: «in 20 minutes» или время по часам | `prompt` — сообщение сессии или новой дочерней сессии subagent |
+| `every` — интервал, например «1 hour» | `code` — скрипт Code Mode без модели; может хранить `state`, остановиться через `done` или отправить промпт через `send` |
+| `cron` — например `0 9 * * 1-5` | `shell` — фиксированная команда без модели |
+| `event` — его присылает подключённый MCP-сервер | |
+
+<Cite id="opencode-build-api" />
+
+```text file="main · “every night at 2, have the reviewer check today's changes in shop/” (tested)" notab
+execute  return await tools.automation.create({
+           name: "nightly review",
+           trigger: { type: "cron", cron: "0 2 * * *" },
+           action: { type: "prompt", to: { subagent: "reviewer" },
+                     prompt: "Review the changes merged today in shop/ for money bugs; report path:line — problem." },
+         })
+result   { "id": "aut_…", "name": "nightly review", "trigger": { "type": "cron", "cron": "0 2 * * *" },
+           "tz": "…", "status": "active", "nextDueAt": "2026-12-13T02:00:00.000…", "runCount": 0, … }
+```
+
+- <b>Где их находит модель:</b> в 2.5.1 каталог Code Mode содержит «automation (5 tools, none shown)» с указанием пользоваться ими, «when the user asks you to schedule, remind, repeat or check back on something, instead of waiting, sleeping or polling». `search("automation")` нашёл `create`, `list`, `pause`, `resume` и `delete`, а для событийных триггеров — `opencode.list_mcp_events` (проверено).
+- <b>Часовой пояс:</b> у каждого триггера необязательный `tz`; без него — пояс из настроек, затем пояс сервера. Проверено: создание не спросило одобрения, а `tz` оказался поясом машины. Сработала ли автоматизация и как, не проверялось: для этого нужен сервер, работающий в 2:00. <Cite id="opencode-build-api" />
+- <b>Дочерняя сессия без отчёта:</b> `send` с `to: { subagent }` в действии code «starts a permitted child that does not report back». <Cite id="opencode-build-api" />
+- <b>Пауза и возобновление:</b> при возобновлении пропущенный `at` выполняется один раз, а повторяющиеся таймеры ждут следующего слота; «run now» один раз запускает активную автоматизацию по таймеру, не меняя её расписания. <Cite id="opencode-build-api" />
+- <b>Экспериментально:</b> маршруты под `/api/experimental/automation` «may change without compatibility guarantees»; `"automations": false` в настройках папки отключает доступ. <Cite id="opencode-build-api" />
+- <b>Вместо этого в CI:</b> `opencode run` в задаче, как в примере документации для GitHub Actions на `pull_request`. <Cite id="opencode-cli-commands" />
+
+## В своём коде <Pill kind="gen">API</Pill> [#api]
+
+Те же идеи работают на Claude API и без агента для программирования: оркестрацию пишете вы. Уроки статьи об исследовательской системе применимы напрямую: <Cite id="art-multi-agent-research-system" />
+
+<Steps>
+
+1. **Держите план в коде,** когда он известен заранее: перечислить работу, раздать, собрать, проверить, слить. Модель не тратит ходы на решение «что дальше», а промежуточные результаты не забивают контекст. <Cite id="cc-workflows" />
+2. <b>Описывайте каждую задачу полностью:</b> цель, формат результата, какие инструменты и источники брать, чёткие границы. Короткие расплывчатые задачи заставляли subagents исследовательской системы дублировать друг друга и оставлять пробелы. <Cite id="art-multi-agent-research-system" />
+3. <b>Подбирайте усилие под задачу:</b> простой поиск факта — один агент и 3–10 вызовов инструментов; сравнение — 2–4 subagents по 10–15 вызовов; сложное исследование — больше 10 с разделёнными обязанностями. <Cite id="art-multi-agent-research-system" />
+4. <b>Получайте результат как данные:</b> structured outputs (`output_config.format` со схемой JSON) или принудительный инструмент на моделях, которые его принимают, — тогда вы сливаете JSON, а не текст. Claude Opus 5.5 и Sonnet 5.5 отвечают на принудительный вызов инструмента ошибкой 400. <Cite id="api-thinking" /> <Cite id="api-structured-outputs" />
+5. <b>Перепроверяйте:</b> независимый агент, который видит доказательства, но не рассуждения первого, подтверждает или отклоняет каждую находку. <Cite id="cc-workflows" />
+6. **Ограничивайте:** число одновременных агентов, общее число агентов и ходы; упавший агент — пробел в результате, а не падение всей программы.
+
+</Steps>
+
+## Пример: параллельные ревьюеры и перекрёстная проверка <Pill kind="gen">API</Pill> [#code]
+
+[examples/17-parallel-agents](/examples/17-parallel-agents/parallel_review.py) — на Python и JS. Скрипт перечисляет файлы магазина и запускает по ревьюеру на файл на Claude Haiku 5.5, не больше четырёх сразу. Затем каждая находка уходит независимому проверяющему на Claude Opus 5.5, который видит файл и утверждение, но не рассуждения ревьюера. В отчёт попадают только подтверждённые находки; отклонённые перечислены с причиной. Каждый агент — один запрос с ответом-данными: у ревьюеров через принудительный инструмент (Haiku 5.5 его принимает), у проверяющих через structured outputs, потому что Opus 5.5 отклоняет принудительный вызов инструмента. Проверено на заглушке, ревьюер которой нарочно ошибается один раз — «возможное деление на ноль» в строке, где делят на 100, — чтобы было видно, как перекрёстная проверка это ловит.
+
+<CodeTabs>
+
+```python file="parallel_review.py  …"
+def agent(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None) -> dict | None:
+    """One agent = one request whose answer comes back as data: the input of a forced tool, or JSON that matches a
+    schema. None if it fails or the budget is spent."""
+    with lock:  # check the ceiling and take a slot in one step
+        if stats["agents"] >= MAX_AGENTS:
+            return None
+        stats["agents"] += 1
+    …
+    kwargs = dict(model=model, max_tokens=4000, system=system, messages=[{"role": "user", "content": prompt}])
+    if tool:  # Haiku 5.5 accepts a forced tool
+        kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
+    else:  # structured outputs
+        kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+    …
+    if tool:
+        return next((b.input for b in r.content if b.type == "tool_use"), None)
+    try:  # structured outputs give valid JSON, unless the model refused or hit max_tokens
+        return json.loads("".join(b.text for b in r.content if b.type == "text"))
+    except ValueError:
+        …
+
+def verify(finding: dict) -> dict:
+    out = agent(VERIFIER_MODEL,
+                "You check one claim about one file. You did not write it and you don't trust it: confirm it only "
+                "if the code at that line shows the problem; otherwise reject it and say why.",
+                f"File: {finding['file']}\nClaim: line {finding['line']} — {finding['claim']}\n\n"
+                f"{numbered(ROOT / finding['file'])}", schema=VERDICT_SCHEMA)
+    …
+
+# ---------- the plan: code, not a model ----------
+with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
+    findings = [f for batch in pool.map(review, files) for f in batch]  # fan-out 1: one reviewer per file
+    checked = list(pool.map(verify, findings))  # fan-out 2: one verifier per finding
+
+# python parallel_review.py
+# Plan: 4 files → a reviewer each (claude-haiku-5-5), then a verifier per finding (claude-opus-5-5); at most 4 at once, at most 40 agents.
+# [review] shop/cart.py → 3 findings
+# …
+# [verify] shop/cart.py:13 possible division by zero → rejected
+# Confirmed (6), most severe first:
+#   high   shop/cart.py:6 — money in float: 0.1 * 3 gives 0.30000000000000004; use Decimal or integer cents
+#   …
+#   medium shop/prices.py:2 — round() on a float: round(2.675, 2) gives 2.67; round once, with Decimal
+# Rejected by the cross-check (1):
+#   shop/cart.py:13 — possible division by zero (line 13 divides by the constant 100, which is never zero)
+# Agents: 11 (4 reviewers, 7 verifiers); requests 11; tokens: 7322 in, 609 out.
+```
+
+```javascript file="parallel_review.mjs  …"
+// Runs fn over items, at most `limit` at once; results keep the order of items.
+async function mapWithLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; results[i] = await fn(items[i]); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+// ---------- the plan: code, not a model ----------
+const findings = (await mapWithLimit(files, MAX_PARALLEL, review)).flat(); // fan-out 1: one reviewer per file
+const checked = await mapWithLimit(findings, MAX_PARALLEL, verify); // fan-out 2: one verifier per finding
+
+// node parallel_review.mjs
+// Rejected by the cross-check (1):
+//   shop/cart.py:13 — possible division by zero (line 13 divides by the constant 100, which is never zero)
+// Agents: 11 (4 reviewers, 7 verifiers); requests 11; tokens: 7336 in, 609 out.
+```
+
+</CodeTabs>
+
+## Рецепт: поручить OpenCode параллельное ревью [#recipe]
+
+Инструмента для workflows в OpenCode нет, поэтому шаблон просит оркестровать основного агента: все ревьюеры за один ход, проверяющий на каждую находку, как только пришло её ревью, затем слияние, — плюс то, что делает прогон полезным: агент только для чтения, фиксированный формат, ограничение размера, модель на каждую фазу и план, который вы одобряете заранее. Скопируйте, заполните квадратные скобки и отправьте в OpenCode.
+
+<Steps>
+
+1. <b>Начните с малого:</b> одна папка, а не весь репозиторий. Запись каждой дочерней сессии показывает её токены и цену (`GET /api/session/<id>`).
+2. **Прочитайте план,** прежде чем дать команду: фазы, сколько subagents, какой агент и какие модели.
+3. <b>Не убирайте этап проверки:</b> находка, которую никто не проверил, — догадка.
+4. **Сохраните** промпт командой в `.opencode/commands/` с `$ARGUMENTS` вместо задачи и без `subagent: true`: запускать subagents должна основная сессия.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="промпт: параллельное ревью с перекрёстной проверкой" notab
+Проведи это как параллельное ревью на subagents и проверь каждую
+находку, прежде чем сообщать о ней.
+
+Задача: [например, «найди ошибки с деньгами во всех файлах src/billing/»]
+Как делить: [ревьюер на файл / на модуль / на вопрос]
+Агент: [subagent, чьи права запрещают edit и shell, например reviewer]
+Что возвращает каждый ревьюер: [JSON-строки: path, line, claim, severity]
+Проверка: на каждую находку — отдельный subagent, который видит код и
+утверждение (но не рассуждения ревьюера) и подтверждает или отклоняет её.
+Размер: не больше [N] ревьюеров и не больше [M] проверяющих; первый
+прогон — только на [небольшой части]. Если находок больше, чем
+проверяющих, сначала проверь самые серьёзные, а остальные отметь
+«не проверена» (не «отклонена»).
+Модели: [например, anthropic/claude-haiku-5-5 для ревьюеров,
+anthropic/claude-sonnet-5-5 для проверяющих]
+
+Если что-то в квадратных скобках пусто или неясно, спроси меня до начала
+работы, а не угадывай.
+
+Требования:
+1. Фазы: Review, Verify, Merge. Запусти всех ревьюеров за один ход: они
+   работают в фоне. Как только пришёл отчёт ревьюера, сразу запусти
+   проверяющих для его находок, не дожидаясь остальных ревьюеров. Не
+   жди через sleep, не опрашивай и не переделывай работу subagent.
+2. Дай каждому subagent точный формат результата и не проси ничего
+   сверх него.
+3. Каждый промпт самодостаточен: цель, файлы, формат и что не входит в
+   задачу. Subagent видит только свой промпт — ни этот разговор, ни
+   другие отчёты. Скажи каждому проверяющему, что утверждение может
+   быть неверным.
+4. Subagents только читают: бери агента, которого я назвал. Сначала
+   прочитай его определение; если его права разрешают edit или shell,
+   скажи мне до начала.
+5. Верни только подтверждённые находки, самые серьёзные первыми, и число
+   отклонённых с причинами. Находка, чей проверяющий не вернул ничего
+   пригодного, — «не проверена», а не «отклонена».
+6. Модель, которую я назвал для фазы, передавай в вызов subagent как
+   model.
+
+До запуска покажи план: фазы, сколько subagents каждого вида, агент,
+модели и примерную цену. Начинай только по моей команде.
+```
+
+</Recipe>
+
+<Note>
+
+**Проверено на заглушке** с шаблоном, заполненным для `shop/` (три файла), с агентом [`reviewer`](#flow) без строки `model`, Haiku для ревьюеров и Sonnet для проверяющих. Основной агент прочитал `.opencode/agents/reviewer.md`, показал план и остановился; после «Go.» запустил трёх ревьюеров одним ответом; их запросы ушли на `claude-haiku-5-5` без инструментов edit, write и shell. Отчёт по `cart.py` запустил двух проверяющих на `claude-sonnet-5-5`, пока остальные ревьюеры ещё работали; первое сообщение проверяющего содержало только утверждение, и он отклонил «возможное деление на ноль» в строке 13. В слиянии — три подтверждённые находки и одна отклонённая. Модель играла заглушка, так что это показывает, что OpenCode делает с такими вызовами, а не что решит настоящая модель.
+
+</Note>
+
+## Курс: где здесь параллельные агенты [#course]
+
+В курсе параллельных агентов нет, но `part_8` даёт для них естественную работу: его `CLAUDE.md` задаёт стандарт docstring для инструментов, образец — `tools/math.py`, а инструменты лежат отдельными файлами в `tools/`. OpenCode читает `part_8/CLAUDE.md`, если в папке нет AGENTS.md, и каждая дочерняя сессия получает те же файлы инструкций. Один ревьюер только для чтения на файл, все за один ход, затем независимая проверка каждой находки — ровно форма «проверить и перепроверить». <Cite id="opencode-docs-instructions" />
+
+```text file="промпт для part_8 — предложение" notab
+In parallel, one read-only subagent per file in tools/: check every
+function's docstring against the standard in CLAUDE.md (tools/math.py is
+the reference). Then a separate subagent verifies each finding against
+the code. Return confirmed findings as path:line — what is missing.
+```
+
+<Note>
+
+Это предложение, а не правка курса: файлы курса остаются как есть. Пробуйте в копии `part_8`, сначала на нескольких файлах и с subagent, который запрещает edit и shell, например [`reviewer`](#flow) выше: встроенные General и Explore могут выполнять команды оболочки.
+
+</Note>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Распараллеливать только независимые части: файлы, источники, гипотезы, точки зрения.
+- Начинать с маленького куска и смотреть на токены каждой дочерней сессии.
+- Писать промпт каждого subagent полностью: цель, файлы, формат результата, границы — больше он ничего не видит.
+- Запускать независимых subagents за один ход и заканчивать ход: отчёты придут сами.
+- Получать результат как данные: один фиксированный формат для всех агентов.
+- Перепроверять находки отдельным subagent до отчёта.
+- Брать дешёвую модель для множества мелких задач и сильную — для суждений.
+- Разводить параллельные правки по worktrees или делить файлы; запретить `external_directory`, если сессия в worktree не должна трогать основную копию.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Много агентов на задачу, которую один агент сделает за несколько вызовов.
+- Расплывчатые задачи в одну строку: агенты дублируют друг друга и оставляют пробелы.
+- Два агента правят один файл.
+- Спать или опрашивать, пока работают дочерние сессии.
+- Верить находке, которую никто не проверил.
+- Длинные текстовые отчёты, которые заваливают контекст основного агента.
+- Коммитить на detached HEAD в worktree или забывать, что worktrees остаются, пока их не удалишь.
+- Забывать, что каждая дочерняя сессия оплачивается.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–4 — в OpenCode со своим провайдером; шаг 5 бесплатный (заглушка); шагу 6 нужен API-ключ.
+
+<Steps>
+
+1. В копии `examples/17-parallel-agents/sample` сохраните агента [`reviewer`](#flow) и попросите OpenCode: «In parallel, one reviewer subagent per file in shop/: find money-handling bugs, report JSON lines path, line, claim, severity.» Сколько вызовов `subagent` было в его первом ответе? В каком порядке пришли отчёты?
+2. Пока один ревьюер ещё работает, попросите основного агента отправить закончившему продолжение: «now check catalog.py too». Передал ли он `sessionID`? Что вернулось?
+3. В git-репозитории выполните `opencode run -w=try-1 "…"`. Где лежит worktree и на какой он ветке? Попросите эту сессию записать файл основной копии по полному пути; затем добавьте правило `external_directory` и попросите снова.
+4. Сделайте форк закончившейся сессии: `opencode run -s <id> --fork "try another fix"`. Что было в первом запросе форка?
+5. Пример 17 на заглушке: `python parallel_review.py`. Какую находку отклонила перекрёстная проверка и почему?
+6. С настоящим API: дали ли настоящие ревьюеры находки, которые проверяющие отклонили? Сколько токенов потратили проверяющие на Opus по сравнению с ревьюерами на Haiku?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-12. Проверено на OpenCode 2.5.1 под Windows с локальной заглушкой вместо модели, которая записывала каждый запрос: два subagents, запущенных за один ход, их фоновые результаты и продолжение; инструменты worktree и `session.move`; `--worktree` (имя, место, detached HEAD, запись в основную копию с правилом `external_directory` и без него, игнорируемый `.env`); два standalone-запуска одновременно; форк; создание и список автоматизации; рецепт. Скрипт на SDK и TUI не запускались, срабатывание автоматизации не наблюдалось. Пример 17 запускался на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только читался.
+
+</Note>
+
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — subagents в дочерних сессиях, всегда в фоне, отчёт каждый раз, когда дочерняя сессия затихает; General
+- [OpenCode: Tools](https://opencode.ai/docs/tools/) — `subagent` и продолжения по `sessionID`, `execute`, инструменты сессий и worktree
+- [OpenCode: Config](https://opencode.ai/docs/config/) — `worktree.directory`, `experimental.subagent_depth`
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — `external_directory`, `subagent`
+- [OpenCode: Commands](https://opencode.ai/docs/commands/) — сохранённые промпты, `subagent: true`
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — CLAUDE.md вместо AGENTS.md, инструкции после переноса сессии
+- [OpenCode: CLI](https://opencode.ai/docs/cli/) · [CLI commands](https://opencode.ai/docs/cli/commands/) · [TUI](https://opencode.ai/docs/cli/tui/) — общий фоновый сервер, `opencode run` для скриптов и CI, сессии, вкладки, worktrees в TUI
+- [OpenCode: API](https://opencode.ai/docs/build/api/) — сессии, форки, активные сессии, фоновые задачи, worktrees, автоматизации (экспериментально)
+- [OpenCode: SDK](https://opencode.ai/docs/build/sdk/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — сессии и события из кода, стратегии worktree, хук `fork`
+- [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — результаты, расход токенов, делегирование, подбор усилия, что подходит
+- [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — начинать с одного агента
+- [Claude Code: dynamic workflows](https://code.claude.com/docs/en/workflows) · [agent teams](https://code.claude.com/docs/en/agent-teams) — для сравнения: чему в OpenCode нет аналога
+- Курс: `part_8` (только чтение)
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — результат как JSON; какие модели отклоняют принудительный инструмент

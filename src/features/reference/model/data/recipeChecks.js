@@ -308,4 +308,218 @@ export const RECIPE_CHECKS = {
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
+  // OpenCode (keys opencode-…): run on OpenCode 2.5.1 against a local stand-in for the model API, on a result built by
+  // hand to each recipe's requirements; how a real model follows the recipe is under "limits".
+  "opencode-choosing-recipe": {
+    "hash": "173efbcdab13",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "The audit's result was loaded in OpenCode 2.5.1: the setup project above, plus a project with a CLAUDE.md beside AGENTS.md, one in a folder, and a global AGENTS.md.",
+      "result": "Each place the recipe sorts into worked as it says: root and folder AGENTS.md, instructions, skills, deny rules, the plugin. A CLAUDE.md next to AGENTS.md was not read, one in a folder without AGENTS.md was, and the global AGENTS.md came first.",
+      "limits": "How a real model sorts the lines (no real model in the lab)."
+    },
+    "ru": {
+      "how": "Результат аудита загружен в OpenCode 2.5.1: проект настройки выше и проект с CLAUDE.md рядом с AGENTS.md, CLAUDE.md во вложенной папке и глобальным AGENTS.md.",
+      "result": "Каждое место, куда рецепт раскладывает инструкции, сработало так, как в нём сказано: AGENTS.md в корне и в папке, instructions, skills, правила deny, plugin. CLAUDE.md рядом с AGENTS.md не прочитан, CLAUDE.md в папке без AGENTS.md прочитан, глобальный AGENTS.md шёл первым.",
+      "limits": "Как раскладывает строки настоящая модель (в лаборатории её нет)."
+    }
+  },
+  "opencode-choosing-setup": {
+    "hash": "4128a534f8cf",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "OpenCode 2.5.1 against a local stand-in for the model API, on a small existing service set up to each requirement: AGENTS.md at the root and in src/billing, CONTRIBUTING.md through instructions, two skills (one with side effects, hidden and behind an ask rule), a read-only reviewer subagent, deny rules and a plugin.",
+      "result": "Every piece loaded as intended: both AGENTS.md files and CONTRIBUTING.md reached the model, the skill was listed and loaded, the side-effect skill was left out and refused when loaded unasked, the reviewer was in the subagent list without edit and could run git diff but not git commit, the rules refused the .env edit and read and git push, the plugin refused cat .env, npm test passed.",
+      "limits": "What a real model writes from the recipe (no real model in the lab)."
+    },
+    "ru": {
+      "how": "OpenCode 2.5.1 с локальной заменой API модели, на небольшом существующем сервисе, настроенном по каждому требованию: AGENTS.md в корне и в src/billing, CONTRIBUTING.md через instructions, два skill (один с побочными эффектами, спрятан и закрыт правилом ask), субагент-рецензент только для чтения, правила deny и plugin.",
+      "result": "Каждая часть загрузилась как задумано: оба AGENTS.md и CONTRIBUTING.md дошли до модели, skill был в списке и загрузился, skill с побочными эффектами в список не попал и без спроса был отклонён, рецензент был в списке субагентов без edit и мог запустить git diff, но не git commit, правила отклонили правку и чтение .env и git push, plugin отклонил cat .env, npm test прошёл.",
+      "limits": "Что пишет по рецепту настоящая модель (в лаборатории её нет)."
+    }
+  },
+  "opencode-hooks-recipe": {
+    "hash": "7648027172fc",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "A lab project built to the recipe (two deny rules in opencode.json, one env-guard plugin with permission.evaluate), run on OpenCode 2.5.1 against a local stand-in for the model; a second run where the agent wrote both mid-session and tested them; a third with the plugin broken.",
+      "result": "Rules refused edit .env and write .env.local; the plugin refused echo >> .env, cat .env and read .env with its message; an edit of config/flags.json passed and .env stayed unchanged. Written mid-session, both applied to the next calls. With the plugin broken the log said \"failed to load plugin\", the rule still held, and the shell append went through: the case the recipe's last check is there to catch.",
+      "limits": "Whether a real model meets the requirements unprompted and runs the self-test and the log check at the end (no real model in the lab)."
+    },
+    "ru": {
+      "how": "Учебный проект по рецепту (два правила deny в opencode.json, один plugin env-guard с permission.evaluate), запуск OpenCode 2.5.1 с локальной заменой модели; второй запуск, где агент написал оба посреди сессии и проверил их; третий — со сломанным plugin.",
+      "result": "Правила отклонили edit .env и write .env.local; plugin отклонил echo >> .env, cat .env и read .env своим сообщением; правка config/flags.json прошла, .env не изменился. Написанные посреди сессии, оба подействовали на следующие вызовы. Со сломанным plugin в логе было «failed to load plugin», правило устояло, а дописывание через shell прошло — именно этот случай ловит последняя проверка рецепта.",
+      "limits": "Выполняет ли настоящая модель требования сама и запускает ли в конце самопроверку и проверку лога (в лаборатории её нет)."
+    }
+  },
+  "opencode-mcp-recipe": {
+    "hash": "4f558dee37aa",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Built to the recipe's requirements in a lab project (a TypeScript notes server: three tools, a resource, a prompt; opencode.json with an {env:} variable and an ask rule) and run in OpenCode 2.5.1 against the local stub; its own tests run.",
+      "result": "npm test 6/6, one test through the real stdio entry. In OpenCode the server was in the Code Mode catalog with its instructions, search returned its described parameters, a wrong id came back with the server's message, the resource read worked, and the ask rule stopped add_note before it ran. With the variable unset the server silently dropped out of the catalog.",
+      "limits": "A real model writing the server from the recipe (no real model in the lab)."
+    },
+    "ru": {
+      "how": "Собрано по требованиям рецепта в учебном проекте (сервер заметок на TypeScript: три инструмента, ресурс, prompt; opencode.json с переменной {env:} и правилом ask) и запущено в OpenCode 2.5.1 на локальной заглушке; его собственные тесты запущены.",
+      "result": "npm test 6/6, один тест через настоящий вход stdio. В OpenCode сервер был в каталоге Code Mode со своими инструкциями, search вернул описанные параметры, неверный id вернулся с сообщением сервера, чтение ресурса сработало, а правило ask остановило add_note до выполнения. Без переменной сервер молча выпал из каталога.",
+      "limits": "Как настоящая модель пишет сервер по рецепту (в лаборатории её нет)."
+    }
+  },
+  "opencode-memory-recipe": {
+    "hash": "9269f4707787",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Built a lab project to the recipe's eight requirements and ran OpenCode 2.5.1 against a stand-in for the model API that logged every request.",
+      "result": "The root AGENTS.md, CONTRIBUTING.md and the gitignored AGENTS.local.md were in the system prompt, the skill was listed, src/billing/AGENTS.md arrived after a read there, the CLAUDE.md with @AGENTS.md stayed out, and git push got \"Permission denied: shell\".",
+      "limits": "What a real model writes from the recipe (no real model in the lab)."
+    },
+    "ru": {
+      "how": "Собрал учебный проект по восьми требованиям рецепта и запустил OpenCode 2.5.1 с заглушкой API модели, которая записывала каждый запрос.",
+      "result": "Корневой AGENTS.md, CONTRIBUTING.md и AGENTS.local.md из .gitignore были в системном промпте, skill был в списке, src/billing/AGENTS.md пришёл после чтения в этой папке, CLAUDE.md с @AGENTS.md не загрузился, а на git push пришёл ответ «Permission denied: shell».",
+      "limits": "Что пишет по рецепту настоящая модель (в лаборатории её нет)."
+    }
+  },
+  "opencode-plugins-recipe": {
+    "hash": "abddd731481c",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Run on a lab project in OpenCode 2.5.1 against the stub; the plugin package the recipe asks for was built by hand to its requirements and checked in the recorded requests and the server log.",
+      "result": "Loaded with no failure; skill, agent, command and the Code Mode tool all worked, the option set the limit to 2000, the config deny caught .env and the hook caught cat .env and .env.local. A copy left in .opencode/skills won over the plugin's skill, which is why requirement 8 is there.",
+      "limits": "How a real model follows the recipe; whether a local plugin folder with dependencies triggers an install; npm publish and opencode plugin add (not run, to install nothing)."
+    },
+    "ru": {
+      "how": "Прогон на учебном проекте в OpenCode 2.5.1 с заглушкой; пакет плагина, который просит рецепт, собран вручную по его требованиям и проверен по записанным запросам и логу сервера.",
+      "result": "Загрузился без ошибок; skill, агент, команда и инструмент в Code Mode сработали, параметр поставил лимит 2000, deny из настроек поймал .env, а hook — cat .env и .env.local. Копия, оставленная в .opencode/skills, победила skill плагина — отсюда требование 8.",
+      "limits": "Как рецепт выполняет настоящая модель; ставит ли OpenCode зависимости для локальной папки плагина; npm publish и opencode plugin add (не запускались, чтобы ничего не устанавливать)."
+    }
+  },
+  "opencode-skills-recipe": {
+    "hash": "f6c039ae9a49",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Built to its requirements in a lab project whose rules ask before every shell command; OpenCode 2.5.1 ran against the local stub, and the @ mention went through the prompt API.",
+      "result": "The skill was listed and loaded with the skill tool; its script ran from the skill's folder under the one allow rule while other shell commands were asked about, its exit-2 message led to references/columns.md, and the second run printed the totals. deploy-staging was missing from the list, the model's call was denied, and @deploy-staging loaded it.",
+      "limits": "How a real model follows the recipe (no real model in the lab)."
+    },
+    "ru": {
+      "how": "Собрано по требованиям в учебном проекте, где правила спрашивают перед каждой командой shell; OpenCode 2.5.1 работал с локальной заглушкой, упоминание @ отправлено через API промптов.",
+      "result": "Skill был в списке и загрузился инструментом skill; его скрипт запустился из папки skill по единственному разрешающему правилу, а про другие команды shell был задан вопрос; сообщение «код 2» привело к references/columns.md, повторный запуск вывел итоги. deploy-staging в списке не было, вызов модели запрещён, а @deploy-staging его загрузил.",
+      "limits": "Как рецепт выполнит настоящая модель (в лаборатории её нет)."
+    }
+  },
+  "opencode-subagents-recipe": {
+    "hash": "62b334cb2495",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Built the agent the recipe asks for (money-reviewer: mode subagent, Sonnet, steps 8, edit and shell denied) in a copy of the example 12 shop, checked it with opencode debug agents, and ran OpenCode 2.5.1 against the local stub, which launched it with the subagent tool and then sent a follow-up by sessionID.",
+      "result": "debug agents listed it with its model, steps and deny rules; it appeared under \"Available subagents\"; the child's system prompt began with the agent's body instead of OpenCode's base prompt, it ran on claude-sonnet-5-5 with no edit, write or shell tools, and its report came back as a background-result message, again after the follow-up.",
+      "limits": "Whether a real model picks the agent from its description, and what it writes from the recipe (the stub scripts the call)."
+    },
+    "ru": {
+      "how": "Собрал агента, которого просит рецепт (money-reviewer: mode subagent, Sonnet, steps 8, запрет edit и shell), в копии магазина из примера 12, проверил его через opencode debug agents и запустил OpenCode 2.5.1 с локальной заглушкой, которая вызвала его инструментом subagent, а потом отправила добавку по sessionID.",
+      "result": "debug agents показал его модель, steps и запреты; он появился в «Available subagents»; системный промпт дочерней сессии начался с текста агента вместо базового промпта OpenCode, она шла на claude-sonnet-5-5 без инструментов edit, write и shell, а отчёт вернулся сообщением background-result, и снова после добавки.",
+      "limits": "Выбирает ли настоящая модель агента по описанию и что пишет по рецепту (вызов задан заглушкой)."
+    }
+  },
+  "opencode-hooks-review": {
+    "hash": "d3b50077a9c1",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  "opencode-mcp-review": {
+    "hash": "0548101deb82",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  "opencode-memory-review": {
+    "hash": "f4c3ef798228",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  "opencode-plugins-review": {
+    "hash": "109bd8b80248",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  "opencode-skills-review": {
+    "hash": "bd239da12e99",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  "opencode-subagents-review": {
+    "hash": "baacae7d6cb7",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
+      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
+      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    },
+    "ru": {
+      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
+      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
+      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
+    }
+  },
+  // OpenCode (keys opencode-…): run on OpenCode 2.5.1 against a local stand-in for the model API, on a result built by
+  // hand to each recipe's requirements; how a real model follows the recipe is under "limits".
+  "opencode-parallel-agents-recipe": {
+    "hash": "29a2a354cf3d",
+    "checked": "2026-12-12",
+    "en": {
+      "how": "In a lab copy of the shop with a read-only reviewer subagent, the template filled in for shop/ was sent to OpenCode 2.5.1 against a local stub playing the model, then \"Go.\" in the same session; the stub's log was read request by request.",
+      "result": "The main agent read the agent file and showed the plan before launching. Three reviewers started in one reply within 73 ms on the named Haiku model, with no edit, write or shell tools, and each report came back as its own background-result. Verifiers on the named Sonnet model started as soon as the first report arrived, while the other reviewers were still running, and saw only the claim; one claim was rejected, and the merge listed 3 confirmed and 1 rejected.",
+      "limits": "Whether a real model follows the template: asking about empty brackets, the rough cost, the unverified case (the stub played the model)."
+    },
+    "ru": {
+      "how": "В учебной копии магазина с subagent reviewer только для чтения шаблон, заполненный для shop/, отправлен в OpenCode 2.5.1 с локальной заглушкой вместо модели, затем в той же сессии «Go.»; журнал заглушки прочитан запрос за запросом.",
+      "result": "Основной агент прочитал файл агента и показал план до запуска. Три ревьюера стартовали одним ответом в пределах 73 мс на названной модели Haiku, без инструментов edit, write и shell, и каждый отчёт пришёл отдельным background-result. Проверяющие на названной модели Sonnet стартовали, как только пришёл первый отчёт, пока остальные ревьюеры ещё работали, и видели только утверждение; одно утверждение отклонено, в слиянии 3 подтверждены и 1 отклонено.",
+      "limits": "Следует ли шаблону настоящая модель: вопросы о пустых скобках, примерная стоимость, непроверенный случай (модель играла заглушка)."
+    }
+  },
 };

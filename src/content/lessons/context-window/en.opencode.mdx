@@ -1,0 +1,532 @@
+---
+title: "The context window"
+---
+
+<Intro title={"The context window: everything the model knows right now"}>
+
+The model has no memory between requests. Everything it knows about the session sits in the context window: instructions, files it read, its own replies, and text you never see in the terminal. The window has a size limit, and quality drops well before it is full. So the key skill with agents is deciding what goes into the context, and when.
+
+This version is about OpenCode: what it puts into the window before you type, what each step adds, and how it compacts. The facts come from OpenCode's V2 docs; the formats come from real OpenCode 2.5.1 runs against a local stand-in for the model API, which records every request.
+
+<Pill kind="gen">the principles are common to all agents</Pill> <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>checked 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** the context window is everything the model sees on a request — instructions, files it read, its own replies, tool output — and since recall gets worse as it fills, the skill is to keep in it only the smallest set of tokens that matter. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+**Use it** as the first question when an agent “forgets” or drifts: what is in the context, and does it need to be. **Not** a reason to cram everything in “just in case” — more tokens means less attention per token. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+**The smallest habits:** start fresh, compact, delegate. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-docs-agents" />
+
+```text file="in OpenCode" notab
+/new                                  a new session for unrelated work
+Ctrl+X, then C                        compact the session now
+/btw why did the test fail?           a side question that stays out of the conversation
+"use the explore subagent to find every caller of parse_date"   big reads stay out of your context
+```
+
+</InShort>
+
+<Note>
+**See it move:** [Inside the context window](/learn/context-demo) plays one OpenCode request step by step, with a skill,
+MCP through Code Mode, a plugin and a subagent, and shows what each step adds to the window.
+</Note>
+
+## What context is <Pill kind="gen">common</Pill> [#what]
+
+Anthropic defines context as the set of tokens included when sampling from the model. In an agent it is everything sent in the next request: the system prompt, the tool definitions and the whole message history with tool results (see [the loop in API requests](/learn/agent-loop#api)). <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+In OpenCode every request carries the active agent's prompt, Code Mode's catalog, the skills list, your AGENTS.md files, the environment, the definitions of the built-in tools and the whole session so far: your messages, the model's replies, tool results, loaded skills and the AGENTS.md files of folders it read. That is what our test run recorded, request after request. When the window nears its limit, OpenCode compacts it. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+<Callout>
+
+<b>Two limits.</b> Size: the window holds a set number of tokens, up to a million on some models. Attention: the more tokens, the worse the model finds what matters in them. The second limit bites before the first.
+
+</Callout>
+
+<Note>
+
+OpenCode takes the window from the model catalog: the model's input limit (`limit.input`), capped at its context limit (`limit.context`). For a model it doesn't know, it assumes a 200,000-token context and a 32,000-token output limit; set `limit` in `opencode.json` when you know the real values. <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## Examples: how to and how not to [#examples]
+
+Seven ways context gets wasted, each next to what Anthropic's article and OpenCode's docs recommend.
+
+### 1. A pointer, not the whole thing [#ex-paste]
+
+<DoDont>
+<Dont title={"Pasting a 5,000-line log"}>
+
+```text
+Here is the full CI log: <5,000 lines> — why did it fail?
+```
+
+All of it stays in the context for the rest of the session, and every extra token dilutes the model's attention. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Where it is; let the agent look"}>
+
+```text
+CI failed; the log is in ci.log. Find the first error and the test that caused it.
+```
+
+“Just in time” context: keep lightweight references and load what's needed when it's needed. OpenCode's `read` returns numbered lines in pages of at most 2,000 lines and 50 KiB, and the model pages on with `offset` and `limit`. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 2. A new task, a clean context [#ex-clear]
+
+<DoDont>
+<Dont title={"One session for everything; a third correction"}>
+
+```text
+…fix auth → now the CSS bug → no, still wrong → no, I said the header → (third try)
+```
+
+Every request sends the whole session again, so old conversation crowds out what the next task needs, and the failed attempts stay there for the model to re-read. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"/new, then one better prompt"}>
+
+```text
+/new
+Fix the header overlap on mobile (< 400px) in src/Header.css; it must not shift the logo.
+```
+
+`/new` (Ctrl+X, then N) starts a separate session for a separate task; earlier sessions stay in `/sessions`. Within one task, `/undo` reverts your last message and the work after it, and puts the prompt back for you to improve. <Cite id="opencode-cli-tui" />
+
+</Do>
+</DoDont>
+
+### 3. Big reads in a subagent [#ex-delegate]
+
+<DoDont>
+<Dont title={"Reading 40 files in the main session"}>
+
+```text
+Read every file in src/ and tell me where dates are parsed.
+```
+
+All 40 files land in your context, and stay there until compaction. <Cite id="opencode-docs-compaction" />
+
+</Dont>
+<Do title={"Delegate; get a report back"}>
+
+```text
+Use the explore subagent to find where dates are parsed in src/ and report file:line for each place.
+```
+
+A subagent runs with fresh context in its own child session; only its report comes back, as a `<background-result>` message. Explore is built in and doesn't edit files. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 4. AGENTS.md stays short [#ex-claude-md]
+
+<DoDont>
+<Dont title={"A reference manual in AGENTS.md"}>
+
+```markdown
+# API reference (600 lines)  ·  # Full style guide  ·  # History of the project
+```
+
+The global and project AGENTS.md are part of the system prompt of every request, and every subagent gets them too. Every line costs attention on every task. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+
+</Dont>
+<Do title={"Commands, conventions, checks"}>
+
+```markdown
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+# Gotchas
+- Integration tests need DATABASE_URL set, see .env.example
+```
+
+The docs: use AGENTS.md for build commands, architecture notes, code conventions and verification steps. Put reference material in a skill, whose body loads only when it's used, or in an AGENTS.md next to the code it covers. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 5. Rules that must survive compaction [#ex-compaction]
+
+<DoDont>
+<Dont title={"A must-keep rule in a nested AGENTS.md"}>
+
+```markdown
+# src/payments/AGENTS.md
+Never log card numbers.
+```
+
+A nested AGENTS.md enters the history when a file in its folder is read. Compaction removes that entry, so the rule is gone until something in that folder is read again. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"In the project-root AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+- Never log card numbers (src/payments/).
+```
+
+The root and global AGENTS.md are in the system prompt; after compaction their current versions become the session's baseline. <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 6. MCP through Code Mode [#ex-mcp]
+
+<DoDont>
+<Dont title={"Every MCP tool on the native list"}>
+
+```json
+"mcp": { "servers": { "tracker": { "type": "remote", "url": "https://mcp.example.com/mcp", "codemode": false } } }
+```
+
+With `codemode: false`, the server's tools go on the model's own tool list, each with its full definition in every request. MCP tools consume context: add only the servers you need. <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-tools" />
+
+</Dont>
+<Do title={"Keep the default: Code Mode"}>
+
+```text
+- orders (1 tool, none shown)
+```
+
+Code Mode lists each server as one line, like this one from our run. The model finds a tool with `search` inside the `execute` tool and calls it from JavaScript, which can also process results without adding every intermediate value to the context. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
+
+</Do>
+</DoDont>
+
+### 7. In your own agent, old tool output goes [#ex-own-agent]
+
+<DoDont>
+<Dont title={"Every raw result, forever"}>
+
+```python
+messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": id, "content": full_html_page}]})
+```
+
+Deep in the history the agent rarely needs the raw result again, but it pays for it on every request. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Trim results; clear old ones"}>
+
+```python
+content = extract_relevant(full_html_page)[:4000]   # what the next step needs
+# and let the API clear old tool results: context editing
+```
+
+Tool result clearing is one of the safest, lightest forms of compaction; the platform offers it as context editing. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="api-context-editing" />
+
+</Do>
+</DoDont>
+
+## Context rot and the attention budget <Pill kind="gen">common</Pill> [#rot]
+
+Needle-in-a-haystack tests uncovered what Anthropic calls **context rot**: as tokens in the context increase, the model's ability to recall information from it decreases. Some models degrade more gently, but all of them do. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+The cause is the transformer architecture: every token can attend to every other token, so n tokens make n² pairwise relationships. As the context grows, attention is stretched thin. Hence the “attention budget” metaphor: every new token spends a little of it.
+
+<b>The principle:</b> find the smallest possible set of high-signal tokens that maximizes the chance of the outcome you want.
+
+<AttentionWidget />
+
+## What loads before your first message <Pill kind="oc">OpenCode</Pill> [#startup]
+
+OpenCode sends the agent's system prompt first, then assembles the instructions in a fixed order. The sources are combined; none overrides another. <Cite id="opencode-docs-instructions" />
+
+```text file="the order, from the docs" notab
+1. Agent or provider system prompt
+2. Code Mode tool guidance, when enabled
+3. MCP server, reference, and skill guidance
+4. Global and project AGENTS.md files, then configured instructions
+5. Built-in date and environment context
+6. Session-specific instruction entries supplied through the API
+```
+
+Our test run showed the same order. The sizes are characters (not tokens) in that run: one MCP server, one skill of our own and three short instruction files. Yours depend on your files, servers and skills.
+
+| # | What | In the request | Characters |
+| --- | --- | --- | ---: |
+| 1 | Build's prompt (a custom agent's body replaces it) | `You are an AI agent running in OpenCode…` | 2,100 |
+| | Model note | `# Your Model`: name, provider, model id | 90 |
+| 2 | Code Mode: how to call tools through `execute`, `search`, the catalog | one line per namespace: `orders (1 tool, none shown)` | 2,900 |
+| 3 | MCP server instructions | `<mcp_instructions>` | 200 |
+| 3 | Skills list | `<available_skills>`: id, name, description | 1,500 |
+| 4 | `~/.config/opencode/AGENTS.md`, project AGENTS.md, `instructions` from `opencode.json` | each after `Instructions from: <path>` | 500 |
+| 5 | Date and environment | `<env>`: folder, git or not, platform | 500 |
+| | A note on worktrees | the last system block | 240 |
+| | Tool definitions, beside the system prompt | edit, glob, grep, question, read, shell, skill, subagent, webfetch, websearch, write, execute; the subagent list is in the `subagent` tool's description | 13,100 |
+| | **Total, before any question** | | **≈ 21,000** |
+
+- **AGENTS.md.** OpenCode loads the global file, then every AGENTS.md from the working folder up toward your home folder (up to the project root for projects outside it). In a folder without AGENTS.md it reads CLAUDE.md, and without a global file it reads `~/.claude/CLAUDE.md`. <Cite id="opencode-docs-instructions" />
+- **Not loaded yet:** AGENTS.md files deeper in the project, skill bodies, the files beside a skill, and the signatures of MCP tools. Each arrives when it's used. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" />
+- **Skills from parent folders.** OpenCode also searches `.claude/skills` and `.agents/skills` in every folder up to the filesystem root. In our lab, skills found that way made the list eight times longer: 12,500 characters instead of 1,500. <Cite id="opencode-docs-skills" />
+
+## A whole session: how the context grows <Pill kind="oc">OpenCode</Pill> [#session]
+
+One session from our test run: a refund task that loads a skill, reads a file, sends a search to a subagent, and then gets a second message after AGENTS.md was edited. Everything below stays in the window until compaction. Paths are made generic. The [demo](/learn/context-demo) plays a longer session step by step.
+
+| Step | What enters the window | How it looked in the request |
+| --- | --- | --- |
+| Your message | the text you typed; a plugin's `session.prompt` hook can edit it first | a user message |
+| (aside) Session title | a separate request to a small model; nothing enters this window | `Reply with only the title.` |
+| The skill tool | the body of SKILL.md without frontmatter, its folder, a sample of up to ten file paths | `<skill_content name="Refund check">` … `<skill_files>` |
+| A file read | numbered lines | `Read file src/billing/refund.js, lines 1-6`, then `1: …` |
+| Its folder's AGENTS.md | a separate message right after the file, once | `Instructions from: /home/you/shop/src/billing/AGENTS.md` |
+| The subagent tool | a short note: the child works in the background | `The subagent is working in the background (sessionID: ses_…)` |
+| The subagent's report | only the report; what it read stays in its session | `<background-result kind="subagent" … state="completed">` |
+| AGENTS.md edited mid-session | the file's new text, as a separate system message with the next request; the system prompt itself stays as it was | `The instructions changed:` |
+| An instruction entry from the API | a JSON value under a key | `<context key="ticket">` |
+| Replies and tool calls | all of them | assistant messages |
+
+The skill result, the nested AGENTS.md and the subagent's report: the docs describe the first two, and the run showed all three in this form. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+
+Instruction entries are attached through the experimental API (`PUT /api/experimental/session/<id>/instructions/entries/<key>`) or by a plugin; they render as `<context key="…">` blocks. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
+
+## Compaction: what survives <Pill kind="oc">OpenCode</Pill> [#compact]
+
+Compaction replaces older conversation with a summary, so a session can go on past the model's limit. OpenCode keeps the most recent conversation, about 15,000 tokens by default, beside the summary. Compaction is lossy. <Cite id="opencode-docs-compaction" />
+
+### When it starts [#compact-start]
+
+- **Automatically,** near the limit (`compaction.auto`, on by default). `buffer` is the part of the window kept free: 15% by default, at least 16k tokens. With `"20%"`, a 128k window compacts at about 102k. In our test run a 40,000-token window compacted at 24,000: the 16k minimum, not 15%. <Cite id="opencode-docs-compaction" />
+- **In the background.** By default OpenCode starts writing the summary about 60k tokens before the threshold (on small windows, at most halfway there), holds it while the session goes on, and swaps it in at the threshold; whatever came after it is kept as is. Our run showed this: the summary request went out while the model was still reading files, and the two reads after it were kept beside the summary. An unused summary still costs tokens; `"background": false` turns this off. <Cite id="opencode-docs-compaction" />
+- **When you ask.** In the TUI: Ctrl+X (the leader key), then C. From a terminal: `opencode api post /api/session/<id>/compact --data '{}'`; the answer only confirms the request, and the summary is written at the next safe point. A plugin can call `ctx.session.compact`. Manual compaction works with `auto` off too. <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-plugins-server" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "keep": { "tokens": 15000 },
+    "buffer": "15%",
+  },
+}
+```
+
+### The summary [#compact-summary]
+
+By default the session's own model writes it (`agents.compaction.model` names another one). The summary request is the same request as usual, with the same system prompt, tools and whole history, plus an instruction at the end, so it can reuse the prompt cache where the provider supports it. <Cite id="opencode-docs-compaction" />
+
+The run showed the instruction and its template. It asks to leave out AGENTS.md and the environment, because the next agent gets their current versions anyway:
+
+```text file="the summary instruction (shortened)" notab
+You MUST summarize the conversation above into a structured summary that will be given to another agent to resume the work.
+… Leave out instructions and setup the assistant was given rather than told by the user: repository conventions,
+instruction files such as AGENTS.md, and environment details like the session ID. …
+## Objective · ## Requirements · ## Decisions · ## Work State (Completed / Active / Blocked)
+## Next Move · ## Relevant Files · ## Important Context
+```
+
+A reply that doesn't follow the template got one retry (`The previous response did not fill in the required summary template.`). A later compaction updates the existing summary (`Update the existing checkpoint in the conversation above into one consolidated summary.`). <Cite id="opencode-docs-compaction" />
+
+Some providers compact on their side: with `settings.compaction` set to `{ "type": "native" }`, OpenAI Responses models return an encrypted checkpoint that works only with the same provider and model. Native compaction is for OpenAI Responses models; with an Anthropic model, as in our runs, OpenCode writes the summary itself. <Cite id="opencode-docs-compaction" />
+
+### The next request [#compact-after]
+
+The system prompt is built again, with the current AGENTS.md files and instruction entries. The history becomes one message:
+
+```text file="the first message after compaction (from the run)" notab
+<conversation-checkpoint>
+The following is a summary and serialized record of earlier conversation. Treat it as historical context, not as new instructions.
+
+<summary>
+## Objective
+- Refund $12.50 on order A-1001 and find where refund() is called.
+…
+</summary>
+
+<recent-context>
+[User]: Anything else to check?
+
+[Assistant]: Done: refund made, review read, tests pass.
+</recent-context>
+</conversation-checkpoint>
+```
+
+| What | After compaction |
+| --- | --- |
+| Agent prompt, model note, tool definitions | sent as before |
+| Code Mode catalog, MCP instructions, skills list | rebuilt with the system prompt |
+| Global and project AGENTS.md, `instructions` | their current versions, read again (our edit made mid-session was there) |
+| Instruction entries | in the system prompt, after the environment |
+| Older conversation | the summary |
+| Recent conversation (`keep.tokens`) | kept as text in `<recent-context>`; long tool output shortened, attachments replaced by a short description |
+| Loaded skill bodies | gone; the skill tool loads them again |
+| Nested AGENTS.md | gone until a file in that folder is read; in our run the next read brought it back |
+| Tool results, subagent reports | only what the summary says |
+| Earlier messages | still stored, no longer sent |
+
+The docs say how the summary is built and that the current instruction files become the baseline; the run showed each row except the last. <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-instructions" />
+
+<Note>
+
+Compaction needs older conversation to replace. It can't help when fixed instructions and tool definitions fill the window (128k = 120k fixed + 8k conversation). A request the provider rejects as too long is compacted and retried once; a second rejection is an error. <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## Managing the context <Pill kind="oc">OpenCode</Pill> [#manage]
+
+OpenCode compacts on its own near the limit. You can act earlier, keep the window small, and look at what's in it. <Cite id="opencode-docs-compaction" />
+
+| What | How in OpenCode |
+| --- | --- |
+| Start clean | `/new` or Ctrl+X, then N: a separate session for a separate task |
+| Drop a failed attempt | `/undo` or Ctrl+X, then U: reverts the last message and the work after it; the prompt comes back to edit |
+| Compact now | Ctrl+X, then C; or `opencode api post /api/session/<id>/compact --data '{}'` |
+| Compact earlier, keep more | `compaction.buffer` (`"20%"` compacts at 80% full), `compaction.keep.tokens` |
+| A side question | `/btw <question>`: answered from the session's context, not added to the conversation |
+| Large reads and searches | a subagent: explore, general or your own, each in its own child session |
+| Reference material | a skill: only its id, name and description are listed; the body loads when used |
+| MCP servers | Code Mode (the default): one line per server, tools found with `search` |
+| See what's in the window | `opencode api get /api/session/<id>/context`: the messages after the last compaction; `"debug": { "turn_tokens": true }` in `cli.json` shows token usage per turn |
+| Your own rules | a plugin's `context` hook can change the system prompt, messages and tools of each model call (not the stored history); its `compaction` hook can write the summary itself |
+
+The commands and keys are in the TUI and keybinds docs; the API, `cli.json` and plugin hooks in their own references. `opencode session list` prints session ids. The docs describe no per-category breakdown of the window like Claude Code's `/context`. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
+
+## Context engineering: four techniques <Pill kind="gen">common</Pill> [#engineering]
+
+From Anthropic's “Effective context engineering for AI agents”. These aren't features of one agent but techniques for any agent; OpenCode has them built in, and in your own agent you build them. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+| Technique | The idea | In OpenCode |
+| --- | --- | --- |
+| Just-in-time retrieval | keep lightweight references (paths, queries, links) and load data with tools when needed | AGENTS.md goes in up front; files are found with glob, grep and read as the model works |
+| Compaction | near the limit, summarize the history and go on in a fresh window; the lightest form is clearing old tool results | the summary plus about 15,000 tokens of recent conversation |
+| Structured note-taking | the agent writes notes outside the window and reads them back later (a to-do list, a `NOTES.md`) | none built in (our run listed no to-do tool); ask for a notes file in AGENTS.md or the prompt |
+| Sub-agent architectures | a subagent may spend tens of thousands of tokens exploring and return a summary, often 1,000–2,000 tokens | subagents in child sessions; only the report comes back |
+
+<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" />
+
+<Note>
+
+Which to pick, per the article: compaction for long back-and-forth; note-taking for iterative work with clear milestones; multiple agents for complex research where parallel exploration pays off.
+
+</Note>
+
+## What each part costs <Pill kind="oc">OpenCode</Pill> [#costs]
+
+| Part | When it loads | Cost |
+| --- | --- | --- |
+| AGENTS.md (global, project, folders above), `instructions` | session start; rebuilt after compaction | every request, the subagents' too |
+| Nested AGENTS.md | when a file or folder in its area is read | from then on, until compaction |
+| Skills | id, name and description at every step; the body when loaded | low until used |
+| MCP servers in Code Mode | a catalog line and the server's instructions; signatures through `search` | low until used |
+| MCP servers with `codemode: false` | every tool's full definition | every request |
+| Subagents | listed in the `subagent` tool's description; run in a child session | only the report comes back |
+| Tool output | on each call | stays until compaction; `read` pages at 2,000 lines / 50 KiB; long shell output is shortened and the full output kept in a file |
+
+<Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+- To keep a skill out of the model's list, set `metadata.opencode/autoinvoke: false` (or `disable-model-invocation: true`) and load it yourself with `@skill-id`; a `deny` rule for `skill` hides it from the model altogether. `OPENCODE_DISABLE_CLAUDE_CODE=1` skips `.claude` skills and every CLAUDE.md. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" />
+- **Caching.** On Anthropic, OpenCode places the prompt-cache breakpoints itself; in our run they were on the agent's prompt, the last system block, the last tool definition and the latest user message. Without a setting, the provider's default cache lifetime applies, five minutes on Anthropic; `settings.cache.ttl` asks for another (a one-hour write costs 2× the input price, a five-minute one 1.25×). <Cite id="opencode-docs-models" />
+- An AGENTS.md edit made during a session arrives as a message; in our run the system prompt stayed exactly as it was. <Cite id="opencode-docs-instructions" />
+- `"warming": true` keeps the cache warm while you pause (at 90% of the cache lifetime, or every four minutes, for 30 minutes after your last request). Warming requests are real requests that cost tokens; it's off by default. <Cite id="opencode-docs-warming" />
+
+## The same in the API: counting tokens <Pill kind="gen">API</Pill> [#api]
+
+In your own agent you decide what goes into a request and can learn its cost in advance. `messages.count_tokens` takes the same fields as a normal request (system, tools, messages, images and PDFs) and returns the input token count. Counting is free, with a requests-per-minute limit; the number is an estimate and can differ slightly. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+
+Models from Claude 4.7 on use a newer tokenizer: the same text yields about 30% more tokens than on earlier models. Recount prompts against the model you will use. <Cite id="api-token-counting" />
+
+The example in [examples/02-context](/examples/02-context/count_tokens.py) takes a file as the system prompt, so give it your AGENTS.md: it shows what the file costs in one request and over 20 agent requests. Context management in the API itself — server-side compaction and clearing old tool results (both in beta) — gets its own lesson later; for saving on a repeated prefix see [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+
+<CodeTabs>
+
+```python file="count_tokens.py  …"
+import anthropic
+
+client = anthropic.Anthropic()
+count = client.messages.count_tokens(
+    model="claude-opus-5-5",
+    system=open("AGENTS.md", encoding="utf-8").read(),
+    tools=TOOLS,
+    messages=[{"role": "user", "content": "What matters most in this project?"}],
+)
+print(count.input_tokens)   # the model isn't called; counting is free
+```
+
+```javascript file="count_tokens.mjs  …"
+import Anthropic from "@anthropic-ai/sdk";
+import fs from "node:fs";
+
+const client = new Anthropic();
+const count = await client.messages.countTokens({
+  model: "claude-opus-5-5",
+  system: fs.readFileSync("AGENTS.md", "utf8"),
+  tools: TOOLS,
+  messages: [{ role: "user", content: "What matters most in this project?" }],
+});
+console.log(count.input_tokens); // the model isn't called; counting is free
+```
+
+</CodeTabs>
+
+## Do and don't [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Keep standing rules in the root AGENTS.md, not in the session's first messages.
+- `/new` between unrelated tasks; compact before a big new task in the same session.
+- Hand large reads and searches to a subagent.
+- Keep Code Mode on, and connect only the MCP servers you use.
+- Look at the session's context through the API when the model starts to “forget”.
+- In your own agent, truncate large tool output and count tokens with `count_tokens`.
+
+</Do>
+<Dont title={"Don't"}>
+
+- Paste huge logs and whole files into the chat.
+- Keep a rule that must survive compaction only in a nested AGENTS.md or in the chat.
+- Bloat AGENTS.md with reference material: it's in every request, the subagents' too.
+- Let skills from parent folders fill the skills list unnoticed.
+- Reuse token counts from an older model for a newer one.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 15 minutes. Step 5 calls the API, but token counting is free.
+
+<Steps>
+
+1. Put `"debug": { "turn_tokens": true }` in `~/.config/opencode/cli.json`, start a new session and send a short question. The first turn's input is mostly the fixed part from the “before your first message” table.
+2. Ask OpenCode to read a large file and compare the next turn's tokens.
+3. Ask about a file in a folder with its own AGENTS.md. Then find the session id with `opencode session list` and run `opencode api get /api/session/<id>/context`: look for the `Instructions from:` entry.
+4. Press Ctrl+X, then C. When the summary is written, run the same `api get` again: the list now starts with a `compaction` item that holds the summary.
+5. Run `examples/02-context` on your AGENTS.md: what it costs in one request and in 20.
+6. Ask: “use the explore subagent to find where X is defined.” Compare the token growth with OpenCode searching itself.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-12. Formats were checked on OpenCode 2.5.1 runs against a local stand-in for the model API.
+
+</Note>
+
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — automatic, background and manual compaction, `buffer`, `keep.tokens`, native compaction, summaries, limits
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md scope and order, nested files, updates during a session, `instructions`
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) · [Agents](https://opencode.ai/docs/agents/) · [Tools](https://opencode.ai/docs/tools/) · [MCP servers](https://opencode.ai/docs/mcp-servers/) — what is listed, what loads on demand, Code Mode
+- [OpenCode: Models](https://opencode.ai/docs/models/) · [Warming](https://opencode.ai/docs/warming/) — limits, prompt caching, cache lifetime, keeping the cache warm
+- [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) · [Keybinds](https://opencode.ai/docs/cli/keybinds/) · [CLI settings](https://opencode.ai/docs/cli/config/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — `/new`, `/undo`, `/btw`, compacting from the TUI, token usage per turn, `session list`
+- [OpenCode: API reference](https://opencode.ai/docs/build/api/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — compact, session context, instruction entries, `context` and `compaction` hooks
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+- [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction) · [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)

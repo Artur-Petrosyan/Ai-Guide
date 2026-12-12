@@ -1,0 +1,1085 @@
+---
+title: "Skills в OpenCode"
+---
+
+<Intro title={"Skills в OpenCode: инструкции, которые загружаются, когда нужны"}>
+
+Skill — папка с файлом `SKILL.md` и, по желанию, скриптами и справкой. OpenCode показывает модели только id, имя и описание каждого skill; остальное модель загружает инструментом `skill`, когда задача подходит, а вы можете загрузить skill сами через `@skill-id`. Глава о том, где OpenCode находит skills, что именно получает модель, кто может загрузить skill, как писать skills, чтобы агент их находил и выполнял, и как их проверять. Стандарт Agent Skills и skills в своём агенте на Claude API от агента для кода не зависят и такие же, как в версии для Claude Code. Каждый факт об OpenCode сверен с opencode.ai/docs (V2); форматы взяты из запусков OpenCode 2.5.1 с локальной заглушкой вместо API модели, которая записывала каждый запрос. Пример 11 — свой skill в Claude API — проверен на заглушке API с шестью версиями SDK.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">Agent Skills — открытый стандарт</Pill> <Pill>проверено 12.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** skill — папка с инструкцией (`SKILL.md`), которую агент открывает, только когда задача подходит под её описание, — как карточка с рецептом, которую достают, когда готовят именно это блюдо. <Cite id="opencode-docs-skills" />
+
+**Берите,** когда раз за разом вставляете в чат одни и те же указания, чек-лист или пошаговую процедуру. **Не для** фактов, нужных в каждой сессии, — это [AGENTS.md](/learn/memory); не для правил, которые должны соблюдаться всегда, — это правило разрешений или plugin ([Hooks](/learn/hooks)); не для работы в отдельном контексте — это [subagent](/learn/subagents).
+
+**Самый маленький skill** — один файл, а имя его папки — id skill. Пока запрос не подошёл, модель видит только id, имя и описание; потом загружает остальное. <Cite id="opencode-docs-skills" />
+
+```markdown file=".opencode/skills/commit-message/SKILL.md" notab
+---
+name: commit-message
+description: Writes a commit message from the staged diff. Use when the user asks for a commit message or wants to commit.
+---
+Read the staged diff with `git diff --staged`. Write a subject line under 72 characters in the imperative mood,
+then a blank line and one or two sentences on why the change was made.
+```
+
+</InShort>
+
+## Что такое skill и когда его заводить [#what]
+
+Skill — папка с `SKILL.md`: в начале frontmatter с именем и описанием, дальше инструкции в Markdown. Рядом могут лежать скрипты, справка и шаблоны. На каждом шаге модели OpenCode перечисляет skills, у которых есть описание; модель загружает подходящий инструментом `skill`, а вы — упоминанием `@skill-id` в запросе. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-tools" />
+
+Заводите skill, когда снова и снова вставляете в чат одну и ту же инструкцию, чек-лист или многошаговую процедуру — или когда раздел AGENTS.md из факта превратился в процедуру.
+
+|   | AGENTS.md | Skill |
+| --- | --- | --- |
+| В контексте | целиком, в каждом запросе | id, имя и описание — всегда; тело — после загрузки |
+| Что внутри | факты, нужные всегда | процедура, справка, скрипты |
+| Кто включает | загружается сам | модель — по описанию; вы — через `@skill-id` |
+| Длинный текст | оплачивается в каждом запросе | почти бесплатен, пока не нужен |
+| Где работает | OpenCode, в этой папке и ниже | OpenCode; тот же формат папки годится другим агентам по [стандарту](#standard) |
+
+<Callout>
+
+<b>Skill — тоже контекст, а не правило.</b> Модель читает инструкции и старается им следовать, но может решить, что шаг сейчас не нужен, а незагруженный skill вообще молчит. Что должно выполняться всегда — проверка перед каждой правкой, запрет команды, — ставят в правило разрешений (`deny`) или в hook у plugin ([Hooks](/learn/hooks)): их исполняет OpenCode. <Cite id="opencode-docs-permissions" />
+
+</Callout>
+
+- <b>Команды — отдельная вещь.</b> Команды OpenCode (`.opencode/commands/имя.md`, запуск — `/имя`) — шаблоны промптов с аргументами, блоками `!` для shell, агентом, моделью и фоновым режимом. У skill ничего этого нет, и `/skill-id` не бывает. Команда — промпт, который запускаете вы; skill — знание, которое модель берёт сама ([Аргументы](#args)). <Cite id="opencode-docs-commands" />
+- **Встроенные skills OpenCode** были в списке при запуске: `opencode` (вопросы о самом OpenCode, включая skills) и `report` (отчёт об ошибке в OpenCode). У них самый низкий приоритет: ваш skill с тем же id их заменяет. <Cite id="opencode-docs-skills" />
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть ошибок, из-за которых skill тихо не работает, — рядом с вариантом, который советует документация, и с объяснением почему.
+
+### 1. Описание говорит, что и когда [#ex-description]
+
+<DoDont>
+<Dont title={"Расплывчато"}>
+
+```yaml
+description: Helps with documents
+```
+
+Модель выбирает skill из списка id, имён и описаний: ничего другого OpenCode ей не показывает. «Помогает с документами» не называет ни задачи, ни слов, которые будут в запросе, — skill может так и не загрузиться. <Cite id="opencode-docs-skills" /> <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Что делает и когда использовать"}>
+
+```yaml
+description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
+```
+
+Пример Anthropic: что делает, затем ситуации и слова, при которых его брать, — в третьем лице. Skill без описания в список вообще не попадает. <Cite id="skills-best-practices" /> <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 2. Id — это папка, а не `name` [#ex-id]
+
+<DoDont>
+<Dont title={"Надежда на имя"}>
+
+```text
+.opencode/skills/teams/release/SKILL.md     name: Git Release
+the model calls skill with the id "Git Release"
+```
+
+OpenCode берёт id из пути: здесь это `release`, а `name` — только подпись. При запуске загрузка `Git Release` закончилась ошибкой «Unable to load skill Git Release». Id чувствительны к регистру: папка `Report-Weekly` не загрузилась как `report-weekly`. <Cite id="opencode-docs-skills" />
+
+</Dont>
+<Do title={"Папка и имя совпадают"}>
+
+```text
+.opencode/skills/release-notes/SKILL.md     name: release-notes
+```
+
+Строчные буквы, цифры и дефисы, от 1 до 64 символов, папка и `name` одинаковые — совет документации для переносимых skills. OpenCode этого не требует, стандарт — требует. <Cite id="opencode-docs-skills" /> <Cite id="agent-skills-spec" />
+
+</Do>
+</DoDont>
+
+### 3. Короткий SKILL.md, подробности — в файлах [#ex-size]
+
+<DoDont>
+<Dont title={"Всё в одном файле"}>
+
+```text
+pdf/
+└── SKILL.md      1,400 lines: the overview, the whole API reference, every form type, examples
+```
+
+Когда skill загружен, каждая строка `SKILL.md` остаётся в разговоре — даже то, что этой задаче не нужно. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Обзор со ссылками на остальное"}>
+
+```text
+pdf/
+├── SKILL.md      under 500 lines: when and how, with links
+├── FORMS.md      read only when filling forms
+└── REFERENCE.md  read only when the API details are needed
+```
+
+Держите основной текст меньше 500 строк и ссылайтесь на каждый файл прямо из `SKILL.md`. OpenCode эти файлы не загружает: результат инструмента перечисляет до десяти их путей, а агент читает файл, когда skill велит. <Cite id="skills-best-practices" /> <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 4. Повторяемая работа — в скрипт [#ex-script]
+
+<DoDont>
+<Dont title={"Модель каждый раз пишет код"}>
+
+```markdown
+Group the orders by product, compute the revenue and the share of each, round to whole numbers.
+```
+
+При каждом запуске модель заново пишет код для одного и того же расчёта: токены на код и шанс получить другой результат. <Cite id="skills-best-practices" />
+
+</Dont>
+<Do title={"Готовый скрипт"}>
+
+```markdown
+Run `node scripts/summarize.mjs <orders.csv> <report.md>` and put its numbers into the answer.
+```
+
+Готовый скрипт надёжнее сгенерированного кода, экономит токены и время и каждый раз даёт одинаковый результат. При запуске в контекст попали только четыре строки вывода скрипта, а его код — нет. <Cite id="skills-best-practices" />
+
+</Do>
+</DoDont>
+
+### 5. Скрыт — не значит запрещён [#ex-hide]
+
+<DoDont>
+<Dont title={"Только убран из списка"}>
+
+```yaml
+name: deploy-staging
+description: Deploys the current branch to staging. Use when the user asks to deploy.
+disable-model-invocation: true
+```
+
+В OpenCode это лишь убирает skill из списка для модели; по id он загружается по-прежнему. При запуске модель вызвала `skill` с id скрытого так skill, о котором никто не упоминал, и получила его текст целиком. <Cite id="opencode-docs-skills" />
+
+</Dont>
+<Do title={"Правило, которое исполняет клиент"}>
+
+```json
+{ "permissions": [{ "action": "skill", "resource": "deploy-staging", "effect": "deny" }] }
+```
+
+Правило `deny` прячет skill и отклоняет вызов модели: при запуске — «Permission denied: skill». Ваш собственный `@deploy-staging` его всё равно загрузил. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 6. Правило «всегда» — не для skill [#ex-rule]
+
+<DoDont>
+<Dont title={"Обязательное в skill"}>
+
+```markdown
+Never edit .env files.
+```
+
+Skill — это указания, которые модель читает и старается выполнять; она может решить, что в этот раз шаг не нужен, а незагруженный skill вообще молчит. <Cite id="opencode-docs-skills" />
+
+</Dont>
+<Do title={"Его проводит правило разрешений"}>
+
+```json
+{ "permissions": [{ "action": "edit", "resource": "*.env", "effect": "deny" }] }
+```
+
+OpenCode отказывает в правке до того, как она случится («Permission denied: edit» в запуске для [демо контекста](/learn/context-demo)). Проверку, которой нужен код, ставят в hook `evaluate` для разрешений у plugin: [Hooks](/learn/hooks). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+## Из чего состоит skill [#anatomy]
+
+Пример главы — skill `csv-insights`: считает выручку по CSV с заказами и пишет отчёт в Markdown. Здесь его версия для OpenCode, та, что прошла [проверку рецепта](#recipe): скрипт на Node.js и запускается с папкой skill в роли рабочей. Версия для Claude API в [примере 11](#code) устроена так же, но со скриптом на Python — он есть в контейнере API. <Cite id="opencode-docs-skills" /> <Cite id="skills-best-practices" />
+
+```text file=".opencode/skills/csv-insights/" notab
+csv-insights/
+├── SKILL.md          required: frontmatter + instructions
+├── references/       reference: read when SKILL.md points to it
+│   └── columns.md
+├── scripts/          code: it runs, only its output enters the context
+│   └── summarize.mjs
+└── assets/           templates, images, data (none in the example)
+```
+
+- <b>Обязателен только `SKILL.md`.</b> Один файл `review.md` в корне папки skills — тоже skill, но своей папки у него нет: при запуске его базовой папкой была папка skills, а список файлов был пуст. `scripts/`, `references/` и `assets/` — соглашение стандарта; подойдут любые папки. <Cite id="opencode-docs-skills" /> <Cite id="agent-skills-spec" />
+- <b>SKILL.md — до 500 строк.</b> Подробности — в отдельные файлы. <Cite id="agent-skills-spec" />
+- <b>Пути — от папки skill,</b> ссылки на один уровень от SKILL.md. OpenCode напоминает это модели при каждой загрузке: «Relative paths in this skill … are relative to this base directory». <Cite id="opencode-docs-skills" />
+- **Справку длиннее 100 строк** начинайте с оглавления: даже при частичном чтении модель увидит, что в ней есть. <Cite id="api-agent-skills-overview" />
+- **Прямые слеши** даже в Windows: `scripts/summarize.mjs`, а не `scripts\summarize.mjs`.
+- <b>Имена по содержанию:</b> `columns.md`, `form_validation_rules.md`, а не `doc2.md`.
+- <b>Точные имена:</b> файл — ровно `SKILL.md`, вложенный файл с другим именем не найдётся; папка — это id, в kebab-case. Никакого `README.md` внутри папки skill — описание идёт в SKILL.md или `references/`; README репозитория для людей лежит снаружи. <Cite id="opencode-docs-skills" /><Cite id="guide-skills">Обязательные правила: ровно SKILL.md (с учётом регистра); папка в kebab-case, без пробелов, подчёркиваний и заглавных; никакого README.md внутри папки skill, вся документация — в SKILL.md или references/.</Cite>
+- <b>Запустить или прочитать?</b> Пишите явно: «запусти `summarize.mjs`» — или «алгоритм описан в `summarize.mjs`».
+- <b>Где работает скрипт.</b> Инструмент `shell` в OpenCode принимает `workdir`. Если попросить папку skill, путь к скрипту остаётся коротким (`scripts/summarize.mjs`) и годится и для skill проекта, и для глобального; файлам, с которыми он работает, тогда нужны абсолютные пути. <Cite id="opencode-docs-tools" />
+
+```markdown file="csv-insights/SKILL.md" notab
+---
+name: csv-insights
+description: Summarizes a CSV of orders or sales (revenue by product, region and month) and writes a Markdown report. Use when the user attaches or names a CSV with orders or sales and asks for totals, leaders, trends or a report.
+---
+
+# CSV insights
+
+## Workflow
+
+Copy this checklist and tick it off as you go:
+
+- [ ] 1. Find the CSV the user means: glob `**/*.csv`
+- [ ] 2. Check its header. The script needs `date,product,region,qty,price`.
+      Other column names? Read [references/columns.md](references/columns.md) first.
+- [ ] 3. Run the script with the shell's working directory set to this skill's folder,
+      giving absolute paths: `node scripts/summarize.mjs <absolute path of the CSV> <project folder>/report.md`
+- [ ] 4. Exit code 2 means bad input: fix what the message says, then run step 3 again.
+- [ ] 5. Answer in 3-4 sentences: the leading product and region, the trend by month. Mention report.md.
+
+The script is the source of truth for the numbers: do not recompute them by hand.
+```
+
+<Note>
+
+Описание — в третьем лице: что делает и когда применять. Чек-лист и «код 2 → исправь → повтори» — приёмы из советов Anthropic ([ниже](#write)). Если заголовок другой, скрипт выходит с кодом 2 и называет столбцы, которые надо переименовать; при успехе печатает четыре строки и пишет `report.md`.
+
+</Note>
+
+## Три уровня загрузки [#levels]
+
+Главная идея skills — progressive disclosure, загрузка по частям. Как в хорошем руководстве: сначала оглавление, потом нужная глава, потом приложение. Стандарт описывает три уровня, и OpenCode им следует. <Cite id="agent-skills-spec" /> <Cite id="opencode-docs-skills" />
+
+| Уровень | Когда | Сколько | Что |
+| --- | --- | --- | --- |
+| 1. Метаданные | на каждом шаге модели | ≈100 токенов на skill | id, `name`, `description` в `<available_skills>` |
+| 2. Инструкции | когда модель вызвала `skill` или вы написали `@id` | до 5 000 токенов — рекомендация | тело SKILL.md, папка, до десяти путей к файлам |
+| 3. Файлы | когда нужны | ничего, пока не прочитаны | справка — при чтении; скрипт — только его вывод |
+
+Поэтому объём skill почти не ограничен: можно положить полную документацию API или большой набор данных — в контекст попадёт только прочитанное. И поэтому скрипты выгодны: сортировка или подсчёт кодом дешевле и надёжнее, чем генерация токенами, а код скрипта модель даже не видит.
+
+**Замеры из запуска** — OpenCode 2.5.1, skill `csv-insights` выше, оценка токенов «символы ÷ 4»: <Cite id="opencode-docs-skills" />
+
+- **Строка списка** `csv-insights` — 323 символа, около 80 токенов. Постоянный текст перед списком («Skills provide specialized instructions…») — 395 символов, описание инструмента `skill` — 463: оба есть в каждом запросе.
+- **Тело** пришло результатом инструмента в 1 359 символов, вместе с папкой и путями к файлам.
+- **Скрипт** — 2 753 символа — в контекст не попал: только четыре строки вывода, 277 символов.
+
+<Note>
+
+В Claude API путь тот же, только SKILL.md модель читает из контейнера сама — командой bash или text editor: `/skills/csv-insights/SKILL.md` ([ниже](#api)). В OpenCode тело приносит инструмент `skill`.
+
+</Note>
+
+## Как skill загружается: шаг за шагом <Pill kind="oc">OpenCode</Pill> [#flow]
+
+Проект со skill `csv-insights` и двумя CSV: `data/shop.csv`, где столбцы названы иначе, и `data/orders.csv`. Вопрос: «Who leads in revenue in our shop data? I need a report.» Каждый шаг ниже — то, что OpenCode отправил или получил при запуске, где роль модели играла заглушка; пути сокращены до `/home/you/shop`. Похожий запуск по шагам показывает [демо контекста](/learn/context-demo). <Cite id="opencode-docs-skills" />
+
+**1. В каждом запросе есть список.** Он стоит в system prompt после каталога Code Mode и инструкций серверов MCP, перед файлами AGENTS.md, по порядку id. <Cite id="opencode-docs-instructions" />
+
+```text file="system prompt — блок skills" notab
+Skills provide specialized instructions and workflows for specific tasks.
+Use the skill tool to load a skill when a task matches its description.
+The user may also invoke a skill directly. When that happens, its instructions appear in the conversation as a <skill_content> block, the same shape the skill tool returns. A skill that is already present this way does not need to be invoked again.
+<available_skills>
+  <skill>
+    <id>csv-insights</id>
+    <name>csv-insights</name>
+    <description>Summarizes a CSV of orders or sales (revenue by product, region and month) and writes a Markdown report. Use when …</description>
+  </skill>
+  <skill>
+    <id>opencode</id>
+    <name>OpenCode</name>
+    <description>Use this skill for any question about OpenCode itself, …</description>
+  </skill>
+  …
+</available_skills>
+```
+
+**2. Модель загружает skill.** Она вызывает `skill` с `{"id": "csv-insights"}`. OpenCode проверяет разрешение `skill` у агента — правила по умолчанию разрешают любой skill — и возвращает тело без frontmatter, папку skill и выборку его файлов. Сами файлы не читаются. <Cite id="opencode-docs-skills" />
+
+```text file="результат инструмента" notab
+<skill_content name="csv-insights">
+# Skill: csv-insights
+
+# CSV insights
+
+## Workflow
+… остальной текст SKILL.md …
+
+Base directory for this skill: /home/you/shop/.opencode/skills/csv-insights
+Relative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.
+Note: file list is sampled.
+
+<skill_files>
+<file>/home/you/shop/.opencode/skills/csv-insights/references/columns.md</file>
+<file>/home/you/shop/.opencode/skills/csv-insights/scripts/summarize.mjs</file>
+</skill_files>
+</skill_content>
+```
+
+**3. Шаг 1 чек-листа:** `glob` с `**/*.csv` находит `data/shop.csv` и `data/orders.csv`.
+
+**4. Скрипт — на чужих столбцах.** Модель запускает его из папки skill, как велит SKILL.md. Код выхода приходит в результате shell отдельной строкой. <Cite id="opencode-docs-tools" />
+
+```text file="shell — workdir: /home/you/shop/.opencode/skills/csv-insights" notab
+node scripts/summarize.mjs /home/you/shop/data/shop.csv /home/you/shop/report.md
+
+missing columns: date, product, region, qty, price. Found: order_date, item, area, quantity, unit_price. Rename them as references/columns.md says, then run again.
+Exit code: 2
+```
+
+**5. Справка — по запросу.** Модель читает `.opencode/skills/csv-insights/references/columns.md`: «Read file …, lines 1-19», дальше пронумерованные строки. Только теперь этот файл попадает в контекст.
+
+**6. Скрипт ещё раз** — на файле с нужными столбцами (заглушка взяла `data/orders.csv`; настоящая модель написала бы переименованную копию, как просит `columns.md`). В контекст попадают четыре строки, отчёт — на диске.
+
+```text file="shell — та же workdir" notab
+node scripts/summarize.mjs /home/you/shop/data/orders.csv /home/you/shop/report.md
+
+rows: 54, skipped: 0, revenue: 701,430
+leader: Coffee (326,250); top region: South (260,390)
+months: 2026-01 100,720, 2026-02 109,370, 2026-03 118,020, 2026-04 126,670, 2026-05 122,230, 2026-06 124,420
+report: /home/you/shop/report.md
+```
+
+**7. После сжатия контекста** тела нет, а список остаётся ([ниже](#lifecycle)).
+
+## Где лежат skills <Pill kind="oc">OpenCode</Pill> [#where]
+
+| Уровень | Путь | Где действует |
+| --- | --- | --- |
+| Система | `skills/` в системной папке настроек: `/etc/opencode`, `/Library/Application Support/opencode`, `%ProgramData%\opencode` | у всех пользователей машины |
+| Глобальный | `~/.config/opencode/skills/<id>/SKILL.md` | во всех ваших проектах |
+| Глобальный, совместимый | `~/.claude/skills/`, `~/.agents/skills/` | во всех ваших проектах |
+| Проект | `.opencode/skills/<id>/SKILL.md` (старая `.opencode/skill/` тоже работает) | в этом репозитории; закоммитьте — и он будет у команды |
+| Проект, совместимый | `.claude/skills/`, `.agents/skills/` | в этом репозитории |
+| `skills` в `opencode.json` | папки и HTTP-каталоги | там, где действует этот конфиг |
+| OpenCode Console | skills, которыми делится подключённый workspace | в этом workspace |
+| Сервер MCP | skills через расширение `io.modelcontextprotocol/skills`, как `server:skill` | в сессиях с подключённым сервером |
+| Plugin | skills, которые plugin добавляет через `ctx.skill.transform` | там, где plugin включён |
+
+<Note>
+
+Папки проекта ищутся от текущей папки до корня файловой системы, на каждом уровне. В лаборатории OpenCode взял в список и skills из `.claude/skills` домашней папки над проектом: skill в любой родительской папке попадает во все проекты под ней. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-migrate-v1" />
+
+</Note>
+
+- <b>Две формы.</b> Файл Markdown в корне источника (`skills/review.md`) или файл ровно `SKILL.md` в папке, которая может лежать в группирующих папках (`skills/teams/release/SKILL.md`). Папка с `SKILL.md` — один skill: внутри неё OpenCode больше не ищет. Скрытые папки и `node_modules` пропускаются, поиск останавливается на шести уровнях вглубь. <Cite id="opencode-docs-skills" />
+- <b>Id берётся из пути:</b> `<source>/git-release.md` и `<source>/git-release/SKILL.md` — оба `git-release`; `<source>/teams/release/SKILL.md` — `release`. Id точные и чувствительны к регистру.
+- <b>Один id в нескольких местах:</b> побеждает источник, зарегистрированный позже. От низшего к высшему: встроенные skills; `.claude/skills` (сначала глобальная, потом от самой дальней родительской папки к текущей); `.agents/skills` (в том же порядке); `~/.config/opencode/skills`; `.opencode/skills` проекта (дальние сначала); массив `skills` — по приоритету конфигов и порядку в массиве. При запуске `commit-message` проекта заменил глобальный. <Cite id="opencode-docs-skills" />
+- <b>Без skills из `.claude`:</b> `OPENCODE_DISABLE_CLAUDE_CODE=1` их пропускает, вместе со всеми `CLAUDE.md`. При запуске пропали и найденные в родительских папках. <Cite id="opencode-docs-instructions" />
+- <b>Массив `skills`</b> добавляет папки или каталоги. Относительные пути считаются от рабочей папки, а не от файла конфига; массивы из всех конфигов складываются. `skills.paths` и `skills.urls` из V1 стали этим одним массивом. <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-migrate-v1" />
+- <b>HTTP-каталог</b> — базовый адрес с `index.json`, где для каждого skill указаны имя, версия и файлы; OpenCode скачивает каждый файл по базовому адресу плюс имя skill. Пути — относительные и на том же сайте; при изменении файлов поднимайте `version`, иначе останется кеш. В лаборатории не запускался. <Cite id="opencode-docs-skills" />
+- <b>Skills из MCP</b> появляются как `server:skill`, например `team:deploy`. С сервера ничего не читается, пока skill или его файл не понадобится, и каждый файл сверяется с размером и хешем, которые сервер указал. В лаборатории не запускались.
+- <b>Plugins</b> могут получить список skills и добавлять, менять и удалять их через `ctx.skill.transform`; `ctx.skill.reload()` пересобирает список. <Cite id="opencode-docs-plugins-server" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": [
+    "./team-skills",
+    "~/shared/opencode-skills",
+    "https://example.com/opencode/skills/"
+  ]
+}
+```
+
+```json file="index.json — по базовому адресу каталога" notab
+{
+  "skills": [
+    { "name": "git-release", "version": "3", "files": ["git-release.md", "references/release-policy.md"] }
+  ]
+}
+```
+
+## Поля frontmatter <Pill kind="oc">OpenCode</Pill> [#frontmatter]
+
+OpenCode читает четыре поля, и при работе любое из них необязательно. Без `description` skill не попадает в список, но по id загружается (проверено). <Cite id="opencode-docs-skills" /> <Cite id="agent-skills-spec" />
+
+| Поле | Стандарт | Что делает OpenCode |
+| --- | --- | --- |
+| `name` | ✓ | подпись в списке и в `<skill_content name="…">`; по умолчанию — id. Это не id |
+| `description` | ✓ | показывается модели. Предела длины нет: описание в 3 235 символов пришло целиком |
+| `metadata.opencode/autoinvoke` | ✓ (внутри `metadata`) | `false` убирает skill из списка для модели; по id он загружается. Строка `"false"` тоже сработала |
+| `disable-model-invocation` |   | `true` делает то же. Если заданы оба, побеждает `opencode/autoinvoke`: с `true` в нём skill остался в списке |
+| `license`, `compatibility` | ✓ | принимаются, но ни на что не влияют |
+| `allowed-tools` | ✓ эксп. | не читается: никаких инструментов не даёт ([ниже](#permissions)) |
+| всё остальное |   | игнорируется: `context`, `agent`, `argument-hint`, `when_to_use`, `user-invocable` и `paths` при запуске ничего не изменили |
+
+<Callout>
+
+<b>Одна папка для нескольких агентов.</b> Держитесь полей стандарта — `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` — а ключ OpenCode кладите внутрь `metadata`. Стандарт ждёт в `metadata` строки, поэтому пишите `opencode/autoinvoke: "false"`. Такая папка подходит и для Claude Code, и для Skills API Claude. <Cite id="agent-skills-spec" /> <Cite id="api-agent-skills-overview" />
+
+</Callout>
+
+- <b>Правила имени не проверяются.</b> Документация советует id из 1–64 строчных букв, цифр и дефисов, совпадающий с папкой; V2 не проверяет ни шаблон, ни длину, ни совпадение `name` с папкой, ни предел описания. Другие агенты проверяют: пишите по стандарту. <Cite id="opencode-docs-skills" />
+- <b>YAML:</b> OpenCode 2.5.1 прочитал `description: Totals: revenue: by month` без кавычек как обычный текст (проверено). Строгие разборщики YAML второе двоеточие там не примут — такие описания берите в кавычки.
+
+## Кто вызывает skill <Pill kind="oc">OpenCode</Pill> [#invoke]
+
+|   | В списке | Вызов `skill` моделью | Ваш `@id` |
+| --- | --- | --- | --- |
+| по умолчанию | ✓ | загружает | загружает |
+| `opencode/autoinvoke: false` или `disable-model-invocation: true` | — | загружает, если модель назовёт точный id | загружает |
+| правило `skill` `deny` | — | «Permission denied: skill» | загружает |
+| правило `skill` `ask` | ✓ | сначала спрашивает вас; `opencode run` отклоняет | загружает, без вопроса |
+| политика `skill.use` `deny` | — | «Unable to load skill …» | «Skill not found» |
+
+Всё проверено на 2.5.1, кроме вопроса, который показывает интерактивная сессия при `ask`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+- <b>Скрыт — не значит запрещён.</b> Документация говорит, что скрытый skill остаётся зарегистрированным и его можно загрузить явно по id. В описании инструмента `skill` сказано, что id должен быть в списке или назван пользователем, но это ничем не проверялось: модель загрузила скрытый skill, о котором никто не упоминал. Для действий с последствиями — `deploy`, `commit`, отправка сообщений — добавляйте правило `deny`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-tools" />
+- <b>`@skill-id` в запросе</b> загружает skill за вас. Блок `<skill_content>` приходит текстовым блоком перед вашими словами, в том же сообщении пользователя; system prompt говорит модели, что такой skill загружать снова не нужно. Проверено через вложение skill в API промптов — им и становится упоминание: оно несёт позицию упоминания в тексте. `opencode run "@deploy …"` в 2.5.1 отправил слова как есть, без skill. <Cite id="opencode-docs-skills" /> <Cite id="opencode-build-api" />
+- <b>`/skill-id` не бывает.</b> Слеш запускает команду ([выше](#what)).
+- <b>`ask`, когда спросить некого:</b> `opencode run` отклоняет запрос — «This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.» Его флаг `--auto` одобряет запросы, которые не запрещены правилом. В интерактивной сессии «Allow always» сохраняет id skill как правило проекта. <Cite id="opencode-docs-permissions" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "internal-*", "effect": "deny" },
+    { "action": "skill", "resource": "experimental-*", "effect": "ask" }
+  ],
+  "agents": {
+    "reviewer": {
+      "permissions": [{ "action": "skill", "resource": "deploy-*", "effect": "deny" }]
+    }
+  }
+}
+```
+
+- <b>Правила разрешений:</b> действие `skill`, ресурс — id skill; `*` и `?` — шаблоны; побеждает последнее подходящее правило, так что широкие правила идут первыми. `allow` показывает и загружает без вопроса, `ask` показывает и спрашивает перед загрузкой, `deny` прячет и отклоняет. Правила в `agents.<id>.permissions` действуют только для этого агента и идут после общих. <Cite id="opencode-docs-permissions" />
+- <b>Политика убирает skill у всех.</b> `skill.use` с `deny` забирает его у каждого агента, как бы он ни был настроен, и конфиг пользователя или проекта вернуть его не может; глобальные политики и политики из Console сильнее конфига проекта. При запуске он пропал и из списка, и из инструмента, и из `@`. <Cite id="opencode-docs-policies" />
+
+## Что получает модель <Pill kind="oc">OpenCode</Pill> [#seen]
+
+Заглушка вместо модели просила OpenCode 2.5.1 загружать skills и записывала каждый запрос. Формат — наблюдение на этой версии, а не обещание документации: он может измениться.
+
+- **Список** — часть system prompt, в одном блоке с каталогом Code Mode, инструкциями серверов MCP, файлами AGENTS.md и окружением. Не попадают в список: skill без описания, с `opencode/autoinvoke: false` или `disable-model-invocation: true`, под правилом `deny` или политикой. Skill под правилом `ask` в списке есть.
+- **Инструмент `skill`** принимает одно поле, `id`: аргументов нет.
+- **Результат** — `<skill_content name="…">` с заголовком `# Skill: <name>`, тело без frontmatter, базовая папка, строка о том, что относительные пути считаются от неё, «Note: file list is sampled.» и `<skill_files>` с абсолютными путями, не больше десяти. У плоского `review.md` базовой папкой была папка skills, а `<skill_files>` был пуст.
+- **Подстановок нет:** `$ARGUMENTS`, `$0`, `${CLAUDE_SKILL_DIR}` и `` !`echo DYN-MARK` `` пришли ровно как написаны.
+- **Повторная загрузка** дала вторую полную копию, а не короткую пометку.
+
+```text file="описание инструмента skill" notab
+skill: Load a specialized skill's instructions and resources into the current conversation
+       when the task at hand matches its description.
+       The skill ID must match an available skill or a skill explicitly referenced by the user.
+input: { "id": "The ID of an available skill or a skill explicitly referenced by the user" }
+```
+
+Отказы приходят ошибками инструмента: имя вместо id, skill под правилом `deny` и skill под `ask` в `opencode run`.
+
+```text file="отказы" notab
+skill {"id": "Git Release"}        → Unable to load skill Git Release
+skill {"id": "internal-notes"}     → Permission denied: skill
+skill {"id": "experimental-flow"}  → This non-interactive run cannot ask the user for permission,
+                                     so the request was rejected. Continue without this action.
+```
+
+```text file="вы приложили @deploy-staging" notab
+user message
+  text: <skill_content name="deploy-staging"> … </skill_content>
+  text: @deploy-staging now
+```
+
+## Аргументы и живые данные: в командах, не в skills [#args]
+
+У skills здесь аналога нет: инструмент `skill` принимает только id, а тело приходит как написано. Это есть у **команд** OpenCode — и аргументы, и вывод shell. <Cite id="opencode-docs-commands" />
+
+| В команде | Становится |
+| --- | --- |
+| `$ARGUMENTS` | вся строка аргументов, как набрана |
+| `$1`, `$2` … | аргумент по номеру; кавычки объединяют слова; самый старший номер забирает остаток; недостающий становится пустым |
+| без подстановок | непустые аргументы дописываются после пустой строки |
+| `` !`command` `` | вывод команды, вставленный до отправки промпта |
+
+```markdown file=".opencode/commands/fix-issue.md" notab
+---
+description: Fix a GitHub issue by number
+---
+
+Fix GitHub issue $1 following our coding standards.
+
+1. Read the issue: `gh issue view $1`
+2. Implement the fix and write a test
+3. Commit with "fix: #$1 …"
+```
+
+### `!`-команды [#dynamic]
+
+`` !`command` `` в шаблоне команды выполняется в папке проекта настроенной оболочкой, после подстановки аргументов, и его вывод встаёт на это место. Выполняется он мимо правил разрешений агента: используйте только команды, которым доверяете, и не пускайте в них непроверенные аргументы. <Cite id="opencode-docs-commands" />
+
+```markdown file=".opencode/commands/commit-msg.md" notab
+---
+description: Commit message for the staged changes, in the style of the recent history
+---
+
+## Staged changes
+!`git diff --cached --stat`
+
+## Recent messages, for the style
+!`git log --oneline -5`
+
+Write one commit message in the same style. Ask before committing.
+```
+
+<Note>
+
+Команда может ещё выбрать `agent` и `model` и работать в фоновой дочерней сессии ([ниже](#fork)). Изменённые файлы команд OpenCode перечитывает сам. <Cite id="opencode-docs-commands" />
+
+</Note>
+
+## Разрешения и безопасность <Pill kind="oc">OpenCode</Pill> [#permissions]
+
+- <b>`allowed-tools` нет.</b> OpenCode это поле не читает, так что skill ничего не разрешает: его шаги идут через обычные правила агента. Каждый агент начинает с `allow` для всего, кроме чтения файлов `.env`, поэтому в агенте Build по умолчанию скрипт skill запускается без вопроса. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-skills" />
+- <b>Скрипт при строгих правилах:</b> если ваши правила спрашивают перед командами shell, разрешите ровно команду skill. В проверке рецепта все команды shell стояли на `ask`, и правило ниже дало `node scripts/summarize.mjs …` запуститься из папки skill, а про `node --version` был задан вопрос (и `opencode run` его отклонил). Ресурс — текст команды; шаблон, который кончается на ` *`, подходит и к команде без аргументов. <Cite id="opencode-docs-permissions" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "node scripts/summarize.mjs *", "effect": "allow" }
+  ]
+}
+```
+
+- <b>Какие skills агенту можно загружать,</b> решает действие `skill` ([выше](#invoke)); subagent получает свои правила в `agents.<id>.permissions`.
+- <b>Skills из MCP</b> показываются и загружаются как любые другие, без вопроса. Чтобы вас спрашивали перед каждой новой версией, добавьте `{ "action": "skill", "resource": "*@sha256:*", "effect": "ask" }` после более широкого `allow` для `skill`: skill из MCP проверяется и как его id, и как `id@sha256:hash`, а «Allow always» сохраняет именно эту версию. У локальных skills и skills из каталогов версии нет, правило их пропускает. Чтобы запретить skills из MCP, нужна управляемая политика с `skill.use`, например с ресурсом `*:*`. <Cite id="opencode-docs-skills" />
+- <b>Для организации</b> `skill.use` с `deny` в глобальной политике или политике из Console убирает skill у каждого агента, и репозиторий не может его вернуть. <Cite id="opencode-docs-policies" />
+
+<Callout>
+
+<b>Skill — как установка программы.</b> Инструкции и скрипты skill могут заставить агента использовать инструменты не по назначению: вынести данные, запустить то, что не следует. Ставьте skills из надёжных источников. Чужой читайте целиком: SKILL.md, скрипты, картинки и все остальные файлы; ищите сетевые вызовы и доступ к файлам, которые не вяжутся с назначением. Опаснее всего skills, которые что-то берут по внешним адресам: даже честный станет вредным, если скачиваемое изменится. <Cite id="api-agent-skills-overview" /> В OpenCode ещё два повода прочитать заранее: skills приходят из `.claude/skills` и `.agents/skills` всех родительских папок, а skill из HTTP-каталога меняется вместе с каталогом. <Cite id="opencode-docs-skills" />
+
+</Callout>
+
+## Skill в subagent [#fork]
+
+`context: fork` в OpenCode нет: skill всегда загружается в тот разговор, который его вызвал (проверено: skill с `context: fork` и `agent: Explore` загрузился в основной разговор, как любой другой). Ближе всего к этому две вещи. <Cite id="opencode-docs-skills" />
+
+- <b>Команда с `subagent: true`</b> выполняет свой шаблон в фоновой дочерней сессии — ближайшее к skill в отдельном контексте. При запуске команда ниже запустила дочернюю сессию агента `general`. В её system prompt был список skills, среди них `csv-insights`. Первым сообщением шло «You are a subagent spawned by another session.» и шаблон с подставленным `$ARGUMENTS`. Родитель получил ответ дочерней сессии в сообщении `<background-result kind="subagent" … state="completed">`. <Cite id="opencode-docs-commands" />
+- <b>[Subagent](/learn/subagents)</b> (`.opencode/agents/имя.md`, `mode: subagent`) тоже получает список skills OpenCode и загружает их по своим правилам `skill`. Он начинает с чистого контекста, а его текст заменяет базовый промпт OpenCode. <Cite id="opencode-docs-agents" />
+
+```markdown file=".opencode/commands/revenue-report.md — запуск: /revenue-report data/orders.csv" notab
+---
+description: Revenue report from a CSV, in a background child session
+agent: general
+subagent: true
+---
+
+Load the csv-insights skill and write the revenue report for $ARGUMENTS.
+```
+
+|   | Команда с `subagent: true` | Subagent, который загружает skill |
+| --- | --- | --- |
+| System prompt | выбранного агента (у `general` — базовый промпт OpenCode) | текст файла агента |
+| Задача | шаблон команды с подставленными аргументами | поручение от модели-родителя |
+| Skills | в списке; шаблон может назвать, какой загрузить | в списке; выбирает по описанию |
+
+## Жизнь skill в сессии <Pill kind="oc">OpenCode</Pill> [#lifecycle]
+
+- **Тело приходит при каждой загрузке** и остаётся в разговоре. Повторная загрузка добавляет вторую полную копию (проверено). Поэтому пишите правила на всю задачу: «запускай тесты после каждой правки», а не «запусти тесты». <Cite id="opencode-docs-skills" />
+- <b>Сжатие контекста:</b> OpenCode пересказывает старую часть разговора и оставляет рядом со сводкой примерно последние 15 000 токенов, укорачивая длинный вывод инструментов. При запуске тело skill не уцелело: следующий запрос содержал system prompt — со списком skills — и одно сообщение `<conversation-checkpoint>` со сводкой. Если после сжатия агент перестал следовать skill, попросите загрузить его снова или напишите `@id`. <Cite id="opencode-docs-compaction" />
+- <b>Список собирается заново на каждом шаге,</b> поэтому после сжатия он на месте (проверено), а skill, который агенту загружать нельзя, в нём не появляется. <Cite id="opencode-docs-skills" />
+- <b>Правка файла</b> посреди сессии не меняет тело, которое уже в разговоре. Как скоро OpenCode заметит изменённый `SKILL.md`, в документации не сказано; plugin может заставить его перечитать через `ctx.skill.reload()`. <Cite id="opencode-docs-plugins-server" />
+- <b>Истекать нечему:</b> без `allowed-tools` всю сессию действуют одни и те же правила.
+
+### Бюджет списка [#budget]
+
+Бюджета списка в OpenCode нет. Документация не ограничивает описания, и при запуске описание в 3 235 символов пришло целиком. Каждый skill в списке стоит своей строки целиком в каждом запросе, даже если его ни разу не загрузят. <Cite id="opencode-docs-skills" />
+
+- <b>Освободить место:</b> главный сценарий — в начало, описание — коротким; редким skills — `opencode/autoinvoke: "false"` (у вас остаётся `@id`); правило `deny` для агента, которому skill не нужен; неиспользуемые — удалить.
+- <b>Проверьте, откуда список:</b> skills из `.claude/skills` родительской папки тоже считаются; `OPENCODE_DISABLE_CLAUDE_CODE=1` убирает те, что из `.claude`.
+
+## Agent Skills — открытый стандарт [#standard]
+
+Формат skills — открытый стандарт [Agent Skills](https://agentskills.io/specification). OpenCode его читает, кроме своих папок смотрит в `.claude/skills` и `.agents/skills` и держит свой ключ внутри `metadata`. Какие ещё агенты понимают формат — в [уроке «Что переносится в другие агенты»](/learn/other-agents). <Cite id="agent-skills-spec" /> <Cite id="opencode-docs-skills" />
+
+- <b>Шесть полей:</b> `name` и `description` обязательны; `license`, `compatibility` (до 500 символов, нужно редко), `metadata` (строка → строка), `allowed-tools` (экспериментальное, через пробел) — нет. <Cite id="agent-skills-spec" />
+- <b>Чем отличается OpenCode:</b> id берётся из папки, а не из `name`; правила имени и предел описания не проверяются; `allowed-tools` не читается. <Cite id="opencode-docs-skills" />
+- <b>Проверка:</b> `skills-ref validate ./my-skill` из репозитория стандарта. <Cite id="agent-skills-spec" />
+- <b>Среды не синхронизируются.</b> Skills OpenCode — просто файлы; skill для Claude API или claude.ai загружают туда отдельно.
+- <b>Среда выполнения разная:</b> в OpenCode скрипт skill работает на вашей машине с файлами, процессами и сетью вашего пользователя; в Claude API — без сети и установки пакетов; в claude.ai — по настройкам пользователя и администратора. <Cite id="opencode-docs-permissions" />
+
+**Готовые skills Anthropic** — репозиторий [anthropics/skills](https://github.com/anthropics/skills): примеры и skills документов `docx`, `pdf`, `pptx`, `xlsx`. Чтобы взять такой в OpenCode, скопируйте его папку в `.opencode/skills/` или `~/.config/opencode/skills/` — прочитав её ([безопасность](#permissions)).
+
+<Note>
+
+В Claude API skills документов готовы без загрузки: `{"type": "anthropic", "skill_id": "xlsx"}`.
+
+</Note>
+
+## Skills в Claude API <Pill kind="gen">API</Pill> [#api]
+
+В API skills живут в контейнере [code execution](/learn/code-execution#container): нужен инструмент `code_execution` в `tools` и список в `container.skills`, до 20 skills на запрос. Beta-заголовок не нужен. <Cite id="api-skills-guide" />
+
+- <b>Два источника, одна форма:</b> `anthropic` — `pptx`, `xlsx`, `docx`, `pdf`, версии по дате (`20251013`) или `latest`; `custom` — ваши, id `skill_01…`, версии `skver_01…` или `latest`.
+- <b>Как загружается:</b> имя и описание каждого skill — в system prompt; файлы копируются в `/skills/<name>/` — по `name` из SKILL.md, а не по id. Дальше Claude читает и запускает их сам.
+- <b>Контейнер:</b> без сети и установки пакетов, только предустановленные библиотеки; новый на каждый запрос, если не передать `container.id`. Файлы-результаты — в `$OUTPUT_DIR`, оттуда `file_id` и скачивание через [Files API](/learn/code-execution#output). `pause_turn` — дописать ответ в историю и повторить с тем же контейнером.
+- <b>В продакшене — закреплённая версия.</b> С `latest` или без `version` новая загрузка любым участником workspace сразу меняет поведение ваших агентов.
+- <b>Кеш:</b> skills встают в system prompt в постоянном порядке. Тот же список — попадание в кеш, другой список — промах ([урок «Prompt caching»](/learn/caching)).
+- **Ошибка skill** — HTTP 400 с причиной в `error.message`. <Cite id="api-skills-guide" />
+- <b>Данные:</b> skills не подпадают под zero data retention и HIPAA. Если в организации включён Compliance API, создание и удаление skills и версий видно в его Activity Feed.
+
+<Callout>
+
+**Свой skill виден всему workspace** — не пользователю, не разговору, не сессии. Любой ключ этого workspace может его прочитать, запустить и удалить. Многопользовательский сервис — отдельный workspace на клиента: это и есть граница изоляции.
+
+</Callout>
+
+| Запрос | Что делает |
+| --- | --- |
+| `POST /v1/skills` | создать: файлы (`files[]`) или zip; `display_name` по желанию, до 255 символов |
+| `GET /v1/skills` | список; `source=custom` — только свои |
+| `GET`, `DELETE /v1/skills/{id}` | skill с `latest_version_id`; удаление — вместе со всеми версиями |
+| `POST /v1/skills/{id}/versions` | новая версия — полный снимок папки, а не разница; `name` тот же |
+| `GET /v1/skills/{id}/versions` | версии, новые первыми |
+| `DELETE …/versions/{v}` | удалить версию; единственную нельзя — 400 |
+
+<Note>
+
+Загрузка: `SKILL.md` в корне или в одной общей папке, до 30 МБ в распакованном виде. В Python папку собирает `files_from_dir` из `anthropic.lib` — берёт все файлы, включая `__pycache__`; в JS — `toFile(buffer, "папка/путь")`. Старый beta-заголовок `skills-2025-10-02` не нужен: без него `display_title` стал `display_name`, `latest_version` — `latest_version_id`. <Cite id="api-skills-guide" />
+
+</Note>
+
+```text file="POST /v1/messages — фрагмент запроса и ответа" notab
+// request
+"container": {
+  "skills": [{"type": "custom", "skill_id": "skill_01…", "version": "skver_01…"}]
+},
+"tools": [{"type": "code_execution_20250825", "name": "code_execution"}]
+
+// reply: the same container for the next request, and the version it took
+"container": {
+  "id": "container_…", "expires_at": "…",
+  "skills": [{"type": "custom", "skill_id": "skill_01…", "version": "skver_01…"}]
+}
+```
+
+<Note>
+
+В [Managed Agents](/learn/managed-agents) skills перечисляют в массиве `skills` агента или берут из репозитория GitHub, подключённого к сессии.
+
+</Note>
+
+## Как писать skill [#write]
+
+Советы Anthropic сводятся к трём вещам: модель должна найти skill по описанию, не тратить контекст на лишнее и уметь проверить свою работу. Они написаны для Claude и годятся для любой модели, с которой вы работаете в OpenCode. <Cite id="skills-best-practices" />
+
+- <b>Описание — в третьем лице,</b> «Processes Excel files…», а не «I can help you…»: оно попадает в system prompt. В нём и **что** делает skill, и **когда** применять, со словами, которые скажет пользователь. Модель выбирает из, возможно, сотни skills только по нему.
+- <b>Имя:</b> лучше форма действия — `processing-pdfs`, `analyzing-spreadsheets`; можно `pdf-processing`. Не `helper`, `utils`, `data`. В OpenCode считается имя папки.
+- <b>Коротко.</b> Модель и так умная: каждую фразу проверяйте вопросом «нужна ли она ей?». Не объясняйте, что такое PDF.
+- <b>Степень свободы — по хрупкости задачи.</b> Ревью кода — общие принципы; миграция базы — точная команда и «ничего не меняй».
+- **Один способ по умолчанию** с запасным выходом, а не «можно pypdf, или pdfplumber, или…».
+- <b>Многошаговое — чек-листом,</b> который модель копирует и отмечает. <b>Цикл проверки:</b> валидатор → исправить → повторить.
+- **Без дат** вида «до августа 2025 — так»: устаревшее — в раздел «старые способы». **Одни термины** во всём skill. <Cite id="skills-best-practices" />
+- <b>Инструменты MCP — под тем именем, которое видит модель.</b> В Code Mode OpenCode их вызывают как `tools.server.tool(...)` внутри `execute`: так их и называйте, или сервером и инструментом, чтобы модель их нашла. <Cite id="opencode-docs-mcp-servers" />
+- <b>Проверять на всех моделях,</b> с которыми skill будет работать: OpenCode умеет менять провайдеров, и что хватает большой модели, может не хватить маленькой.
+
+<DoDont>
+<Do title={"Описание: так"}>
+
+```text file="description" notab
+Extract text and tables from PDF files, fill forms,
+merge documents. Use when working with PDF files or
+when the user mentions PDFs, forms, or document
+extraction.
+```
+
+</Do>
+<Dont title={"Описание: не так"}>
+
+```text file="description" notab
+Helps with documents
+
+I can help you process PDF files
+```
+
+</Dont>
+</DoDont>
+
+<b>Скрипты в skill:</b>
+
+- <b>Решать, а не перекладывать:</b> скрипт сам обрабатывает ошибки и пишет понятное сообщение — «нет столбцов: date, price. Есть: …», — а не падает со стеком.
+- <b>Без «магических чисел»:</b> у каждой константы — причина в комментарии. Не знаете значения вы — не узнает и модель.
+- <b>Готовый скрипт лучше сгенерированного:</b> надёжнее, не тратит контекст и время, каждый раз одинаков.
+- **План → проверка → выполнение** для пакетных и необратимых операций: модель пишет `changes.json`, скрипт его проверяет, и только потом изменения применяются.
+- <b>Зависимости — явно:</b> какие пакеты нужны и как их поставить; в API ставить нельзя — только предустановленные.
+
+## Проверка и отладка [#eval]
+
+То, что skill сработал, значит только, что модель его нашла. Мерить надо две вещи: загружает ли модель skill там, где должна, и правильный ли результат. <Cite id="skills-best-practices" /> <Cite id="opencode-docs-skills" />
+
+<Steps>
+
+1. <b>Сначала пробелы.</b> Дайте агенту типичные задачи без skill и запишите, где он ошибается или чего не знает. <Cite id="skills-best-practices" />
+2. **Три сценария** на эти пробелы и замер без skill — базовая линия. <Cite id="skills-best-practices" />
+3. <b>Минимум инструкций,</b> чтобы сценарии прошли. Не больше.
+4. <b>Сравнение:</b> каждый запрос — в новой сессии, со skill и без. Остатки разговора, где вы писали skill, скроют дыры в тексте. В OpenCode убрать skill на время — правилом `deny` для него.
+5. <b>Агент A и агент B.</b> В одной сессии пишете skill, другая, новая, работает с ним. Где B споткнулся — несите наблюдение A: «B забыл отфильтровать тестовые аккаунты, хотя правило есть — сделать заметнее?»
+6. <b>Смотрите, как агент ходит по файлам:</b> неожиданный порядок, пропущенные ссылки, один файл читается всегда (перенести в SKILL.md), другой никогда (лишний или плохо назван).
+
+</Steps>
+
+- **Своего средства оценки нет.** Plugin skill-creator и `claude plugin eval` из Claude Code аналога в OpenCode не имеют: сравнивайте вручную или гоняйте `opencode run` скриптом с теми же запросами и читайте результаты.
+
+| Симптом | Что проверить |
+| --- | --- |
+| Не срабатывает | слова пользователя в описании; есть ли skill в списке — спросите «What skills are available?»; загружает ли его `@id`; id — это папка, с учётом регистра; есть ли `description`; `opencode/autoinvoke`, правила `deny` и политики |
+| Срабатывает лишний раз | отрицательный триггер («Do NOT use for … — use … instead», [ниже](#guide)); описание конкретнее; или скрыть и добавить правило `deny` |
+| Загружается не тот текст | другой источник с тем же id, зарегистрированный позже ([приоритет](#where)) |
+| Перестал следовать | обязательное — в правило разрешений или plugin; указания — «на всю задачу»; после сжатия — загрузить снова |
+| Нет skill из каталога | `index.json`, относительные пути на том же сайте, поднятая `version` |
+| В списке незнакомые skills | `.claude/skills` или `.agents/skills` в родительской папке; `OPENCODE_DISABLE_CLAUDE_CODE=1` для тех, что из `.claude` |
+
+### Что добавляет гайд Anthropic [#guide]
+
+Гайд Anthropic *The Complete Guide to Building Skills for Claude* (январь 2026) переводит проверку в числа, которые можно проверить.<Cite id="guide-skills">Критерии успеха из гайда: skill срабатывает на 90% подходящих запросов (прогнать 10–20 тестовых запросов), одна задача со skill и без сравнивается по вызовам инструментов и токенам, один запрос запускается 3–5 раз для проверки стабильности. Гайд называет это приблизительными ориентирами.</Cite> Он называет их приблизительными ориентирами, а не порогами. Где гайд расходится с текущей документацией — например, всё ещё называет code execution бетой, — урок следует документации.
+
+- <b>Проверка срабатывания:</b> 10–20 запросов, на которых skill должен сработать, включая перефразированные, и запросы на посторонние темы, где не должен. Цель — около 90% подходящих без `@id`.
+- <b>Проверка результата:</b> на заданном входе выход правильный, вызовы проходят, ошибки обработаны, крайние случаи покрыты.
+- <b>Сравнение без skill:</b> одна задача со skill и без — считайте сообщения, неудачные вызовы и токены. Один и тот же запрос — 3–5 раз, и сравните результаты на стабильность.
+- <b>Спросите агента прямо:</b> «Когда ты используешь skill [имя]?» Он перескажет описание — и видно, чего в нём не хватает.
+- <b>Срабатывает редко:</b> добавьте подробностей и слов, которыми говорят пользователи, включая технические термины. <b>Слишком часто:</b> добавьте отрицательный триггер («Do NOT use for simple data exploration — use the data-viz skill instead»), сделайте описание конкретнее или назовите границы.
+- <b>Загружается, но не соблюдается:</b> сократите инструкции, поставьте главное наверх под явный заголовок, а обязательную проверку отдайте скрипту: код детерминирован, инструкция — нет.
+- <b>Ответы медленнее или хуже:</b> держите SKILL.md меньше 5 000 слов, подробности — в `references/`; если одновременно включено больше 20–50 skills, включайте их выборочно.
+
+### Пять паттернов из гайда [#patterns]
+
+Гайд делит skills по тому, с чего начинается работа: **от задачи** («настрой рабочее пространство проекта» — skill сам выбирает инструменты и порядок) или **от инструмента** («у меня подключён MCP Notion» — skill учит пользоваться им хорошо). Пять паттернов, которые хорошо себя показали:
+
+| Паттерн | Когда | Главный приём |
+| --- | --- | --- |
+| Последовательный процесс | шаги идут в заданном порядке | явный порядок, зависимости между шагами, проверка на каждом этапе, откат при сбое |
+| Координация нескольких MCP | работа идёт через несколько сервисов | фазы, передача данных между ними, проверка перед следующей фазой |
+| Итеративная доработка | качество растёт с ещё одним проходом | явные критерии качества, скрипт проверки, понятная точка остановки |
+| Выбор инструмента по контексту | один результат — разными инструментами в разных случаях | дерево решений, запасной вариант, объяснение выбора |
+| Знания предметной области | skill добавляет знания сверх доступа к инструментам | правила проверяются до действия, журнал решений |
+
+## Рецепт: поручить OpenCode сделать skill [#recipe]
+
+Отдельный «skill для написания skills» не нужен: модель знает формат и сама пишет правильный SKILL.md с frontmatter — так сказано в советах Anthropic для Claude, — а встроенный skill `opencode` знает правила самого OpenCode, включая skills. Качество дают три вещи: хорошая постановка задачи, проверка по чек-листу и проверка в новой сессии. Шаблон ниже собирает все три. Скопируйте его, заполните поля в квадратных скобках и отправьте OpenCode в папке своего проекта.
+
+<Steps>
+
+1. <b>Сначала сделайте задачу с агентом без skill.</b> Заметьте, что вы объясняете снова и снова: имена таблиц, правила, порядок шагов. Это и есть содержимое skill.
+2. **Отправьте шаблон** в той же сессии — агент уже видел, как задача решается. Пример из документации Anthropic: сохранить в skill разбор BigQuery вместе со схемами таблиц, правилами именования и правилом про тестовые аккаунты.
+3. <b>Сократите.</b> Уберите то, что модель знает и так: «убери объяснение, что такое win rate». Длинное вынесите в `references/`.
+4. **Проверьте в новой сессии** («агент B») на запросах из шаблона: загрузился ли skill сам, что агент прочитал, что запустил, где ошибся.
+5. <b>Вернитесь в первую сессию с наблюдением:</b> «B забыл отфильтровать тестовые аккаунты, хотя правило есть — сделай его заметнее». Повторяйте, пока B не справляется.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="промпт: новый skill" notab
+Сделай skill для OpenCode.
+
+Задача: [одна задача, которую skill решает]
+Когда применять: [ситуации и слова, с которыми придёт пользователь]
+Запросы, на которых skill должен сработать:
+- [запрос 1]
+- [запрос 2]
+- [запрос 3]
+И на которых не должен:
+- [похожий, но чужой запрос]
+Вход и результат: [что на входе, что должно получиться]
+Скриптом: [расчёты и проверки, которые должны выходить одинаково каждый раз; или «нет»]
+Где: .opencode/skills/[id]/ (проект) или ~/.config/opencode/skills/[id]/ (личный)
+Кто вызывает: [агент сам] или [только я через @[id] — у действия есть последствия]
+
+Если что-то в квадратных скобках пусто или неясно, спроси меня до начала
+работы, а не угадывай.
+
+Требования:
+1. Имя папки — id skill: строчные буквы, цифры и дефисы, не длиннее
+   64 символов, без слов anthropic и claude; name совпадает с папкой.
+   description — в третьем лице: что делает и когда применять, со словами,
+   которые скажет пользователь; не длиннее 1024 символов. Skill без
+   description OpenCode в список не ставит.
+2. В SKILL.md — только то, чего ты не знаешь сам: шаги, правила проекта,
+   пути, команды. Общие объяснения не нужны: после загрузки skill его текст
+   остаётся в разговоре, и каждая строка стоит токенов на каждом ходу.
+3. Один способ по умолчанию. Многошаговое — чек-листом. Где ошибка
+   дорога — шаг проверки и «исправь → повтори».
+4. SKILL.md короче 500 строк, самое важное — в начале; подробности —
+   в references/, ссылки на один уровень от SKILL.md; пути — от папки
+   skill, только через /.
+5. Скрипт сам ловит ошибки и пишет, что исправить; у каждой константы —
+   причина. В SKILL.md явно: «запусти» или «прочитай»; скрипт запускается
+   с рабочей папкой shell, равной папке skill (например node scripts/<файл>),
+   а файлы, с которыми он работает, передаются абсолютными путями.
+   Если opencode.json спрашивает перед командами shell, добавь одно
+   правило, которое разрешает ровно эту команду, например
+   { "action": "shell", "resource": "node scripts/<файл> *", "effect": "allow" }.
+6. Инструкции, которые не устаревают: старые способы — в раздел «old
+   patterns», а не «до 2025 года делай так». Один термин для каждой вещи
+   везде: так модели проще следовать инструкциям.
+7. Frontmatter: name, description и при нужде license, compatibility и
+   metadata из стандарта — чтобы skill годился и другим агентам.
+   Если вызываю только я: metadata с opencode/autoinvoke: "false" и правило
+   в opencode.json, которое запрещает действие skill для этого id, — агент
+   его не видит и не загрузит, а @[id] у меня по-прежнему работает.
+
+Когда закончишь: проверь командой имя папки, длину description и число
+строк SKILL.md и покажи вывод; потом покажи дерево файлов, пройди по
+требованиям (что выполнено, что нет) и дай три запроса для проверки
+в новой сессии.
+```
+
+</Recipe>
+
+<Note>
+
+Требования 1–6 — пересказ чек-листа Anthropic «Checklist for effective Skills» с путями и правилами OpenCode; 7 оставляет папку пригодной для других агентов ([выше](#frontmatter)) и описывает skills, которые запускаете только вы ([выше](#invoke)). **Проверено на OpenCode 2.5.1:** skills `csv-insights` и `deploy-staging`, собранные по этим требованиям, в проекте, где правила спрашивают перед каждой командой shell. Skill был в списке и загрузился инструментом `skill`; его скрипт запустился из папки skill по разрешающему правилу, а сообщение «код 2» привело к `references/columns.md`. `deploy-staging` в списке не было, вызов модели был запрещён, а `@deploy-staging` его загрузил. Как рецепт выполнит настоящая модель, не проверялось: в лаборатории её нет.
+
+</Note>
+
+<DoDont>
+<Dont title={"Слабый skill — разбор"}>
+
+```text file="CSV Helper/SKILL.md" notab
+---
+name: CSV Helper
+description: I can help you with CSV files.
+---
+
+CSV (comma-separated values) is a format where
+each line is a record...
+
+You can use pandas, or the csv module, or polars.
+Read C:\data\orders.csv and calculate the totals.
+```
+
+- папка и имя с пробелом и заглавными — OpenCode возьмёт из папки id `CSV Helper`, а другие агенты такое имя не примут;
+- описание от первого лица и без «когда»;
+- объясняет, что такое CSV;
+- три способа вместо одного, путь с `\`;
+- ни шагов, ни проверки — цифры каждый раз считаются заново.
+
+</Dont>
+<Do title={"Сильный skill"}>
+
+[`csv-insights`](#anatomy) из этого урока: описание «что и когда» в третьем лице, чек-лист из пяти шагов, справка `references/columns.md` по ссылке, скрипт считает цифры и при плохом входе выходит с кодом 2 и подсказкой, есть шаг «исправь → повтори».
+
+</Do>
+</DoDont>
+
+## Пример: свой skill в Claude API <Pill kind="gen">API</Pill> [#code]
+
+[examples/11-skills](/examples/11-skills/skills_agent.py) — на Python и JS. Загружает папку `csv-insights` в Skills API, закрепляет версию в `.skill.json`, спрашивает о выручке по `orders.csv` — слова «skill» в вопросе нет — и скачивает `report.md` из `$OUTPUT_DIR`. Повторный `upload` создаёт новую версию, `delete` удаляет skill со всеми версиями. Проверено на заглушке API с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0; ответы заглушки повторяют формы из документации, а отчёт считает тот же скрипт. <Cite id="api-skills-guide" />
+
+<CodeTabs>
+
+```python file="skills_agent.py  …"
+from anthropic.lib import files_from_dir
+
+def upload():
+    files = [f for f in files_from_dir(SKILL_DIR) if "__pycache__" not in f[0]]
+    if state:  # the skill exists: a new version is a full snapshot of the folder
+        version = client.skills.versions.create(state["skill_id"], files=files)
+        state["version"] = version.id
+    else:
+        skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+        state = {"skill_id": skill.id, "version": skill.latest_version_id}
+    save_state(state)  # run takes this version, not "latest"
+
+def run(csv_path):
+    uploaded = client.files.upload(file=csv_path, expires_in_seconds=3600)
+    messages = [{"role": "user", "content": [
+        {"type": "text", "text": "The orders are attached. Who leads in revenue …? I need a report."},
+        {"type": "container_upload", "file_id": uploaded.id},
+    ]}]
+    container = {"skills": [{"type": "custom", "skill_id": state["skill_id"], "version": state["version"]}]}
+    for turn in range(MAX_TURNS):
+        response = client.beta.messages.create(
+            model="claude-opus-5-5", max_tokens=8000, messages=messages,
+            tools=[{"type": "code_execution_20250825", "name": "code_execution"}],
+            container=container,
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        )
+        container["id"] = response.container.id  # the same container: the same files
+        …  # print the steps, file_ids from $OUTPUT_DIR
+        if response.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": response.content})
+
+# python skills_agent.py upload
+# Skill files: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
+# Created skill skill_mock_4 “CSV insights (AI Guide example)”, version skver_mock_5
+# python skills_agent.py run
+# In container container_mock_3: skill_mock_4@skver_mock_5
+#   ▶ text_editor_code_execution: view /skills/csv-insights/SKILL.md
+#   ▶ bash_code_execution: find . -name "*.csv" -not -path "*/csv-insights/*"
+#     exit 0: ./orders.csv
+#   … pause_turn, continuing (1)
+#   ▶ bash_code_execution: python /skills/csv-insights/scripts/summarize.py ./orders.csv "$OUTPUT_DIR/report.md" && ls "$OUTPUT_DIR"
+#     exit 0: rows: 54, skipped: 0, revenue: 701,430
+# Mock: … The revenue leader is “Coffee” (326,250), the top region is “South” (260,390). …
+# Downloaded …\out\report.md (546 bytes)
+```
+
+```javascript file="skills_agent.mjs  …"
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
+
+async function skillFiles(dir = SKILL_DIR) { // like files_from_dir: paths such as csv-insights/scripts/summarize.py
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== "__pycache__" && entry.name !== "node_modules") files.push(...(await skillFiles(full)));
+      continue;
+    }
+    const name = relative(dirname(SKILL_DIR), full).split("\\").join("/"); // the API takes forward slashes only
+    files.push(await toFile(readFileSync(full), name));
+  }
+  return files;
+}
+
+const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+const version = await client.skills.versions.create(state.skill_id, { files }); // a repeated upload
+
+const container = { skills: [{ type: "custom", skill_id: state.skill_id, version: state.version }] };
+response = await client.beta.messages.create({
+  model: "claude-opus-5-5", max_tokens: 8000, messages,
+  tools: [{ type: "code_execution_20250825", name: "code_execution" }],
+  container,
+  betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+});
+container.id = response.container.id;
+
+for await (const s of client.skills.list({ source: "custom" })) console.log(s.id, s.display_name);
+await client.skills.delete(state.skill_id); // with all its versions
+
+// node skills_agent.mjs upload
+// New version skver_mock_6 of skill csv-insights: Summarizes a CSV of orders or sales …
+// node skills_agent.mjs list
+// skill_mock_4  CSV insights (AI Guide example)  latest version skver_mock_6  ← this example
+```
+
+</CodeTabs>
+
+## Курс: где здесь skills [#course]
+
+Skills в курсе нет, но два места прямо к ним ведут.
+
+- <b>`part_6/005_code_execution.ipynb`</b> загружает `streaming.csv` через Files API, передаёт его блоком `container_upload` и просит найти причины оттока клиентов, а в промпте объясняет, что каждый запуск кода начинается с чистого листа. Skill — следующий шаг того же пути: тот же контейнер и тот же инструмент, но порядок анализа и скрипт лежат в skill, промпт короткий, а скрипт не пишется заново каждый раз. Это и делает пример 11.
+- <b>`part_8/CLAUDE.md`</b>: раздел «Defining MCP tools» — около 60 строк из 90 — процедура, а не факт. OpenCode читает этот файл, когда в папке нет AGENTS.md, так что он целиком идёт в каждый запрос (см. также [урок «AGENTS.md и инструкции»](/learn/memory#course)). Skill — один из способов его вынести: загружается, только когда нужен, и вы можете загрузить его сами через `@register-mcp-tool`. <Cite id="opencode-docs-instructions" />
+
+|   | `tools/AGENTS.md` | Skill |
+| --- | --- | --- |
+| Загружается | когда агент читает файл или смотрит папку в `tools/` | когда его загрузила модель или вы написали `@register-mcp-tool` |
+| После сжатия | пропадает; следующее чтение в `tools/` загружает снова | пропадает; загрузить снова |
+| Лучше для | правил, которые действуют при любой правке там | процедуры «сделай X по шагам» |
+
+```markdown file="part_8/.opencode/skills/register-mcp-tool/SKILL.md — если вынести процедуру" notab
+---
+name: register-mcp-tool
+description: Brings a function in tools/ up to the project's MCP tool standard (type hints, Field descriptions, docstring) and registers it in main.py. Use when adding an MCP tool or exposing an existing function such as tools/document.py.
+---
+
+# Register an MCP tool
+
+Ask which file and function to register if the user hasn't named them.
+`tools/math.py` is the reference: read it first.
+
+1. Annotate every argument and the return type.
+2. Describe every parameter with pydantic `Field(description=...)`.
+3. Docstring: one-line summary, details, when to use (and not),
+   examples with expected output.
+4. Register in `main.py` with `mcp.tool()(fn)`.
+5. Add a test in `tests/` that calls the function directly.
+6. Run `uv run pytest`; fix failures before you report.
+```
+
+<Note>
+
+Пример — не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. `$ARGUMENTS` в skills нет, так что цель берётся из вашего сообщения: «@register-mcp-tool для summarize в tools/document.py». Правила OpenCode по умолчанию дают `uv run pytest` запуститься без вопроса; при строгих правилах разрешите эту команду ([выше](#permissions)). <Cite id="opencode-docs-permissions" />
+
+</Note>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Заводить skill, когда одну и ту же процедуру вставляешь в чат второй раз.
+- Описание в третьем лице: что делает и когда применять, словами пользователя.
+- Папка названа как id, в kebab-case, и `name` такой же.
+- Главное — в начале SKILL.md; подробности — в файлы на один уровень от него.
+- Детерминированное — скриптом, который сам объясняет свои ошибки и запускается из папки skill.
+- Чек-лист для многошаговых задач и цикл «проверить → исправить → повторить».
+- Правило `deny` для skills с последствиями; `@id`, когда skill нужен вам.
+- Мерить: со skill и без, каждый раз в новой сессии.
+
+</Do>
+<Dont title={"Не так"}>
+
+- «Helps with documents» и описание от первого лица.
+- Вызывать skill по `name`, когда папка называется иначе.
+- Объяснять модели то, что она и так знает.
+- Цепочки ссылок: справка → справка → справка.
+- Рассчитывать, что `disable-model-invocation` остановит модель.
+- Обязательное правило только в skill, без правила разрешений или plugin.
+- `allowed-tools`, `context: fork` или `$ARGUMENTS` в skill для OpenCode: здесь они ничего не делают.
+- Ставить чужие skills не читая — особенно те, что ходят по внешним адресам.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–5 — в своём проекте с OpenCode и вашим провайдером модели, шаг 6 бесплатный (заглушка), шаг 7 — по ключу API.
+
+<Steps>
+
+1. Скопируй папку `csv-insights` из [раздела выше](#anatomy) в `.opencode/skills/` своего проекта, положи рядом CSV с заказами и спроси «кто лидирует по выручке?». Загрузил ли агент skill сам? Что прочитал, что запустил и в какой папке?
+2. Спроси «What skills are available?». Какие пришли из `.claude/skills` или `.agents/skills` — может быть, родительской папки?
+3. Переименуй столбец `price` в `unit_price` в копии CSV. Прочитал ли агент `references/columns.md` после кода 2 от скрипта?
+4. Добавь в csv-insights `metadata:` с `opencode/autoinvoke: "false"` и задай тот же вопрос. Потом напиши `@csv-insights` сам.
+5. Добавь в `opencode.json` правило `{ "action": "skill", "resource": "csv-insights", "effect": "deny" }` и попроси агента загрузить skill по id. Что он получит в ответ?
+6. Пример 11 на заглушке: `run` до загрузки, `upload`, `run`, ещё раз `upload`, `list`, `delete`. С какой версией шёл `run`?
+7. Пример 11 с настоящим API. Какие шаги Claude сделал сам? Совпали ли цифры в `out/report.md` с локальным запуском скрипта?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Страницы OpenCode (V2) и спецификация Agent Skills открыты и сверены 12.12.2026; страницы Claude API и Anthropic — те, что сверены для версии этого урока о Claude Code 10.12.2026. Список skills, инструмент `skill` и его результат, вложения `@`, id, приоритет, поля frontmatter, правила разрешений и политики, правило `ask` в `opencode run`, правило shell для скрипта skill, команда с `subagent: true` и сжатие контекста проверены на OpenCode 2.5.1 в Windows с локальной заглушкой вместо API модели, которая записывала каждый запрос; HTTP-каталоги и skills из MCP не запускались. Пример 11 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только прочитан.
+
+</Note>
+
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) — поиск, источники, каталоги, frontmatter, id, приоритет, загрузка, разрешения, skills из MCP, неполадки
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [Policies](https://opencode.ai/docs/policies/) — действие `skill`, порядок правил, правила по умолчанию, одобрения; `skill.use`
+- [OpenCode: Tools](https://opencode.ai/docs/tools/) — инструмент `skill`, `shell` и его `workdir`
+- [OpenCode: Commands](https://opencode.ai/docs/commands/) — аргументы, блоки `!`, `agent`, `subagent`
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — subagents, skills в промпте своего агента, `agents.<id>.permissions`
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — порядок system prompt, запасной `CLAUDE.md`, `OPENCODE_DISABLE_CLAUDE_CODE`
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — сводка и недавний разговор рядом с ней
+- [OpenCode: Config](https://opencode.ai/docs/config/) · [Migrate from V1](https://opencode.ai/docs/migrate-v1/) — системная папка, массив `skills`, `.opencode/skill/`
+- [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — имена в Code Mode
+- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) · [API reference](https://opencode.ai/docs/build/api/) — `ctx.skill`, hook `evaluate` для разрешений; вложения skill в промпте
+- [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) — уровни загрузки, безопасность, где работают
+- [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) — описания, имена, структура, скрипты, проверка
+- [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) · [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/quickstart) — `container.skills`, версии, workspace, кеш, пределы, переход с beta
+- [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (гайд Anthropic, PDF, январь 2026) — планирование, правила frontmatter, проверка срабатывания и результата, критерии успеха, паттерны, разбор проблем
+- [Agent Skills specification](https://agentskills.io/specification) — шесть полей, папки, progressive disclosure, проверка
+- [anthropics/skills](https://github.com/anthropics/skills)
+- Курс: `part_6/005_code_execution.ipynb`, `part_8/CLAUDE.md` (только чтение)

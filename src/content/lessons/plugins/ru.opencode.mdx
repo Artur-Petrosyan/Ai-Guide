@@ -1,0 +1,799 @@
+---
+title: "Plugins"
+---
+
+<Intro title={"Plugins: код, который добавляет в OpenCode инструменты, skills, агентов и hooks"}>
+
+Плагин OpenCode — это код, а не папка Markdown-файлов: модуль на TypeScript или JavaScript, чей `setup(ctx)` выполняется внутри сервера OpenCode и регистрирует то, что плагин добавляет, — инструменты, skills, агентов, команды, MCP-серверы, провайдеров и hooks. Плагины в `.opencode/plugins/` и `~/.config/opencode/plugins/` OpenCode находит сам, а ещё загружает те, что перечислены в `plugins` в `opencode.json`: пакеты npm, git-репозитории, локальные папки. В уроке: когда плагин нужен, пакет и `Plugin.define`, что плагин может добавить, разработка и перезагрузка, пакеты и команды `opencode plugin`, выключение плагинов, сколько плагин стоит в каждом запросе, безопасность и SDK. Каждый факт взят из документации OpenCode; показанные плагины запускались в OpenCode 2.5.1 против локальной заглушки API модели, которая записывала каждый запрос, без настоящей модели.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>проверено 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** плагин — модуль, который по умолчанию экспортирует `Plugin.define({ id, setup })`; OpenCode запускает его `setup` на сервере, а `setup` регистрирует инструменты, skills, агентов, команды, MCP-серверы, провайдеров и hooks. <Cite id="opencode-build-plugins" /> <Cite id="opencode-docs-plugins-server" />
+
+**Нужен,** когда требуется код — инструмент, hook, провайдер — или когда набор надо отдать другим проектам одним пакетом с версией. **Не нужен** ради одних инструкций: skills, агенты и команды — Markdown-файлы, которые OpenCode сам находит в `.opencode/`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-commands" />
+
+**Самый маленький плагин:** один файл в `.opencode/plugins/`, найденный без всяких настроек.
+
+```ts file=".opencode/plugins/hello.ts" notab
+import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "hello",
+  async setup(ctx) {
+    await ctx.tool.transform((editor) => {
+      editor.add({
+        name: "greeting",
+        description: "Greet someone by name",
+        input: {
+          type: "object",
+          properties: { name: { type: "string" } },
+          required: ["name"],
+          additionalProperties: false,
+        },
+        execute: async (input) => ({ content: `Hello ${(input as { name: string }).name}!` }),
+      })
+    })
+  },
+})
+```
+
+В опыте лог сервера написал `loading plugin` для этого файла, каталог Code Mode в системном промпте показал `- greeting (1 tool, none shown)`, а `tools.greeting({ name: "Ann" })` внутри `execute` вернул `Hello Ann!`.
+
+</InShort>
+
+## Что такое плагин и когда он нужен [#what]
+
+Плагин — один пакет или один файл, в котором до четырёх частей, каждая — экспорт пакета: серверная часть (`.` или `./server`) работает в сервере OpenCode и добавляет инструменты, hooks, интеграции, команды и агентов; `./tui` работает в терминальном интерфейсе; `./gui-experimental` — в OpenCode Desktop; `./rpc` — типизированный контракт, который вызывают остальные части. Урок — о серверной части: именно она меняет то, что умеет агент. <Cite id="opencode-build-plugins" />
+
+Чем это отличается от плагина Claude Code:
+
+- <b>Код, а не папка компонентов.</b> Плагин Claude Code — Markdown- и JSON-файлы под манифестом. У плагина OpenCode нет списка компонентов: его `setup` вызывает API для каждой вещи, которую добавляет (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
+- <b>Нет marketplace.</b> Плагины — пакеты npm, git-репозитории или локальные папки; их перечисляют в `plugins` или ставят командой `opencode plugin add`. <Cite id="opencode-docs-plugins" />
+- <b>Нет приставки к именам.</b> Skill плагина `money-checklist` так и называется `money-checklist`, а не `money-tools:money-checklist`; инструменты можно положить в пространство имён. <Cite id="opencode-docs-plugins-server" />
+- <b>Hooks — функции,</b> а не команды оболочки: они выполняются в сервере и меняют событие, которое получили (`event.effect = "deny"`). <Cite id="opencode-docs-plugins-server" />
+
+Когда его делать:
+
+- <b>Плагин не нужен</b> для инструкций: skills (`.opencode/skills/<id>/SKILL.md`), агенты (`.opencode/agents/<name>.md`) и команды (`.opencode/commands/<name>.md`) — файлы, которые OpenCode находит сам, в проекте или в `~/.config/opencode/`. Skills можно раздавать и без плагина — HTTP-каталогом, указанным в `skills`. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-commands" />
+- <b>Делайте плагин</b> для того, что требует кода, — инструмента, hook, провайдера, MCP-серверов, настроенных из кода, — и чтобы отдать набор другим проектам одним npm-пакетом с версией. <Cite id="opencode-build-plugins" />
+
+<Callout>
+
+<b>Плагин — код, который работает в сервере OpenCode.</b> Он запускается, когда OpenCode загружает проект, ещё до того, как вы что-то отправили, а его hooks могут читать и менять промпты, запросы к модели, вызовы инструментов и решения о разрешениях. То, что он регистрирует, есть в каждом запросе: всё определение прямого инструмента, строка в каталоге Code Mode, его skills в списке skills, его агенты в инструменте `subagent`. Читайте плагин до установки и выключайте то, чем не пользуетесь. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-tools" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь ошибок с плагинами — рядом с тем, что говорит документация OpenCode и что показал опыт.
+
+### 1. Код — когда нужен код [#ex-when]
+
+<DoDont>
+<Dont title={"Плагин ради Markdown-skill"}>
+
+```text
+.opencode/skills/review/SKILL.md  →  review-plugin/ + package.json + src/index.ts + npm publish
+```
+
+Skill, агент или команда — файл, который OpenCode сам находит в `.opencode/` или `~/.config/opencode/`; обернуть его в код — значит добавить сборку и выпуск без всякой пользы. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-commands" />
+
+</Dont>
+<Do title={"Сначала файлы, плагин — для кода или одного пакета"}>
+
+```text
+.opencode/skills/review/SKILL.md   — instructions: a file is enough
+.opencode/plugins/guard.ts         — a hook or a tool: code
+opencode-team-tools (npm)          — one package for many projects
+```
+
+Плагин — место для инструментов, hooks, провайдеров и интеграций и способ отдать набор одним npm-пакетом. <Cite id="opencode-build-plugins" />
+
+</Do>
+</DoDont>
+
+### 2. Где лежит плагин, решает, загрузится ли он [#ex-layout]
+
+<DoDont>
+<Dont title={"plugins/ рядом с opencode.json"}>
+
+```text
+opencode.json
+plugins/money-tools/index.ts      ← not discovered, never loads
+```
+
+Папку `plugins/` рядом с `opencode.json(c)` в корне проекта OpenCode сам не находит. В опыте у такого плагина не было строки `loading plugin`, а его инструмент так и не дошёл до модели. <Cite id="opencode-docs-plugins" />
+
+</Dont>
+<Do title={"В .opencode/plugins/ или в списке"}>
+
+```text
+.opencode/plugins/money-tools/index.ts                 ← discovered
+opencode.json:  "plugins": ["./plugins/money-tools"]   ← or listed, as a folder
+```
+
+OpenCode загружает файлы `.ts` и `.js` и папки пакетов, лежащие прямо в `.opencode/plugins/` и `~/.config/opencode/plugins/`; всё остальное перечисляют в `plugins`, причём папкой: путь в настройках к одиночному файлу пропускается. <Cite id="opencode-docs-plugins" />
+
+</Do>
+</DoDont>
+
+### 3. Файлы плагина — от его собственной папки [#ex-root]
+
+<DoDont>
+<Dont title={"Относительный путь"}>
+
+```ts
+readFileSync("skills/money-checklist/SKILL.md", "utf8")
+```
+
+Относительный путь отсчитывается от рабочей папки сервера, а не от плагина. В опыте это была папка проекта: чтение не удалось, а с ним и загрузка плагина: `failed to load plugin … ENOENT: no such file or directory, open 'skills/money-checklist/SKILL.md'`.
+
+</Dont>
+<Do title={"Путь от import.meta.url"}>
+
+```ts
+const own = (rel: string) => fileURLToPath(new URL(rel, import.meta.url))
+readFileSync(own("../skills/money-checklist/SKILL.md"), "utf8")
+```
+
+Такой путь следует за плагином, куда бы его ни установили. Skill, зарегистрированный с этим путём, получил папку плагина как базовую: `Base directory for this skill: …/plugins/money-tools/skills/money-checklist`. <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 4. У имён нет приставки [#ex-mcp-names]
+
+<DoDont>
+<Dont title={"Общее имя"}>
+
+```ts
+editor.add({ name: "search", … })   // another plugin's "search" can replace it, or be replaced
+```
+
+OpenCode не ставит id плагина перед именами его инструментов, skills и агентов, как это делает Claude Code (в опыте: `refund_limit`, `money-checklist`, `money-reviewer`): более поздняя корректная регистрация заменяет инструмент с тем же итоговым именем, а skills выбираются по id. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
+
+</Dont>
+<Do title={"Пространство имён для инструментов, особые id для остального"}>
+
+```ts
+editor.namespace({ name: "money", description: "The team's money rules" })
+editor.add({ name: "refund_limit", …, options: { namespace: "money" } })
+// effective name money_refund_limit; in Code Mode tools.money.refund_limit(…)
+```
+
+Пространство имён становится частью итогового имени инструмента. В опыте каталог показал `- money (1 tool, none shown) // The team's money rules`, а модель вызвала `tools.money.refund_limit({ cents: 3000 })`. <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 5. Code Mode — если инструмент не нужен агенту почти в каждой задаче [#ex-codemode]
+
+<DoDont>
+<Dont title={"Все инструменты прямые"}>
+
+```ts
+options: { codemode: false }   // on every tool of the plugin
+```
+
+Всё определение прямого инструмента попадает в каждый запрос. В опыте `refund_limit` добавлял 266 символов схемы в каждый запрос, включая запросы subagent. <Cite id="opencode-docs-tools" />
+
+</Dont>
+<Do title={"Оставить инструменты в Code Mode"}>
+
+```text
+- greeting (1 tool, none shown)
+```
+
+Инструмент без параметра `codemode` попал в каталог Code Mode одной этой строкой; модель нашла его через `search("greet")` и вызвала `tools.greeting(…)` внутри `execute`. `codemode: false` оставьте для инструмента, который нужен агенту почти в каждой задаче. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 6. Проверьте, что он загрузился [#ex-validate]
+
+<DoDont>
+<Dont title={"Считать, что всё работает"}>
+
+```ts
+async setup(ctx) {
+  throw new Error("orders: ORDERS_URL is not set")
+```
+
+Сломанный плагин не останавливает OpenCode: сессия просто стартует без его инструментов. В опыте в логе была одна строка WARN, а состояние плагина — `failed`.
+
+</Dont>
+<Do title={"plugin list и лог сервера"}>
+
+```bash
+opencode plugin list
+grep 'role=server' ~/.local/share/opencode/log/opencode.log | grep plugin
+```
+
+Список показывает id и источник каждого плагина; в логе есть `loading plugin` для каждого и `failed to load plugin` с причиной. <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-plugins" />
+
+</Do>
+</DoDont>
+
+### 7. Знайте, что ставите [#ex-trust]
+
+<DoDont>
+<Dont title={"Ставить что угодно и давать обновляться"}>
+
+```bash
+opencode plugin add some-plugin@latest    # never opened; updates itself
+```
+
+Плагин — код в сервере OpenCode, а `@latest` или диапазон версий обновляются сами при запуске и каждые 24 часа: прочитанный вами код может измениться. <Cite id="opencode-docs-plugins" />
+
+</Dont>
+<Do title={"Прочитать и закрепить"}>
+
+```bash
+opencode plugin add some-plugin@1.2.0     # read first; an exact version stays put
+opencode plugin check                     # updates are reported, installed when you choose
+```
+
+Точные версии и хеши коммитов закреплены; `plugin check` сообщает об обновлениях, а `plugin update` их ставит. Организация может запретить плагины политикой `plugin.use`. <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-policies" />
+
+</Do>
+</DoDont>
+
+## Плагин в проекте, по шагам <Pill kind="oc">OpenCode</Pill> [#flow]
+
+Два плагина в `.opencode/plugins/` тестового проекта, без записи `plugins` в `opencode.json`: `money-tools/` — папка с `index.ts`, которая добавляет прямой инструмент, skill, subagent и hook разрешений (тот же код, что у пакета в [примере](#code), только `refund_limit` — прямой инструмент и нет команды), и `orders.ts` — один файл с двумя инструментами для Code Mode: один в пространстве имён `shop`, другой вовсе без параметров. Затем один `opencode run` против заглушки модели. Ниже — что показали лог сервера и записанные запросы, в сокращении, с обобщёнными путями. <Cite id="opencode-docs-plugins" />
+
+```ts file=".opencode/plugins/orders.ts" notab
+// .opencode/plugins/orders.ts — a single-file plugin, also found by discovery.
+// Its tools sit in a namespace and are reached through Code Mode (the execute tool).
+import { Plugin } from "@opencode/plugin"
+
+const ORDERS: Record<string, string> = { "A-1001": "paid, 4999 cents, nothing refunded" }
+
+export default Plugin.define({
+  id: "shop.orders",
+  async setup(ctx) {
+    await ctx.tool.transform((editor) => {
+      editor.namespace({ name: "shop", description: "The shop's order data" })
+      editor.add({
+        name: "order_status",
+        description: "Look up an order by its ID",
+        input: {
+          type: "object",
+          properties: { id: { type: "string" } },
+          required: ["id"],
+          additionalProperties: false,
+        },
+        options: { namespace: "shop", codemode: true },
+        execute: async (input) => {
+          const id = (input as { id: string }).id
+          return { content: ORDERS[id] ?? `no order ${id}` }
+        },
+      })
+      // no options: to see where OpenCode puts a tool by default
+      editor.add({
+        name: "shop_hours",
+        description: "Opening hours of the shop's support desk",
+        input: { type: "object", properties: {}, additionalProperties: false },
+        execute: async () => ({ content: "9:00-18:00 on weekdays" }),
+      })
+    })
+  },
+})
+```
+
+<Steps>
+
+1. **Оба загружаются до первого запроса.** Лог сервера, ещё до обращения к модели:
+
+   ```text
+   level=INFO msg="loading plugin" id="/home/you/project/.opencode/plugins/money-tools" entrypoint=file:///home/you/project/.opencode/plugins/money-tools/index.ts role=server
+   level=INFO msg="loading plugin" id="/home/you/project/.opencode/plugins/orders.ts" entrypoint=file:///home/you/project/.opencode/plugins/orders.ts role=server
+   ```
+
+2. **Что доходит до модели.** Инструменты первого запроса: `edit, glob, grep, question, read, refund_limit, shell, skill, subagent, webfetch, websearch, write, execute`. `refund_limit` (`codemode: false`) — прямой инструмент со всей схемой; пространство имён `shop` — одна строка каталога Code Mode в системном промпте, `- shop (1 tool, none shown) // The shop's order data`, а инструмент без параметров — ещё одна, `- shop_hours (1 tool, none shown)`; skill — в `<available_skills>` с id, именем и описанием; агент — строка инструмента `subagent`, `- money-reviewer: Reviews changes to money code against the checklist. Read-only.`
+3. **Модель ими пользуется.** Каждый вызов и что вернулось:
+
+   ```text
+   skill {"id":"money-checklist"}
+     → <skill_content name="Money checklist"> … the body …
+       Base directory for this skill: /home/you/project/.opencode/plugins/money-tools/skills/money-checklist
+   refund_limit {"cents":6000}
+     → 6000 is over the limit of 5000: needs a manager
+   execute: return await tools.shop.order_status({ id: "A-1001" })
+     → paid, 4999 cents, nothing refunded
+   edit .env
+     → {"error":{"type":"permission.rejected","message":"Blocked by money-tools: .env files are protected. Put settings in config/."}}
+   subagent {"agent":"money-reviewer", …}
+     → child request: the system prompt starts with the agent's own text;
+       tools glob, grep, question, read, refund_limit, skill, subagent, webfetch, websearch, execute (no edit, write, shell)
+   ```
+
+4. **`opencode plugin list --builtin`** показал оба, с id из `Plugin.define` и версией `local`: `money-tools` и `shop.orders`, рядом со 108 встроенными плагинами.
+
+</Steps>
+
+## Пакет и Plugin.define [#layout]
+
+| Где | Что |
+| --- | --- |
+| `.opencode/plugins/<name>.ts` или `.js` | плагин из одного файла, находится сам |
+| `.opencode/plugins/<name>/` | папка плагина, находится сама |
+| `~/.config/opencode/plugins/` | глобальные плагины, то же устройство |
+| `package.json` → `exports` | части: `.` или `./server`, `./tui`, `./gui-experimental`, `./rpc` |
+| папка без `name` и `exports` | имена файлов в её корне: `server` (иначе `index`), `tui`, `rpc` с расширением `.ts`, `.tsx` или `.js`; `gui-experimental.cjs` |
+
+<Cite id="opencode-docs-plugins" /> <Cite id="opencode-build-plugins" />
+
+```json file="plugins/money-tools/package.json (из опыта)" notab
+{
+  "name": "opencode-money-tools",
+  "version": "1.0.0",
+  "description": "Checks code that handles money: a checklist skill, a reviewer agent, a refund-limit tool and a hook that keeps .env files out of reach.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src", "skills"]
+}
+```
+
+- **`exports`** называет части; одна запись в `plugins` загружает их все. Публикуемый пакет ещё указывает `@opencode/plugin` в `dependencies`, как в примере документации; в пакете из опыта этой строки нет, чтобы обойтись без сети, и OpenCode разрешил импорт сам. <Cite id="opencode-build-plugins" />
+- **`id`** в `Plugin.define` обязателен и не должен меняться: по нему разделено хранилище плагина, его показывают статус и диагностика, а `-<id>` в `plugins` выключает плагин. В опыте `opencode plugin list` показал id, а строка `loading plugin` в логе — путь. <Cite id="opencode-plugins-migrate-v1" /> <Cite id="opencode-docs-plugins" />
+- **`setup(ctx)`** выполняется при загрузке плагина и может вернуть функцию очистки, которая выполнится при выгрузке. <Cite id="opencode-docs-plugins-server" />
+- **`ctx`** — клиент сервера OpenCode плюс методы только для плагинов: transforms, hooks, перезагрузки и параметры. `ctx.location.directory` — где загружен этот экземпляр, `ctx.app.version` — версия OpenCode, `ctx.options` — параметры плагина. <Cite id="opencode-docs-plugins-server" />
+
+## Что плагин может добавить [#api]
+
+| Что | Как | В опыте |
+| --- | --- | --- |
+| Инструменты | `ctx.tool.transform`: `editor.add` с `name`, `description`, `input` (JSON Schema), `options` (`namespace`, `codemode`), `execute` | `refund_limit` прямой, `tools.shop.order_status` через Code Mode |
+| Skills | `ctx.skill.transform`: `editor.add` с `id`, `name`, `description`, `path`, `content` | `money-checklist` в списке и загружен |
+| Агенты | `ctx.agent.transform`: `editor.update(id, …)` создаёт агента или правит его | `money-reviewer` в списке `subagent` |
+| Команды | `ctx.command.transform`: `editor.add` с `name`, `description`, `execute` | `money-review` отправила свой промпт |
+| MCP-серверы | `ctx.mcp.transform`: `editor.set`, `update`, `remove` | не запускалось |
+| Провайдеры и модели | `ctx.provider.transform`, `ctx.model.transform` | не запускалось |
+| Hooks | `ctx.session.hook` (`prompt`, `context`, `compaction`…), `ctx.permission.hook("evaluate")`, `ctx.shell.hook("create.before")`, `ctx.tool.hook` (`execute.before`, `execute.after`) | `evaluate` запретил файлы `.env` |
+| Ещё | хранилище, события, интеграции, references, VCS, worktrees, веб-поиск | не запускалось |
+
+<Cite id="opencode-docs-plugins-server" />
+
+- **Transforms** — синхронные правки состояния OpenCode, которые по порядку проигрываются заново при каждой пересборке реестра. Делайте их дешёвыми и повторяемыми: загружайте файлы и данные до callback, захватывайте их и вызывайте `reload()` нужной области, когда эти данные меняются. <Cite id="opencode-docs-plugins-server" />
+- **Инструмент** принимает вход по JSON Schema и возвращает `{ content }`. С пространством имён его итоговое имя — `<namespace>_<name>`; более поздняя корректная регистрация того же итогового имени его заменяет. Передавайте `context.signal` в прерываемую работу внутри `execute`, чтобы остановка сессии останавливала и её. <Cite id="opencode-docs-plugins-server" />
+- **Куда попадает инструмент:** `codemode: false` делает его прямым; в опыте инструмент без этого параметра попал в Code Mode. Инструменты Code Mode вызываются как JavaScript внутри `execute`; запрет `execute` превращает их в прямые. <Cite id="opencode-docs-tools" />
+- **Агент из плагина** — такой же, как из файла: в опыте системный промпт дочернего запроса начинался с текста `system` агента, а его `permissions` (запрет edit и shell) убрали из его инструментов `edit`, `write` и `shell`. <Cite id="opencode-docs-agents" />
+- **Hook `evaluate`** срабатывает на решения `allow` и `ask` и может поменять `effect` на `allow`, `ask` или `deny`; `message` становится причиной. Явный deny в настройках окончателен, и hook его не видит: в опыте правка `.env` упёрлась в правило из `opencode.json` (`Permission denied: edit`), а `cat .env` и запись в `.env.local` получили сообщение hook. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-permissions" />
+- **Команды** нет в запросе к модели; её запускает пользователь. В опыте `/money-review the refund change`, запущенная через эндпоинт команд сервера, дошла до модели как `Load the money-checklist skill, then review the current changes against it.` и следом аргументы. <Cite id="opencode-docs-plugins-server" />
+
+## Разработка и проверка [#develop]
+
+<Steps>
+
+1. **Начните в `.opencode/plugins/`:** файл или папка, без настроек. Импортируйте `Plugin` из `@opencode/plugin`; в опыте импорт разрешился без всякой установки. <Cite id="opencode-docs-plugins" />
+2. **Проверьте загрузку.** `opencode plugin list` показывает id, версию (`local` для папки) и источник. Сразу после запуска сервера первые вызовы в опыте печатали `No plugins found`, а потом список: сервер загружает плагины в фоне. В логе `~/.local/share/opencode/log/opencode.log` есть `loading plugin` для каждого плагина и `failed to load plugin` с причиной; с `--print-logs` сервер печатает и лог, а в опыте туда же попал `console.log` плагина (`opencode serve --print-logs`). <Cite id="opencode-docs-troubleshooting" />
+3. **Правьте и сохраняйте.** Изменения в отслеживаемых папках настроек перезагружаются сами. В опыте сохранение `orders.ts` с `throw` в `setup` заставило работающий сервер снова написать `loading plugin`, а затем `failed to load plugin` с ошибкой; сервер показал плагин как `failed`. Для неотслеживаемых локальных зависимостей — перезапуск: `opencode service restart`. <Cite id="opencode-docs-plugins" />
+4. **Параметры.** Передавайте их объектной формой в `plugins` и читайте из `ctx.options`, у каждого — значение по умолчанию. В опыте `"options": { "maxRefundCents": 2000 }` заставил инструмент ответить `3000 is over the limit of 2000: needs a manager`. <Cite id="opencode-docs-plugins-server" />
+5. **Сделайте пакет,** когда он понадобится другому проекту: папка с `name` и `exports` в `package.json`, указанная в `plugins` по пути, а позже опубликованная через `npm publish`. Проверяйте установленный пакет, а не только связанную копию. <Cite id="opencode-build-plugins" />
+
+</Steps>
+
+<Note>
+
+Плагин для OpenCode 1 в V2 не работает: ключ настроек — `plugins` (не `plugin`), папка — `.opencode/plugins/`, а код — `Plugin.define` с `setup`. Проверка перенесённого плагина из руководства по миграции: его id и источник в списке активных плагинов, каждый hook, transform, инструмент и команда опробованы, очистка видна при перезагрузке или удалении, параметры проверены в чистом проекте. <Cite id="opencode-plugins-migrate-v1" />
+
+</Note>
+
+## Пакеты, команда plugin и обновления [#marketplace]
+
+У OpenCode нет marketplace: плагин — пакет npm, git-репозиторий или локальная папка, а список `plugins` говорит, какие из них загружаются. <Cite id="opencode-docs-plugins" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "opencode-acme-plugin",
+    "opencode-acme-plugin@1.2.0",
+    "@acme/opencode-plugin",
+    "./plugins/local",
+    {
+      "package": "./plugins/money-tools",
+      "options": { "maxRefundCents": 2000 },
+    },
+  ],
+}
+```
+
+| Где | Кто получает |
+| --- | --- |
+| `plugins` в `~/.config/opencode/opencode.json(c)` и `~/.config/opencode/plugins/` | вы, во всех проектах |
+| `plugins` в `opencode.json(c)` или `.opencode/opencode.jsonc` проекта и `.opencode/plugins/` | все, кто открывает репозиторий в OpenCode |
+| системная папка (`/etc/opencode`, `/Library/Application Support/opencode`, `%ProgramData%\opencode`) | все пользователи машины |
+| `cli.json` | плагины только с частью TUI |
+
+<Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-cli-plugins" />
+
+- **Списки складываются:** массивы `plugins` всех подходящих файлов настроек применяются от низшего приоритета к высшему, а не заменяют друг друга. Относительные пути отсчитываются от файла настроек, где они записаны. <Cite id="opencode-docs-plugins" />
+- <b>Пакеты проекта OpenCode ставит сам,</b> в отличие от уровня project в Claude Code, который только включает плагин: при запуске сервер загружает пакеты из кеша, а недостающие ставит в фоне. <Cite id="opencode-docs-plugins" />
+- **Команда** управляет глобальными плагинами-пакетами: `opencode plugin add <package>` ставит пакет и добавляет его в глобальные настройки; ещё `list` (с `--builtin` — и встроенные), `check`, `update` и `remove`. В опыте, где были только локальные плагины, `opencode plugin check` напечатал `No package plugins found`. <Cite id="opencode-docs-plugins" />
+- **Обновления:** пакет, который называет, за чем следить, — `@latest`, диапазон вроде `@^1.2.0`, ветка git, — проверяется при запуске и каждые 24 часа, ставится и перезагружается; если новая версия не загрузилась, продолжает работать прежняя. Голое имя, точная версия, другие теги и хеши коммитов остаются на месте; `plugin check` сообщает об их обновлениях, а `plugin update` их ставит. <Cite id="opencode-docs-plugins" />
+- **Источники:** имена npm с версиями, тегами или диапазонами и git-репозитории — коротким именем хостинга, по HTTPS или SSH, приватные — через ваши учётные данные git, с `::path:` для подпапки. Локальные пути пишут прямо в `plugins`; tarball и npm-алиасы `plugin add` не принимает. <Cite id="opencode-docs-plugins" />
+- **Desktop:** части, экспортированные как `./gui-experimental`, добавляют в OpenCode Desktop панели, команды и настройки; такой плагин настраивают в глобальном файле, чтобы он был в каждом окне. **Settings > Extensions > Plugins** выключает только его интерфейс в Desktop. <Cite id="opencode-docs-plugins" />
+
+## Как включать и выключать плагины [#control]
+
+Записи в `plugins` обрабатываются по порядку. `-` перед id или шаблоном выключает плагины, `*` совпадает со всеми плагинами, `.*` — с приставкой id, а более поздний id включает плагин обратно. <Cite id="opencode-docs-plugins" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "plugins": ["*", "-opencode.provider.*", "opencode.provider.openai", "-acme.reviewer"]
+}
+```
+
+- **Работает и для найденных плагинов.** В опыте `"-shop.orders"` в `plugins` проекта не пустил `.opencode/plugins/orders.ts`: лог всё равно написал `loading plugin` для файла, но `opencode plugin list` его не показал, и ни `shop`, ни `shop_hours` не попали в запрос.
+- **Встроенные плагины** — тоже плагины: `opencode plugin list --builtin` показал в опыте 108 штук, например `opencode.config.skill`, `opencode.prompt.anthropic` и `opencode.fork-notice`. `"-opencode.fork-notice"` выключает заметку в новых форках. `opencode.config.policy` и `opencode.provider.opencode` выключение игнорируют, чтобы репозиторий не мог отключить соблюдение политик. <Cite id="opencode-docs-plugins" />
+- **Для организации** решает политика `plugin.use`: запрещённый плагин не загружается, как бы он ни был настроен. <Cite id="opencode-docs-policies" />
+
+## Сколько стоит плагин [#cost]
+
+Команды `plugin details` нет: плагин стоит столько, сколько он кладёт в запрос. Из первого запроса прогона, описанного [по шагам](#flow):
+
+| Что от плагина | В каждом запросе | В опыте |
+| --- | --- | --- |
+| прямой инструмент (`codemode: false`) | всё его определение в `tools` | `refund_limit`: 266 символов, и в запросах subagent тоже |
+| инструмент или пространство имён в Code Mode | одна строка каталога; сигнатура — только когда её находит `search` | `- shop (1 tool, none shown) // The shop's order data`: 52 символа |
+| skill | id, имя и описание в `<available_skills>`; тело — только при загрузке | `money-checklist`: 206 символов |
+| агент | одна строка в инструменте `subagent` | `money-reviewer`: 81 символ |
+| hooks, команды | ничего | — |
+
+<Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-skills" />
+
+<Note>
+
+Hooks не стоят контекста, но срабатывают на каждом событии, за которым следят, а правки hook `prompt` становятся сохранённым сообщением пользователя. Держите описания короткими: OpenCode на каждом шаге перечисляет все разрешённые skills с описанием и всех subagents. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
+
+</Note>
+
+## Безопасность [#security]
+
+Плагин — код, который сервер OpenCode загружает и выполняет. <Cite id="opencode-build-plugins" />
+
+- **Где он работает:** в сервере OpenCode — по умолчанию в одном общем фоновом сервере вашей учётной записи, которому принадлежат сессии, плагины, разрешения и выполнение инструментов. В опыте плагин читал свои файлы через `node:fs`. Политики могут не дать плагину загрузиться, но его код они в песочницу не помещают. <Cite id="opencode-docs-cli" /> <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-policies" />
+- **Что могут менять его hooks:** промпт пользователя до сохранения, системный промпт, сообщения и инструменты запроса к модели, команды оболочки и их окружение, вход и результаты инструментов и решения о разрешениях — hook `evaluate` может превратить `ask` в `allow`. Вне его досягаемости только явный deny в настройках. <Cite id="opencode-docs-plugins-server" />
+- **Репозиторий может принести плагины:** файлы в `.opencode/plugins/` загружаются сами, а пакеты из `opencode.json` проекта ставятся при запуске. В опыте ничто не спросило разрешения, прежде чем загрузились два локальных плагина. Прежде чем запускать OpenCode в чужом репозитории, прочитайте его `.opencode/plugins/` и его `plugins`. <Cite id="opencode-docs-plugins" />
+- **Обновления меняют код:** `@latest`, диапазоны и ветки обновляются сами; для проверенного плагина закрепите точную версию или коммит. <Cite id="opencode-docs-plugins" />
+- **Для организации:** `plugin.use` в управляемой политике, по имени пакета без версии или по абсолютному пути. Плагин из git или по URL сопоставляется с его точным источником; шаблоны их не разрешают, это делает только голый `*`. <Cite id="opencode-docs-policies" />
+
+```jsonc file="управляемый opencode.jsonc: только плагин команды" notab
+{
+  "policies": [
+    { "action": "plugin.use", "resource": "*", "effect": "deny" },
+    { "action": "plugin.use", "resource": "opencode-money-tools", "effect": "allow" },
+  ],
+}
+```
+
+<Cite id="opencode-docs-policies" />
+
+## Плагины в SDK [#sdk]
+
+`@opencode/sdk` запускает OpenCode внутри вашей программы. Передайте плагины в `OpenCode.create()`, чтобы при старте встроенного хоста поменять агентов, модели, инструменты и остальное, или зарегистрируйте плагин позже через `await opencode.plugin(plugin)`. Плагин — тот же объект `Plugin.define`. <Cite id="opencode-build-sdk" />
+
+```ts file="из документации SDK" notab
+import { Plugin } from "@opencode/plugin"
+import { OpenCode } from "@opencode/sdk"
+
+const plugin = Plugin.define({
+  id: "customize-agent",
+  async setup(ctx) {
+    await ctx.agent.transform((agents) => {
+      agents.update("build", (agent) => {
+        agent.description = "Builds features and fixes bugs for our team"
+      })
+    })
+  },
+})
+
+await using opencode = await OpenCode.create({ plugins: [plugin] })
+```
+
+<Note>
+
+В этом уроке не запускалось: в опыте есть только CLI OpenCode, без `@opencode/sdk`.
+
+</Note>
+
+## Пример: один плагин из трёх уроков [#code]
+
+В `plugins/money-tools/` — чек-лист по деньгам как skill, subagent `money-reviewer` из урока [Subagents](/learn/subagents) и охрана `.env` из урока [Hooks](/learn/hooks), а ещё инструмент лимита возвратов и команда `/money-review`. Проект указывает плагин с параметром; правило deny для `.env` остаётся в `opencode.json`. Запускалось в OpenCode 2.5.1 против заглушки модели.
+
+```text file="проект" notab
+opencode.json
+plugins/money-tools/
+├── package.json
+├── src/index.ts
+└── skills/money-checklist/SKILL.md
+```
+
+```ts file="plugins/money-tools/src/index.ts" notab
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import { Plugin, Skill } from "@opencode/plugin"
+
+// a file of the plugin, found from the plugin's own folder, not from the user's project
+const own = (rel: string) => fileURLToPath(new URL(rel, import.meta.url))
+
+// a SKILL.md split into its description and body
+function readSkill(path: string) {
+  const text = readFileSync(path, "utf8")
+  const description = text.match(/^description:\s*(.+)$/m)?.[1].trim() ?? ""
+  return { path, description, body: text.replace(/^---[\s\S]*?---\s*/, "") }
+}
+
+export default Plugin.define({
+  id: "money-tools",
+  async setup(ctx) {
+    // options from opencode.json, with a default
+    const maxRefundCents = Number(ctx.options.maxRefundCents ?? 5000)
+    // files are read here, once: transform callbacks stay synchronous and cheap
+    const checklist = readSkill(own("../skills/money-checklist/SKILL.md"))
+
+    await ctx.skill.transform((editor) => {
+      editor.add({
+        id: Skill.ID.make("money-checklist"),
+        name: Skill.Name.make("Money checklist"),
+        description: checklist.description,
+        path: Skill.Info.fields.path.make(checklist.path),
+        content: checklist.body,
+      })
+    })
+
+    await ctx.agent.transform((editor) => {
+      editor.update("money-reviewer", (agent) => {
+        agent.description = "Reviews changes to money code against the checklist. Read-only."
+        agent.mode = "subagent"
+        agent.system = "Review the change for money bugs: integer cents, refund limits, rounding. Report at most five findings, most important first."
+        agent.permissions = [
+          ...agent.permissions,
+          { action: "edit", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "deny" },
+        ]
+      })
+    })
+
+    await ctx.tool.transform((editor) => {
+      editor.namespace({ name: "money", description: "The team's money rules" })
+      editor.add({
+        name: "refund_limit",
+        description: "Check a refund amount in cents against the team's refund limit",
+        input: {
+          type: "object",
+          properties: { cents: { type: "integer", description: "Refund amount in cents" } },
+          required: ["cents"],
+          additionalProperties: false,
+        },
+        options: { namespace: "money" }, // in Code Mode: tools.money.refund_limit
+        execute: async (input) => {
+          const { cents } = input as { cents: number }
+          return {
+            content: cents > maxRefundCents
+              ? `${cents} is over the limit of ${maxRefundCents}: needs a manager`
+              : `${cents} is within the limit of ${maxRefundCents}`,
+          }
+        },
+      })
+    })
+
+    await ctx.command.transform((editor) => {
+      editor.add({
+        name: "money-review",
+        description: "Review the current changes with the money checklist",
+        execute: async ({ sessionID, prompt, delivery }) => {
+          await ctx.session.prompt({
+            ...prompt,
+            sessionID,
+            text: `Load the money-checklist skill, then review the current changes against it.\n\n${prompt.text}`,
+            delivery,
+          })
+        },
+      })
+    })
+
+    // a guard for what a rule in opencode.json can't express: any .env file, in any tool, in a shell command too
+    await ctx.permission.hook("evaluate", (event) => {
+      if (event.resources.some((r) => /(^|[\s/\\"'])\.env(\.[\w.-]+)?($|[\s"'])/.test(r))) {
+        event.effect = "deny"
+        event.message = "Blocked by money-tools: .env files are protected. Put settings in config/."
+      }
+    })
+  },
+})
+```
+
+```json file="opencode.json" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*.env", "effect": "deny" }
+  ],
+  "plugins": [
+    { "package": "./plugins/money-tools", "options": { "maxRefundCents": 2000 } }
+  ]
+}
+```
+
+```text file="что показал прогон (в сокращении)" notab
+server log    msg="loading plugin" id="/home/you/project/plugins/money-tools" entrypoint=file:///home/you/project/plugins/money-tools/src/index.ts
+plugin list   money-tools  local  /home/you/project/plugins/money-tools
+catalog       - money (1 tool, none shown) // The team's money rules
+skills        <id>money-checklist</id> <name>Money checklist</name> <description>The team's checklist for code that handles money.</description>
+subagents     - money-reviewer: Reviews changes to money code against the checklist. Read-only.
+
+skill money-checklist                              → the body from plugins/money-tools/skills/money-checklist/SKILL.md
+execute tools.money.refund_limit({ cents: 3000 })  → 3000 is over the limit of 2000: needs a manager
+edit .env                                          → Permission denied: edit                (the rule in opencode.json)
+shell cat .env                                     → Blocked by money-tools: .env files are protected. Put settings in config/.
+write .env.local                                   → Blocked by money-tools: .env files are protected. Put settings in config/.
+/money-review the refund change                    → user: Load the money-checklist skill, then review the current changes against it. …
+```
+
+## Рецепт: попросить OpenCode превратить ваш набор в плагин [#recipe]
+
+Шаблон добавляет то, что нужно плагину, которым делятся: один пакет, каждая часть зарегистрирована через свой API, пути от папки плагина, короткие описания (они есть в каждом запросе), имена, которые не столкнутся, параметры и проверки. Скопируйте, заполните квадратные скобки, отправьте OpenCode и проверьте результат.
+
+<Steps>
+
+1. <b>Упаковывайте только то, что связано:</b> один плагин — одна задача.
+2. **`opencode plugin list`** — его id в списке, и нет `failed to load plugin` в логе?
+3. **Одна сессия** — его skills, агенты и инструменты есть в запросе, hooks срабатывают?
+4. **Запрос** — каждый прямой инструмент нужен почти в каждой задаче, описания короткие?
+5. **Опубликуйте** через `npm publish`; проекты ставят точную версию.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="промпт: плагин из моего набора OpenCode" notab
+Преврати эти части набора OpenCode в этом проекте в один плагин OpenCode:
+[skills в .opencode/skills: …; агенты в .opencode/agents: …; команды в
+.opencode/commands: …; файлы плагинов в .opencode/plugins: …; MCP-серверы
+из opencode.json: …]
+
+id плагина: [строчными, например team.money-tools]
+Для чего он, одним предложением: […]
+Кто будет им пользоваться: [я в нескольких проектах / команда / все, из npm]
+
+Если что-то в квадратных скобках пусто или неясно, спроси меня до начала
+работы, а не угадывай.
+
+Требования:
+1. Устройство: одна папка plugins/<имя>/ с package.json (name, version,
+   "type": "module", "exports": { ".": "./src/index.ts" }, "files" и
+   @opencode/plugin в dependencies) и src/index.ts, который по умолчанию
+   экспортирует Plugin.define({ id, setup }) из @opencode/plugin. Тексты
+   skills остаются Markdown-файлами внутри папки: skills/<id>/SKILL.md.
+2. setup регистрирует каждую часть через её собственный API: skills —
+   ctx.skill.transform, агентов — ctx.agent.transform (mode "subagent",
+   их permissions сохраняются), команды — ctx.command.transform,
+   MCP-серверы — ctx.mcp.transform, инструменты — ctx.tool.transform (вход
+   по JSON Schema), охрану — ctx.permission.hook("evaluate") или
+   ctx.tool.hook("execute.before").
+3. Файлы плагина ищутся от import.meta.url, а не от проекта, и читаются в
+   setup до transforms; callback у transforms остаются синхронными,
+   дешёвыми и без побочных эффектов.
+4. Описания инструментов, skills и агентов — короткие и конкретные: они
+   есть в каждом запросе. Инструменты остаются в Code Mode; codemode: false
+   — только для инструмента, который нужен агенту почти в каждой задаче.
+5. OpenCode не добавляет к именам приставку: положи инструменты в
+   пространство имён, а skills и агентам дай id, которые не столкнутся с
+   другими плагинами.
+6. Настройки берутся из ctx.options, у каждой — значение по умолчанию, и
+   передаются объектной формой в opencode.json; никаких ключей и секретов
+   в коде.
+7. Охранный hook дополняет правила deny в opencode.json, а не заменяет их:
+   сохрани эти правила (deny в настройках окончателен, и hook его никогда
+   не видит).
+8. Когда плагин загрузится, удали оригиналы из .opencode/: skill,
+   оставшийся в .opencode/skills, побеждает skill плагина, а старый файл
+   плагина продолжает запускать свои hooks рядом с новыми.
+
+В конце покажи дерево и файлы, добавь плагин в "plugins" в opencode.json с
+его параметрами, проверь, что он загрузился (opencode plugin list
+показывает его id; в логе сервера есть "loading plugin" для него и нет
+"failed to load plugin"), и скажи, как опубликовать его через npm publish
+и поставить точную версию через opencode plugin add.
+```
+
+</Recipe>
+
+## Курс: где здесь плагины [#course]
+
+В курсе плагинов нет, но прошлые уроки предложили для `part_8` несколько частей: skill `register-mcp-tool` ([Skills](/learn/skills#course)), subagent `test-runner` ([Subagents](/learn/subagents#course)) и проверку, которая запускает тесты перед тем, как агент закончит ([Hooks](/learn/hooks#course)). В OpenCode первые две складываются в один плагин для проектов с MCP-серверами вроде `part_7` и `part_8`. У третьей соответствия нет: в OpenCode нет Stop-hook (hooks плагинов перечислены [выше](#api)), поэтому правило про тесты идёт в AGENTS.md. Плагин мог бы следить за событием `session.idle`; в этом уроке это не пробовали. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-plugins-migrate-v1" />
+
+```text file="mcp-server-dev/ — предложение" notab
+mcp-server-dev/
+├── package.json                      exports "." → ./src/index.ts
+├── src/index.ts                      Plugin.define({ id: "mcp-server-dev", setup }):
+│                                     skill register-mcp-tool, agent test-runner
+└── skills/register-mcp-tool/SKILL.md
+AGENTS.md (in the project)            run uv run pytest before you finish
+```
+
+<Note>
+
+Это предложение, а не правка курса: файлы курса остаются как есть. Подключите его через `"plugins": ["./mcp-server-dev"]` в копии `part_8`; skill сохранит свой id `register-mcp-tool`, без приставки.
+
+</Note>
+
+## Как надо и как не надо [#dodont]
+
+<DoDont>
+<Do title={"Как надо"}>
+
+- Держать инструкции файлами, пока не понадобится код или один пакет на несколько проектов.
+- Один плагин — одна задача; короткие описания.
+- После каждой правки смотреть `opencode plugin list` и лог сервера.
+- Искать файлы плагина от `import.meta.url`.
+- Класть инструменты в пространство имён и оставлять в Code Mode, если они не нужны почти в каждой задаче.
+- Держать transforms синхронными; загружать данные в `setup` и вызывать `reload()`, когда они меняются.
+- Читать плагин перед установкой; закреплять точную версию.
+
+</Do>
+<Dont title={"Как не надо"}>
+
+- Папка плагина рядом с `opencode.json`, которую нигде не указали: она не загрузится.
+- Относительные пути к собственным файлам плагина.
+- Общие имена инструментов и skills: приставки, которая развела бы их, нет.
+- `codemode: false` у каждого инструмента.
+- Рассчитывать, что hook отменит правило deny из настроек: он его не видит.
+- Открывать незнакомый репозиторий, не прочитав его `.opencode/plugins/` и `plugins`.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шагам 1–4 модель не нужна; шагу 5 нужны модель и учётная запись у провайдера.
+
+<Steps>
+
+1. Сохраните `hello.ts` из краткого содержания в `.opencode/plugins/` тестового проекта и запустите `opencode plugin list` (если он ответит `No plugins found`, повторите чуть позже). Какие id и источник он показывает?
+2. Найдите строку `loading plugin` в `~/.local/share/opencode/log/opencode.log`. Какой id использует лог, а какой — список?
+3. Поставьте `throw new Error("not configured")` в начало `setup` и сохраните. Что пишет лог и что показывает список для этого плагина?
+4. Добавьте `"plugins": ["-hello"]` в `opencode.json` проекта. Плагин ещё в списке?
+5. С моделью: попросите OpenCode кого-нибудь поприветствовать. Находит ли он инструмент через `search` в Code Mode? Потом поставьте `options: { codemode: false }` и попросите снова.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Всё открыто и проверено 2026-12-12. Запускалось в OpenCode 2.5.1 (`@opencode/cli`) под Windows, у каждой проверки своя домашняя папка, против локальной заглушки API модели, которая записывала каждый запрос: локальные плагины, найденные в `.opencode/plugins/` (папка и файл) и `~/.config/opencode/plugins/`, папка-пакет из `plugins` с параметрами, `-<id>` в `plugins`, сломанный плагин, сохранённый при работающем сервере, `opencode plugin list` (с `--builtin` и без) и `plugin check`, команда плагина, запущенная через API сервера. `plugin add`, `update` и `remove`, MCP-серверы и провайдеры из плагина, части TUI и Desktop и SDK не запускались. Курс только читался.
+
+</Note>
+
+- [Plugins](https://opencode.ai/docs/plugins/) — список `plugins`, поиск плагинов, выключение, команда `opencode plugin`, обновления, перезагрузка, Desktop
+- [Building plugins](https://opencode.ai/docs/build/plugins/) — части пакета, `Plugin.define`, загрузка, публикация
+- [Plugins: server](https://opencode.ai/docs/build/plugins/server/) — `setup`, `ctx`, параметры, transforms, инструменты, skills, агенты, команды, MCP, провайдеры, hooks
+- [Plugins: TUI](https://opencode.ai/docs/build/plugins/cli/) · [CLI plugins](https://opencode.ai/docs/cli/plugins/) — терминальная часть и `cli.json`
+- [Migrate plugins from V1](https://opencode.ai/docs/build/plugins/migrate-v1/) — id плагина, перенос, проверка перенесённого плагина
+- [Tools](https://opencode.ai/docs/tools/) — Code Mode, `execute`, прямые инструменты
+- [Skills](https://opencode.ai/docs/skills/) · [Agents](https://opencode.ai/docs/agents/) · [Commands](https://opencode.ai/docs/commands/) — те же части в виде файлов
+- [Permissions](https://opencode.ai/docs/permissions/) — правила и их порядок
+- [Policies](https://opencode.ai/docs/policies/) — `plugin.use`, чего политики не делают
+- [Config](https://opencode.ai/docs/config/) — где лежат настройки, системная папка
+- [CLI](https://opencode.ai/docs/cli/) — общий фоновый сервер
+- [Troubleshooting](https://opencode.ai/docs/troubleshooting/) — лог и `role=server`
+- [SDK](https://opencode.ai/docs/build/sdk/) — плагины в `OpenCode.create()`
+- Курс: `part_7`, `part_8` (только чтение)

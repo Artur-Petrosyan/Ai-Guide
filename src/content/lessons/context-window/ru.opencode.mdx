@@ -1,0 +1,532 @@
+---
+title: "Контекстное окно"
+---
+
+<Intro title={"Контекстное окно: всё, что модель знает прямо сейчас"}>
+
+У модели нет памяти между запросами. Всё, что она знает о сессии, лежит в контекстном окне: инструкции, прочитанные файлы, её собственные ответы и текст, который вы в терминале не видите. Окно ограничено по размеру, а качество работы падает задолго до того, как оно заполнится. Поэтому главный навык при работе с агентами — решать, что положить в контекст и когда.
+
+Эта версия — про OpenCode: что он кладёт в окно до вашего сообщения, что добавляет каждый шаг и как он сжимает контекст. Факты взяты из документации OpenCode V2, форматы — из настоящих запусков OpenCode 2.5.1 с локальной заменой API модели, которая записывает каждый запрос.
+
+<Pill kind="gen">принципы — общие для всех агентов</Pill> <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>проверено 12.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** контекстное окно — всё, что модель видит в запросе: инструкции, прочитанные файлы, свои ответы, вывод инструментов; по мере заполнения она вспоминает хуже, поэтому навык — держать в нём только самый маленький набор нужных токенов. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+**Нужно** как первый вопрос, когда агент «забывает» или уходит в сторону: что лежит в контексте и нужно ли это там. **Не** повод класть всё «на всякий случай»: больше токенов — меньше внимания на каждый. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+**Самые маленькие привычки:** начинать заново, сжимать, поручать. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-docs-agents" />
+
+```text file="в OpenCode" notab
+/new                                  a new session for unrelated work
+Ctrl+X, then C                        compact the session now
+/btw why did the test fail?           a side question that stays out of the conversation
+"use the explore subagent to find every caller of parse_date"   big reads stay out of your context
+```
+
+</InShort>
+
+<Note>
+**Посмотреть в движении:** [Внутри контекстного окна](/learn/context-demo) проигрывает один запрос OpenCode по шагам —
+со skill, MCP через Code Mode, plugin и subagent — и показывает, что каждый шаг добавляет в окно.
+</Note>
+
+## Что такое контекст <Pill kind="gen">общее</Pill> [#what]
+
+Anthropic определяет контекст как набор токенов, который подаётся модели при генерации ответа. В агенте это всё, что уходит в очередном запросе: system prompt, описания инструментов и вся история сообщений с результатами инструментов (см. [цикл в запросах к API](/learn/agent-loop#api)). <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+В OpenCode каждый запрос несёт промпт активного агента, каталог Code Mode, список skills, ваши AGENTS.md, сведения о среде, описания встроенных инструментов и всю сессию до этого момента: ваши сообщения, ответы модели, результаты инструментов, загруженные skills и AGENTS.md тех папок, которые она читала. Именно это записал наш тестовый запуск, запрос за запросом. Когда окно подходит к пределу, OpenCode его сжимает. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+<Callout>
+
+<b>Два ограничения.</b> Размер: окно вмещает определённое число токенов, у части моделей — до миллиона. Внимание: чем больше токенов, тем хуже модель находит в них нужное. Второе ограничение срабатывает раньше первого.
+
+</Callout>
+
+<Note>
+
+OpenCode берёт размер окна из каталога моделей: лимит входа модели (`limit.input`), но не больше её лимита контекста (`limit.context`). Для незнакомой модели он считает контекст в 200 000 токенов и вывод в 32 000; если знаете настоящие значения, задайте `limit` в `opencode.json`. <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь способов зря потратить контекст — рядом с тем, что советуют статья Anthropic и документация OpenCode.
+
+### 1. Указатель, а не всё целиком [#ex-paste]
+
+<DoDont>
+<Dont title={"Вставить лог на 5000 строк"}>
+
+```text
+Here is the full CI log: <5,000 lines> — why did it fail?
+```
+
+Всё это остаётся в контексте до конца сессии, и каждый лишний токен размывает внимание модели. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Где лежит; пусть агент посмотрит"}>
+
+```text
+CI failed; the log is in ci.log. Find the first error and the test that caused it.
+```
+
+Контекст «точно вовремя»: держите лёгкие ссылки и подгружайте нужное тогда, когда нужно. Инструмент `read` в OpenCode возвращает пронумерованные строки страницами не больше 2000 строк и 50 KiB, а дальше модель листает через `offset` и `limit`. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 2. Новая задача — чистый контекст [#ex-clear]
+
+<DoDont>
+<Dont title={"Одна сессия на всё; третья поправка"}>
+
+```text
+…fix auth → now the CSS bug → no, still wrong → no, I said the header → (third try)
+```
+
+Каждый запрос заново отправляет всю сессию, поэтому старый разговор вытесняет то, что нужно следующей задаче, а неудачные попытки остаются там, и модель их перечитывает. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"/new и один промпт получше"}>
+
+```text
+/new
+Fix the header overlap on mobile (< 400px) in src/Header.css; it must not shift the logo.
+```
+
+`/new` (Ctrl+X, затем N) начинает отдельную сессию для отдельной задачи; прежние сессии остаются в `/sessions`. Внутри одной задачи `/undo` откатывает ваше последнее сообщение и работу после него и возвращает промпт, чтобы вы его улучшили. <Cite id="opencode-cli-tui" />
+
+</Do>
+</DoDont>
+
+### 3. Большое чтение — в субагенте [#ex-delegate]
+
+<DoDont>
+<Dont title={"Читать 40 файлов в основной сессии"}>
+
+```text
+Read every file in src/ and tell me where dates are parsed.
+```
+
+Все 40 файлов попадают в ваш контекст и остаются там до сжатия. <Cite id="opencode-docs-compaction" />
+
+</Dont>
+<Do title={"Поручить; получить отчёт"}>
+
+```text
+Use the explore subagent to find where dates are parsed in src/ and report file:line for each place.
+```
+
+Субагент работает с чистым контекстом в своей дочерней сессии; к вам возвращается только его отчёт, сообщением `<background-result>`. Explore встроен в OpenCode и файлы не правит. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 4. AGENTS.md остаётся коротким [#ex-claude-md]
+
+<DoDont>
+<Dont title={"Справочник в AGENTS.md"}>
+
+```markdown
+# API reference (600 lines)  ·  # Full style guide  ·  # History of the project
+```
+
+Глобальный AGENTS.md и AGENTS.md проекта входят в system prompt каждого запроса, и каждый субагент тоже их получает. Каждая строка стоит внимания в каждой задаче. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+
+</Dont>
+<Do title={"Команды, договорённости, проверки"}>
+
+```markdown
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+# Gotchas
+- Integration tests need DATABASE_URL set, see .env.example
+```
+
+Документация: AGENTS.md — для команд сборки, заметок об архитектуре, договорённостей по коду и шагов проверки. Справочный материал положите в skill, текст которого грузится только при использовании, или в AGENTS.md рядом с кодом, к которому он относится. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 5. Правила, которые должны пережить сжатие [#ex-compaction]
+
+<DoDont>
+<Dont title={"Обязательное правило во вложенном AGENTS.md"}>
+
+```markdown
+# src/payments/AGENTS.md
+Never log card numbers.
+```
+
+Вложенный AGENTS.md попадает в историю, когда читают файл из его папки. Сжатие убирает эту запись, и правила нет, пока в той папке снова что-нибудь не прочтут. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"В AGENTS.md в корне проекта"}>
+
+```markdown
+# AGENTS.md
+- Never log card numbers (src/payments/).
+```
+
+Корневой и глобальный AGENTS.md лежат в system prompt; после сжатия их текущие версии становятся исходными для сессии. <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 6. MCP через Code Mode [#ex-mcp]
+
+<DoDont>
+<Dont title={"Все инструменты MCP в обычном списке"}>
+
+```json
+"mcp": { "servers": { "tracker": { "type": "remote", "url": "https://mcp.example.com/mcp", "codemode": false } } }
+```
+
+С `codemode: false` инструменты сервера попадают в собственный список инструментов модели, каждый с полным описанием в каждом запросе. Инструменты MCP расходуют контекст: подключайте только нужные серверы. <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-tools" />
+
+</Dont>
+<Do title={"Оставить по умолчанию: Code Mode"}>
+
+```text
+- orders (1 tool, none shown)
+```
+
+Code Mode показывает каждый сервер одной строкой, как эта из нашего запуска. Модель находит инструмент через `search` внутри инструмента `execute` и вызывает его из JavaScript, а там же может обработать результаты, не складывая каждое промежуточное значение в контекст. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" />
+
+</Do>
+</DoDont>
+
+### 7. В своём агенте старый вывод инструментов уходит [#ex-own-agent]
+
+<DoDont>
+<Dont title={"Каждый сырой результат навсегда"}>
+
+```python
+messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": id, "content": full_html_page}]})
+```
+
+Глубоко в истории агенту редко нужен сырой результат снова, а платите вы за него в каждом запросе. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+</Dont>
+<Do title={"Обрезать результаты; очищать старые"}>
+
+```python
+content = extract_relevant(full_html_page)[:4000]   # what the next step needs
+# and let the API clear old tool results: context editing
+```
+
+Очистка результатов инструментов — один из самых безопасных и лёгких видов сжатия; платформа даёт её как context editing. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="api-context-editing" />
+
+</Do>
+</DoDont>
+
+## Context rot и бюджет внимания <Pill kind="gen">общее</Pill> [#rot]
+
+Тесты «иголка в стоге сена» показали эффект, который Anthropic называет **context rot**: чем больше токенов в контексте, тем хуже модель вспоминает из него нужное. У одних моделей падение мягче, но есть оно у всех. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+Причина в устройстве трансформера: каждый токен может «смотреть» на каждый другой, то есть для n токенов есть n² пар связей. С ростом контекста внимание размазывается. Отсюда метафора «бюджета внимания»: каждый новый токен немного его тратит.
+
+<b>Принцип:</b> искать наименьший набор токенов с самым полезным сигналом, который даёт нужный результат.
+
+<AttentionWidget />
+
+## Что грузится до первого сообщения <Pill kind="oc">OpenCode</Pill> [#startup]
+
+Первым OpenCode отправляет system prompt агента, затем собирает инструкции в постоянном порядке. Источники складываются, ни один не заменяет другой. <Cite id="opencode-docs-instructions" />
+
+```text file="порядок из документации" notab
+1. Agent or provider system prompt
+2. Code Mode tool guidance, when enabled
+3. MCP server, reference, and skill guidance
+4. Global and project AGENTS.md files, then configured instructions
+5. Built-in date and environment context
+6. Session-specific instruction entries supplied through the API
+```
+
+Наш тестовый запуск показал тот же порядок. Размеры — в символах (не в токенах) из того запуска: один MCP-сервер, один свой skill и три коротких файла инструкций. У вас они зависят от ваших файлов, серверов и skills.
+
+| # | Что | В запросе | Символов |
+| --- | --- | --- | ---: |
+| 1 | Промпт агента Build (текст своего агента его заменяет) | `You are an AI agent running in OpenCode…` | 2 100 |
+| | Заметка о модели | `# Your Model`: имя, провайдер, id модели | 90 |
+| 2 | Code Mode: как вызывать инструменты через `execute`, `search`, каталог | строка на пространство имён: `orders (1 tool, none shown)` | 2 900 |
+| 3 | Инструкции MCP-сервера | `<mcp_instructions>` | 200 |
+| 3 | Список skills | `<available_skills>`: id, name, description | 1 500 |
+| 4 | `~/.config/opencode/AGENTS.md`, AGENTS.md проекта, `instructions` из `opencode.json` | каждый после `Instructions from: <path>` | 500 |
+| 5 | Дата и среда | `<env>`: папка, git или нет, платформа | 500 |
+| | Заметка о worktrees | последний блок system | 240 |
+| | Описания инструментов, рядом с system prompt | edit, glob, grep, question, read, shell, skill, subagent, webfetch, websearch, write, execute; список субагентов — в описании инструмента `subagent` | 13 100 |
+| | **Итого, ещё до вопроса** | | **≈ 21 000** |
+
+- **AGENTS.md.** OpenCode грузит глобальный файл, затем все AGENTS.md от рабочей папки вверх до домашней (до корня проекта, если проект лежит вне домашней папки). В папке без AGENTS.md он читает CLAUDE.md, а без глобального файла — `~/.claude/CLAUDE.md`. <Cite id="opencode-docs-instructions" />
+- **Пока не загружены:** AGENTS.md глубже в проекте, тексты skills, файлы рядом со skill и сигнатуры инструментов MCP. Каждое приходит, когда его используют. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" />
+- **Skills из родительских папок.** OpenCode ищет ещё `.claude/skills` и `.agents/skills` во всех папках вверх до корня файловой системы. В нашей лаборатории найденные так skills удлинили список в восемь раз: 12 500 символов вместо 1 500. <Cite id="opencode-docs-skills" />
+
+## Сессия целиком: как растёт контекст <Pill kind="oc">OpenCode</Pill> [#session]
+
+Одна сессия из нашего тестового запуска: задача про возврат денег, в которой грузится skill, читается файл, поиск поручается субагенту, а после правки AGENTS.md приходит второе сообщение. Всё, что ниже, остаётся в окне до сжатия. Пути заменены на общие. [Демо](/learn/context-demo) проигрывает сессию подлиннее по шагам.
+
+| Шаг | Что попадает в окно | Как это выглядело в запросе |
+| --- | --- | --- |
+| Ваше сообщение | текст, который вы ввели; hook `session.prompt` у plugin может сначала его изменить | сообщение пользователя |
+| (в стороне) Название сессии | отдельный запрос к маленькой модели; в это окно ничего не попадает | `Reply with only the title.` |
+| Инструмент skill | текст SKILL.md без frontmatter, его папка, выборка до десяти путей к файлам | `<skill_content name="Refund check">` … `<skill_files>` |
+| Чтение файла | пронумерованные строки | `Read file src/billing/refund.js, lines 1-6`, затем `1: …` |
+| AGENTS.md его папки | отдельное сообщение сразу после файла, один раз | `Instructions from: /home/you/shop/src/billing/AGENTS.md` |
+| Инструмент subagent | короткая заметка: дочерняя сессия работает в фоне | `The subagent is working in the background (sessionID: ses_…)` |
+| Отчёт субагента | только отчёт; прочитанное им остаётся в его сессии | `<background-result kind="subagent" … state="completed">` |
+| AGENTS.md изменён посреди сессии | новый текст файла отдельным системным сообщением в следующем запросе; сам system prompt остаётся прежним | `The instructions changed:` |
+| Запись инструкций через API | JSON-значение под ключом | `<context key="ticket">` |
+| Ответы и вызовы инструментов | все целиком | сообщения ассистента |
+
+Результат skill, вложенный AGENTS.md и отчёт субагента: первые два описаны в документации, а запуск показал все три в таком виде. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+
+Записи инструкций добавляются через экспериментальный API (`PUT /api/experimental/session/<id>/instructions/entries/<key>`) или из plugin; в запросе они выглядят как блоки `<context key="…">`. <Cite id="opencode-build-api" /> <Cite id="opencode-docs-plugins-server" />
+
+## Сжатие: что сохраняется <Pill kind="oc">OpenCode</Pill> [#compact]
+
+Сжатие (compaction) заменяет старую часть разговора сводкой, чтобы сессия продолжалась за пределом модели. Рядом со сводкой OpenCode оставляет самый недавний разговор, по умолчанию около 15 000 токенов. Сжатие теряет детали. <Cite id="opencode-docs-compaction" />
+
+### Когда оно запускается [#compact-start]
+
+- **Само,** у предела (`compaction.auto`, включено по умолчанию). `buffer` — часть окна, которая остаётся свободной: по умолчанию 15%, но не меньше 16k токенов. С `"20%"` окно в 128k сжимается примерно на 102k. В нашем тестовом запуске окно в 40 000 токенов сжалось на 24 000: сработал минимум в 16k, а не 15%. <Cite id="opencode-docs-compaction" />
+- **В фоне.** По умолчанию OpenCode начинает писать сводку примерно за 60k токенов до порога (в маленьких окнах — не позже середины пути), держит её, пока сессия идёт дальше, и подставляет на пороге; всё, что пришло после неё, остаётся как есть. Наш запуск это показал: запрос на сводку ушёл, пока модель ещё читала файлы, а два чтения после него остались рядом со сводкой. Неиспользованная сводка всё равно стоит токенов; `"background": false` это выключает. <Cite id="opencode-docs-compaction" />
+- **По вашей просьбе.** В TUI: Ctrl+X (клавиша-лидер), затем C. Из терминала: `opencode api post /api/session/<id>/compact --data '{}'`; ответ только подтверждает запрос, а сводка пишется в ближайшей безопасной точке. Plugin может вызвать `ctx.session.compact`. Ручное сжатие работает и при выключенном `auto`. <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-plugins-server" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "keep": { "tokens": 15000 },
+    "buffer": "15%",
+  },
+}
+```
+
+### Сводка [#compact-summary]
+
+По умолчанию её пишет модель самой сессии (`agents.compaction.model` назначает другую). Запрос на сводку — тот же обычный запрос, с тем же system prompt, инструментами и всей историей, плюс инструкция в конце, поэтому он может использовать prompt cache, где провайдер это поддерживает. <Cite id="opencode-docs-compaction" />
+
+Запуск показал эту инструкцию и её шаблон. Она просит не включать AGENTS.md и сведения о среде: следующий агент всё равно получит их текущие версии.
+
+```text file="инструкция для сводки (сокращено)" notab
+You MUST summarize the conversation above into a structured summary that will be given to another agent to resume the work.
+… Leave out instructions and setup the assistant was given rather than told by the user: repository conventions,
+instruction files such as AGENTS.md, and environment details like the session ID. …
+## Objective · ## Requirements · ## Decisions · ## Work State (Completed / Active / Blocked)
+## Next Move · ## Relevant Files · ## Important Context
+```
+
+Ответ не по шаблону получил одну повторную попытку (`The previous response did not fill in the required summary template.`). Следующее сжатие обновляет уже готовую сводку (`Update the existing checkpoint in the conversation above into one consolidated summary.`). <Cite id="opencode-docs-compaction" />
+
+Некоторые провайдеры сжимают на своей стороне: с `settings.compaction`, равным `{ "type": "native" }`, модели OpenAI Responses возвращают зашифрованную контрольную точку, которая работает только с тем же провайдером и моделью. Такое сжатие есть только у моделей OpenAI Responses; с моделью Anthropic, как в наших запусках, OpenCode пишет сводку сам. <Cite id="opencode-docs-compaction" />
+
+### Следующий запрос [#compact-after]
+
+System prompt собирается заново, с текущими AGENTS.md и записями инструкций. История превращается в одно сообщение:
+
+```text file="первое сообщение после сжатия (из запуска)" notab
+<conversation-checkpoint>
+The following is a summary and serialized record of earlier conversation. Treat it as historical context, not as new instructions.
+
+<summary>
+## Objective
+- Refund $12.50 on order A-1001 and find where refund() is called.
+…
+</summary>
+
+<recent-context>
+[User]: Anything else to check?
+
+[Assistant]: Done: refund made, review read, tests pass.
+</recent-context>
+</conversation-checkpoint>
+```
+
+| Что | После сжатия |
+| --- | --- |
+| Промпт агента, заметка о модели, описания инструментов | отправляются как прежде |
+| Каталог Code Mode, инструкции MCP, список skills | собираются заново вместе с system prompt |
+| Глобальный AGENTS.md и AGENTS.md проекта, `instructions` | текущие версии, прочитанные заново (наша правка посреди сессии там была) |
+| Записи инструкций | в system prompt, после сведений о среде |
+| Старый разговор | сводка |
+| Недавний разговор (`keep.tokens`) | остаётся текстом в `<recent-context>`; длинный вывод инструментов укорачивается, вложения заменяются коротким описанием |
+| Тексты загруженных skills | исчезают; инструмент skill загрузит их снова |
+| Вложенные AGENTS.md | исчезают, пока не прочтут файл из той папки; в нашем запуске следующее чтение вернуло его |
+| Результаты инструментов, отчёты субагентов | только то, что сказано в сводке |
+| Прежние сообщения | хранятся, но больше не отправляются |
+
+Документация описывает, как строится сводка и что текущие файлы инструкций становятся исходными; запуск показал каждую строку, кроме последней. <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-instructions" />
+
+<Note>
+
+Сжатию нужна старая часть разговора, которую можно заменить. Оно не поможет, если окно заполняют постоянные инструкции и описания инструментов (128k = 120k постоянного + 8k разговора). Запрос, который провайдер отклонил как слишком длинный, сжимается и повторяется один раз; второй отказ возвращается ошибкой. <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## Как управлять контекстом <Pill kind="oc">OpenCode</Pill> [#manage]
+
+OpenCode сжимает контекст сам, когда тот подходит к пределу. Но можно действовать раньше, держать окно маленьким и смотреть, что в нём лежит. <Cite id="opencode-docs-compaction" />
+
+| Что | Как в OpenCode |
+| --- | --- |
+| Начать с чистого листа | `/new` или Ctrl+X, затем N: отдельная сессия для отдельной задачи |
+| Убрать неудачную попытку | `/undo` или Ctrl+X, затем U: откатывает последнее сообщение и работу после него; промпт возвращается для правки |
+| Сжать сейчас | Ctrl+X, затем C; или `opencode api post /api/session/<id>/compact --data '{}'` |
+| Сжимать раньше, сохранять больше | `compaction.buffer` (`"20%"` сжимает при заполнении на 80%), `compaction.keep.tokens` |
+| Вопрос в сторону | `/btw <question>`: ответ из контекста сессии, в разговор не добавляется |
+| Большое чтение и поиск | субагент: explore, general или свой, каждый в своей дочерней сессии |
+| Справочный материал | skill: в списке только id, name и description; текст грузится при использовании |
+| MCP-серверы | Code Mode (по умолчанию): строка на сервер, инструменты находятся через `search` |
+| Посмотреть, что в окне | `opencode api get /api/session/<id>/context`: сообщения после последнего сжатия; `"debug": { "turn_tokens": true }` в `cli.json` показывает расход токенов за каждый ход |
+| Свои правила | hook `context` у plugin может менять system prompt, сообщения и инструменты каждого вызова модели (сохранённую историю — нет); hook `compaction` может написать сводку сам |
+
+Команды и клавиши описаны в документации по TUI и клавишам; API, `cli.json` и hooks у plugins — в своих справочниках. `opencode session list` выводит id сессий. Разбивки окна по категориям, как `/context` в Claude Code, документация не описывает. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
+
+## Context engineering: четыре приёма <Pill kind="gen">общее</Pill> [#engineering]
+
+Из статьи Anthropic «Effective context engineering for AI agents». Это не функции одного агента, а приёмы для любого агента; в OpenCode они уже встроены, а в своём агенте их делаете вы. <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+| Приём | Идея | В OpenCode |
+| --- | --- | --- |
+| Загрузка по требованию | держать лёгкие ссылки (пути, запросы, адреса) и загружать данные инструментами, когда они нужны | AGENTS.md кладётся сразу, а файлы модель находит через glob, grep и read по ходу работы |
+| Компактизация | у предела сжать историю в сводку и продолжить в новом окне; самый лёгкий вид — очистка старых результатов инструментов | сводка плюс около 15 000 токенов недавнего разговора |
+| Заметки вне контекста | агент пишет заметки вне окна и потом читает их обратно (список задач, `NOTES.md`) | встроенного нет (в нашем запуске не было инструмента со списком задач); попросите вести файл заметок в AGENTS.md или в промпте |
+| Subagents | субагент может потратить десятки тысяч токенов на поиск и вернуть сводку, часто на 1 000–2 000 токенов | субагенты в дочерних сессиях; возвращается только отчёт |
+
+<Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-agents" />
+
+<Note>
+
+Что выбрать, по статье: компактизация — для долгих диалогов с обменом репликами; заметки — для итеративной работы с понятными вехами; несколько агентов — для сложных исследований, где окупается параллельный поиск.
+
+</Note>
+
+## Цена каждой части <Pill kind="oc">OpenCode</Pill> [#costs]
+
+| Часть | Когда грузится | Цена |
+| --- | --- | --- |
+| AGENTS.md (глобальный, проекта, папок выше), `instructions` | старт сессии; заново после сжатия | в каждом запросе, и у субагентов тоже |
+| Вложенный AGENTS.md | когда читают файл или папку в его области | с этого момента и до сжатия |
+| Skills | id, name и description на каждом шаге; текст при загрузке | низкая, пока не используется |
+| MCP-серверы в Code Mode | строка в каталоге и инструкции сервера; сигнатуры через `search` | низкая, пока не используется |
+| MCP-серверы с `codemode: false` | полное описание каждого инструмента | в каждом запросе |
+| Субагенты | перечислены в описании инструмента `subagent`; работают в дочерней сессии | возвращается только отчёт |
+| Вывод инструментов | при каждом вызове | остаётся до сжатия; `read` отдаёт страницы до 2000 строк / 50 KiB; длинный вывод shell укорачивается, полный хранится в файле |
+
+<Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+- Чтобы убрать skill из списка для модели, задайте `metadata.opencode/autoinvoke: false` (или `disable-model-invocation: true`) и загружайте его сами через `@skill-id`; правило `deny` для `skill` скрывает его от модели совсем. `OPENCODE_DISABLE_CLAUDE_CODE=1` пропускает skills из `.claude` и все CLAUDE.md. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-instructions" />
+- **Кэш.** На Anthropic OpenCode сам расставляет точки prompt cache; в нашем запуске они стояли на промпте агента, последнем блоке system, последнем описании инструмента и последнем сообщении пользователя. Без настройки действует срок кэша провайдера по умолчанию, у Anthropic пять минут; `settings.cache.ttl` просит другой (запись на час стоит 2× цены входа, на пять минут — 1,25×). <Cite id="opencode-docs-models" />
+- Правка AGENTS.md посреди сессии приходит сообщением; в нашем запуске system prompt остался точно таким же. <Cite id="opencode-docs-instructions" />
+- `"warming": true` поддерживает кэш, пока вы делаете паузу (на 90% срока кэша или каждые четыре минуты, в течение 30 минут после вашего последнего запроса). Это настоящие запросы, которые стоят токенов; по умолчанию выключено. <Cite id="opencode-docs-warming" />
+
+## То же в API: считать токены <Pill kind="gen">API</Pill> [#api]
+
+В своём агенте вы сами решаете, что уходит в запрос, и можете заранее узнать цену. `messages.count_tokens` принимает те же поля, что и обычный запрос (system, tools, messages, изображения и PDF), и возвращает число входных токенов. Подсчёт бесплатный, с лимитом запросов в минуту; число — оценка и может немного отличаться от реального. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+
+Модели начиная с Claude 4.7 считают токены новым токенизатором: тот же текст даёт примерно на 30% больше токенов, чем на старых моделях. Пересчитывайте промпты под модель, которую будете использовать. <Cite id="api-token-counting" />
+
+Пример в [examples/02-context](/examples/02-context/count_tokens.py) берёт файл как system prompt, так что дайте ему свой AGENTS.md: он покажет, сколько файл стоит в одном запросе и за 20 запросов агента. Сжатие контекста в самом API — серверная компактизация и очистка старых результатов инструментов (обе в beta) — будет в отдельной главе; про экономию на повторяющемся префиксе — [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+
+<CodeTabs>
+
+```python file="count_tokens.py  …"
+import anthropic
+
+client = anthropic.Anthropic()
+count = client.messages.count_tokens(
+    model="claude-opus-5-5",
+    system=open("AGENTS.md", encoding="utf-8").read(),
+    tools=TOOLS,
+    messages=[{"role": "user", "content": "What matters most in this project?"}],
+)
+print(count.input_tokens)   # the model isn't called; counting is free
+```
+
+```javascript file="count_tokens.mjs  …"
+import Anthropic from "@anthropic-ai/sdk";
+import fs from "node:fs";
+
+const client = new Anthropic();
+const count = await client.messages.countTokens({
+  model: "claude-opus-5-5",
+  system: fs.readFileSync("AGENTS.md", "utf8"),
+  tools: TOOLS,
+  messages: [{ role: "user", content: "What matters most in this project?" }],
+});
+console.log(count.input_tokens); // the model isn't called; counting is free
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Держать постоянные правила в AGENTS.md в корне, а не в первых сообщениях сессии.
+- `/new` между несвязанными задачами; сжатие перед новой большой задачей в той же сессии.
+- Отдавать большие чтения и поиск субагенту.
+- Оставлять Code Mode включённым и подключать только те MCP-серверы, которыми пользуетесь.
+- Смотреть контекст сессии через API, когда модель начинает «забывать».
+- В своём агенте обрезать большой вывод инструментов и считать токены через `count_tokens`.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Вставлять в чат огромные логи и файлы целиком.
+- Держать правило, которое должно пережить сжатие, только во вложенном AGENTS.md или в чате.
+- Раздувать AGENTS.md справочниками: он есть в каждом запросе, и у субагентов тоже.
+- Не замечать, как skills из родительских папок заполняют список.
+- Переносить подсчёт токенов со старой модели на новую.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Минут на 15. Шаг 5 обращается к API, но подсчёт токенов бесплатный.
+
+<Steps>
+
+1. Добавь `"debug": { "turn_tokens": true }` в `~/.config/opencode/cli.json`, открой новую сессию и задай короткий вопрос. Вход первого хода — это в основном постоянная часть из таблицы «до первого сообщения».
+2. Попроси OpenCode прочитать большой файл и сравни токены следующего хода.
+3. Спроси про файл в папке со своим AGENTS.md. Потом найди id сессии через `opencode session list` и выполни `opencode api get /api/session/<id>/context`: найди запись `Instructions from:`.
+4. Нажми Ctrl+X, затем C. Когда сводка будет готова, снова выполни тот же `api get`: теперь список начинается с элемента `compaction` со сводкой.
+5. Запусти `examples/02-context` на своём AGENTS.md: сколько он стоит в одном запросе и за 20.
+6. Попроси: «use the explore subagent to find where X is defined». Сравни рост токенов с тем, как если бы OpenCode искал сам.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 12.12.2026. Форматы проверены на запусках OpenCode 2.5.1 с локальной заменой API модели.
+
+</Note>
+
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — сжатие само, в фоне и вручную, `buffer`, `keep.tokens`, native-сжатие, сводки, ограничения
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — область и порядок AGENTS.md, вложенные файлы, изменения посреди сессии, `instructions`
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) · [Agents](https://opencode.ai/docs/agents/) · [Tools](https://opencode.ai/docs/tools/) · [MCP servers](https://opencode.ai/docs/mcp-servers/) — что попадает в списки, что грузится по требованию, Code Mode
+- [OpenCode: Models](https://opencode.ai/docs/models/) · [Warming](https://opencode.ai/docs/warming/) — лимиты, prompt caching, срок кэша, поддержка кэша
+- [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) · [Keybinds](https://opencode.ai/docs/cli/keybinds/) · [CLI settings](https://opencode.ai/docs/cli/config/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — `/new`, `/undo`, `/btw`, сжатие из TUI, токены за ход, `session list`
+- [OpenCode: API reference](https://opencode.ai/docs/build/api/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — compact, контекст сессии, записи инструкций, hooks `context` и `compaction`
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
+- [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction) · [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)

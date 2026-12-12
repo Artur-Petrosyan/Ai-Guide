@@ -1,0 +1,164 @@
+---
+title: "OpenCode system map"
+---
+
+<Intro title={"An agent is a model, tools, and a loop around them: OpenCode, layer by layer"}>
+
+On its own, a model only turns text into text. The program around it makes it an agent: it gives the model tools, runs the calls the model asks for and returns the results until the task is done. Anthropic describes agents as models using tools based on feedback from their environment, in a loop. OpenCode is such a program, an open source coding agent; its own prompt calls it “a coding agent harness”. Everything else — AGENTS.md, skills, subagents, permission rules, plugins, MCP servers — decides what reaches the model’s context and what happens around the loop. <Cite id="art-building-effective-agents" /> <Cite id="opencode-docs" />
+
+This version is about OpenCode. The facts come from OpenCode’s V2 docs; what each layer puts into a request was checked on a real OpenCode 2.5.1 run against a local stand-in for the model API, which records every request (no real model, no key).
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>checked 2026-12-12</Pill>
+
+</Intro>
+
+## The system, layer by layer [#map]
+
+From the bare model to the whole system, one layer per row. The links open each layer’s lesson; the last column is what the model actually received in our run.
+
+| # | Layer | In OpenCode | What reaches the model |
+| --- | --- | --- | --- |
+| 1 | The model | Any provider’s model, chosen as `provider/model`, for example `anthropic/claude-opus-5-5`; per session, in `opencode.json` or per agent. | Text in, text out. It remembers nothing between requests: every request carries the whole session again. |
+| 2 | Tools and the [loop](/learn/agent-loop) | The model asks for a tool call; OpenCode runs it and sends the result with the next request; round and round until the model answers with text. | The tool definitions; each call and its result as messages. |
+| 3 | The harness: OpenCode | The program around the model: in the terminal, as a desktop app or a web app. Built-in tools: `read`, `glob`, `grep`, `edit`, `write`, `shell`, `webfetch`, `websearch`, `question`, `skill`, `subagent`, `execute`. It assembles every request and checks the permission rules before each tool runs. | The active agent’s prompt (Build by default), a note naming the model, the date and environment. |
+| 4 | [AGENTS.md and instructions](/learn/memory) | `~/.config/opencode/AGENTS.md`, the AGENTS.md files from the project folder upward, the `instructions` list in `opencode.json`. An AGENTS.md deeper in the project loads when the agent works in its folder. | The files’ content in the system prompt, each after `Instructions from: <path>`; a nested file as a message. |
+| 5 | [Skills](/learn/skills) | `.opencode/skills/<id>/SKILL.md`, global ones in `~/.config/opencode/skills`. | Id, name and description in `<available_skills>`; the body when the `skill` tool loads it. |
+| 6 | [Subagents](/learn/subagents) | Markdown agents with `mode: subagent` in `.opencode/agents/`; General and Explore are built in. | Their list in the `subagent` tool’s description. A child runs in its own session with fresh context, in the background; only its report comes back. |
+| 7 | [Permission rules and plugin hooks](/learn/hooks), [plugins](/learn/plugins) | `permissions` in `opencode.json`: `allow`, `ask` or `deny` per action and resource, the last match wins. Plugins (TypeScript or JavaScript files in `.opencode/plugins/`, or packages listed under `plugins` in the config) add tools, commands, agents and hooks such as `permission.hook("evaluate")` and `session.hook("prompt")`. | Nothing by themselves. A refusal comes back as the tool’s result; a hook shows only where it edits the prompt or the request. |
+| 8 | [MCP servers](/learn/mcp) through Code Mode | `mcp.servers` in `opencode.json`. By default the model calls a server’s tools from JavaScript inside the `execute` tool; `codemode: false` puts them on the tool list instead. | One catalog line per server and the server’s instructions; tool signatures when it looks them up with `search`. |
+
+<Cite id="opencode-docs-models" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-build-plugins" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-mcp-servers" />
+
+Our test project, the shop from the [demo](/learn/context-demo), had every layer set up: a global and a project AGENTS.md and one in `src/billing/`, a skill, a subagent, a plugin with two hooks, a deny rule for `.env` and an MCP server. Its first request read like this (paths made generic; `[n]` is the layer): <Cite id="opencode-docs-instructions" />
+
+```text file="the first request, top to bottom" notab
+[3] system  You are an AI agent running in OpenCode, a coding agent harness. …
+[1]         # Your Model  Name: Claude Opus 5.5 · Provider ID: anthropic
+[8]         # Code Mode … - orders (1 tool, none shown)
+[8]         <mcp_instructions> <server name="orders"> …
+[5]         <available_skills> … <id>refund-check</id> …
+[4]         Instructions from: /home/you/.config/opencode/AGENTS.md
+[4]         Instructions from: /home/you/shop/AGENTS.md
+[3]         <env> Working directory: /home/you/shop …
+[2] tools   edit, glob, grep, question, read, shell, skill, subagent, webfetch, websearch, write, execute
+[6]         the subagent tool's description ends with: Available subagents: explore, general, money-reviewer
+    user    Refund $12.50 on order A-1001, then have the money reviewer check the code.
+[7]         (Ticket #4821 mentions A-1001: headphones arrived broken.)    ← the plugin's prompt hook
+```
+
+The next requests added the rest as the model used it: <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-agents" />
+
+```text file="what each step added" notab
+[5] skill           <skill_content name="Refund check"> + the body + <skill_files>
+[8] execute         search("orders") → the signature of tools.orders.get_order; then the order
+[2] read            Read file src/billing/refund.js, lines 1-12, then numbered lines
+[4]                 Instructions from: /home/you/shop/src/billing/AGENTS.md
+[7] edit .env       Permission denied: edit    ← the deny rule in opencode.json
+[7] shell cat .env  Blocked: .env files are protected. Put settings in config/.    ← the plugin's permission hook
+[6] subagent        The subagent is working in the background (sessionID: ses_…)
+[6]                 <background-result kind="subagent" … state="completed" …> with the report
+```
+
+<Note>
+
+OpenCode has no hooks in its settings and no hook that holds back the end of a turn, like Claude Code’s Stop hook: what must happen every time is a permission rule or a plugin hook. [Hooks in OpenCode](/learn/hooks#stop) shows what to use instead. <Cite id="opencode-docs-plugins-server" />
+
+</Note>
+
+## How to read a lesson [#read]
+
+Every lesson has the same parts, so you can open it for a single question:
+
+- **Gist** — a paragraph at the top.
+- **In short** — one sentence, when to use it and when not, the smallest example.
+- **Examples: how to and how not to** — pairs of a mistake and its fix, each with a source.
+- **How it works** — a drawing or a step-through animation.
+- **Anatomy** — files, fields, parameters.
+- **Example** — Python or JS code (switch at the top) and ready files in `examples/`.
+- **Do and don’t** — good and bad practice.
+- **Practice** — something to do by hand in 10–15 minutes.
+- **My questions** — answers to your questions on the topic.
+- **Sources** — where the facts come from and when they were checked.
+
+<Callout>
+
+<b>Two agents.</b> The switch in the header picks Claude Code or OpenCode. A lesson about a coding agent’s own mechanics then opens in that agent’s version; lessons about the API are the same for both. The OpenCode versions take their facts from OpenCode’s docs and their formats from real OpenCode runs.
+
+<b>Labels.</b> <Pill kind="gen">common to all agents</Pill> — an idea or standard that also works in other tools (Claude Code, Cursor, Codex, Gemini CLI and so on). <Pill kind="oc">OpenCode</Pill> — OpenCode’s own paths, commands and settings.
+
+</Callout>
+
+<Note>
+
+Keys: <kbd>/</kbd> searches every lesson, <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> pick a result, <kbd>←</kbd> <kbd>→</kbd> step through an animation (click it first). The language, code, agent and theme choices are remembered in this browser.
+
+</Note>
+
+## What enters the context, and when <Pill kind="oc">OpenCode</Pill> [#load]
+
+What sets the mechanisms apart is when they load and what they cost in tokens. A summary from the OpenCode docs, checked on our run; details in [The context window](/learn/context-window), and [Inside the context window](/learn/context-demo) plays a whole session step by step. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+| Feature | When | What loads | Cost |
+| --- | --- | --- | --- |
+| AGENTS.md and `instructions` | session start; an edited AGENTS.md is picked up before the next request | the files’ content, in the system prompt | every request, subagents’ too |
+| AGENTS.md in a subfolder | when the agent reads a file or lists a folder there | the file, as a message after the tool result | from then on, until compaction |
+| Skills | every step + when used | id, name and description at every step; the body when the `skill` tool loads it | low until used |
+| MCP in Code Mode | session start | a catalog line per server and its instructions; signatures through `search` | low until used |
+| MCP with `codemode: false` | session start | every tool’s full definition | every request |
+| Subagents | when launched | their list in the `subagent` tool’s description; a child session of its own, with the agent’s prompt, AGENTS.md and skills | only the report comes back |
+| Permission rules | before each tool call | nothing; a refusal comes back as the tool’s result | zero |
+| Plugin hooks | on their event | nothing (they run in OpenCode, outside the context) | zero, unless a hook edits the prompt or the request |
+
+<Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+## What other agents share [#general]
+
+The ideas — loop, context, tools, loading in stages — are shared by all agents. File formats and settings differ from tool to tool. Three formats are open, and OpenCode reads them as they are. <Cite id="agent-skills-spec" /> <Cite id="mcp-getting-started-intro" /> <Cite id="agents-home" /> <Cite id="art-building-effective-agents" />
+
+<Note>
+
+More in [What carries over to other agents](/learn/other-agents).
+
+</Note>
+
+| Level | What |
+| --- | --- |
+| <Pill kind="gen">open standard</Pill> | **Agent Skills** — the `SKILL.md` format; OpenCode is on the list at agentskills.io/clients, and besides `.opencode/skills` it reads `.claude/skills` and `.agents/skills`. **MCP** — an open-source standard for connecting AI applications to outside systems; a server written for another host works in OpenCode. **AGENTS.md** — an open format for guiding coding agents, stewarded by the Agentic AI Foundation under the Linux Foundation; it is OpenCode’s own instruction file. |
+| <Pill>shared idea, own format</Pill> | Subagents, commands, permission rules, hooks: the same ideas in other files. OpenCode finds agents only in `.opencode/agents/` and `~/.config/opencode/agents/`, so a file from `.claude/agents/` needs moving and rework. Hooks are functions in a plugin, not entries in a settings file. Where a folder has no AGENTS.md, OpenCode reads its CLAUDE.md. |
+| <Pill kind="oc">OpenCode only</Pill> | `opencode.json` (or `opencode.jsonc`) and its keys: `permissions`, `agents`, `mcp.servers`, `plugins`, `instructions`. Plugins as code (`Plugin.define` from `@opencode/plugin`). Code Mode and the `execute` tool. The agent format: Markdown with `mode` and `permissions` rules in the frontmatter; the body becomes the agent’s prompt. |
+
+<Cite id="agentskills-clients" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-build-plugins" /> <Cite id="opencode-docs-tools" />
+
+## All lessons [#roadmap]
+
+Lessons are added one at a time. Finished ones open; the others show their status. With OpenCode chosen, a lesson about the agent’s own mechanics opens in its OpenCode version, and one about a product only Claude has carries a note. The “course part” tag says which part of the course *Building with the Claude API* a lesson covers.
+
+<LessonMap />
+
+## Reading the originals [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-12 (OpenCode V2 docs). What each layer puts into a request was checked on OpenCode 2.5.1 against a local stand-in for the model API.
+
+</Note>
+
+#### How OpenCode works
+
+- [OpenCode: Intro](https://opencode.ai/docs/) — an open source coding agent: terminal, desktop app, web app
+- [OpenCode: Tools](https://opencode.ai/docs/tools/) — the built-in tools, approvals, `execute` and Code Mode
+- [OpenCode: Models](https://opencode.ai/docs/models/) — `provider/model`, the default model, models per agent
+- [OpenCode: Config](https://opencode.ai/docs/config/) — `opencode.json` and `opencode.jsonc`, locations, precedence, top-level keys
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, nested files, the CLAUDE.md fallback, `instructions`, the order of the system prompt
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) · [Agents](https://opencode.ai/docs/agents/) · [Commands](https://opencode.ai/docs/commands/) — locations, what the model sees, subagents in child sessions
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, effects, last match wins, defaults
+- [OpenCode: Plugins](https://opencode.ai/docs/plugins/) · [Build a plugin](https://opencode.ai/docs/build/plugins/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — loading, `Plugin.define`, the hooks
+- [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — `mcp.servers`, Code Mode, `codemode: false`, server instructions, context cost
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — what a summary replaces, instruction files after compaction
+
+#### Open standards, Anthropic articles
+
+- [Agent Skills specification](https://agentskills.io/specification) · [Agent Skills clients](https://agentskills.io/clients)
+- [What is the Model Context Protocol (MCP)?](https://modelcontextprotocol.io/docs/getting-started/intro)
+- [AGENTS.md](https://agents.md/) — the open format and the agents that read it
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) <span className="note">2024; the patterns still hold</span>

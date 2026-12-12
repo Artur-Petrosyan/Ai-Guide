@@ -1,0 +1,550 @@
+---
+title: "How to choose a mechanism in OpenCode"
+---
+
+<Intro title={"How to choose a mechanism in OpenCode: where each instruction belongs"}>
+
+OpenCode gives you many places to put an instruction: AGENTS.md files and the `instructions` list, skills, commands, agents and subagents, permission rules, plugins with their hooks, formatters, MCP servers. They differ in three things: when the instruction loads, what it costs in context, and whether OpenCode enforces it or only shows it to the model. This lesson turns that into a short list of questions, sets the mechanisms side by side, lists the triggers that tell you when to add each one, and maps the same choice onto your own agent on the API. Every fact comes from OpenCode's own docs; how each piece loads was checked on a real OpenCode 2.5.1 run against a local stand-in for the model API (no real model, no key).
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">the same choice in your own agent</Pill> <Pill>checked 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** ask what the instruction needs: to hold every time (a permission rule, or a plugin hook where a rule can't express it), to be known every session (AGENTS.md, or an AGENTS.md in the folder it is about), to be used sometimes (a skill), to start a task you type often (a command), to reach another system (MCP), to run apart from the conversation (a subagent), or to change how the agent works for a whole session (a primary agent). <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" />
+
+**Use it** whenever you're about to write "always", "never" or a long procedure into AGENTS.md, or the agent keeps getting something wrong. **Not** a reason to use every mechanism at once: each one costs context or upkeep ("MCP tools consume model context, so add only the servers you need"), so add one when a trigger shows up. <Cite id="opencode-docs-mcp-servers" />
+
+**The smallest decision:** one line, the right place.
+
+```text file="where it goes" notab
+"Use pnpm, not npm."        → AGENTS.md
+"Never edit .env."          → permissions: edit *.env deny
+"How we deploy: 14 steps"   → a skill: .opencode/skills/deploy/
+"API: validate with Zod"    → src/api/AGENTS.md
+```
+
+</InShort>
+
+## The mechanisms side by side [#what]
+
+Each mechanism trades context cost against authority. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+
+| Mechanism | When it loads | Context cost | Authority | Best for |
+| --- | --- | --- | --- | --- |
+| AGENTS.md (global and project) | every request, in the system prompt | every request | an instruction | build commands, conventions, pitfalls |
+| `instructions` in `opencode.json` | the same, right after AGENTS.md | every request | an instruction | a doc the repo already has, shared rules by URL |
+| AGENTS.md in a subfolder | when the agent reads or lists files there | from then on | an instruction | rules for one part of the code |
+| Skill | ID, name and description at each step; the body when loaded | low | an instruction, loaded when the task needs it | procedures, reference material |
+| Command | when you run `/name` | only its prompt | your own prompt | a prompt you type again and again |
+| Subagent | when launched | its own context; its description in the `subagent` tool | its own system prompt and permissions | side tasks that would flood the conversation |
+| Primary agent | when you select it | its prompt in every request | replaces the provider's base prompt | another way of working for a whole session |
+| Permission rule | before a tool runs | none | enforced: a configured deny always holds | what tools may touch at all |
+| Plugin hook | on its event | none, unless it adds text | enforced: your code decides | checks a rule can't express, prompt changes |
+| Formatter | after `write`, `edit` or `patch` | none | runs every time | formatting |
+| MCP server | at start: a catalog line and the server's instructions | low until used | — | external data and actions |
+
+<Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-formatters" /> <Cite id="opencode-docs-mcp-servers" />
+
+<b>Instructions ask; permission rules and plugins enforce.</b> An AGENTS.md line is text the model reads, and OpenCode combines the instruction files without resolving conflicts between them. A permission rule is checked by OpenCode before the tool runs, whatever the model decided: on the test run the model's edit of `.env` came back as "Permission denied: edit". <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" />
+
+## Examples: how to and how not to [#examples]
+
+Seven misplaced instructions, each next to where OpenCode's docs put it.
+
+### 1. A guardrail is enforced, not requested [#ex-guardrail]
+
+<DoDont>
+<Dont title={"“Never” in AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+- NEVER edit .env
+```
+
+AGENTS.md is guidance in the system prompt; nothing checks the edit against it. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Deny rules, and a plugin for what a rule can't see"}>
+
+```json
+{ "permissions": [
+  { "action": "read", "resource": "*.env", "effect": "deny" },
+  { "action": "edit", "resource": "*.env", "effect": "deny" } ] }
+```
+
+A `deny` blocks the operation; `edit` covers the edit, write and patch tools. A shell command is matched as its text, so `cat .env` passes these rules: give it a shell rule, or a plugin whose `permission.evaluate` hook turns it into a deny. On the test run the rules refused the edit and the read, and the plugin refused `cat .env` with its own message. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 2. "Every time X, do Y" is a setting or a hook [#ex-every-time]
+
+<DoDont>
+<Dont title={"Asking the agent to remember"}>
+
+```markdown
+- After every edit, run prettier on the file.
+```
+
+The model choosing to run the formatter is not the same as the formatter running.
+
+</Dont>
+<Do title={"The formatter setting"}>
+
+```json
+{ "formatter": true }
+```
+
+OpenCode formats files after its `write`, `edit` or `patch` tools change them. Formatters are off by default; `true` turns on the built-ins, Prettier among them when it is a dependency in `package.json`. For another action on every tool call, a plugin's `tool.hook("execute.after")` sees each result. <Cite id="opencode-docs-formatters" /> <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 3. A procedure is a skill [#ex-procedure]
+
+<DoDont>
+<Dont title={"A 30-line runbook in AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+## How to deploy (30 lines of steps)
+```
+
+Every AGENTS.md from the workspace up goes into the system prompt of every request, whether the task needs it or not. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"A skill the agent loads when it deploys"}>
+
+```markdown
+# .opencode/skills/deploy/SKILL.md
+---
+name: Deploy
+description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+---
+- [ ] …
+```
+
+At each model step OpenCode lists only a skill's ID, name and description; the body joins the conversation when the `skill` tool loads it. The folder name is the ID. <Cite id="opencode-docs-skills" />
+
+</Do>
+</DoDont>
+
+### 4. A rule for one part of the code lives in that folder [#ex-paths]
+
+<DoDont>
+<Dont title={"A rule for the API in every session"}>
+
+```json
+{ "instructions": ["docs/rules/*.md"] }
+```
+
+Configured instructions load right after AGENTS.md at the start of every session, whatever part of the code the task touches. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"src/api/AGENTS.md"}>
+
+```markdown
+# src/api/AGENTS.md
+All API handlers must validate input with Zod before processing.
+```
+
+AGENTS.md files below the workspace load as the agent explores: reading a file or listing a directory loads the ones between that target and the workspace. The instructions docs describe no path filter like Claude Code's `paths`; the folder is the scope. On the test run, reading `src/billing/refund.js` added the billing AGENTS.md as a message. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 5. A side task with lots of output is a subagent [#ex-subagent]
+
+<DoDont>
+<Dont title={"The dependency audit in the main chat"}>
+
+```text
+Read every package.json and lockfile and list outdated or vulnerable packages.
+```
+
+Hundreds of lines you won't need again land in your main conversation.
+
+</Dont>
+<Do title={"A subagent that returns a summary"}>
+
+```text
+Use the explore subagent to audit dependencies; report only packages to update, with the reason, one line each.
+```
+
+Subagents run with fresh context in their own child sessions, in the background; the parent gets a report when the child goes idle. The built-in `explore` searches and reads without editing files. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 6. Data from another system is MCP [#ex-mcp]
+
+<DoDont>
+<Dont title={"Copying from a browser tab"}>
+
+```text
+(paste) Here are today's 40 error rows from the dashboard…
+```
+
+You become the connector, and the data is stale the moment you paste it.
+
+</Dont>
+<Do title={"An MCP server, plus a skill on how to use it"}>
+
+```bash
+opencode mcp add errors --url https://errors.example.com/mcp
+```
+
+The command writes the server to the project config. MCP gives the tools; by default the agent reaches them through Code Mode, and the server's own instructions join the system prompt. A skill can hold your schema and query patterns. <Cite id="opencode-docs-mcp-servers" />
+
+</Do>
+</DoDont>
+
+### 7. How the agent answers you is yours, not the project's [#ex-style]
+
+<DoDont>
+<Dont title={"Answer-format rules in the project file"}>
+
+```markdown
+# AGENTS.md
+- Keep every answer under five lines.
+```
+
+That's about you, not the project, and everyone who opens the repository gets it.
+
+</Dont>
+<Do title={"Your global AGENTS.md, or a primary agent"}>
+
+```markdown
+# ~/.config/opencode/AGENTS.md
+- Answer short; lists over paragraphs.
+```
+
+Guidance that applies everywhere goes in the global file. OpenCode has no output styles; for another role, make a primary agent: its Markdown body becomes its system prompt, a non-empty one replaces the provider's base prompt, and you switch agents with `/agents` or Shift+Tab. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+
+</Do>
+</DoDont>
+
+## Choosing a mechanism, question by question [#flow]
+
+Go down the questions; the first "yes" tells you where the instruction goes.
+
+| # | Question | If yes |
+| --- | --- | --- |
+| 1 | Must it hold every time, whatever the model decides? | a `permissions` rule in `opencode.json` (`deny` or `ask`); what no rule can express, a plugin with a `permission.evaluate` hook <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
+| 2 | Must something happen on every edit, prompt or tool call? | formatting: the `formatter` setting; anything else: a plugin hook (`tool.hook("execute.after")`, `session.hook("prompt")`) <Cite id="opencode-docs-formatters" /> <Cite id="opencode-docs-plugins-server" /> |
+| 3 | Does every session in this repository need it? | the root `AGENTS.md`; if a doc in the repo already says it, that file in `instructions` <Cite id="opencode-docs-instructions" /> |
+| 4 | Is it only about one part of the code? | an `AGENTS.md` in that folder <Cite id="opencode-docs-instructions" /> |
+| 5 | Is it a procedure or reference material needed sometimes? | a skill in `.opencode/skills/` <Cite id="opencode-docs-skills" /> |
+| 6 | Is it a prompt you type to start a task? | a command in `.opencode/commands/`, run as `/name` <Cite id="opencode-docs-commands" /> |
+| 7 | Does it need data or actions in another system? | an MCP server, with a skill on how to use it <Cite id="opencode-docs-mcp-servers" /> |
+| 8 | Is it a side task whose output you don't need in the conversation? | an agent with `mode: subagent` in `.opencode/agents/` <Cite id="opencode-docs-agents" /> |
+| 9 | Should a whole session work differently (only plan, only review, another role)? | a primary agent <Cite id="opencode-docs-agents" /> |
+| 10 | Is it personal, for every project? | `~/.config/opencode/AGENTS.md` <Cite id="opencode-docs-instructions" /> |
+
+The plugin docs list no hook that runs when the agent finishes, so a check such as "run the tests before you say it's done" stays a line in AGENTS.md. <Cite id="opencode-docs-plugins-server" />
+
+## When to add each one [#triggers]
+
+Each mechanism has a recognizable trigger:
+
+| Trigger | Add |
+| --- | --- |
+| The agent gets a convention or command wrong twice | a line in [AGENTS.md](/learn/memory) <Cite id="opencode-docs-instructions" /> |
+| The same corrections concern one folder | an AGENTS.md in that folder <Cite id="opencode-docs-instructions" /> |
+| A file in the repo already says it (`CONTRIBUTING.md`) | its path in `instructions` <Cite id="opencode-docs-instructions" /> |
+| You keep typing the same prompt to start a task | a command <Cite id="opencode-docs-commands" /> |
+| You paste the same playbook into chat for the third time | a [skill](/learn/skills) <Cite id="opencode-docs-skills" /> |
+| You keep copying data from a browser tab the agent can't see | an [MCP server](/learn/mcp) <Cite id="opencode-docs-mcp-servers" /> |
+| You keep pointing the agent to docs or code in another folder or repository | a reference in `references` <Cite id="opencode-docs-references" /> |
+| A side task floods the conversation with output you won't need again | a [subagent](/learn/subagents) <Cite id="opencode-docs-agents" /> |
+| Something must never happen | a deny rule; where no rule fits, a [plugin hook](/learn/hooks) <Cite id="opencode-docs-permissions" /> |
+| You want something to happen every time without asking | the formatter, or a plugin hook <Cite id="opencode-docs-formatters" /> |
+| A second repository needs the same setup | the global folders (`~/.config/opencode/skills`, `agents`, `commands`) or a [plugin](/learn/plugins) <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-plugins" /> |
+
+The same triggers tell you when to update: a repeated mistake is an AGENTS.md edit, not one more correction in chat; a workflow you keep tweaking by hand is a skill that needs a revision.
+
+## The comparisons [#compare]
+
+The pairs that look alike:
+
+| | | The difference |
+| --- | --- | --- |
+| Skill | Subagent | A skill's body is added to the current conversation; a subagent works in a child session with fresh context and its own permissions, and reports back. They combine: on the test run the subagent's request carried the same skill list. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> |
+| AGENTS.md | Skill | AGENTS.md is in every request; a skill shows only its ID, name and description until it is loaded. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> |
+| Root AGENTS.md | AGENTS.md in a folder | The root file loads at the start; a folder's file loads when the agent works there, and an edit to it after it loaded needs a new session. <Cite id="opencode-docs-instructions" /> |
+| Skill | Command | The model loads a skill (or you name it as `@skill-id`); a command is a prompt template you run as `/name`, with arguments, an agent and a model. A command's description never reached the model on the test run. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-commands" /> |
+| Subagent | Primary agent | A subagent runs only through the `subagent` tool, in a child session; a primary agent runs the session itself. `mode: all` allows both. <Cite id="opencode-docs-agents" /> |
+| Permission rule | Plugin hook | A rule matches an action and a resource (a path, a command's text, an ID); a hook runs code on `allow` and `ask` decisions. A configured `deny` is final and never reaches the hook. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" /> |
+| Permission rule | Policy | Rules can allow, ask or deny per agent; policies only tighten, never prompt, and global or Console-managed ones override the project. <Cite id="opencode-docs-policies" /> |
+| MCP | Skill | MCP gives tools and data access; a skill gives the knowledge of how to use them well. <Cite id="opencode-docs-mcp-servers" /> |
+
+## What each one costs [#cost]
+
+Every mechanism that reaches the model takes some context; MCP tools are the docs' own example. <Cite id="opencode-docs-mcp-servers" />
+
+| Mechanism | When it loads | What loads | Cost |
+| --- | --- | --- | --- |
+| AGENTS.md and `instructions` | every request | the content of each file | every request |
+| AGENTS.md in a folder | when the agent works there | the file, as a message | from then on, until compaction or a revert removes it |
+| Skills | every model step + when used | ID, name, description; the body when loaded | low (the list every step) |
+| Commands | when you run one | the expanded prompt | nothing before that |
+| MCP servers | session start | a catalog line and the server's instructions; tools through `execute` | low; with `codemode: false`, every tool's full definition in every request |
+| Subagents | the list at start; a child when launched | ID and description in the `subagent` tool; the child gets its own prompt, AGENTS.md and the skill list | the list every request; the child apart |
+| Permission rules, policies | before a tool runs | nothing | zero |
+| Plugins | on their events | nothing, unless a hook edits the prompt or the context | zero by default |
+| Formatters | after an edit | nothing | zero |
+
+<Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-plugins-server" />
+
+A skill with `disable-model-invocation: true` stays out of the list, but it is still registered and can be loaded by its ID: on the test run the model loaded such a skill without being shown it. For a skill with side effects, add a `skill` rule with `ask` for its ID; then OpenCode asks before it loads (an `opencode run` with no one to ask rejected it). `deny` hides and blocks it for you too. <Cite id="opencode-docs-skills" />
+
+## Personal, project and organization [#precedence]
+
+The same mechanism can exist in several places. What OpenCode uses depends on the kind:
+
+- <b>AGENTS.md files and `instructions`:</b> all of them apply, combined: the global file, then every AGENTS.md from the workspace up toward your home folder (up to the project root for a project outside it), then the configured instructions. OpenCode doesn't resolve conflicts between them, so keep them consistent. In a folder without AGENTS.md it reads `CLAUDE.md`; next to an AGENTS.md a CLAUDE.md is not read (the test run confirmed both). <Cite id="opencode-docs-instructions" />
+- <b>Skills with the same ID:</b> the one registered last wins: `.claude/skills`, then `.agents/skills`, then `~/.config/opencode/skills`, then the project's `.opencode/skills`, then the `skills` entries in config. So the project's skill beats your global one. <Cite id="opencode-docs-skills" />
+- <b>Agents:</b> definitions merge in configuration order: later values replace earlier ones, and permission rules are appended. <Cite id="opencode-docs-agents" />
+- <b>Commands:</b> the project's beats the global one, a nearer folder beats an ancestor, and a custom command can replace a built-in one. <Cite id="opencode-docs-commands" />
+- <b>Permission rules:</b> lower-priority config first, then global rules, then the agent's rules; the last matching rule wins. <Cite id="opencode-docs-permissions" />
+- <b>Organization:</b> policies in global or Console-managed config override the project, which is how an organization blocks a command a repository would allow. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+Personal preferences go to `~/.config/opencode/AGENTS.md`, not to the project's AGENTS.md. The docs describe no personal file for one project only, like Claude Code's `CLAUDE.local.md`. <Cite id="opencode-docs-instructions" />
+
+## Combine them [#combine]
+
+Real setups use several mechanisms, each for what it does best:
+
+| Combination | How | Example |
+| --- | --- | --- |
+| Skill + MCP | MCP connects; the skill teaches how to use it | an MCP server for your database, a skill with the schema and query patterns <Cite id="opencode-docs-mcp-servers" /> |
+| AGENTS.md + Skill | an always-on pointer + the reference on demand | "for new endpoints use the add-endpoint skill" + the skill with the full checklist <Cite id="opencode-docs-skills" /> |
+| Folder AGENTS.md + Subagent | the folder's rules call the helper | `src/billing/AGENTS.md`: "after a change here, have the diff-reviewer subagent review the diff" <Cite id="opencode-docs-instructions" /> |
+| Subagent + permission rules | the agent's own rules limit what it can do | a reviewer with `edit` denied and `shell` denied except `git diff *` and `git log *` <Cite id="opencode-docs-agents" /> |
+| Permission rule + plugin | the rule covers paths; the plugin covers what a rule can't see | `edit *.env` denied; a `permission.evaluate` hook denies shell commands that name a `.env` file <Cite id="opencode-docs-plugins-server" /> |
+| Command + subagent | a command that runs in a background child | a `/audit` command with `subagent: true` <Cite id="opencode-docs-commands" /> |
+
+## The same choice in your own agent [#api]
+
+On the Claude API you build these places yourself. The questions stay the same:
+
+| In OpenCode | In your own agent | Lesson |
+| --- | --- | --- |
+| AGENTS.md | a stable system prompt, cached | [Prompt caching](/learn/caching) |
+| AGENTS.md in a folder | instructions your read tool adds when it first reads a path in that folder | [Context window](/learn/context-window) |
+| Skill | Agent Skills in the API, or a file your tool reads on demand | [Skills](/learn/skills) |
+| MCP server | tools, or MCP through your client or the MCP connector | [Tool use](/learn/tool-use), [MCP](/learn/mcp) |
+| Subagent | a `delegate` tool that runs a separate request with its own prompt and tools | [Subagents](/learn/subagents) |
+| Permission rules, plugin hooks | checks your loop runs before and after each tool call | [Hooks](/learn/hooks) |
+| Command | a prompt template your interface fills in | [Prompt engineering](/learn/prompt-engineering) |
+
+## Recipe: have OpenCode sort your instructions [#recipe]
+
+A template for an audit: OpenCode goes through what you have and proposes where each instruction belongs, before changing anything.
+
+<Steps>
+
+1. <b>Start with what exists:</b> the AGENTS.md files, any CLAUDE.md, `opencode.json`, `.opencode/`.
+2. <b>Ask for a table first</b> and decide yourself; moving a guardrail into a rule or a plugin is a policy decision.
+3. **Re-check after the move:** `opencode debug agents` lists every agent with the permission rules it ends up with, `opencode debug config` the configuration files OpenCode read. <Cite id="opencode-cli-commands" />
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="prompt: where should each instruction live" notab
+Audit my OpenCode setup and tell me where each instruction belongs, so
+that what must hold is enforced and only what every session needs loads
+every time.
+
+Read: every AGENTS.md (the global ~/.config/opencode/AGENTS.md, the
+project root, subfolders), any CLAUDE.md, opencode.json (instructions,
+permissions, agents, commands, skills), .opencode/skills/,
+.opencode/agents/, .opencode/commands/, .opencode/plugins/,
+.claude/skills/, .agents/skills/, and the same under ~/.config/opencode/.
+
+Requirements:
+1. Sort every instruction by what it needs (opencode.ai/docs):
+   - must hold every time → a permissions rule in opencode.json (action,
+     resource, effect deny or ask); what no rule can express → a plugin
+     with a permission.evaluate hook; formatting after edits → formatter
+   - needed every session in the whole repo → the root AGENTS.md
+   - only for one folder → an AGENTS.md in that folder
+   - already written in a repo doc (CONTRIBUTING.md…) → that file in
+     instructions, not a copy
+   - a procedure or reference material → a skill
+   - a prompt I type to start a task → a command in .opencode/commands/
+   - personal, every project → ~/.config/opencode/AGENTS.md
+   - a CLAUDE.md next to an AGENTS.md → OpenCode doesn't read it there:
+     move what it says, then delete it
+   - outdated or contradicting another line → delete
+2. Show a table: instruction | now in | should be in | why. Flag conflicts.
+3. Change nothing until I approve the table.
+4. After the move each instruction is in one place only, and nothing
+   contradicts another file.
+
+When done: search all these files again and show that each moved
+instruction is in one place only; run opencode debug agents and show the
+permission rules each agent ends up with.
+
+If something here is unclear, ask me before you start.
+```
+
+</Recipe>
+
+## Recipe: set up an existing project in one pass [#setup]
+
+The recipes in the lessons on [AGENTS.md](/learn/memory#recipe), [skills](/learn/skills#recipe) and [subagents](/learn/subagents#recipe) make one file each. This one sets up a whole repository in one session: AGENTS.md with what every coding agent needs (and one in each folder that has its own rules), `opencode.json` with `instructions` and permission rules, skills, agents, and the deny rules or the plugin for what must never happen. OpenCode stops after the plan, so you approve the list of files before any is written. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+
+It starts from what the repository already has: the code, the README, the build and CI files and any instruction files, which it moves instead of duplicating. A new repository works too. OpenCode 2.5.1 also ships a built-in `/init` ("guided AGENTS.md setup"); the docs don't describe it and only say that a custom command can replace a built-in one. <Cite id="opencode-docs-commands" /> On the test run `/init` sent the session a prompt to create or update `AGENTS.md`: read the README, manifests, build, test and CI config, existing instruction files (AGENTS.md, CLAUDE.md, Cursor and Copilot rules) and `opencode.json`; ask at most one short batch of questions; improve an existing AGENTS.md in place; leave out what belongs in a file listed under `instructions`. It writes that one file and doesn't wait for approval. The recipe goes further: folder AGENTS.md files, `instructions`, skills, agents, permission rules, a plugin, a plan first, and test prompts for each piece.
+
+<Steps>
+
+1. <b>Fill in the brackets</b> in your own words. "none" is a fine answer: OpenCode then skips that part instead of inventing a skill or an agent.
+2. <b>Run it in OpenCode in the project folder</b> and read the plan table before you approve it: that is where you drop a skill nobody needs or move a line to the right file.
+3. **Check in a fresh session:** `opencode debug agents` shows each agent with its permission rules, `opencode debug config` the configuration files; the test prompts show whether each skill and subagent is picked when it should be, and whether each rule refuses what it must. <Cite id="opencode-cli-commands" />
+4. <b>For the next project</b>, if the same skills and agents repeat, move them to the global folders or [pack them into a plugin](/learn/plugins#recipe) instead of copying files.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="prompt: set up this project for coding agents" notab
+Set up this repository for OpenCode, so that every session starts with
+what it needs, repeated work has a skill or an agent, and what must never
+happen is enforced rather than asked for.
+
+About the project:
+- Corrections I keep repeating: [a command, a convention, a pitfall]
+- Procedures we repeat: [e.g. "release", "add an endpoint", or "none"]
+- Jobs to hand to a helper with its own context: [e.g. "review a diff",
+  "run the tests and report only failures", or "none"]
+- Parts of the code with their own rules: [each folder and its rules, or "none"]
+- Must never happen: [a file to protect, a banned command, or "none"]
+
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
+Step 1, plan only. Read the README, the build and CI files, and any
+existing AGENTS.md, CLAUDE.md, opencode.json and .opencode/. Show a table:
+what | file | why. If files exist, say what moves where.
+Write nothing and wait for my approval. After I approve, write the files.
+
+Requirements:
+1. AGENTS.md at the root: what every agent needs in every session: build
+   and test commands, conventions that differ from tool defaults, pitfalls.
+   Short, since every line goes into every request; each line concrete
+   enough to check; no directory layouts or dependency lists.
+2. A part of the code with its own rules: an AGENTS.md in that folder
+   (OpenCode loads it when the agent reads or lists files there).
+3. A doc the repo already has (CONTRIBUTING.md, docs/…): its path in
+   instructions in opencode.json, not a copy in AGENTS.md. A CLAUDE.md
+   next to an AGENTS.md isn't read by OpenCode: move its lines.
+4. Each repeated procedure: .opencode/skills/<id>/SKILL.md (the folder
+   name is the id). description: what it does and when to use it, in the
+   words I'll use. Steps as a checklist, details in files beside SKILL.md.
+   A procedure with side effects (deploy, commit, send) gets
+   disable-model-invocation: true and a permissions rule
+   { "action": "skill", "resource": "<id>", "effect": "ask" }, so it
+   never loads unasked.
+5. Each job to hand off: .opencode/agents/<name>.md with mode: subagent
+   and a short description of when to use it. The body holds everything
+   it needs: it starts with fresh context. Its permissions allow only what
+   it needs: edit denied if it only reads; shell denied, then allow rules
+   for the exact commands it runs (e.g. git diff *). A short report format.
+6. What must never happen: deny rules in opencode.json (read and edit
+   match paths, shell matches the command text; the last matching rule
+   wins). What no rule can express, such as a protected file named inside
+   a shell command: a plugin in .opencode/plugins/ with a
+   permission.evaluate hook. Propose them and write them only after I agree.
+7. Each line in one place only; nothing contradicts another file.
+
+When done: run the build and test commands you put in AGENTS.md and show
+that they work; show the file tree; run opencode debug agents and show
+each agent's permission rules. Give test prompts: for each skill the model
+may load, two that should trigger it and one that shouldn't; for a skill
+with side effects, the @id to type and one prompt that must not start it;
+for each subagent one task to give it and one to keep; for each deny rule
+or plugin one request it must refuse.
+```
+
+</Recipe>
+
+<Note>
+
+What the test run showed for a project built to this recipe: the root AGENTS.md and `CONTRIBUTING.md` (through `instructions`) in the system prompt; the folder's AGENTS.md added when the agent read a file there; the skill in the list, the side-effect skill left out of it and refused when loaded without a person to approve; the reviewer in the subagent list, without the edit tool, allowed `git diff` and refused `git commit`; the rules refusing the `.env` edit, the `.env` read and `git push`, and the plugin refusing `cat .env`. <Cite id="opencode-docs-permissions" />
+
+</Note>
+
+## Do and don't [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Put guardrails in permission rules, and in a plugin where no rule fits.
+- Keep AGENTS.md short: facts and conventions every session needs.
+- Put a rule for one part of the code in that folder's AGENTS.md.
+- Turn procedures and reference material into skills; prompts you retype into commands.
+- Send side tasks with lots of output to subagents.
+- Connect systems you keep copying from with MCP.
+- Add a mechanism when its trigger shows up.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- "Never" and "always" in AGENTS.md for things that must hold.
+- Runbooks and API references in AGENTS.md.
+- Rules for one folder in the root AGENTS.md or in `instructions`.
+- Answer-format rules in the project's AGENTS.md.
+- A side-effect skill that is only hidden, with no `ask` rule.
+- Every mechanism at once "just in case".
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About 40 minutes, in OpenCode.
+
+<Steps>
+
+1. Open your project's AGENTS.md files and `opencode.json`. What goes into every request?
+2. Sort every line of your root AGENTS.md with the questions above. How many lines stay?
+3. Move one "never" line into a deny rule and test it: ask OpenCode to do the forbidden thing. What happens? Then try the same through a shell command.
+4. Run the recipe's audit and compare its table with your own sorting.
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-12 (OpenCode V2 docs); the loading of each piece was checked on OpenCode 2.5.1 against a local stand-in for the model API.
+
+</Note>
+
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md scope and order, folder files loaded as the agent explores, the CLAUDE.md fallback, the `instructions` array
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) — locations, IDs from the folder, what is listed at each step, `disable-model-invocation`, `skill` permissions, precedence
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — Markdown agents, modes, subagents in child sessions, `system` replaces the base prompt, merging
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, actions and resources, last match wins, defaults, approvals
+- [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) — hooks: `permission.evaluate`, `session.prompt`, `tool.execute.before` and `after`
+- [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — loading from `.opencode/plugins/` and `plugins` in config
+- [OpenCode: Commands](https://opencode.ai/docs/commands/) — `.opencode/commands/`, arguments, `agent`, `model`, `subagent`, built-in commands can be replaced
+- [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — `opencode mcp add`, Code Mode, server instructions, context cost
+- [OpenCode: Tools](https://opencode.ai/docs/tools/) — the `skill`, `subagent` and `execute` tools
+- [OpenCode: Formatters](https://opencode.ai/docs/formatters/) — formatting after `write`, `edit` and `patch`
+- [OpenCode: References](https://opencode.ai/docs/references/) — named outside directories and repositories
+- [OpenCode: Policies](https://opencode.ai/docs/policies/) — hard denies that override the project
+- [OpenCode: Config](https://opencode.ai/docs/config/) — config locations and precedence, global folders
+- [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) — `/agents` and Shift+Tab to switch agents
+- [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — `opencode debug agents`, `opencode debug config`

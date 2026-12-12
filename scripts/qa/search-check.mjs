@@ -7,7 +7,7 @@ const MiniSearch = createRequire(`${process.cwd()}/package.json`)("minisearch");
 const { processTerm, buildQuery } = await import(pathToFileURL(`${process.cwd()}/src/features/search/model/utils/searchTerms.js`).href);
 const docs = JSON.parse(readFileSync("src/generated/search-index.json", "utf8"));
 const ms = new MiniSearch({
-  fields: ["title", "lesson", "text"], storeFields: ["slug", "lang", "anchor"], processTerm,
+  fields: ["title", "lesson", "text"], storeFields: ["slug", "lang", "agent", "anchor"], processTerm,
   searchOptions: { boost: { title: 3, lesson: 2 }, prefix: true, fuzzy: 0.2, combineWith: "AND" },
 });
 ms.addAll(docs);
@@ -26,12 +26,20 @@ const QUERIES = [
   ["ru", "рецепты", "recipes"], ["ru", "источники", "sources"],
   ["en", "set up a new project", "choosing"], ["ru", "настроить новый проект", "choosing"],
 ];
+// The same search with the OpenCode switch on: [lang, query, lesson]. Lessons with no OpenCode version still count.
+const OPENCODE_QUERIES = [
+  ["en", "AGENTS.md", "memory"], ["en", "Code Mode MCP", "mcp"], ["en", "permission.evaluate", "hooks"], ["en", "background-result", "subagents"],
+  ["en", "skill tool", "skills"], ["en", "Plugin.define", "plugins"], ["en", "compaction checkpoint", "context-window"], ["en", "worktree", "parallel-agents"],
+  ["en", "opencode run", "claude-code"], ["ru", "плагин", "plugins"], ["ru", "сжатие", "context-window"], ["ru", "субагенты", "subagents"],
+  ["en", "prompt caching", "caching"], ["ru", "кеширование", "caching"],
+];
 let bad = 0;
-for (const [lang, q, want] of QUERIES) {
-  const hits = ms.search(buildQuery(q, tokenize), { filter: (r) => r.lang === lang }).slice(0, 5);
+const ALL = [...QUERIES.map((q) => ["claude", ...q]), ...OPENCODE_QUERIES.map((q) => ["opencode", ...q])];
+for (const [agent, lang, q, want] of ALL) {
+  const hits = ms.search(buildQuery(q, tokenize), { filter: (r) => r.lang === lang && (!r.agent || r.agent === agent) }).slice(0, 5);
   const ok = hits.some((h) => h.slug === want);
   if (!ok) bad++;
-  console.log(`${ok ? "ok  " : "MISS"} ${lang} ${JSON.stringify(q)} → ${hits.slice(0, 3).map((h) => `${h.slug}#${h.anchor}`).join(", ") || "nothing"}`);
+  console.log(`${ok ? "ok  " : "MISS"} ${agent === "opencode" ? "opencode " : ""}${lang} ${JSON.stringify(q)} → ${hits.slice(0, 3).map((h) => `${h.slug}#${h.anchor}`).join(", ") || "nothing"}`);
 }
-console.log(`${QUERIES.length - bad}/${QUERIES.length} find the expected lesson in the top 5`);
+console.log(`${ALL.length - bad}/${ALL.length} find the expected lesson in the top 5`);
 process.exitCode = bad ? 1 : 0;

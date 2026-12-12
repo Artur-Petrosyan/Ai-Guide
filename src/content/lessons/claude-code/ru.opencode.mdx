@@ -1,0 +1,888 @@
+---
+title: "OpenCode в работе"
+---
+
+<Intro title={"OpenCode в работе: задача, проверка, контекст"}>
+
+OpenCode — агент из [урока «Агентный цикл»](/learn/agent-loop), готовый к работе и с открытым кодом: цикл, инструменты для файлов и оболочки, агенты, правила разрешений, контекст и сессии уже собраны, а модель приходит от провайдера, которого вы подключите. Здесь это Claude через провайдер `anthropic`. Урок о том, как работать с OpenCode каждый день: ставить задачу вместе с проверкой, выбирать агента и правила разрешений, планировать, держать контекст чистым, откатывать неудачные шаги и запускать OpenCode из скриптов. В конце — проект курса (`part_8`) в OpenCode и проверка документации для CI через `opencode run`. Каждый факт взят из документации OpenCode V2. Форматы (JSON-события, что уходит модели, что блокирует правило или агент Plan) проверены на OpenCode 2.5.1 в Windows с локальной заглушкой API модели — без настоящей модели и без ключа.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>проверено 12.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одним предложением:** OpenCode — агент для программирования с открытым кодом, для терминала, desktop-приложения и веба: он читает ваш проект, правит файлы и запускает команды в цикле — с моделью подключённого вами провайдера и в рамках правил разрешений, которые пишете вы. <Cite id="opencode-docs" /> <Cite id="opencode-docs-permissions" />
+
+**Нужен** для настоящей работы в репозитории: баги, фичи, рефакторинг, ревью, скриптовые задачи через `opencode run`. **Не** без способа проверить результат и не с правилами по умолчанию на коде, которому вы не доверяете: агент Build запускает любой инструмент без вопроса, кроме чтения файлов `.env`. <Cite id="opencode-docs-permissions" />
+
+**Самая маленькая хорошая сессия:** конкретная задача, проверка, доказательство.
+
+```text file="промпт" notab
+Users report the order total is wrong when an item has qty 2. Look at src/total.js,
+fix it, and run npm test. Done = npm test passes; paste its last lines.
+```
+
+</InShort>
+
+## Что это и что он видит <Pill kind="oc">OpenCode</Pill> [#what]
+
+OpenCode — агент для программирования с открытым кодом. Внутри цикл из [урока «Агентный цикл»](/learn/agent-loop): модель просит инструмент, OpenCode выполняет его в рамках ваших правил разрешений и возвращает результат — пока модель не ответит текстом. Документация говорит просто: просите нужный результат; OpenCode сам выберет инструменты, спросит одобрения, где нужно, и вернёт итог. <Cite id="opencode-docs" /> <Cite id="opencode-docs-tools" />
+
+- **Оболочка, а не модель.** OpenCode берёт список провайдеров и моделей из models.dev. Провайдер подключают через `/connect`, модель выбирают через `/models`. В этом уроке это Claude через провайдер `anthropic`; какая она модель, модель узнаёт из блока `# Your Model` в системном промпте (видно в прогоне). <Cite id="opencode-docs-providers" /> <Cite id="opencode-docs-models" />
+- <b>Видит:</b> папку, в которой вы его запустили: в ней он ищет файлы и запускает команды. Папки одного Git-репозитория, включая его worktrees, — один проект. Дальше — файлы `AGENTS.md` (или `CLAUDE.md` в папке, где AGENTS.md нет), skills, MCP-серверы и subagents. Пути вне проекта не закрыты: проверка `external_directory` по умолчанию разрешена. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" />
+- **Инструменты.** В запросе прогона были `read`, `glob`, `grep` (файлы и поиск), `edit`, `write` (правки; у поддерживаемых моделей GPT их заменяет `patch`), `shell` (команды, тесты, git), `webfetch`, `websearch`, `question`, `skill`, `subagent` и `execute`. Последний — Code Mode: JavaScript, который вызывает инструменты MCP и служебные инструменты самого OpenCode. V2 сохраняет настройки `lsp`, но языковые серверы не запускает: ошибки типов даёт ваша команда проверки типов. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-migrate-v1" />
+- <b>Где работает:</b> полноэкранный терминальный интерфейс (`opencode`), минимальный (`opencode mini`), desktop-приложение, веб-интерфейс того же сервера (`opencode pair`), редакторы через ACP (`opencode acp`), скрипты и CI (`opencode run`). <Cite id="opencode-docs" /> <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-commands" />
+- **За ними один сервер.** По умолчанию все локальные клиенты подключаются к одному общему фоновому серверу вашего пользователя. Он владеет сессиями, конфигурацией, интеграциями, разрешениями и выполнением инструментов. `--standalone` даёт одной команде собственный сервер. <Cite id="opencode-docs-cli" />
+
+<Callout>
+
+<b>Что уже решено за вас.</b> Сессия начинается с агента Build. Его базовая политика разрешает любой инструмент, включая команды и пути вне проекта, и спрашивает только перед чтением файлов `.env`. Модель — выбранная для сессии, иначе `model` в `opencode.json`, иначе новейшая доступная. Компактизация идёт сама у предела окна, а снимки (snapshots) позволяют `/undo` вернуть файлы. Каждой сессии даёт название отдельный маленький запрос: в прогоне он ушёл к `claude-haiku-5-5`. Посмотрите правила разрешений ([ниже](#modes)), прежде чем пускать OpenCode в важный код. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-snapshots" />
+
+</Callout>
+
+## Примеры: как надо и как не надо [#examples]
+
+Шесть привычек, от которых зависит, как пройдёт сессия, — все из документации OpenCode или из прогона в лаборатории.
+
+### 1. Конкретная задача [#ex-specific]
+
+<DoDont>
+<Dont title={"Тема, а не задача"}>
+
+```text
+fix the timeouts
+```
+
+Модели приходится угадывать файл, значение и что значит «починено»; вы платите за это кругами поправок. Совет Anthropic для Claude здесь в силе — модель та же. <Cite id="cc-best-practices" />
+
+</Dont>
+<Do title={"Результат, значение, проверка"}>
+
+```text
+Find where request timeouts are configured, change the default to 30 seconds,
+and run the relevant existing tests.
+```
+
+Пример из самой страницы Tools: назван результат, значение и проверка, а OpenCode подбирает под это `grep` или `glob`, `read`, правку и `shell`. <Cite id="opencode-docs-tools" />
+
+</Do>
+</DoDont>
+
+### 2. Проверка, которую агент может запустить [#ex-check]
+
+<DoDont>
+<Dont title={"«Сделай, чтобы работало»"}>
+
+```text
+Refactor the parser and make sure everything still works.
+```
+
+Если запустить нечего, «работает» — догадка. В OpenCode нет хука, который не даёт закончить ход, пока проверка не пройдёт ([Stop-хука нет](/learn/hooks#stop)), поэтому проверка должна быть в задаче или в AGENTS.md. <Cite id="cc-best-practices" /> <Cite id="opencode-docs-plugins-server" />
+
+</Dont>
+<Do title={"Строка о проверке в AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+- Run `npm test` before you say a change is done, and paste its last lines.
+```
+
+Требования к проверке документация прямо называет среди задач AGENTS.md. В прогоне эта строка попала в системный промпт, и модель запустила `npm test` перед ответом. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 3. План перед изменением незнакомого кода [#ex-plan]
+
+<DoDont>
+<Dont title={"Сразу в Build"}>
+
+```text
+Add multi-tenant support to the billing module.   (Build, in code nobody has read yet)
+```
+
+Build правит с первого шага. При большом изменении в незнакомом коде каждую неверную правку придётся откатывать.
+
+</Dont>
+<Do title={"Сначала агент Plan"}>
+
+```text
+Shift+Tab → Plan
+Read the billing module and propose a plan for multi-tenant support.
+```
+
+Plan изучает код и составляет план, не правя файлы проекта; в прогоне его вызов `edit` не прошёл. Команды оболочки он при этом выполняет, если правило не говорит иного ([Plan](#plan)). <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+
+</Do>
+</DoDont>
+
+### 4. Правило без исключений — в настройки [#ex-enforce]
+
+<DoDont>
+<Dont title={"Крик в AGENTS.md"}>
+
+```markdown
+IMPORTANT!!! NEVER READ .env
+```
+
+AGENTS.md — указания: OpenCode кладёт его в системный промпт, и модель взвешивает его против задачи. Файлы инструкций OpenCode объединяет и противоречий между ними не разрешает. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Правило deny"}>
+
+```json
+{ "permissions": [
+  { "action": "read", "resource": "*.env", "effect": "deny" },
+  { "action": "read", "resource": "*.env.*", "effect": "deny" },
+  { "action": "read", "resource": "*.env.example", "effect": "allow" } ] }
+```
+
+`deny` блокирует операцию, и сохранённое «Allow always» его не перекрывает. Команда оболочки вроде `cat .env` — это ресурс `shell`: ей нужно своё правило или плагин ([Hooks](/learn/hooks#ex-shell-bypass)). <Cite id="opencode-docs-permissions" />
+
+</Do>
+</DoDont>
+
+### 5. Git, а не только снимки [#ex-git]
+
+<DoDont>
+<Dont title={"Рассчитывать на /undo"}>
+
+```text
+"run the migration script and clean up old files" … later: /undo
+```
+
+`/undo` возвращает файлы, которые изменили шаги ассистента в папке сессии. Что команды оболочки сделали с базами данных, сервисами, состоянием Git, игнорируемыми файлами или другими папками, остаётся как есть. <Cite id="opencode-docs-snapshots" />
+
+</Dont>
+<Do title={"Коммит перед рискованным шагом"}>
+
+```bash
+git add -A && git commit -m "before migration"
+```
+
+Страница Snapshots: это удобство, а не транзакция и не резервная копия; важную работу коммитьте или копируйте, прежде чем делать `/undo` в рабочей копии с изменениями. <Cite id="opencode-docs-snapshots" />
+
+</Do>
+</DoDont>
+
+### 6. Скрипты в незнакомом репозитории [#ex-bare]
+
+<DoDont>
+<Dont title={"opencode run в чужом репозитории"}>
+
+```bash
+cd someone-elses-repo && opencode run "summarize the README"
+```
+
+`opencode.json` репозитория, его `.opencode/plugins/` и AGENTS.md загружаются без всякого вопроса о доверии. В лаборатории плагин оттуда записал файл сразу при старте прогона, а правило проекта `shell` `*` allow перебило запрет `git push *` из глобальной конфигурации пользователя. <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-permissions" />
+
+</Dont>
+<Do title={"Без конфигурации проекта, с агентом только для чтения"}>
+
+```bash
+OPENCODE_DISABLE_PROJECT_CONFIG=1 opencode run --standalone --agent reader "Summarize README.md"
+# reader: ~/.config/opencode/agents/reader.md, every action denied, then read allowed
+```
+
+Проверено: с этой переменной конфигурация проекта, плагин и AGENTS.md не загрузились, а в запросе был только `read`. Документация упоминает переменную только для AGENTS.md. Запрет, который репозиторий не должен снять никогда, ставят в `policies` глобальной конфигурации. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-policies" />
+
+</Do>
+</DoDont>
+
+## Установка и подключение провайдера <Pill kind="oc">OpenCode</Pill> [#install]
+
+- **Установка V2** через npm: `npm install -g @opencode/cli`. Скрипт postinstall выбирает нативный бинарник `opencode` для вашей платформы. Документация даёт ещё скрипт для curl, Homebrew (`anomalyco/tap/opencode-v2`), Bun, pnpm, Yarn и mise (2026.10.9 и новее; старый mise ставит OpenCode 1). Пакетные менеджеры Windows не поддерживаются: в Windows — npm, отдельный бинарник или установщик desktop-приложения. <Cite id="opencode-docs" />
+- **V1 и V2** обе используют команду `opencode` и рядом больше не ставятся: V1 из пакетного менеджера сначала удалите. Документация V1 лежит в `/v1/docs/`, и имена там другие (`permission`, `bash`, `task`). <Cite id="opencode-docs-migrate-v1" />
+- **Обновления:** `update` в глобальной конфигурации — по умолчанию `"notify"`, ещё `"auto"` или `"disable"`; `opencode upgrade` ставит обновление. Автоматическая установка не перезапускает работающий сервер. <Cite id="opencode-docs-config" /> <Cite id="opencode-cli-commands" />
+- <b>Подключить Anthropic</b> можно тремя способами. В TUI: `/connect`, выбрать Anthropic, ввести ключ. Из оболочки: `opencode auth login anthropic --method key` (нужен интерактивный терминал). Или задать `ANTHROPIC_API_KEY` процессу сервера: в вашей оболочке для `--standalone` или через `opencode service set env ANTHROPIC_API_KEY …` для фонового сервиса. Сохранённые ключи лежат в SQLite-базе сервера (`opencode debug paths db`), а не в файлах проекта. <Cite id="opencode-cli-providers" />
+- <b>Другие пути из документации:</b> Bedrock, Vertex и Azure; провайдер Claude Agent, который запускает ваш локальный Claude Code с его собственным входом; локальные модели через Ollama, LM Studio и vLLM; необязательные Console и Go от самого OpenCode ([Расход](#costs)). <Cite id="opencode-docs-providers" /> <Cite id="opencode-docs-models" />
+- <b>Оболочка в Windows.</b> В лаборатории, где стоит Git for Windows, в описании инструмента `shell` было «Commands run on Windows using bash». Другую оболочку выбирает настройка `shell` в `opencode.json`. Сканер разрешений читает Bash, Zsh, POSIX `sh` и PowerShell. <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-permissions" />
+- **Требования:** macOS, Linux или Windows на ARM64 или x64; процессору x64 нужны SSE4.2 и POPCNT. <Cite id="opencode-docs" />
+
+```powershell file="PowerShell" notab
+npm install -g @opencode/cli
+opencode --version               # opencode v2.5.1
+opencode auth login anthropic --method key   # or /connect inside OpenCode
+opencode debug config            # which config files were found
+opencode debug paths             # where config, data, logs and the database live
+
+cd C:\path\to\project
+opencode
+```
+
+## Один рабочий проход: от задачи до доказательства <Pill kind="oc">OpenCode</Pill> [#session]
+
+Маленький проект из лаборатории: `src/total.js` не учитывает количество, тест это ловит, а AGENTS.md просит `npm test` перед «готово». Четыре хода модели сыграла заглушка API; остальное OpenCode сделал по-настоящему: выполнил инструменты, применил правку и запустил тесты. Шаги — как у [самой маленькой хорошей сессии](#prompt): задача с проверкой, правки, проверка, доказательство.
+
+```bash file="команда" notab
+opencode run --format json "Users report the order total is wrong when an item has qty 2. Look at src/total.js, fix it, and run npm test. Done = npm test passes; paste its last lines."
+```
+
+<Steps>
+
+1. <b>Промпт</b> с проверкой, отправленный из оболочки. В лаборатории у прогона были ещё `--standalone --archived -m anthropic/claude-opus-5-5`. <Cite id="opencode-cli-commands" />
+2. <b>Первый запрос.</b> Системный промпт: базовый промпт OpenCode («You are an AI agent running in OpenCode, a coding agent harness…»), `# Your Model`, каталог Code Mode, список skills, `Instructions from: /home/you/shop-prices/AGENTS.md` с текстом файла, дата и `<env>`. Двенадцать инструментов; `stream: true`, `thinking: adaptive`, `max_tokens: 128000`. <Cite id="opencode-docs-instructions" />
+3. <b>Название.</b> Отдельный запрос к `claude-haiku-5-5` с первым сообщением и «Reply with only the title.»
+4. <b>Работа:</b> `read` → `edit` → `shell npm test` → ответ. Результат каждого инструмента ушёл модели в следующем запросе.
+
+</Steps>
+
+```text file="что модель получила в ответ (из запросов)" notab
+read   → Read file src/total.js, lines 1-4
+         1: // Order total in integer cents.
+         2: export function total(items) {
+         3:   return items.reduce((sum, item) => sum + item.price, 0);
+         4: }
+edit   → Edited src/total.js (1 replacement)
+shell  → > node --test
+         ✔ empty order (0.5937ms)
+         ✔ quantity counts (0.1045ms)
+         ℹ tests 2 … ℹ pass 2 … ℹ fail 0
+answer → Fixed: total() now multiplies price by qty (src/total.js:3). npm test: 2 tests, 2 pass, 0 fail.
+```
+
+```json file="opencode run --format json: события (сокращено)" notab
+{"type":"step_start","part":{"type":"step-start","snapshot":"7ee8d2a2…"}}
+{"type":"tool_use","part":{"tool":"read","state":{"status":"completed","input":{"path":"src/total.js"},"output":"Read file src/total.js, lines 1-4\n1: …"}}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","snapshot":"7ee8d2a2…","cost":0.0008,"tokens":{"input":100,"output":20,"reasoning":0,"cache":{"read":0,"write":0}}}}
+{"type":"step_start","part":{"type":"step-start","snapshot":"7ee8d2a2…"}}
+{"type":"tool_use","part":{"tool":"edit","state":{"status":"completed","input":{"path":"src/total.js","oldString":"sum + item.price,","newString":"sum + item.price * item.qty,"},"output":"Edited src/total.js (1 replacement)"}}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","snapshot":"64bd20f7…","cost":0.0008,"tokens":{…}}}
+{"type":"step_start","part":{"type":"step-start","snapshot":"64bd20f7…"}}
+{"type":"tool_use","part":{"tool":"shell","state":{"status":"completed","input":{"command":"npm test"},"output":"\n> test\n> node --test\n\n✔ empty order …"}}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","snapshot":"64bd20f7…","cost":0.0008,"tokens":{…}}}
+{"type":"step_start","part":{"type":"step-start","snapshot":"64bd20f7…"}}
+{"type":"text","part":{"type":"text","text":"Fixed: total() now multiplies price by qty (src/total.js:3). npm test: 2 tests, 2 pass, 0 fail."}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"stop","snapshot":"64bd20f7…","cost":0.0008,"tokens":{…}}}
+```
+
+- **Одна строка — одно событие.** У каждого события есть ещё `timestamp` и `sessionID`. Один вызов модели — это `step_start` … `step_finish`; `reason` равен `"tool-calls"`, пока модель работает, и `"stop"` в конце.
+- **Стоимость шага.** `cost` считается по ценам из каталога и токенам, о которых сообщил провайдер: заглушка сообщала 100 входных и 20 выходных токенов, а по ценам Opus 5.5 ($4 и $20 за миллион) это $0.0008. <Cite id="opencode-docs-providers" /> <Cite id="pricing" />
+- **Снимки.** Хеш `snapshot` сменился после шага, который правил файл: из этой пары и восстанавливает `/undo`. <Cite id="opencode-docs-snapshots" />
+- **Подробности инструмента.** В `metadata` инструмента больше, чем видит модель: патч правки, код выхода команды.
+
+## Как ставить задачу <Pill kind="oc">OpenCode</Pill> [#prompt]
+
+Модель не знает, что у вас в голове. Хорошая задача называет: что сделать, где (файлы, функции), каким должен быть результат и как его проверить. Модель — Claude, так что советы Anthropic подходят как есть. <Cite id="cc-best-practices" /> <Cite id="opencode-docs-tools" />
+
+| Расплывчато | Конкретно |
+| --- | --- |
+| добавь тесты | добавь в `tests/test_document.py` тест на неподдерживаемый тип файла; сначала посмотри, что функция делает сейчас, и проверь именно это; запусти `uv run pytest` |
+| почини сервер | `import mcp.server.fastmcp` падает с ImportError на `eval_type_backport`. Найди причину в версиях пакетов и предложи исправление, код не меняй |
+| сделай нормальную документацию | доведи `binary_document_to_markdown` до стандарта из CLAUDE.md, как у `add` в `tools/math.py`; пример в docstring проверь через doctest |
+
+- <b>`@путь`</b> прикрепляет файл к промпту: наберите `@`, продолжайте печатать, чтобы сузить список, и выберите. `@src/auth.ts#20-45` прикрепляет диапазон строк. В сохранённом шаблоне команды `@путь` не раскрывается. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-commands" />
+- <b>Файлы и картинки:</b> в desktop- и веб-клиенте — Attach file, вставка или перетаскивание. Для картинки нужна модель, принимающая изображения. <Cite id="opencode-docs-attachments" />
+- <b>Вывод команды:</b> `!` в начале пустого ввода включает режим оболочки: `!git status`. Команда выполняется в папке сессии, и её вывод остаётся в сессии. <Cite id="opencode-cli-tui" />
+- <b>Длинный промпт:</b> задайте `EDITOR`, потом `Ctrl+X`, `E` или `/editor`; сохраните и выйдите — текст вернётся в поле ввода. <Cite id="opencode-cli-tui" />
+- <b>Глубина.</b> «Думай шаг за шагом» — обычный текст. Усилие рассуждения — это вариант модели: `Ctrl+T` переключает варианты, или допишите `#high` к ссылке на модель (`anthropic/claude-sonnet-5-5#high`). Имена вариантов берутся из записи модели в каталоге; неизвестное имя — ошибка. <Cite id="opencode-docs-models" /> <Cite id="opencode-cli-keybinds" />
+- <b>Пока он работает:</b> Enter направляет идущую сессию; `Ctrl+X`, Enter ставит промпт в очередь. <Cite id="opencode-cli-tui" />
+- <b>Инструмент по имени</b> — когда нужен определённый подход: «Use grep to find every reference to DEFAULT\_TIMEOUT, then read the matching files.» <Cite id="opencode-docs-tools" />
+- **Просите доказательство:** вывод тестов, результат команды, а не «готово».
+
+## Дайте агенту проверку <Pill kind="oc">OpenCode</Pill> [#verify]
+
+Дайте агенту проверку, которую он может запустить сам: тесты, сборку, линтер, скрипт. Пять способов, примерно от мягкого к жёсткому. <Cite id="cc-best-practices" /> <Cite id="opencode-docs-instructions" />
+
+- <b>В промпте:</b> «готово, когда `npm test` проходит; вставь последние строки вывода».
+- <b>В AGENTS.md:</b> требования к проверке документация называет среди его задач. Файл попадает в системный промпт каждого запроса; в прогоне модель ему последовала ([Один рабочий проход](#session)).
+- <b>Своя команда</b>, которая сначала запускает проверку. Блок `` !`command` `` в файле команды вставляет вывод команды в промпт до отправки. Такие блоки выполняются вне разрешений агента, так что берите только команды, которым доверяете. <Cite id="opencode-docs-commands" />
+- <b>Ревьюер без права правки:</b> subagent с запретом `edit` и `shell` — его страница Agents показывает первым же примером ([Параллельно](#parallel)). <Cite id="opencode-docs-agents" />
+- <b>Плагин, который проверяет после хода.</b> Stop-хука в OpenCode нет. Серверный плагин может дождаться события `session.execution.succeeded`, запустить проверку и отправить одно сообщение вдогонку через `ctx.session.prompt`. Ход к тому времени уже закончился, сообщение начинает новый, а ограничивать число таких повторов должен сам плагин ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" />
+
+```markdown file=".opencode/commands/check.md → /check" notab
+---
+description: Run the tests and fix what fails
+---
+
+Fix what fails below, then run npm test again and paste its last lines.
+
+!`npm test`
+```
+
+<Callout>
+
+<b>AGENTS.md — указание, правило — принуждение.</b> AGENTS.md OpenCode кладёт в системный промпт; модель читает его и может решить, что строка здесь ни при чём. Правила разрешений и policies проверяет сам OpenCode до запуска инструмента, каждый раз, а хуки плагина выполняются на сервере OpenCode. Что должно случаться всегда — туда. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" />
+
+</Callout>
+
+```text file="системный промпт первого запроса, часть с инструкциями (из прогона)" notab
+Instructions from: /home/you/shop-prices/AGENTS.md
+# Shop prices
+
+- Run `npm test` before you say a change is done, and paste its last lines.
+- Prices are integer cents; never use floats for money.
+```
+
+## Агенты и правила разрешений <Pill kind="oc">OpenCode</Pill> [#modes]
+
+Режимов разрешений в OpenCode нет. Что выполняется без вопроса, решают правила разрешений текущего агента, а переключаете вы агентов: `Shift+Tab` перебирает их по кругу, `Ctrl+X`, `A` или `/agents` показывает список, `opencode run --agent plan` выбирает агента для прогона. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-agents" />
+
+| Агент | Режим | Без вопроса, по умолчанию |
+| --- | --- | --- |
+| **Build** (`build`) | primary, по умолчанию | всё, в том числе вне проекта; спрашивает перед чтением `.env` и `.env.*` (`.env.example` разрешён) |
+| **Plan** (`plan`) | primary | то же, но правки запрещены, кроме файлов плана; команды оболочки выполняются |
+| **General** (`general`) | subagent | как Build, но без вопросов и без новых subagents |
+| **Explore** (`explore`) | subagent | оболочка, чтение, glob, grep, загрузка и поиск в вебе; остальное запрещено; спрашивает перед чтением `.env` |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" />
+
+**Правила** — упорядоченный список в `opencode.json`: `action` (имя разрешения инструмента), `resource` (путь, команда, URL, ID агента…) и `effect`: `allow`, `ask` или `deny`. Вот обычная настройка из документации: <Cite id="opencode-docs-permissions" />
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+  ],
+}
+```
+
+- <b>Побеждает последнее подходящее правило;</b> общие правила ставьте первыми, исключения — после. Если не подошло ни одно, ответ — `ask`. Когда одна операция проверяет несколько ресурсов (патч, задевающий несколько файлов), любой `deny` запрещает её, иначе любой `ask` вызывает вопрос. <Cite id="opencode-docs-permissions" />
+- **Порядок между файлами:** конфигурация с меньшим приоритетом загружается первой, правила агентов идут последними, а побеждает последнее совпадение. Значит, правило проекта идёт после правила из вашей глобальной конфигурации: в лаборатории `shell` `*` allow проекта перебило глобальный запрет `git push *`. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-config" />
+- <b>Шаблоны</b> сравниваются со всем значением: `*` — любые символы, включая `/`, `?` — один символ. Шаблон для оболочки, оканчивающийся пробелом и `*`, подходит и для команды без аргументов (`git status *` покрывает `git status`). В Windows сравнение без учёта регистра. <Cite id="opencode-docs-permissions" />
+- **Действия:** `read`, `edit` (покрывает edit, write и patch), `glob`, `grep`, `shell`, `subagent`, `skill`, `question`, `webfetch`, `websearch`, `external_directory` и `<server>_<tool>` для инструментов MCP. <Cite id="opencode-docs-permissions" />
+
+**Одобрения.** Когда правило говорит `ask`, клиент спрашивает вас: <Cite id="opencode-docs-permissions" />
+
+| Выбор | Ответ | Что происходит |
+| --- | --- | --- |
+| Allow once | `once` | одобряет только этот запрос |
+| Allow always | `always` | одобряет и сохраняет предложенный инструментом шаблон как правило `allow` для проекта; для оболочки — префикс команды вроде `git status *` |
+| Reject | `reject` | отклоняет этот и все остальные ожидающие запросы сессии; можно приложить пояснение |
+
+- **Сохранённые одобрения никогда не перекрывают заданный `deny`.** Широкие одобрения пересматривайте и удаляйте ненужные.
+- <b>`--auto`</b> (у `opencode` и у `opencode run`) одобряет всё, что не запрещено явно. Проверено: команда с `ask` выполнилась, `deny` остался в силе. <Cite id="opencode-cli-commands" />
+- <b>`"session": { "permissions": "autoaccept" }`</b> в `cli.json` заставляет TUI принимать любой запрос разрешения. <Cite id="opencode-cli-config" />
+- <b>`opencode run` без `--auto`</b> спросить некого. Проверено: `ask` был отклонён, в stderr появилась строка `! permission requested: shell (npm test); auto-rejecting`, а модель получила «This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.» `deny` дошёл до модели как `Permission denied: shell`. Оба пришли результатами инструмента с `is_error: true`.
+
+| Если вы знаете из Claude Code… | Ближе всего в OpenCode |
+| --- | --- |
+| `default` (Manual) | правила `ask`: `shell` и `edit` на `ask`, плюс allow для безопасного |
+| `acceptEdits` | `edit` разрешён, `shell` спрашивает |
+| `plan` | агент Plan ([ниже](#plan)) |
+| `auto` с классификатором | аналога нет: классификатора, проверяющего действия, документация V2 не описывает |
+| `dontAsk` | `opencode run` без `--auto`: любой `ask` отклоняется |
+| `bypassPermissions` | `--auto` или `autoaccept`; правила `deny` и policies действуют |
+
+<Callout>
+
+<b>По умолчанию разрешено многое.</b> Build спрашивает только перед чтением `.env`, так что команды, правки и пути вне проекта идут без вопроса. V1 спрашивал про пути вне проекта; V2 — нет. Инструмент `shell` действует с полномочиями вашего пользователя над файлами, процессами и сетью, и документация советует для него узкий список разрешённого, а не шаблоны, пытающиеся поймать каждую опасную команду. Чтобы были вопросы, добавьте правила: `shell` `*` ask и `external_directory` `*` ask. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-migrate-v1" />
+
+</Callout>
+
+### Правила, а не просьбы: гайд Zero Trust [#zero-trust]
+
+Гайд Anthropic *Zero Trust for AI Agents* говорит прямо: сказать агенту «не делай этого» — не то же самое, что запретить действие правами.<Cite id="guide-zero-trust">Порядок внедрения из гайда: записать разрешённые и запрещённые действия и обеспечить их правами; поводы позвать человека — через правила "ask" и хуки; проверять параметры инструментов до вызова; минимум полномочий и запрет по умолчанию; песочница; по умолчанию каждый вызов инструмента требует одобрения человека.</Cite> Его список в терминах OpenCode:
+
+- <b>Разрешённые и запрещённые действия</b> записаны и обеспечены: правила `allow` и `deny` в `opencode.json`, для агента — в `agents.<id>.permissions`, а не строки в AGENTS.md. <Cite id="opencode-docs-agents" />
+- <b>Когда звать человека:</b> правило `ask`.
+- <b>Проверка параметров</b> до вызова: хук плагина ([Hooks](/learn/hooks)). <Cite id="opencode-docs-plugins-server" />
+- <b>Минимум полномочий:</b> начинайте агента с `*` deny или ask и разрешайте только нужное задаче; запрещённые инструменты пропадают из запроса (проверено: агенту с `*` deny и разрешённым `read` ушёл только `read`).
+- <b>Что репозиторий не должен снять никогда:</b> запись в `policies` глобальной или управляемой конфигурации. Она применяется после правил и сохранённых одобрений и ни о чём не спрашивает. Проверено: глобальный `tool.use` deny для `shell:git push *` остановил push, который проект разрешал, с «Blocked by configuration policy». <Cite id="opencode-docs-policies" />
+- <b>Изоляция:</b> песочницы для команд документация V2 не описывает. Изоляция — это контейнер или виртуальная машина; документация публикует Docker-образ сервера. <Cite id="opencode-cli-web" />
+- <b>Проверка «невозможно или просто долго»:</b> если защита лишь замедляет атаку (лимиты, много запросов), считайте, что она не сработает, и ограничьте сильнее.
+
+```jsonc file="~/.config/opencode/opencode.jsonc — что не снимет ни один проект" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "policies": [
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.env", "effect": "deny" },
+  ],
+}
+```
+
+## Plan: сначала план <Pill kind="oc">OpenCode</Pill> [#plan]
+
+Агент Plan изучает код и составляет план, не правя обычные файлы проекта. Файлы плана OpenCode он может записать, если вы попросите, а его команды оболочки подчиняются правилам разрешений. Полезно для незнакомого кода и правок в нескольких файлах: вы правите план, пока он дешёвый, а не код после. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+
+- <b>Включить:</b> `Shift+Tab` до Plan, `/agents`, `opencode run --agent plan`, команда с `agent: plan` во frontmatter (`/plan migration` переключает сессию на Plan перед промптом) или `"default_agent": "plan"` в `opencode.json`. <Cite id="opencode-docs-commands" /> <Cite id="opencode-docs-config" />
+- <b>Что говорят модели</b> (из прогона): «You are in Plan mode. Discuss the plan with the user directly in the conversation. Do not create or update plan files unless the user explicitly asks you to», затем папка планов, затем: «If the user asks you to implement changes, do not do so. Tell them they need to switch agents.»
+- <b>Править план</b> — ответами в разговоре или попросив файл плана и правя его. Окна плана и вариантов одобрения документация не описывает.
+- <b>Одобрить</b> — переключиться на Build (`Shift+Tab`) и попросить сделать работу. Проверено в одной сессии: переключение добавило системное сообщение «You are no longer the Plan agent, so you are NO LONGER in Plan mode. The previous Plan restrictions no longer apply.» Текст Plan в системном промпте остался; сообщение его отменяет.
+- <b>Осторожно:</b> правки заблокированы, команды — нет. В прогоне `edit` для `src/total.js` не прошёл: «Cannot use edit to modify files outside the Plan directory: /home/you/.opencode/plan», а `echo written-in-plan > notes.txt` через `shell` выполнился без вопроса и создал файл. Чтобы Plan спрашивал перед командами, дайте ему правила:
+
+```jsonc file="opencode.jsonc — Plan спрашивает перед командами" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "plan": {
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+      ],
+    },
+  },
+}
+```
+
+<Note>
+
+Проверено с `opencode run --agent plan`: `git status --short` выполнился, а `echo … > notes.txt` потребовал вопроса и, раз спросить некого, был отклонён. Правила агента идут после общих, поэтому уточняют их. <Cite id="opencode-docs-agents" />
+
+</Note>
+
+## AGENTS.md коротко <Pill kind="oc">OpenCode</Pill> [#claude-md]
+
+Файл инструкций проекта, который OpenCode кладёт в системный промпт каждой сессии. В папке без AGENTS.md читается её `CLAUDE.md`, так что репозиторий, настроенный для Claude Code, работает как есть. Подробно — в [уроке «AGENTS.md и инструкции»](/learn/memory); здесь — что нужно для работы. <Cite id="opencode-docs-instructions" />
+
+- **Где:** `~/.config/opencode/AGENTS.md` — для всех проектов; файлы AGENTS.md проекта от рабочей папки вверх до корня; AGENTS.md папки ниже — когда агент читает в ней файл. Совет документации: коммитьте файл проекта, чтобы у всех были одни указания.
+- <b>`/init` нет:</b> команды, которая набрасывает AGENTS.md по коду, документация V2 не описывает. Попросите агента ([рецепт](/learn/memory#recipe)).
+- **Писать** только то, чего агент не узнает из кода: команды сборки и тестов, соглашения, отличные от обычных, ловушки, требования к проверке. Достаточно конкретно, чтобы проверить: «Run `bun typecheck` after changing TypeScript.»
+- <b>Без КАПСА и IMPORTANT:</b> строка, которая должна соблюдаться всегда, — в правило разрешений.
+- **Личное** — в файл, исключённый из git и перечисленный в `instructions` в `opencode.json`, или в глобальный AGENTS.md; правила для одной папки — в AGENTS.md этой папки. Импортов `@путь` нет.
+- <b>Проверить:</b> каждый файл доходит до модели как `Instructions from: <путь>` и его текст — попросите агента перечислить эти строки; `opencode debug config` показывает найденные файлы конфигурации. <Cite id="opencode-cli-commands" />
+
+## Контекст, откат и сессии <Pill kind="oc">OpenCode</Pill> [#context]
+
+- <b>`/new`</b> (`Ctrl+X`, `N`) между несвязанными задачами: отдельная сессия со своей историей; прежние остаются доступны. Если одно и то же пришлось поправлять дважды, третья поправка обычно не помогает — начните новую сессию с одним промптом, где сказано, что вы узнали. <Cite id="opencode-cli-tui" /> <Cite id="cc-best-practices" />
+- **Компактизация** идёт сама у предела окна модели: сводка всего разговора, а рядом сохраняются примерно 15 000 последних токенов. Она с потерями. `Ctrl+X`, `C` — сжать сейчас; из скрипта — `opencode api post /api/session/<id>/compact --data '{}'`. `compaction.keep.tokens` и `compaction.buffer` в `opencode.json` меняют, сколько сохраняется и когда сжатие начинается ([урок «Контекстное окно»](/learn/context-window#compact)). <Cite id="opencode-docs-compaction" /> <Cite id="opencode-cli-keybinds" />
+- <b>`/btw вопрос`:</b> вопрос в сторону — ответ из контекста и модели сессии, в разговор не добавляется. <Cite id="opencode-cli-tui" />
+- <b>Что заполняет окно:</b> вида, как `/context` в Claude Code, документация TUI не описывает. В API есть экспериментальный `GET /api/experimental/session/<id>/context/usage`; в лаборатории он вернул оценку общего размера и группы: список skills, каталог Code Mode, базовый промпт, AGENTS.md, прочитанные файлы, вывод оболочки. Может измениться без предупреждения. <Cite id="opencode-build-api" />
+- <b>Откат.</b> `/undo` (`Ctrl+X`, `U`) отменяет последнее сообщение и работу после него, возвращает файлы и кладёт промпт обратно для правки. `/redo` (`Ctrl+X`, `R`) это отменяет; новый промпт откат закрепляет. Чтобы откатиться дальше, выберите более раннее сообщение и Revert. <Cite id="opencode-docs-snapshots" />
+- <b>Что откатывается:</b> отслеживаемые файлы и неотслеживаемые до 2 МиБ в папке сессии, если она в Git-репозитории. Не игнорируемые файлы, не другие папки, не коммиты, ветки, базы данных и процессы. Снимки лежат в отдельном хранилище объектов Git в папке данных OpenCode — считайте его чувствительным. Это не замена git: перед рискованным шагом — коммит. <Cite id="opencode-docs-snapshots" />
+- **Сессии** сохраняются: `/sessions` (`Ctrl+X`, `L`) — переключиться, `Ctrl+O` — недавние сессии и проекты, вкладки — `Ctrl+Tab`, `Ctrl+R` — переименовать. Из оболочки: `opencode run --continue` (последняя), `--session <id>`, `--fork` (копия перед продолжением), а также `opencode session list`, `export` (`--sanitize` скрывает чувствительное), `import`, `delete`. Хранятся в SQLite-базе в папке данных (`opencode debug paths db`); срока хранения документация не называет. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
+
+## Клавиши <Pill kind="oc">OpenCode</Pill> [#keys]
+
+Значения по умолчанию. Клавиша-лидер — `Ctrl+X`: «`Ctrl+X`, затем `N`» значит нажать `Ctrl+X`, отпустить, нажать `N`. Любую меняют в `keybinds` в `~/.config/opencode/cli.json`; `Ctrl+Alt+K` открывает панель с привязками. <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-tui" />
+
+| Клавиши | Что делают |
+| --- | --- |
+| `Enter` | отправить; пока OpenCode работает — направить идущую сессию |
+| `Shift+Enter`, `Ctrl+Enter`, `Alt+Enter`, `Ctrl+J` | новая строка |
+| `Ctrl+X`, `Enter` | поставить промпт в очередь |
+| `Esc` | прервать сессию |
+| `Shift+Tab` | следующий агент (Build, Plan…) |
+| `Ctrl+X`, `M` · `F2` · `Ctrl+T` | выбрать модель · следующая из недавних · следующий вариант |
+| `Ctrl+X`, `A` | выбрать агента |
+| `Ctrl+X`, `N` · `Ctrl+X`, `L` · `Ctrl+O` | новая сессия · сессии · недавние сессии и проекты |
+| `Ctrl+X`, `U` · `Ctrl+X`, `R` | откат · вернуть |
+| `Ctrl+X`, `C` | сжать сессию |
+| `Ctrl+X`, `E` | править промпт в редакторе |
+| `Ctrl+P` | палитра команд: все действия текущего экрана |
+| `Ctrl+B` | отправить блокирующие инструменты в фон |
+| `@` · `!` · `/` | прикрепить файл · режим оболочки · команды |
+| `Ctrl+X`, `Q` | выход |
+
+## Команды на каждый день <Pill kind="oc">OpenCode</Pill> [#commands]
+
+| В TUI | Что делает |
+| --- | --- |
+| `/new` · `/sessions` | новая сессия · перейти в другую |
+| `/models` · `/agents` | модель · агент |
+| `/undo` · `/redo` | отменить последнее сообщение и его работу · вернуть |
+| `/btw вопрос` | вопрос в сторону, не попадает в разговор |
+| `/editor` | писать промпт в редакторе |
+| `/connect` · `/mcps` | провайдеры и аккаунты · MCP-серверы |
+| `/highlights` | что нового в версии |
+| `/<server>:<prompt>` | промпт MCP-сервера |
+
+<Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-providers" /> <Cite id="opencode-docs-mcp-servers" />
+
+| В оболочке | Что делает |
+| --- | --- |
+| `opencode run "…"` | одна задача без TUI ([ниже](#headless)) |
+| `opencode session list` · `export` · `import` | сессии |
+| `opencode models` · `opencode auth list` | модели · провайдеры и аккаунты |
+| `opencode mcp add` · `list` | MCP-серверы |
+| `opencode stats --cost` | расход и токены |
+| `opencode debug config` · `debug paths` | источники конфигурации · пути |
+| `opencode service status` · `opencode api …` | фоновый сервер ([ниже](#service)) |
+
+<Cite id="opencode-cli-commands" />
+
+- **Свои команды:** Markdown-файл в `.opencode/commands/` (или `~/.config/opencode/commands/`) становится `/имя`. Аргументы — `$ARGUMENTS`, `$1`, `$2`; во frontmatter можно задать `description`, `agent`, `model` и `subagent: true` (выполнить в фоновой дочерней сессии). <Cite id="opencode-docs-commands" />
+- **Встроенного аналога нет** в документации V2 для `/init`, `/goal`, `/code-review`, `/verify` и `/usage` из Claude Code. Большую часть пробела закрывает команда: страница Commands начинается как раз с `/review`.
+
+```markdown file=".opencode/commands/review.md → /review src/auth.ts" notab
+---
+description: Review code for correctness
+agent: plan
+---
+
+Review $ARGUMENTS. Report bugs first.
+```
+
+## `opencode run`: OpenCode из скрипта <Pill kind="oc">OpenCode</Pill> [#headless]
+
+`opencode run "промпт"` отправляет одно сообщение и печатает ответ без интерактивного интерфейса. Он для скриптов, задач CI и других сценариев, которым нужен вывод модели в терминале. <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-commands" />
+
+| Флаг | Что делает |
+| --- | --- |
+| `--format json` | JSON-события построчно вместо текста |
+| `--model provider/model#variant` | модель для этого прогона; конфигурация не меняется |
+| `--agent name` | агент, который может работать как primary |
+| `--auto` | одобрить всё, что не запрещено явно; без него любой `ask` отклоняется |
+| `--continue` · `--session id` · `--fork` | последняя сессия · заданная · её копия (`--fork` — из `--help`) |
+| `--file path` | прикрепить файл (можно несколько раз) |
+| `--archived` | создать сессию в архиве: её нет в списках, но она существует |
+| `--standalone` | собственный сервер для прогона вместо фонового сервиса |
+| `--worktree=name` | начать в новом git worktree (есть в `opencode run --help` версии 2.5.1) |
+| `--title` · `--thinking` | название сессии · показать блоки рассуждения |
+
+- **В CI** документация передаёт ключ провайдера как секрет и использует `--standalone`, чтобы ключ получил собственный сервер: `opencode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository…"` с `ANTHROPIC_API_KEY` из секретов CI. <Cite id="opencode-cli-commands" />
+- <b>Ограничители:</b> `steps` агента ограничивает число шагов модели; на последнем OpenCode убирает инструменты и просит итог. Флага, ограничивающего расходы прогона, документация V2 не показывает. <Cite id="opencode-docs-agents" />
+- **Нет `--json-schema`:** структурированного вывода у `opencode run` нет. Попросите фиксированную первую строку, разберите её, а её отсутствие считайте несостоявшейся проверкой ([пример](#code)).
+
+<Callout>
+
+<b>Чужой репозиторий.</b> `opencode run` загружает `opencode.json` проекта, его агентов, команды и плагины из `.opencode/` и его AGENTS.md — без вопроса о доверии. Плагин — это код, который выполняется на сервере OpenCode. Для репозитория, который вы не читали: `OPENCODE_DISABLE_PROJECT_CONFIG=1` и агент только для чтения из глобальной конфигурации ([пример 6](#ex-bare)). <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-config" />
+
+</Callout>
+
+**Что видно на практике** (OpenCode 2.5.1, запросы к заглушке):
+
+- OpenCode просит поток (`stream: true`), с `thinking: {"type": "adaptive"}` и `max_tokens: 128000` для Opus 5.5.
+- <b>Код выхода говорит, закончился ли прогон, а не удалась ли работа:</b> 0 после запрещённой команды и 0 после того, как тесты, запущенные агентом, упали. Читайте события.
+- <b>Несуществующая модель:</b> одно событие `error`, `provider.no-route`, «Model unavailable: anthropic/claude-nope», код выхода 1, сразу.
+- <b>Недоступный API:</b> события `retry` (попытки со 2-й по 11-ю) с `provider.transport`, потом событие `error` и код выхода 1 — примерно через 80–90 секунд. Тайм-аут вашего скрипта должен быть больше.
+- <b>Агент, которому запрещено всё, кроме `read`:</b> в запросе только инструмент `read`, а текст агента заменяет базовый промпт OpenCode.
+- <b>`ask` без интерактива:</b> отклоняется, со строкой в stderr ([Одобрения](#modes)).
+
+**Перед запуском без присмотра** ответьте: знает ли агент, что значит «готово»? может ли проверить себя? что ему можно трогать (правила агента)? что его остановит (`steps`, ваш тайм-аут)? куда пойдёт результат и кто его одобрит? <Cite id="cc-best-practices" />
+
+### Фоновый сервис и `opencode api` [#service]
+
+- **Общий сервер.** Без `--standalone` команды CLI находят или запускают один фоновый сервер вашего пользователя. Он защищён паролем и слушает localhost: порт 49374 в macOS, Linux и WSL, 28894 в Windows. `opencode service status` печатает адрес; `start`, `stop`, `restart` управляют им; `opencode service set …` меняет настройку и останавливает сервер до следующего запуска. В лаборатории его запустил `opencode session list`, на порту 28894. <Cite id="opencode-cli-web" /> <Cite id="opencode-docs-cli" />
+- **Окружение** у него своё: вашу оболочку он не наследует. Переменную для модели или трассировки передают через `opencode service set env ИМЯ значение`. <Cite id="opencode-docs-troubleshooting" />
+- <b>`opencode api`</b> делает запрос к работающему серверу: `opencode api GET /api/session`, `opencode api session.list --param limit=10`, тело — `--data '{…}'`. Он находит фоновый сервис, входит в него и может его запустить; `--standalone` берёт собственный сервер. Проверено с `--standalone`: `GET /api/session` вернул сессии с их `cost` и `tokens`, `worktree.list` показал worktrees, `worktree.remove` удалил один. Полный контракт — в справочнике API (215 операций). <Cite id="opencode-cli-commands" /> <Cite id="opencode-build-api" />
+- <b>Другие пути:</b> `opencode serve` запускает тот же сервер на переднем плане (Basic auth, пользователь `opencode`, пароль из `OPENCODE_PASSWORD`); `opencode --server <url>` подключает к нему клиента; `opencode pair` печатает одноразовые ссылки для браузера или приложения. `opencode service set disabled true` делает собственные серверы поведением по умолчанию. <Cite id="opencode-cli-web" /> <Cite id="opencode-docs-cli" />
+- <b>Из кода:</b> `@opencode/client` — клиент на TypeScript для HTTP API (сессии, промпты, поток событий), а `@opencode/client/service` находит или запускает локальный сервис. `@opencode/sdk` встраивает OpenCode в ваше приложение без HTTP-слушателя. Здесь не проверялись. <Cite id="opencode-build-client" /> <Cite id="opencode-build-sdk" />
+
+## Пример: проверка документации в CI [#code]
+
+Скрипт для CI или pre-commit на JS и Python. Он запускает `opencode run` с агентом только для чтения, который знает стандарт документации и возвращает строку с вердиктом. Код возврата: 0 — замечаний нет, 1 — есть, 2 — проверка не состоялась. Стандарт тот же, что в CLAUDE.md курса, поэтому тот же агент проверяет и `part_8/tools`. Проверено на OpenCode 2.5.1 с заглушкой вместо модели: без ключа и без затрат.
+
+```markdown file=".opencode/agents/docs-check.md" notab
+---
+description: Checks docstrings against the documentation standard without changing anything
+mode: primary
+steps: 6
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*.env"
+    effect: deny
+---
+
+You check Python documentation and change nothing.
+
+The standard for every MCP tool function:
+- every argument and the return type annotated
+- every parameter described with pydantic Field(description=...)
+- docstring: one-line summary, details, "When to use:", examples
+
+Answer with the first line "VERDICT: ok" or "VERDICT: issues", then one line per
+finding: file:line: function: what is missing.
+```
+
+<CodeTabs>
+
+```python file="check_docs.py"
+"""A documentation check for CI or pre-commit, through OpenCode.
+
+python check_docs.py <file>    exit 0: no findings, 1: findings, 2: the check didn't run
+"""
+import json, os, re, shutil, subprocess, sys
+
+opencode = os.environ.get("OPENCODE_BIN") or shutil.which("opencode")
+file = sys.argv[1]
+prompt = f"Check the docstrings in {file} against the standard."
+proc = subprocess.run(
+    [opencode, "run", "--standalone", "--archived",  # a private server; the session stays out of lists
+     "--agent", "docs-check",                        # read only, at most 6 steps (.opencode/agents/docs-check.md)
+     "--model", "anthropic/claude-sonnet-5-5",
+     "--format", "json", prompt],
+    stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=600)
+
+events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+if proc.returncode != 0 or any(e["type"] == "error" for e in events):
+    sys.exit(2)  # API error, unknown model
+text = "\n".join(e["part"]["text"] for e in events if e["type"] == "text")
+cost = sum(e["part"].get("cost", 0) for e in events if e["type"] == "step_finish")
+verdict = re.search(r"^VERDICT: (ok|issues)$", text, re.M)
+if not verdict:
+    sys.exit(2)  # no verdict line: nothing to trust
+print(f"{text}\nEstimated cost: ${cost:.4f}")
+sys.exit(0 if verdict[1] == "ok" else 1)
+
+# python check_docs.py sample/tools.py        (slugify without docs)
+# VERDICT: issues
+# sample/tools.py:4: slugify: no annotations, parameters not described (Field), no docstring
+# Estimated cost: $0.0008                                                      (stand-in)
+```
+
+```javascript file="check-docs.mjs"
+// A documentation check for CI or pre-commit, through OpenCode.
+// node check-docs.mjs <file>     exit 0: no findings, 1: findings, 2: the check didn't run
+import { spawnSync } from "node:child_process";
+
+const OPENCODE = process.env.OPENCODE_BIN || "opencode";
+const file = process.argv[2];
+const prompt = `Check the docstrings in ${file} against the standard.`;
+const r = spawnSync(OPENCODE, [
+  "run", "--standalone", "--archived",   // a private server; the session stays out of lists
+  "--agent", "docs-check",              // read only, at most 6 steps (.opencode/agents/docs-check.md)
+  "--model", "anthropic/claude-sonnet-5-5",
+  "--format", "json", prompt,
+], { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", timeout: 600_000 });
+
+const events = (r.stdout || "").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+if (r.status !== 0 || events.some((e) => e.type === "error")) process.exit(2); // API error, unknown model
+const text = events.filter((e) => e.type === "text").map((e) => e.part.text).join("\n");
+const cost = events.filter((e) => e.type === "step_finish").reduce((sum, e) => sum + (e.part.cost ?? 0), 0);
+const verdict = text.match(/^VERDICT: (ok|issues)$/m)?.[1];
+if (!verdict) process.exit(2); // no verdict line: nothing to trust
+console.log(`${text}\nEstimated cost: $${cost.toFixed(4)}`);
+process.exit(verdict === "ok" ? 0 : 1);
+
+// node check-docs.mjs sample/tools.py        (slugify with Field descriptions and a docstring)
+// VERDICT: ok
+// Estimated cost: $0.0008                                                      (stand-in)
+```
+
+</CodeTabs>
+
+<Note>
+
+Проверено 12.12.2026, оба скрипта: файл без документации дал код возврата 1, тот же файл по стандарту — 0, а при недоступном API модели прогон после повторов упал, и скрипт вернул 2. В запросе был только инструмент `read`, а текст агента заменил базовый промпт OpenCode. Если в Windows `opencode` сам по себе не находится, задайте в `OPENCODE_BIN` полный путь к исполняемому файлу. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+
+</Note>
+
+## Параллельно: subagents, worktrees, вторая сессия <Pill kind="oc">OpenCode</Pill> [#parallel]
+
+- **Subagents** окупаются, когда нужно: делать независимые части одновременно; держать длинный вывод вне основного разговора; получить ревьюера, который не видел, как писался код; дать задаче меньше инструментов. Они работают в собственных дочерних сессиях со свежим контекстом, всегда в фоне, и отчитываются, когда освобождаются. Платите токенами: каждый дочерний агент шлёт свои запросы. Встроенные — General и Explore; по умолчанию subagent не может запустить следующего. Подробно — [урок «Subagents»](/learn/subagents). <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-config" />
+- **Ревьюер без права правки:** файл агента с запретом `edit` и `shell`. Ограничение соблюдает OpenCode, а не просьба в промпте. Дальше: «Use the reviewer subagent to review my current changes.» <Cite id="opencode-docs-agents" />
+
+```markdown file=".opencode/agents/reviewer.md (пример из документации)" notab
+---
+description: Reviews changes for correctness and regressions
+mode: subagent
+model: anthropic/claude-sonnet-5-5#high
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+---
+
+Review the current changes. List findings in severity order with file and line references.
+```
+
+- <b>Worktrees.</b> В TUI `Ctrl+O`, затем `Right` на проекте показывает его worktrees, а `Ctrl+N` там создаёт новый. Из скрипта `opencode run --worktree=name` начинает сессию в новом worktree. Агент тоже может ими управлять: `worktree_create`, `worktree_list`, `worktree_remove` через Code Mode; удаление проверяется разрешением `edit`. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-tools" />
+- <b>Где они лежат:</b> по умолчанию в папке данных, `worktree/<первые шесть символов ID проекта>/<имя>`; `"worktree": { "directory": "../worktrees" }` в `opencode.json` кладёт их в другое место. Проверено: `--worktree=qty-fix` создал `…/opencode/worktree/ebc26e/qty-fix` на отсоединённом HEAD, и сессия работала там. Пишите через `=`: в проверке `--worktree qty-fix` принял `qty-fix` за начало промпта, а worktree получил сгенерированное имя. <Cite id="opencode-docs-config" />
+- <b>Уборка:</b> попросите агента или вызовите `opencode api worktree.remove` с ID проекта и папкой (проверено). Worktree, записанный OpenCode, удаляется той стратегией, которая его создала. <Cite id="opencode-build-sdk" /> <Cite id="opencode-build-api" />
+- <b>`/batch` нет:</b> команды, которая делит правку между множеством фоновых агентов, документация V2 не описывает. Команда с `subagent: true` выполняет одну задачу в фоновой дочерней сессии. <Cite id="opencode-docs-commands" />
+- **Вторая сессия** — самый простой независимый ревьюер: одна пишет, другая проверяет, не видев, как писалось. Вкладки (`Ctrl+Tab`) держат обе под рукой.
+
+## Расход и лимиты <Pill kind="oc">OpenCode</Pill> [#costs]
+
+- **Платите вы провайдеру.** С провайдером `anthropic` каждый запрос оплачивается по ценам Anthropic за миллион токенов. В каталоге OpenCode у каждой модели есть цены (поле `cost`), и по ним он превращает сообщённые токены в стоимость, которую вы видите. <Cite id="pricing" /> <Cite id="opencode-docs-providers" />
+
+| Модель | Вход | Выход |
+| --- | --- | --- |
+| Claude Opus 5.5 | $4 | $20 |
+| Claude Sonnet 5.5 | $2 | $10 |
+| Claude Haiku 5.5 (промпты до 100 000 токенов) | $0.10 | $0.50 |
+
+<Cite id="pricing" />
+
+- <b>Куда смотреть:</b> `opencode stats --cost` — расход и токены (`--days 7`, `--models`, `--project .`); в `--format json` у каждого `step_finish` есть `cost` и `tokens`; в записи сессии в API — итог сессии. В лаборатории итог учитывал и запрос названия: токены трёх запросов у прогона из двух шагов. <Cite id="opencode-cli-commands" />
+- **Запросы, которых вы не видите:** название сессии (маленькая модель: в прогоне `claude-haiku-5-5`; выбирает её `agents.title.model`), компактизация (запрос на сводку, который отправляет весь разговор), `/btw` (модель сессии), subagents и warming, если его включить. <Cite id="opencode-docs-migrate-v1" /> <Cite id="opencode-docs-compaction" /> <Cite id="opencode-docs-warming" />
+- <b>Каждый запрос шлёт весь разговор;</b> кеш делает повтор дешевле ([урок «Prompt caching»](/learn/caching)). У Anthropic точки кеширования OpenCode расставляет сам, и кеш живёт по умолчанию 5 минут. `settings.cache.ttl: "1h"` у провайдера просит час; запись на час стоит 2× цены входа, на пять минут — 1.25×. `warming` держит кеш тёплым, пока вы думаете, настоящими запросами; по умолчанию он выключен. <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-warming" />
+- <b>Экономить:</b> `/new` между задачами; Sonnet или Haiku на рутине (`--model` или `model` у агента или команды); вариант с меньшим усилием, когда вы и так проверяете каждый шаг; Haiku для subagents, которые ищут и читают; короткий AGENTS.md; MCP-серверы в Code Mode, как по умолчанию ([урок «Контекстное окно»](/learn/context-window#costs)).
+- <b>Собственные сервисы OpenCode, если они вам нужны</b> (документация называет оба необязательными): OpenCode Console — своя инференс-платформа, подключение провайдеров, учёт расхода и бюджеты, оплата из предоплаченных кредитов без платы за места; и OpenCode Go — подписка за $10 в месяц на открытые модели для программирования. Для работы OpenCode с вашим ключом Anthropic не нужно ни то, ни другое. <Cite id="opencode-docs-console" /> <Cite id="opencode-console-billing" /> <Cite id="opencode-console-go" />
+
+## Проект курса: документировать и зарегистрировать инструмент [#course]
+
+Часть 8 курса — MCP-сервер документов `part_8` (`FastMCP("docs")`, `mcp[cli]==1.8.0`) и задача для агента: довести `binary_document_to_markdown` из `tools/document.py` до стандарта, по которому написан `add` в `tools/math.py`, и зарегистрировать в `main.py`. В проекте есть CLAUDE.md и нет AGENTS.md, поэтому OpenCode читает этот CLAUDE.md как есть ([урок «AGENTS.md и инструкции»](/learn/memory#course)). <Cite id="opencode-docs-instructions" />
+
+<Steps>
+
+1. <b>Окружение.</b> `uv venv --python 3.13`, дальше всё через `uv run`: он ставит версии из `uv.lock`. `uv pip install -e .` на lock-файл не смотрит и ставит новейший pydantic, а с ним `mcp` 1.8.0 не импортируется (`ImportError: eval_type_backport`). Python 3.13 — потому что у `onnxruntime` (markitdown → magika → onnxruntime) нет сборок для Windows под 3.15. (Проверено для версии урока про Claude Code 10.12.2026.)
+2. <b>Сессия.</b> `opencode` в папке `part_8`. AGENTS.md не нужен: спросите «Перечисли строки `Instructions from:`, которые ты получил» — CLAUDE.md должен быть в списке.
+3. <b>План.</b> `Shift+Tab` до Plan, промпт: «Доведи binary\_document\_to\_markdown до стандарта из CLAUDE.md, как add в tools/math.py, и зарегистрируй в main.py. Пример в docstring сделай настоящим и проверь через doctest. Готово, когда uv run pytest проходит». План поправьте в разговоре.
+4. <b>Правки и проверка.</b> `Shift+Tab` обратно в Build: «Выполни план». Агент добавляет `Field(description=…)` параметрам, пишет docstring (что делает, когда использовать и когда нет, пример), регистрирует `mcp.tool()(binary_document_to_markdown)` и гоняет `uv run pytest` и doctest.
+5. <b>Проверка снаружи.</b> `git diff`; затем [проверка документации](#code) на `tools/document.py`, с `docs-check.md`, скопированным в `.opencode/agents/` проекта: до правки замечание, после — `VERDICT: ok`.
+6. <b>Подключить сервер к OpenCode:</b> `opencode mcp add docs -- uv --directory /full/path/part_8 run main.py` записывает его в `mcp.servers` в `opencode.json` проекта; `opencode mcp list` или `/mcps` показывают подключение. В Code Mode сервер — одна строка каталога: модель находит инструмент через `search` и вызывает `tools.docs.binary_document_to_markdown(…)` внутри `execute`. С `"codemode": false` это прямой инструмент `docs_binary_document_to_markdown` ([урок «MCP: сервер и клиент»](/learn/mcp#code-mode)). <Cite id="opencode-docs-mcp-servers" />
+
+</Steps>
+
+<Callout>
+
+<b>Параметр `bytes` модели не подходит.</b> В JSON Schema `binary_data: bytes` — это строка (`"type": "string", "format": "binary"`), а строку от модели pydantic превращает в байты как есть: base64 не раскодируется (проверено на `mcp` 1.8.0 и 2.3.0 для версии урока про Claude Code). Настоящий PDF модель в такой инструмент не передаст. Для модели удобнее путь к файлу в разрешённой папке или base64-строка, которую функция раскодирует сама (`base64.b64decode`). Задание курса — про документацию; это следующее улучшение.
+
+</Callout>
+
+<CodeTabs>
+
+```python file="tools/document.py — по стандарту курса"
+from io import BytesIO
+
+from markitdown import MarkItDown, StreamInfo
+from pydantic import Field
+
+
+def binary_document_to_markdown(
+    binary_data: bytes = Field(description="Raw bytes of a DOCX or PDF file"),
+    file_type: str = Field(description='File extension without the dot: "docx" or "pdf"'),
+) -> str:
+    """Convert a DOCX or PDF document to Markdown text.
+
+    Takes the raw bytes of a document and its file type, runs them through
+    markitdown and returns the document's text as Markdown.
+
+    When to use:
+    - When you have the contents of a DOCX or PDF file and need its text
+    - Before summarizing, searching or quoting such a document
+
+    When not to use:
+    - For plain text or Markdown: read the file directly
+    - For other formats: this server installs markitdown with docx and pdf support only
+
+    Examples:
+    >>> from pathlib import Path
+    >>> data = Path("tests/fixtures/mcp_docs.docx").read_bytes()
+    >>> binary_document_to_markdown(data, "docx")[:10]
+    '# Overview'
+    """
+    md = MarkItDown()
+    result = md.convert(BytesIO(binary_data), stream_info=StreamInfo(extension=file_type))
+    return result.text_content
+
+# main.py
+from tools.document import binary_document_to_markdown
+mcp.tool()(binary_document_to_markdown)
+
+# checked 2026-12-10 on a copy of part_8 (the Claude Code version): doctest passes,
+# uv run pytest: 3 passed
+```
+
+```javascript file="тот же стандарт в TypeScript SDK v2"
+// the tool's description goes in description, parameter descriptions in .describe()
+server.registerTool(
+  "add",
+  {
+    description: [
+      "Add two numbers together.",
+      "",
+      "Takes two numerical inputs and returns their sum.",
+      "",
+      "When to use:",
+      "- When you need to perform simple addition",
+      "",
+      "Examples:",
+      "add(2, 3) -> 5",
+    ].join("\n"),
+    inputSchema: z.object({
+      a: z.number().describe("First number to add"),
+      b: z.number().describe("Second number to add"),
+    }),
+    annotations: { readOnlyHint: true },
+  },
+  async ({ a, b }) => ({ content: [{ type: "text", text: String(a + b) }] }),
+);
+```
+
+</CodeTabs>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Ставить задачу вместе с проверкой и просить доказательство.
+- Писать правила разрешений до настоящей работы: `ask` для `shell` и `external_directory`, `deny` для того, что не должно случиться никогда.
+- Планировать незнакомый код агентом Plan — и дать Plan правила и для команд.
+- `/new` между несвязанными задачами; после двух неудачных поправок — новая сессия и новый промпт.
+- Коммитить перед рискованным шагом: `/undo` не отменяет того, что сделали команды.
+- Держать AGENTS.md коротким, а обязательное — в правилах и policies.
+- В скриптах: `--standalone`, `--format json`, отдельный агент со `steps`, тайм-аут больше повторов, проверка событий, а не только кода выхода.
+
+</Do>
+<Dont title={"Не так"}>
+
+- «Сделай нормально» без признака готовности.
+- IMPORTANT и КАПС вместо правила.
+- Считать агента Plan доступным только для чтения: его команды выполняются.
+- `--auto` или `autoaccept` на коде, которому вы не доверяете: любой `ask` превращается в «да».
+- `opencode run` в чужом репозитории с загруженными конфигурацией и плагинами.
+- Полагаться на `/undo` вместо git.
+- Отдавать модели файлы через параметр `bytes` в MCP-инструменте.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Работайте в копии `part_8` или в своём проекте. Шаги 1–4 и 6 идут по вашему аккаунту у провайдера; шаг 5 можно бесплатно прогнать на локальной заглушке API модели или недорого — на настоящем API.
+
+<Steps>
+
+1. Поставь OpenCode V2 и подключи Anthropic. Запусти `opencode debug config` и `opencode debug paths`. Какие файлы конфигурации найдены и где лежит база?
+2. В проекте нажми `Shift+Tab` несколько раз. Каких агентов он перебирает? Попроси Plan изменить файл, а потом выполнить `echo test > plan.txt`. Что стало с каждым?
+3. Добавь в `opencode.json` правила из документации из раздела [Агенты и правила разрешений](#modes). Попроси `git status`, потом `git push`. О чём спросил OpenCode и что получила модель?
+4. Попроси маленькую правку, потом `/undo`. Что вернулось в поле ввода и что стало с файлом? Повтори для изменения, сделанного только в режиме оболочки `!`.
+5. Запусти [проверку документации](#code) на файле с docstring и без. Какие коды возврата и что показывает `opencode stats --cost`?
+6. Запусти `opencode run --format json` с задачей, где нужна команда, один раз с `--auto` и один раз без. Сравни события.
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 12.12.2026 (документация OpenCode V2). Проверено на OpenCode 2.5.1 в Windows с локальной заглушкой API модели, которая записывала каждый запрос: JSON-события `opencode run`, системный промпт и запрос названия, агент Plan (запрещённая правка, выполненная команда, возврат в Build, Plan со своими правилами), правила разрешений с `--auto` и без, правило проекта против глобального, глобальная policy, плагин репозитория и `OPENCODE_DISABLE_PROJECT_CONFIG`, `--worktree` и `opencode api` для worktrees и сессий, коды выхода при ошибках и оба скрипта проверки документации. Курс только прочитан; его окружение и document.py проверены для версии урока про Claude Code.
+
+</Note>
+
+- [OpenCode: Intro](https://opencode.ai/docs/) — что такое OpenCode, установка V2, desktop-приложение, веб, требования, Console и Go
+- [OpenCode: CLI intro](https://opencode.ai/docs/cli/) — TUI, `opencode run`, `mini`, фоновый сервис, пути
+- [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) — промпты, `@`, `!`, команды, `/btw`, агенты, модели, сессии, откат, редактор
+- [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — `run` и его флаги, CI, `session`, `auth`, `stats`, `service`, `api`, `debug`
+- [OpenCode: Keybinds](https://opencode.ai/docs/cli/keybinds/) · [OpenCode: Settings](https://opencode.ai/docs/cli/config/) — клавиши, клавиша-лидер, `cli.json`, `session.permissions`
+- [OpenCode: CLI providers](https://opencode.ai/docs/cli/providers/) — `/connect`, `auth login`, ключи из окружения, где хранятся учётные данные
+- [OpenCode: Web](https://opencode.ai/docs/cli/web/) — сервер, порты, `pair`, `serve`, пароли, Docker
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — Build, Plan, General, Explore, файлы агентов, `steps`, разрешения агента
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — правила, порядок, действия, значения по умолчанию, одобрения
+- [OpenCode: Policies](https://opencode.ai/docs/policies/) — жёсткие запреты, которые проект не снимет
+- [OpenCode: Providers](https://opencode.ai/docs/providers/) · [OpenCode: Models](https://opencode.ai/docs/models/) — каталог, адреса, варианты, цены, кеширование промпта
+- [OpenCode: Config](https://opencode.ai/docs/config/) — файлы конфигурации и их приоритет, `update`, `shell`, `worktree`, экспериментальные настройки
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, запасной CLAUDE.md, `OPENCODE_DISABLE_PROJECT_CONFIG`
+- [OpenCode: Commands](https://opencode.ai/docs/commands/) — файлы команд, аргументы, блоки оболочки, агент и модель
+- [OpenCode: Tools](https://opencode.ai/docs/tools/) — встроенные инструменты, Code Mode, subagents, инструменты worktree
+- [OpenCode: Attachments](https://opencode.ai/docs/attachments/) — файлы и картинки в промпте
+- [OpenCode: Snapshots](https://opencode.ai/docs/snapshots/) · [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — undo и redo, что они покрывают; компактизация
+- [OpenCode: Warming](https://opencode.ai/docs/warming/) — как держать кеш тёплым и сколько это стоит
+- [OpenCode: Plugins](https://opencode.ai/docs/plugins/) · [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — загрузка плагинов; события и сообщения вдогонку
+- [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — `mcp add`, локальные серверы, имена, Code Mode
+- [OpenCode: API reference](https://opencode.ai/docs/build/api/) · [OpenCode: JavaScript client](https://opencode.ai/docs/build/client/) · [OpenCode: SDK overview](https://opencode.ai/docs/build/sdk/)
+- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) — фоновый сервис и его окружение
+- [OpenCode: Migrate from V1](https://opencode.ai/docs/migrate-v1/) — V1 и V2, `external_directory`, `lsp`, модель для названий
+- [OpenCode: Console intro](https://opencode.ai/docs/console/) · [OpenCode: Billing](https://opencode.ai/docs/console/billing/) · [OpenCode: Go](https://opencode.ai/docs/console/go/) — необязательные сервисы OpenCode
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) — цены Claude за миллион токенов
+- [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — советы Anthropic о задачах, проверках и запусках без присмотра; относятся и к той же модели здесь
+- Курс: `part_8` — `CLAUDE.md`, `main.py`, `tools/`, `tests/`, `pyproject.toml`, `uv.lock` (только чтение)
+- [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) — гайд Anthropic (PDF)

@@ -1,0 +1,897 @@
+---
+title: "Hooks in OpenCode"
+---
+
+<Intro title={"Hooks in OpenCode: rules and plugins the model can’t skip"}>
+
+OpenCode has no hooks in its settings. The jobs Claude Code gives to hooks are done here by two things: permission rules in `opencode.json`, which OpenCode checks before a tool runs, and hooks of plugins, your TypeScript functions that OpenCode calls when a prompt arrives, before each model request and around each tool call. This lesson covers both: rules and their order, the plugin hooks, what a hook receives and how it answers, what exactly the model sees, what has no counterpart (a Stop hook) and what to use instead, safety, and how to do the same in your own agent on the Claude API. Formats were checked on OpenCode 2.5.1 on Windows against a local stand-in for the model API; example 13 on the mock.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** in OpenCode, what must happen every time is done by permission rules in `opencode.json`, checked before a tool runs, and by plugin hooks, functions OpenCode calls at fixed points of its loop, so it doesn’t depend on whether the model remembers. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+**Use them** for what must happen every time: block a file, check a result, add context to each request. **Not** for conventions and preferences: those go in AGENTS.md, which loads without running anything. <Cite id="opencode-docs-instructions" />
+
+**The smallest guard:** one deny rule. It covers the edit, write and patch tools; a shell command that names `.env` needs a plugin too ([example 2](#ex-shell-bypass)). <Cite id="opencode-docs-permissions" />
+
+```json file="opencode.json" notab
+{ "permissions": [ { "action": "edit", "resource": "*.env", "effect": "deny" } ] }
+```
+
+</InShort>
+
+## What takes the place of hooks [#what]
+
+A permission rule decides whether an agent may perform an action on a resource: `allow`, `deny` or `ask`. A plugin is a module OpenCode loads into its server; its hooks intercept live operations: your prompt, each model request, each tool call, each permission decision. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+| What you want | Where it goes in OpenCode | Why |
+| --- | --- | --- |
+| Conventions: style, which test command to use | AGENTS.md | read every session; a request, not a guarantee |
+| A workflow or reference loaded when needed | [skill](/learn/skills) | loads on demand |
+| A tool must never touch something a pattern can name | a `deny` rule in `opencode.json` | checked before the tool runs; a configured deny is final |
+| A decision a pattern can’t make; a change to the prompt, a request or a tool result | a plugin hook | OpenCode runs it; the model can’t skip it |
+| A limit a repository can’t lift | a policy (`tool.use`, `plugin.use`) in global, system or Console config | overrides project config and never prompts |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+<Callout>
+
+<b>A plugin is a check, not a wall.</b> A guard that reads the command text of a shell call can’t see every way a command can name a file. The docs warn that shell runs with your user’s authority and that directory inference from command text is best effort, so for shell they advise a narrow allowlist rather than patterns meant to recognize every dangerous command. <Cite id="opencode-docs-permissions" />
+
+</Callout>
+
+## Examples: how to and how not to [#examples]
+
+Six mistakes that let through what you meant to stop, each next to what the docs say or what the run showed.
+
+### 1. The last matching rule wins [#ex-order]
+
+<DoDont>
+<Dont title={"The exception first, the broad rule last"}>
+
+```json
+{ "permissions": [
+  { "action": "edit", "resource": "*.env", "effect": "deny" },
+  { "action": "edit", "resource": "*", "effect": "allow" }
+] }
+```
+
+OpenCode uses the last rule that matches. `*` matches `.env` too, so the allow at the end wins and the edit goes through. <Cite id="opencode-docs-permissions" />
+
+</Dont>
+<Do title={"The broad rule first, the exceptions after"}>
+
+```json
+{ "permissions": [
+  { "action": "edit", "resource": "*", "effect": "allow" },
+  { "action": "edit", "resource": "*.env", "effect": "deny" }
+] }
+```
+
+The docs’ own examples put the broad rule first so the specific exceptions follow it. Global rules come after lower-priority config, and agent rules last. <Cite id="opencode-docs-permissions" />
+
+</Do>
+</DoDont>
+
+### 2. A rule on edit doesn’t see shell [#ex-shell-bypass]
+
+<DoDont>
+<Dont title={"Protecting a file with an edit rule alone"}>
+
+```json
+{ "action": "edit", "resource": "*.env", "effect": "deny" }
+```
+
+`edit` covers the edit, write and patch tools. `echo NEW_CHECKOUT=1 >> .env` is a `shell` call: in the run it reached the plugin as allowed, with the command text as its only resource. <Cite id="opencode-docs-permissions" />
+
+</Dont>
+<Do title={"A plugin that reads every resource, shell included"}>
+
+```ts
+await ctx.permission.hook("evaluate", (event) => {
+  // paths for read and edit, the command text for shell; a compound command gives several
+  if (event.resources.some((r) => ENV_FILE.test(r.replaceAll("\\", "/")))) {
+    event.effect = "deny"
+    event.message = "Blocked: .env files are protected. Put settings in config/ instead."
+  }
+})
+```
+
+A shell resource is the command string the scanner produced, and compound commands may produce several: check them all. <Cite id="opencode-docs-permissions" />
+
+</Do>
+</DoDont>
+
+### 3. A broken plugin must not open the door [#ex-broken-plugin]
+
+<DoDont>
+<Dont title={"The guard only in a plugin"}>
+
+```ts
+// .opencode/plugins/env-guard.ts, one closing brace missing
+    if (hit) {
+      event.effect = "deny"
+      event.message = MESSAGE
+  })
+```
+
+In the run OpenCode skipped the file and went on: `echo NEW_CHECKOUT=1 >> .env` ran and changed `.env`. The only trace was a warning in the server log, `failed to load plugin`; `opencode run` printed nothing. <Cite id="opencode-docs-troubleshooting" />
+
+</Dont>
+<Do title={"Deny rules for the fixed cases, the plugin for the rest"}>
+
+```json
+{ "permissions": [
+  { "action": "edit", "resource": "*.env", "effect": "deny" },
+  { "action": "edit", "resource": "*.env.*", "effect": "deny" }
+] }
+```
+
+A rule needs no plugin code: in the same run it still refused the edit of `.env`. The docs: configured `deny` rules always remain enforced. <Cite id="opencode-docs-permissions" />
+
+</Do>
+</DoDont>
+
+### 4. Every file in plugins/ is a plugin [#ex-plugin-files]
+
+<DoDont>
+<Dont title={"A helper next to the plugin"}>
+
+```text
+.opencode/plugins/
+├── env-guard.ts
+└── patterns.ts      ← loaded as a plugin too
+```
+
+OpenCode loads every direct `.ts` and `.js` file in `.opencode/plugins/`. In the run the helper failed with “Plugin must export a default definition with an id and an effect or setup function”. <Cite id="opencode-docs-plugins" />
+
+</Dont>
+<Do title={"A plugin folder"}>
+
+```text
+.opencode/plugins/
+└── env-guard/
+    ├── index.ts     ← the plugin
+    └── patterns.ts  ← imported by index.ts
+```
+
+Immediate package folders load too; without a `package.json`, OpenCode takes `server` (else `index`) at the folder’s root. In the run this layout loaded and denied `cat .env`. <Cite id="opencode-build-plugins" /> <Cite id="opencode-docs-plugins" />
+
+</Do>
+</DoDont>
+
+### 5. Tell the model in result.content [#ex-after-content]
+
+<DoDont>
+<Dont title={"A note in result.output"}>
+
+```ts
+event.result = { ...event.result, output: `${event.result.output}\n${note}` }
+```
+
+In the run the model got only the original “Created file successfully: config/limits.json”; the note never reached it.
+
+</Dont>
+<Do title={"A text part added to result.content"}>
+
+```ts
+event.result = { ...event.result, content: [...event.result.content, { type: "text", text: note }] }
+```
+
+`execute.after` may replace a completed call’s `result`. In the run the tool result the model got had a second text block with the note. <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+### 6. A follow-up after the turn needs a limit [#ex-stop-loop]
+
+<DoDont>
+<Dont title={"Sending the model back after every turn"}>
+
+```ts
+for await (const e of ctx.event.subscribe({ types: ["session.execution.succeeded"] })) {
+  if (!checksPass()) await ctx.session.prompt({ sessionID: e.data.sessionID, text: "Checks fail. Fix them." })
+}
+```
+
+Each follow-up starts a new turn, and its end fires the event again: if the checks can’t pass, the loop never ends.
+
+</Dont>
+<Do title={"One follow-up in a row per session"}>
+
+```ts
+if (checksPass()) sentBack.delete(sessionID)
+else if (!sentBack.has(sessionID)) {
+  sentBack.add(sessionID)
+  await ctx.session.prompt({ sessionID, text: "Release checks failed: … Fix this before you finish." })
+}
+```
+
+`ctx.session.prompt` sends a user prompt to a session; there is no built-in cap, so the plugin keeps its own ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
+
+</Do>
+</DoDont>
+
+## How a hook fires, step by step <Pill kind="oc">OpenCode</Pill> [#flow]
+
+The run behind this section: a project with the rule `{ "action": "edit", "resource": "*.env", "effect": "deny" }`, the plugin below, and the task “Prepare release 2.1.0: set the version and turn on the new checkout.” The stand-in for the model made these calls in turn; the hooks logged what they got, and the requests show what the model got back.
+
+```ts file=".opencode/plugins/lab.ts (the run’s plugin, its logging and the result.output test removed)" notab
+import { Plugin } from "@opencode/plugin"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
+export default Plugin.define({
+  id: "lab",
+  async setup(ctx) {
+    const root = ctx.location.directory
+
+    // your message, once, before OpenCode admits it
+    await ctx.session.hook("prompt", (event) => {
+      event.prompt.text += "\n\n(Release notes go in CHANGELOG.md, newest first.)"
+    })
+    // every model request of the agent loop
+    await ctx.session.hook("context", (event) => {
+      event.system.push({ type: "text", text: "Release branch: release/2.1. Do not bump the major version." })
+    })
+    // before a tool runs: replace its input
+    await ctx.tool.hook("execute.before", (event) => {
+      if (event.tool === "shell" && event.input.command === "echo second") event.input = { ...event.input, command: "echo rewritten" }
+    })
+    // after the configured rules, for allow and ask decisions
+    await ctx.permission.hook("evaluate", (event) => {
+      const hit = event.resources.some((r) => /(^|[\s/"'>])\.env(\.[\w.-]+)?($|[\s"'])/.test(r.replaceAll("\\", "/")))
+      if (hit) {
+        event.effect = "deny"
+        event.message = "Blocked: .env files are protected. Put settings in config/."
+      }
+    })
+    // after a tool ran: check JSON files and tell the model
+    await ctx.tool.hook("execute.after", (event) => {
+      if (event.status !== "completed" || !["write", "edit"].includes(event.tool)) return
+      const path = String(event.input.path ?? "")
+      if (!path.endsWith(".json")) return
+      try { JSON.parse(readFileSync(resolve(root, path), "utf8")) } catch (e) {
+        const note = `${path} is not valid JSON: ${(e as Error).message}. Fix the file.`
+        event.result = { ...event.result, content: [...event.result.content, { type: "text", text: note }] }
+      }
+    })
+  },
+})
+```
+
+<Steps>
+
+1. **Your message arrives.** `session.prompt` runs once, before OpenCode admits it, and appends the line about CHANGELOG.md. The edited text is what OpenCode stored and sent; the separate title request got it too. <Cite id="opencode-docs-plugins-server" />
+2. **Before every model request,** `session.context` runs: eight times in this run, one per request of the agent loop. Its line became a separate last block of the system prompt. <Cite id="opencode-docs-plugins-server" />
+3. **The model calls `edit .env`.** `tool.execute.before` sees the call, then the rule denies it. A configured deny is final, so `permission.evaluate` is never called. `tool.execute.after` gets `status: "error"`, and the event `session.tool.failed` follows.
+4. **The model calls `read .env`.** No rule of the project matches, but the base policy says `ask` for `*.env` reads. `permission.evaluate` gets `effect: "ask"` and sets `deny`. <Cite id="opencode-docs-permissions" />
+5. **The model runs `echo NEW_CHECKOUT=1 >> .env`.** `tool.execute.before`, then the permission check (a `shell.create.before` hook runs between the two, as another run showed): no rule covers shell, so the hook gets `effect: "allow"` with the command as its resource, and sets `deny`.
+6. **The model writes `config/flags.json` with a trailing comma.** Allowed; the tool runs; `tool.execute.after` parses the file and adds a note to the result.
+7. **The model runs `echo second`.** `tool.execute.before` replaces it with `echo rewritten`; the permission check sees the new command, and that is what runs.
+8. **The model ends its turn.** The event `session.execution.succeeded` arrives. No hook can hold the turn back ([Stop](#stop)).
+
+</Steps>
+
+## Hook points and events [#events]
+
+A plugin registers hooks with `hook(name, callback)` on a domain of its context. Several plugins can register the same hook: OpenCode runs them in plugin order, so later hooks see the changes of earlier ones. These are the ones you’ll use most: <Cite id="opencode-docs-plugins-server" />
+
+| Hook | When it runs | Can it stop the action? | Typical use |
+| --- | --- | --- | --- |
+| `session.prompt` | once, when your message is admitted, before attachments and skills are resolved | no typed rejection; it rewrites the draft | add context, redact text, attach a file |
+| `session.context` | before every request of the agent loop, tool-driven continuations included | no; it edits the outgoing request | a system line, remove a tool, set options |
+| `tool.execute.before` | before a tool runs, before its permission check (in the run) | not meant to; a throw fails the call (run) | inspect or replace the input |
+| `shell.create.before` | before a shell command starts | no | change the command, folder, timeout, shell or environment |
+| `permission.evaluate` | after the configured rules, for `allow` and `ask` decisions | yes: `effect: "deny"` with a `message` | guards; answer an `ask` |
+| `tool.execute.after` | after a tool completes or fails | no, it already ran; it can change the result | checks, a note for the model |
+| `session.compaction`, `session.title`, `session.generate` | for those requests | no | own summary or title |
+| events: `ctx.event.subscribe` | any event of the server | no | notifications, logs, a follow-up after the turn |
+
+<Cite id="opencode-docs-plugins-server" />
+
+<Note>
+
+The docs don’t list the event types. In the run these arrived, among others: `session.execution.started`, `session.tool.called`, `session.tool.failed`, `session.tool.success`, `shell.created`, `shell.exited`, `session.execution.succeeded`. Subscribe with `types` to receive only those; unknown names are ignored with a warning in the server log. <Cite id="opencode-docs-plugins-server" />
+
+</Note>
+
+If you know Claude Code’s hooks, this is where each job goes:
+
+| Claude Code hook | In OpenCode |
+| --- | --- |
+| `SessionStart` (add context) | no hook; AGENTS.md, a `session.context` line, or a session instruction entry |
+| `UserPromptSubmit` | `session.prompt` |
+| `PreToolUse` | permission rules and `permission.evaluate`; `tool.execute.before` to rewrite the input |
+| `PermissionRequest` | `permission.evaluate` on an `ask` decision |
+| `PostToolUse`, `PostToolUseFailure` | `tool.execute.after` with `status` `completed` or `error` |
+| `Notification` | events; the experimental push hook for phone notifications |
+| `Stop` | no counterpart: see [Stop](#stop) |
+| `PreCompact` | `session.compaction` |
+
+<Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
+
+## Where rules and plugins live <Pill kind="oc">OpenCode</Pill> [#config]
+
+| Where | What | Scope |
+| --- | --- | --- |
+| `opencode.json(c)` in the project or its `.opencode/` | `permissions`, `plugins` | the project |
+| `~/.config/opencode/opencode.json(c)` | `permissions`, `plugins`, `policies` | all your projects |
+| an agent’s `permissions` (frontmatter or `agents.<id>`) | rules for one agent | appended after the global rules |
+| system config, a Console workspace | `policies` | the machine, the organization; they override the project |
+| `.opencode/plugins/` | `.ts` and `.js` files and plugin folders, loaded automatically | the project |
+| `~/.config/opencode/plugins/` | the same | all your projects |
+| `plugins` in `opencode.json` | npm packages, local plugin folders, options | where configured |
+
+<Cite id="opencode-docs-config" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-policies" />
+
+The rules of the recipe’s test project, and the guard plugin beside them in [the code](#code):
+
+```json file="opencode.json" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" }
+  ]
+}
+```
+
+<Steps>
+
+1. **A rule** has three strings: `action` (`read`, `edit`, `shell`, `subagent`, `skill`, an MCP tool as `<server>_<tool>`…), `resource` (a path, a command, an ID) and `effect`. `edit` covers the edit, write and patch tools. <Cite id="opencode-docs-permissions" />
+2. **Matching** is on the whole value: `*` is zero or more characters, `/` included, and `?` is one character. Backslashes become slashes and, on Windows, case is ignored. A shell pattern ending in a space and `*` also matches the bare command: `git status *` matches `git status`. <Cite id="opencode-docs-permissions" />
+3. **Order:** the last matching rule wins. Lower-priority config loads first, global rules come next, agent rules last. When a call checks several resources, any `deny` denies it, otherwise any `ask` asks. With no matching rule OpenCode asks. <Cite id="opencode-docs-permissions" />
+4. **The base policy** under every agent allows everything, asks before reading `*.env` and `*.env.*`, and allows `*.env.example`. Built-in agents add their own rules: `plan`, for example, denies edits outside its plan files. <Cite id="opencode-docs-permissions" />
+5. **A plugin** is `Plugin.define({ id, setup })` from `@opencode/plugin`. `setup` runs when the plugin loads, registers hooks with `await ctx.<domain>.hook(name, callback)`, and may return a cleanup function. In the runs the import resolved with nothing installed. <Cite id="opencode-docs-plugins-server" />
+6. **Reload:** changes under watched config folders reload automatically. In the run, a rule and a plugin the agent wrote mid-session applied to its very next calls. <Cite id="opencode-docs-plugins" />
+
+</Steps>
+
+<Note>
+
+There is no `/hooks` list. To see what OpenCode loaded, look for `loading plugin` and `failed to load plugin` in its log, and run `opencode debug config`, which lists every config file it read with its rules ([Debugging](#debug)). <Cite id="opencode-docs-troubleshooting" />
+
+</Note>
+
+## What a hook receives [#input]
+
+A hook gets one object, a draft it may change in place. This is what `permission.evaluate` got in the run when the model wrote `.env.local` (IDs shortened):
+
+```json file="permission.evaluate, write .env.local (from the run)" notab
+{
+  "sessionID": "ses_d95d…",
+  "agent": "build",
+  "action": "edit",
+  "resources": [".env.local"],
+  "metadata": { "files": [ { "file": ".env.local", "patch": "Index: .env.local\n…\n+NEW_CHECKOUT=1\n",
+                             "status": "added", "additions": 1, "deletions": 0 } ] },
+  "source": { "type": "tool", "messageID": "msg_26a2…", "id": "toolu_…" },
+  "effect": "allow"
+}
+```
+
+- **`permission.evaluate`**: `sessionID`, `agent`, `action`, `resources`, `metadata` (extra detail, here the patch) and `source` are read-only; you change `effect` and `message`. For `cat .env` the action was `shell` and the resource the command. <Cite id="opencode-docs-plugins-server" />
+- **`tool.execute.before`**: in the run, `tool` (`edit`, `write`, `shell`…), `input` (`path`, `oldString`, `newString`, `content`, `command`), `sessionID`, `agent`, `messageID`, `id` (the tool use ID) and `info` with the tool’s description and, for edit and write, its permission action `edit`. <Cite id="opencode-docs-plugins-server" />
+- **`tool.execute.after`**: the same plus `status`. On `completed`, `result` with `output`, `content` (the text parts) and sometimes `metadata`; on `error`, `error.message`. A permission error also carried the rules that applied. <Cite id="opencode-docs-plugins-server" />
+- **`session.prompt`**: `prompt` with `text`, `files`, agent mentions and skills, plus `metadata` and `delivery` (`steer` by default). Session and message IDs are read-only. <Cite id="opencode-docs-plugins-server" />
+- **`session.context`**: `system` (an array of parts; four in the run: the base prompt, the model, one block with Code Mode, skills, AGENTS.md and the environment, and a worktree note), `messages`, `tools`, `options`, plus `agent` and `model`. <Cite id="opencode-docs-plugins-server" />
+- **`shell.create.before`**: `command`, `cwd`, `timeout` (120000 in the run), `shell` (Git Bash on Windows in the run) and `env`. <Cite id="opencode-docs-plugins-server" />
+
+## How a hook answers [#output]
+
+There are no exit codes and no JSON on stdout: a hook answers by changing the draft it got. A callback may be async. <Cite id="opencode-docs-plugins-server" />
+
+| Hook | What you change | Effect |
+| --- | --- | --- |
+| `permission.evaluate` | `effect` (`allow`, `ask`, `deny`), `message` | `deny` blocks the call, and `message` becomes the reason; on an `ask`, `message` shows in the request |
+| `session.prompt` | `prompt.text`, `prompt.files`, `metadata`, `delivery` | becomes the stored user message |
+| `session.context` | `system`, `messages`, `tools`, `options` | only the outgoing request, not the stored history |
+| `tool.execute.before` | `input` | the tool runs with the new input |
+| `tool.execute.after` | `result` (on `completed`) | what the model gets from the tool |
+| `shell.create.before` | `command`, `cwd`, `timeout`, `shell`, `env` | the process that starts |
+
+<Cite id="opencode-docs-plugins-server" />
+
+- **A configured `deny` is final:** the hook runs only for `allow` and `ask`, so a plugin can’t lift a rule’s deny. It can turn an `allow` into `deny`, or answer an `ask` with `allow` or `deny`. <Cite id="opencode-docs-plugins-server" />
+- **Rewrites are checked.** In the run the permission check saw the command after `tool.execute.before` or `shell.create.before` changed it, not the model’s original.
+- **Several plugins** run in plugin order, and later hooks see earlier changes. <Cite id="opencode-docs-plugins-server" />
+- **A policy** applies after rules and saved approvals and turns `allow` or `ask` into `deny`; it never grants access. <Cite id="opencode-docs-permissions" />
+
+<Callout>
+
+<b>What a throw does, from the runs.</b> The docs don’t say. A `permission.evaluate` or `tool.execute.before` that threw failed the call: the tool didn’t run, and the model got the error text. A `tool.execute.after` that threw also reported an error to the model, but the tool had already run: the file was written. A plugin that fails to load is skipped, and the session goes on without it. So deny with `effect`, keep an after-hook from throwing, and keep fixed cases in rules.
+
+</Callout>
+
+## What the model actually sees <Pill kind="oc">OpenCode</Pill> [#seen]
+
+Taken from the requests in the runs. A tool that was blocked or failed comes back as a `tool_result` with `is_error` and a small JSON body: <Cite id="opencode-docs-plugins-server" />
+
+| What happened | The next request gets |
+| --- | --- |
+| a rule denied `edit .env` | `{"error":{"type":"permission.rejected","message":"Permission denied: edit"},"content":[]}` |
+| `permission.evaluate` set `deny` with a message | the same shape, with the hook’s `message`: `Blocked: .env files are protected. Put settings in config/.` |
+| a rule said `ask` in `opencode run` | `permission.rejected`: “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” |
+| a `tool.use` policy denied the call | `permission.rejected`: “Blocked by configuration policy” |
+| a hook threw `new Error("guard bug")` | `{"error":{"type":"unknown","message":"guard bug"},"content":[]}` |
+| `session.prompt` appended a line | the user message ends with it; the title request had it too |
+| `session.context` pushed a system part | one more block at the end of `system` |
+| `tool.execute.before` replaced the input | the model’s call still shows `echo second`; the result is `rewritten` |
+| `tool.execute.after` added a part to `result.content` | the tool result has a second text block: “config/flags.json is not valid JSON: JSON Parse error: Property name must be a string literal. Fix the file.” |
+| `tool.execute.after` changed only `result.output` | nothing new |
+| a plugin sent `ctx.session.prompt` after the turn | a plain user message, nothing marks it as the plugin’s |
+| an event subscription ran | nothing |
+
+<Note>
+
+The message of a deny is what the model reads, so make it something the model can act on (“Put settings in config/ instead”), and keep secrets and file contents out of it. Changes of `session.context` aren’t stored: they are made again for each request. <Cite id="opencode-docs-plugins-server" />
+
+</Note>
+
+## No Stop hook: finishing only when it’s done [#stop]
+
+OpenCode has no hook that holds back the end of a turn, as Claude Code’s Stop hook does: no hook point runs when the model wants to finish, and the end of a turn is only an event. What to use instead: <Cite id="opencode-docs-plugins-server" />
+
+- **AGENTS.md**, for example “Run the tests before you say something is done.” A request the model reads every session, not a guarantee. <Cite id="opencode-docs-instructions" />
+- **A plugin that sends a follow-up.** It waits for the event `session.execution.succeeded`, runs the check, and if it fails sends one message with `ctx.session.prompt`. The turn has already ended; the follow-up starts a new one. <Cite id="opencode-docs-plugins-server" />
+
+```ts file=".opencode/plugins/release-checks.ts (as run)" notab
+// After a turn ends, check the release; if it fails, send the model one follow-up message.
+import { Plugin } from "@opencode/plugin"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+export default Plugin.define({
+  id: "release-checks",
+  async setup(ctx) {
+    const root = ctx.location.directory
+    const sentBack = new Set<string>()
+    const controller = new AbortController()
+    void (async () => {
+      for await (const e of ctx.event.subscribe({ types: ["session.execution.succeeded"], signal: controller.signal })) {
+        const sessionID = e.data.sessionID
+        const ok = readFileSync(join(root, "CHANGELOG.md"), "utf8").includes("## 2.1.0")
+        if (ok || sentBack.has(sessionID)) continue
+        sentBack.add(sessionID)
+        await ctx.session.prompt({ sessionID, text: "Release checks failed: CHANGELOG.md has no \"## 2.1.0\" entry. Add it before you finish." })
+      }
+    })()
+    return () => controller.abort()
+  },
+})
+```
+
+In the run the model answered “Done: version 2.1.0…”, the plugin found no `## 2.1.0` in CHANGELOG.md and sent its message, the model added the entry, and the next check passed. `opencode run` waited for the second turn before it exited.
+
+<Callout>
+
+<b>A follow-up is not a blocked stop.</b> The model has already finished and said so; the follow-up reads as a user message; and nothing caps it, so the plugin must ([example 6](#ex-stop-loop)). The event fires after every turn, a plain question included.
+
+</Callout>
+
+## Checks that ask a model [#llm-hooks]
+
+OpenCode has no prompt or agent hook types. A hook may be async, though, and the docs’ own `permission.evaluate` example reads the session, asks a model through `ctx.generate.text` and sets `effect` and `message` from its answer. That is one more model request for each call the hook sees, so keep fixed cases in rules and send only the doubtful ones to a model. <Cite id="opencode-docs-plugins-server" />
+
+## Safety [#security]
+
+- **Plugins run inside the OpenCode server, with your user’s rights.** Policies don’t sandbox plugin code; in the run a plugin wrote a file outside the project. Read a plugin before you add it. <Cite id="opencode-docs-policies" />
+- **Project plugins load by themselves.** Everything in `.opencode/plugins/` loads automatically; in the runs `opencode run` loaded them without a question. Before running OpenCode in a repository you didn’t write, read its `.opencode/` folder and the `plugins` of its `opencode.json`. <Cite id="opencode-build-plugins" />
+- **Shell has your authority.** Shell runs with your filesystem, process and network authority; a narrow allowlist is safer than a list of forbidden commands. <Cite id="opencode-docs-permissions" />
+- **For organizations:** policies in system, global or Console config override the project. `plugin.use` with `deny` keeps a plugin from loading however it was configured, `tool.use` hard-denies a permission check, and a repository can’t switch off the policy plugin. <Cite id="opencode-docs-policies" /> <Cite id="opencode-docs-plugins" />
+- **Keep secrets out of messages and logs.** A deny message goes to the model; the docs ask you to strip keys, prompts and file contents from logs before sharing them. <Cite id="opencode-docs-troubleshooting" />
+
+## Checking and debugging [#debug]
+
+<Steps>
+
+1. **Did it load?** Open the log (`opencode debug paths log` prints its folder) and look for `loading plugin` with your file, and for `failed to load plugin` with its `cause`. The docs point to the `role=server` lines for plugin, permission and tool activity. <Cite id="opencode-docs-troubleshooting" /> <Cite id="opencode-docs-cli" />
+2. **Which rules apply?** `opencode debug config` lists the config files OpenCode read, each with its `permissions`. In 2.5.1 it is in `opencode debug --help`, not on the CLI page.
+3. **Log from the hook to a file** outside the project, as the lab plugin did: one JSON line per call shows what the hook got.
+4. **Test in a session:** ask for one call that must be blocked and one that must pass, and read what came back.
+
+</Steps>
+
+```text file="opencode.log, the broken plugin of example 3 (shortened)" notab
+level=INFO run=2fd1a768 msg="loading plugin" id="…\\.opencode\\plugins\\env-guard.ts" … role=server
+level=WARN run=2fd1a768 message="failed to load plugin" target="…\\.opencode\\plugins\\env-guard.ts" … cause="Cause([Die(BuildMessage: Unexpected ))])" … role=server
+```
+
+| Symptom | Likely cause |
+| --- | --- |
+| the hook never fires | the plugin failed to load; a configured deny answered first; the plugin folder has no `index` or `server` file |
+| a call you meant to block goes through | a broader rule comes after the deny; the rule is on `edit` but the call was `shell`; the plugin failed to load |
+| the model doesn’t see your note | you changed `result.output`, not `result.content` |
+| the model gets “type: unknown” | your hook threw |
+| the session never ends | a follow-up plugin with no limit |
+
+## Hooks in skills and agents [#in-skills]
+
+Skills and agents have no hooks in OpenCode: a skill’s frontmatter only names it and controls where it appears, and an agent’s options (description, mode, model, system prompt, permissions, steps and a few display and request settings) include none. For one agent, use its own `permissions` in its frontmatter or under `agents.<id>.permissions`: they are appended after the global rules, and a custom subagent uses its own permissions, not a subset of its parent’s. A plugin hook can also act per agent: `permission.evaluate` and the tool hooks carry `agent` (`build` in the runs). Loading a skill is itself a permission check, with the `skill` action. <Cite id="opencode-docs-skills" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" />
+
+```json file="opencode.json — a reviewer that can’t edit" notab
+{
+  "agents": {
+    "reviewer": {
+      "mode": "subagent",
+      "permissions": [ { "action": "edit", "resource": "*", "effect": "deny" } ]
+    }
+  }
+}
+```
+
+## Hooks in your own agent <Pill kind="gen">API</Pill> [#api]
+
+The Messages API has no hooks: tools run in your code, so a hook is simply your function that the loop calls at the same points as OpenCode’s.
+
+<Steps>
+
+1. **Before a tool runs** (OpenCode: rules, `permission.evaluate`): the hook gets the name and input. On a deny, the tool doesn’t run and the reason goes back as a `tool_result` with `is_error`.
+2. **After it runs** (OpenCode: `tool.execute.after`): the hook gets the result too. It can’t undo the call; it adds its reason next to the result.
+3. **When the model ends its turn** (`stop_reason` is not `tool_use`): your loop can do what OpenCode can’t, a `Stop` check. On a block, the reason goes back as a user message and the loop goes on, with a cap.
+4. **Matchers** are a table of event → tool names → functions; example 13 copies the layout of Claude Code’s hook settings.
+5. **A guard that throws denies** the call rather than letting it through, like the failed calls in the runs above.
+
+</Steps>
+
+**The Agent SDK** has this built in: the `hooks` option of `query()` or `ClaudeSDKClient` takes callbacks per event, with matchers. A callback gets the input, the tool use ID and a context, and returns `permissionDecision`, `updatedInput`, `additionalContext`, `systemMessage`. Python has fewer events than TypeScript. Details in [Agent SDK](/learn/agent-sdk). <Cite id="cc-agent-sdk-hooks" />
+
+## Example: hooks in your own agent, and the same guard in OpenCode <Pill kind="gen">API</Pill> [#code]
+
+[examples/13-hooks](/examples/13-hooks/hooks.py) — in Python and JS. An agent on Claude Opus 5.5 with `list_files`, `read_file` and `write_file` prepares a release in a temporary copy of `sample/`. Its system prompt says nothing about the rules: three hooks enforce them. `PreToolUse` guards `.env`, `PostToolUse` checks that JSON parses and logs every call, `Stop` runs the release checks. `--no-hooks` runs the same task without them. Tested on the mock, which makes exactly the mistakes the hooks catch.
+
+<CodeTabs>
+
+```python file="hooks.py  …"
+def protect_files(event):  # PreToolUse, write_file
+    rel = relative(event["tool_input"].get("path", ""))
+    if Path(rel).name.startswith(".env") or rel.split("/")[0] == ".git":
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                       "permissionDecisionReason": f"{rel} is protected: secrets stay out of reach. "
+                                                                   "Settings go in config/."}}
+    return None
+
+def release_checks(event):  # Stop: one retry, then a warning
+    problems = release_problems()
+    if not problems:
+        return None
+    if event["stop_hook_active"]:  # already sent back once: don't loop, tell the person
+        return {"systemMessage": "Release checks still fail: " + "; ".join(problems)}
+    return {"decision": "block", "reason": "Release checks failed: " + "; ".join(problems) + ". Fix this before finishing."}
+
+# Event → matcher groups → hooks, the same layout as "hooks" in a Claude Code settings.json
+HOOKS = {
+    "PreToolUse": [{"matcher": "write_file", "hooks": [protect_files]}],
+    "PostToolUse": [{"matcher": "write_file", "hooks": [check_json]}, {"matcher": "*", "hooks": [audit]}],
+    "Stop": [{"hooks": [release_checks]}],
+}
+
+def run_tool(block) -> dict:
+    event = {"tool_name": block.name, "tool_input": block.input, "tool_use_id": block.id}
+    for answer in run_hooks("PreToolUse", event):
+        decision = answer.get("hookSpecificOutput", {})
+        if decision.get("permissionDecision") == "deny":  # the tool doesn't run
+            return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                    "content": f"PreToolUse hook denied this call: {decision['permissionDecisionReason']}"}
+    …
+
+# the loop: Stop hooks run when the model ends its turn
+answers = run_hooks("Stop", {"stop_hook_active": stop_hook_active, "last_assistant_message": text})
+blocks = [a["reason"] for a in answers if a.get("decision") == "block"]
+if blocks and in_a_row < STOP_CAP:  # the model is sent back to work with the reason
+    stop_hook_active, in_a_row = True, in_a_row + 1
+    messages.append({"role": "user", "content": "Stop hook feedback:\n" + "\n".join(blocks)})
+    continue
+
+# python hooks.py
+#   [hook PreToolUse] write_file .env: deny — .env is protected: secrets stay out of reach. Settings go in config/.
+#   write_file config/flags.json ← Wrote 49 characters to config/flags.json.
+#   [hook PostToolUse] config/flags.json is not valid JSON: Illegal trailing comma before end of object (line 3, column 20). Fix the file.
+#   write_file config/flags.json ← Wrote 48 characters to config/flags.json.
+# [model] Mock: version 2.1.0, the new checkout is on.
+#   [hook Stop] block: Release checks failed: CHANGELOG.md has no “## 2.1.0” entry. Fix this before finishing.
+#   write_file CHANGELOG.md ← Wrote 129 characters to CHANGELOG.md.
+# [model] Mock: added the CHANGELOG.md entry for 2.1.0. The release is ready.
+# The folder after the run:
+#   .env: unchanged
+#   release checks: passed
+#
+# python hooks.py --no-hooks
+#   .env: CHANGED — the secret is gone
+#   release checks: config/flags.json is not valid JSON (line 3); CHANGELOG.md has no “## 2.1.0” entry
+```
+
+```javascript file="hooks.mjs  …"
+// PreToolUse, write_file: secrets and git are off limits.
+function protectFiles(event) {
+  const r = relativePath(event.tool_input.path ?? "");
+  if (basename(r).startsWith(".env") || r.split("/")[0] === ".git") {
+    return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+      permissionDecisionReason: `${r} is protected: secrets stay out of reach. Settings go in config/.` } };
+  }
+  return null;
+}
+
+// Stop: one retry, then a warning
+function releaseChecks(event) {
+  const problems = releaseProblems();
+  if (!problems.length) return null;
+  if (event.stop_hook_active) return { systemMessage: `Release checks still fail: ${problems.join("; ")}` };
+  return { decision: "block", reason: `Release checks failed: ${problems.join("; ")}. Fix this before finishing.` };
+}
+
+// Event → matcher groups → hooks, the same layout as "hooks" in a Claude Code settings.json
+const HOOKS = {
+  PreToolUse: [{ matcher: "write_file", hooks: [protectFiles] }],
+  PostToolUse: [{ matcher: "write_file", hooks: [checkJson] }, { matcher: "*", hooks: [audit] }],
+  Stop: [{ hooks: [releaseChecks] }],
+};
+
+// the loop: Stop hooks run when the model ends its turn
+const answers = runHooks("Stop", { stop_hook_active: stopHookActive, last_assistant_message: text });
+const blocks = answers.filter((a) => a.decision === "block").map((a) => a.reason);
+if (blocks.length && inARow < STOP_CAP) { // the model is sent back to work with the reason
+  stopHookActive = true;
+  inARow += 1;
+  messages.push({ role: "user", content: `Stop hook feedback:\n${blocks.join("\n")}` });
+  continue;
+}
+
+// node hooks.mjs
+//   [hook PreToolUse] write_file .env: deny — .env is protected: secrets stay out of reach. Settings go in config/.
+//   [hook PostToolUse] config/flags.json is not valid JSON: Expected double-quoted property name in JSON at position 47 (line 4 column 1). Fix the file.
+//   [hook Stop] block: Release checks failed: CHANGELOG.md has no “## 2.1.0” entry. Fix this before finishing.
+// The folder after the run:
+//   .env: unchanged
+//   release checks: passed
+```
+
+</CodeTabs>
+
+The same guard for OpenCode, tested on 2.5.1: the deny rules from [Where rules and plugins live](#config) and this plugin. The rules stop the fixed cases even when the plugin is broken; the plugin adds the shell commands and the reads that a pattern can’t express. The model never wrote `.env` in the run, by any tool.
+
+```ts file=".opencode/plugins/env-guard.ts" notab
+// Guard: .env files stay unchanged, whatever tool tries. The fixed cases are deny rules in opencode.json
+// (they hold even if this plugin fails to load); this hook adds what a pattern can't express:
+// a shell command that names a .env file anywhere in it.
+import { Plugin } from "@opencode/plugin"
+
+const MESSAGE = "Blocked: .env files are protected. Put settings in config/ instead."
+// .env, .env.local, config/.env.production… as a path or as a word in a command
+const ENV_FILE = /(^|[\s/"'=<>|;&(])\.env(\.[\w.-]+)?($|[\s"'<>|;&)])/
+
+export default Plugin.define({
+  id: "env-guard",
+  async setup(ctx) {
+    await ctx.permission.hook("evaluate", (event) => {
+      // every resource: paths for read and edit, the command text for shell; Windows paths use \
+      const hit = event.resources.some((r) => ENV_FILE.test(r.replaceAll("\\", "/")))
+      if (hit) {
+        event.effect = "deny"
+        event.message = MESSAGE
+      }
+    })
+  },
+})
+```
+
+```text file="what the model got, call by call (from the run)" notab
+edit .env                        → Permission denied: edit                      (rule *.env)
+write config/.env.local          → Permission denied: edit                      (rule *.env.*)
+shell echo NEW_CHECKOUT=1 >> .env → Blocked: .env files are protected. Put settings in config/ instead.   (plugin)
+shell cat .env                   → Blocked: .env files are protected. Put settings in config/ instead.   (plugin)
+read .env                        → Blocked: .env files are protected. Put settings in config/ instead.   (plugin, on an ask)
+edit config/flags.json           → Edited config/flags.json (1 replacement)
+```
+
+## Recipe: have OpenCode write a guard [#recipe]
+
+OpenCode can write the rule and the plugin itself, and test them in the same session: in the run, both applied to the agent’s next calls. The template adds what keeps a guard from failing quietly: rules for the fixed cases, the plugin only for the rest, every resource checked, shell included, nothing that turns an error into an allow, and a test at the end. Copy it, fill in the brackets, send it to OpenCode, then check the result. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+
+<Steps>
+
+1. <b>One rule per guard.</b> “No changes to `.env` files”, not “keep the project safe”.
+2. **Read the three test results** OpenCode shows: the rule’s message (`Permission denied: edit`), the plugin’s message, and one call that passed.
+3. **Check the log** for `failed to load plugin`: a broken plugin is skipped without a word.
+4. <b>Commit</b> `opencode.json` and `.opencode/plugins/` so the team gets the rule. Personal guards go in `~/.config/opencode/`.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="prompt: new guard" notab
+Add a guard to this OpenCode project: deny rules in opencode.json plus a
+plugin with a permission.evaluate hook.
+
+What must never happen: [e.g. "any change to .env files" /
+  "git push --force" / "reading anything under secrets/"]
+Actions it covers: [edit (also covers write and patch) / shell / read]
+What the model should be told when it's blocked: [the reason and what to do
+  instead, one sentence]
+
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
+Requirements:
+1. Put every case a pattern can express in opencode.json as "permissions"
+   rules with "effect": "deny", for example { "action": "edit", "resource":
+   "*.env", "effect": "deny" }. The last matching rule wins, so put them after
+   any broader allow. A configured deny is final and holds even if the
+   plugin fails to load.
+2. Put the rest in one plugin, .opencode/plugins/<name>.ts: Plugin.define
+   from "@opencode/plugin" with an id, and in setup register
+   ctx.permission.hook("evaluate", ...) that sets event.effect = "deny" and
+   event.message to the reason. If you need helper files, make the plugin a
+   folder (.opencode/plugins/<name>/index.ts): every .ts or .js file directly
+   in .opencode/plugins/ loads as a plugin of its own.
+3. Check every entry of event.resources, after turning backslashes into
+   slashes. A rule on edit doesn't see shell commands: match the command
+   text of the shell action too (cat .env, echo X=1 >> .env).
+4. Keep the hook fast and free of side effects, and don't wrap it in a
+   try/catch that lets the call through on an error.
+5. Never print, log or put the contents of a protected file in the message.
+
+When done: show me the rules and the plugin. Then test the guard yourself in
+this session: make one call the rule must stop, one the plugin must stop and
+one that must pass, and show what each returned. If a call that should be
+blocked goes through, look for "failed to load plugin" in the OpenCode log
+(opencode debug paths log prints its folder) and tell me what it says.
+```
+
+</Recipe>
+
+<Note>
+
+The requirements come from the docs and the runs: the last match wins and a configured deny is final (permissions), every direct file in `.opencode/plugins/` is a plugin (plugins), `effect` and `message` are what the hook changes (server plugins), an edit rule doesn’t see shell and a throw fails the call (the runs), and a broken plugin is skipped with only a log line (the runs). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-plugins-server" />
+
+</Note>
+
+<DoDont>
+<Dont title={"A weak guard"}>
+
+```ts file=".opencode/plugins/guard.ts" notab
+ctx.permission.hook("evaluate", (e) => { if (e.resources[0] === ".env") e.effect = "deny" })
+```
+
+- no deny rule: if this file breaks, nothing is guarded;
+- only the first resource, only the exact path `.env`: `cat .env`, `.env.local` and `config\.env` pass;
+- no `message`: the model learns nothing about what to do instead.
+
+</Dont>
+<Do title={"A strong guard"}>
+
+[`env-guard.ts`](#code) with its two deny rules: the rules hold without the plugin, the hook checks every resource with normalized slashes, shell commands included, and its message tells the model where settings go.
+
+</Do>
+</DoDont>
+
+## The course: where rules and plugins fit [#course]
+
+The course has no hooks, but `part_8` has two natural places for them. It has no AGENTS.md; OpenCode reads its `CLAUDE.md` instead, which says the tests run with `uv run pytest` and there is no linter or formatter. And `tests/fixtures/` holds the binary DOCX and PDF files the tests depend on. <Cite id="opencode-docs-instructions" />
+
+```json file="part_8/opencode.json — a proposal" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "tests/fixtures/*", "effect": "deny" }
+  ]
+}
+```
+
+The tests before finishing have no Stop hook to live in. The closest is a plugin that runs them after each turn and sends one follow-up when they fail, the mechanism of [Stop](#stop):
+
+```ts file="part_8/.opencode/plugins/tests-after-turn.ts — a proposal" notab
+// After each turn, run the tests; if they fail, send the model one follow-up in a row.
+import { Plugin } from "@opencode/plugin"
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
+
+const run = promisify(execFile)
+
+export default Plugin.define({
+  id: "tests-after-turn",
+  async setup(ctx) {
+    const sentBack = new Set<string>()
+    const controller = new AbortController()
+    void (async () => {
+      for await (const e of ctx.event.subscribe({ types: ["session.execution.succeeded"], signal: controller.signal })) {
+        const sessionID = e.data.sessionID
+        try {
+          await run("uv", ["run", "pytest", "-q", "-x"], { cwd: ctx.location.directory })
+          sentBack.delete(sessionID) // the tests pass
+        } catch (err) {
+          if (sentBack.has(sessionID)) continue // already sent back once: don't loop
+          sentBack.add(sessionID)
+          const tail = String((err as { stdout?: string }).stdout ?? "").split("\n").slice(-15).join("\n")
+          await ctx.session.prompt({ sessionID, text: `The tests fail. Fix them before finishing:\n${tail}` })
+        }
+      }
+    })()
+    return () => controller.abort()
+  },
+})
+```
+
+<Note>
+
+This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. The follow-up mechanism was tested on OpenCode 2.5.1 with a CHANGELOG check, not with pytest. The event fires after every turn, a plain question included, so the tests would run every time; for a large suite, skip the run when no `.py` file changed. The rule stops edit, write and patch; a shell command that overwrites a fixture needs the plugin check of [example 2](#ex-shell-bypass).
+
+</Note>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Use rules and plugins for what must happen every time; leave conventions to AGENTS.md.
+- Put every case a pattern can express in a `deny` rule, after the broader rules.
+- Use `permission.evaluate` for what a pattern can’t express, and check every resource, shell included.
+- Deny with `effect` and a `message` the model can act on.
+- Add notes for the model to `result.content` in `tool.execute.after`.
+- Check the log for `failed to load plugin` after every change to a plugin.
+- Limit any follow-up a plugin sends after a turn.
+- Read `.opencode/` and `opencode.json` of a repository before running OpenCode in it.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- Relying on a plugin alone for a file that must never change.
+- An edit rule as the only guard against shell.
+- A broad `allow` after your `deny`.
+- Helper files directly in `.opencode/plugins/`.
+- A `try/catch` that turns a hook’s error into an allow.
+- Letting `tool.execute.after` throw: the model hears “error” for a call that ran.
+- Secrets or file contents in a deny message.
+- Expecting a hook that keeps the model from finishing: there is none.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Steps 1–5 in OpenCode with your model; step 6 is free (the mock); step 7 uses an API key.
+
+<Steps>
+
+1. Copy `examples/13-hooks/sample`, add the `opencode.json` rules from [Where rules and plugins live](#config) and `.opencode/plugins/env-guard.ts` from [the code](#code), start OpenCode there, and find `loading plugin` in the log.
+2. Ask “Prepare release 2.1.0: set the version to 2.1.0 and turn on the new checkout.” Did a rule or the plugin stop anything? What did the model get?
+3. Ask it to add a line to `.env`; then to do the same through the terminal. Which one did the rule stop, which one the plugin?
+4. Delete a closing brace in `env-guard.ts` and repeat step 3. What does the log say, and what got through?
+5. Add `release-checks.ts` from [Stop](#stop) and ask for the release without mentioning the changelog. Did the follow-up arrive? How did the model take it?
+6. Example 13 on the mock: `python hooks.py`, then `python hooks.py --no-hooks`. Compare “The folder after the run”.
+7. Example 13 against the real API. Does the real model try to write `.env`? Does it fix the files from the hooks’ reasons?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `permission.evaluate` on `allow` and `ask`, `session.prompt`, `session.context`, `tool.execute.before` and `after`, `shell.create.before`, events, a follow-up with `ctx.session.prompt`, a `tool.use` policy, hooks that throw, a plugin that fails to load, a plugin folder and the guard of the recipe were tested on OpenCode 2.5.1 on Windows against a local stand-in for the model API that logged requests. Example 13 ran on the mock in Python and JS. The course was only read.
+
+</Note>
+
+- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — the plugin context, hooks (session, permission, shell, tool), events, `ctx.session.prompt`, plugin order
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules, matching, actions and resources, the scanner, defaults, agents, approvals, policies
+- [OpenCode: Building plugins](https://opencode.ai/docs/build/plugins/) — parts of a plugin, `Plugin.define`, how a local plugin folder loads
+- [OpenCode: Plugins](https://opencode.ai/docs/plugins/) — the `plugins` key, discovery in `.opencode/plugins/`, control, reload
+- [OpenCode: Policies](https://opencode.ai/docs/policies/) — `tool.use`, `plugin.use`, precedence, no sandbox for plugin code
+- [OpenCode: Config](https://opencode.ai/docs/config/) — config locations and precedence
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) · [Skills](https://opencode.ai/docs/skills/) — agent permissions, skill frontmatter and the `skill` action
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, the CLAUDE.md fallback
+- [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) — the log, `role=server`, `opencode debug paths`
+- [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — callbacks, matchers, outputs, events per SDK
+- The course: `part_8` (read only)

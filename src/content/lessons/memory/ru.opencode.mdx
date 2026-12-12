@@ -1,0 +1,890 @@
+---
+title: "AGENTS.md и инструкции"
+---
+
+<Intro title={"AGENTS.md и инструкции: что OpenCode знает в начале сессии"}>
+
+Каждая сессия начинается с пустого контекста. В OpenCode знания между сессиями переносят файлы: `AGENTS.md`, которые пишете вы, и дополнительные файлы инструкций, перечисленные в `opencode.json`. В уроке — где лежат эти файлы, когда каждый попадает в контекст, что видит модель, что меняется после правки и после компактизации и как их писать, чтобы агент им следовал. Auto memory в OpenCode V2 нет; урок показывает, как вести заметки вместо неё. Затем memory tool в Claude API — та же идея для своего агента. Порядок загрузки, формат и обновления проверены на OpenCode 2.5.1 с заглушкой API модели, которая записывала каждый запрос; пример 10 — на заглушке и четырёх версиях SDK.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">memory tool — Claude API</Pill> <Pill>проверено 12.12.2026</Pill>
+
+</Intro>
+
+<InShort>
+
+**Одной фразой:** каждая сессия начинается пустой, поэтому знания переходят в файлах — `AGENTS.md` и `instructions` в `opencode.json`, которые OpenCode кладёт в системный промпт; своей памяти OpenCode не пишет, а в своём агенте эту работу делает memory tool. <Cite id="opencode-docs-instructions" /> <Cite id="api-tool-use-memory-tool" />
+
+**Для чего:** то, чего агент не видит в коде и что нужно каждый раз: команды, соглашения, подводные камни, поправки, которые вы делали дважды. **Не для** принуждения: OpenCode объединяет файлы и не разрешает противоречий между ними — обязательное идёт в правила `permissions` и в policies. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" />
+
+**Самый маленький AGENTS.md:** коротко, конкретно, проверяемо.
+
+```markdown file="AGENTS.md" notab
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+- Run `npm test` before committing
+# Conventions
+- API handlers live in src/api/handlers/
+```
+
+</InShort>
+
+## Один механизм: файлы инструкций <Pill kind="oc">OpenCode</Pill> [#what]
+
+В OpenCode V2 один способ донести знания до сессии — файлы инструкций, которые пишете вы. Их два вида, и оба попадают в системный промпт. <Cite id="opencode-docs-instructions" />
+
+|   | Файлы AGENTS.md | `instructions` в opencode.json |
+| --- | --- | --- |
+| Кто пишет | вы (или агент, если вы попросите) | вы |
+| Что внутри | команды сборки, заметки об архитектуре, соглашения, шаги проверки | документы, которые у вас уже есть: `CONTRIBUTING.md`, руководства, страница команды по URL |
+| Где | `~/.config/opencode/AGENTS.md`; проект и его папки | файлы, glob-шаблоны, пути `~/`, URL по HTTP(S) |
+| В контексте | глобальный и файлы выше по дереву — с начала; файл папки — когда агент читает в ней | с начала, после файлов AGENTS.md |
+| CLAUDE.md | читается в папке, где нет AGENTS.md | — |
+
+<Callout>
+
+<b>Это указания, а не настройки.</b> OpenCode кладёт файлы в системный промпт; модель читает их и старается следовать, но гарантии нет, особенно для расплывчатых или противоречивых строк. OpenCode «объединяет файлы и не разрешает противоречий между ними». Всё, что должно происходить всегда, — в правило `permissions` в `opencode.json` или в `policies` управляемой конфигурации: их OpenCode применяет, что бы ни решила модель. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+</Callout>
+
+<Note>
+
+Агент со своим промптом `system` (например, subagent) заменяет только базовый промпт: инструкции проекта, skills и другие источники инструкций добавляются всё равно. В прогоне демо контекста дочерняя сессия subagent получила те же AGENTS.md, что и основная. Поля памяти у агента в документации V2 нет. <Cite id="opencode-docs-agents" />
+
+</Note>
+
+## Примеры: как надо и как не надо [#examples]
+
+Семь ошибок, каждая рядом с тем, что говорит документация или что показала проверка.
+
+### 1. Строки, которые можно проверить [#ex-concrete]
+
+<DoDont>
+<Dont title={"Пожелания"}>
+
+```markdown
+- Format code properly
+- Test your changes
+- Keep files organized
+```
+
+Модель воспринимает файлы инструкций как контекст, и строку, которую не с чем сверить, легко прочитать вольно. Совет Anthropic для файлов инструкций Claude здесь тоже работает: модель та же. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Достаточно конкретно, чтобы проверить"}>
+
+```markdown
+- Run `bun typecheck` after changing TypeScript.
+- Keep database queries in `src/database`.
+- Do not edit generated files directly.
+```
+
+Пример AGENTS.md из документации OpenCode: каждая строка называет команду, папку или файл, которые агент может проверить. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 2. Одно правило — одна формулировка [#ex-conflicts]
+
+<DoDont>
+<Dont title={"Два файла, которые спорят"}>
+
+```markdown
+AGENTS.md:              - Use npm
+packages/web/AGENTS.md: - Use pnpm, never npm
+```
+
+Модель получает оба файла. OpenCode объединяет их и противоречие не разрешает, так что модель может последовать любому. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Каждое правило — там, где оно действует"}>
+
+```markdown
+AGENTS.md:              - Use npm, except in packages/web
+packages/web/AGENTS.md: - Use pnpm here: this package has its own pnpm-lock.yaml
+```
+
+Документация: общее для репозитория — в корень проекта, частное — ближе к коду, к которому оно относится. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 3. Импортов @ нет [#ex-imports]
+
+<DoDont>
+<Dont title={"Строка @path в AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+See @docs/style.md for the style guide.
+```
+
+OpenCode её не раскрывает. В проверке `@docs/extra.md` дошла до модели обычным текстом, а сам файл так и не загрузился. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Указать файл в instructions"}>
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["docs/style.md"]
+}
+```
+
+Файлы из конфигурации загружаются после AGENTS.md, в том порядке, в каком перечислены. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 4. Личное остаётся личным [#ex-local]
+
+<DoDont>
+<Dont title={"Ваши настройки в командном файле"}>
+
+```markdown
+# AGENTS.md (committed)
+- My sandbox is https://dev-box-7.internal:8443
+```
+
+Теперь вся команда получает ваш URL как инструкцию.
+
+</Dont>
+<Do title={"Файл в .gitignore, указанный в instructions"}>
+
+```bash
+echo "- My sandbox is https://dev-box-7.internal:8443" >> AGENTS.local.md
+echo "AGENTS.local.md" >> .gitignore
+# opencode.json: "instructions": ["AGENTS.local.md"]
+```
+
+Отсутствующий файл OpenCode пропускает, так что коллеги без него ничего не теряют. Сам `AGENTS.local.md` OpenCode не читает (проверено); его загружает запись в `instructions` — в `.gitignore` он или нет. Для строк, которые подходят ко всем проектам, есть `~/.config/opencode/AGENTS.md`. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 5. AGENTS.md и CLAUDE.md вместе [#ex-agents-md]
+
+<DoDont>
+<Dont title={"Новый AGENTS.md рядом с CLAUDE.md"}>
+
+```text
+repo/CLAUDE.md     (the team's rules, for Claude Code)
+repo/AGENTS.md     (new: two lines for OpenCode)
+```
+
+До сих пор OpenCode читал этот CLAUDE.md. AGENTS.md папки всегда важнее её CLAUDE.md, и правила команды молча выпадают. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Перенести правила в AGENTS.md"}>
+
+```markdown
+# CLAUDE.md
+@AGENTS.md
+- Claude-only: use plan mode for changes in billing/
+```
+
+Общие правила — в AGENTS.md. Claude Code читает его через импорт `@AGENTS.md`; OpenCode читает AGENTS.md, а этот CLAUDE.md пропускает (проверено). <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 6. «Запомни» требует файла [#ex-notes]
+
+<DoDont>
+<Dont title={"Поправка только в чате"}>
+
+```text
+You: remember, the integration tests need Redis
+```
+
+Auto memory в OpenCode V2 нет: следующая сессия начнётся с файлов инструкций и ничего не возьмёт из этого разговора. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Файл заметок, в который пишет агент"}>
+
+```markdown
+# AGENTS.md
+- When I say "remember", add one line to `.opencode/notes.md`: the rule and why.
+# opencode.json: "instructions": [".opencode/notes.md"]
+```
+
+Указанный в `instructions`, файл заметок загружается в каждой сессии, а правка доходит до модели перед её следующим запросом ([как это работает](#auto-memory)). <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 7. В своём агенте пути памяти проверяются [#ex-memory-tool]
+
+<DoDont>
+<Dont title={"Доверять пути от модели"}>
+
+```python
+def view(path):
+    return open("./memories" + path.removeprefix("/memories")).read()
+```
+
+Путь вроде `/memories/../../secrets.env` дотянется до файлов вне папки памяти. <Cite id="api-tool-use-memory-tool" />
+
+</Dont>
+<Do title={"Привести к полному пути и проверить, что он внутри"}>
+
+```python
+ROOT = Path("./memories").resolve()
+def safe(path: str) -> Path:
+    p = (ROOT / path.removeprefix("/memories").lstrip("/")).resolve()
+    p.relative_to(ROOT)          # raises if it escaped
+    return p
+```
+
+Документация: проверяйте каждый путь в каждой команде — приводите к каноническому виду и убеждайтесь, что он остаётся в папке памяти; размер файлов тоже ограничивайте. <Cite id="api-tool-use-memory-tool" />
+
+</Do>
+</DoDont>
+
+## Где лежат AGENTS.md <Pill kind="oc">OpenCode</Pill> [#where]
+
+От самой широкой области к самой узкой. В отличие от Claude Code, файлы проекта идут от ближнего: сначала папка, в которой работает OpenCode, потом её родители. <Cite id="opencode-docs-instructions" />
+
+| Область | Путь | Для чего и кто видит |
+| --- | --- | --- |
+| Глобальный | `~/.config/opencode/AGENTS.md` | ваши привычки для всех проектов; только вы |
+| Глобальный, запасной | `~/.claude/CLAUDE.md` | читается, только если глобального AGENTS.md нет |
+| Рабочая папка и её родители | `AGENTS.md` (в папке без него — её `CLAUDE.md`) | команды, соглашения, заметки об архитектуре; вся команда через git |
+| Папки ниже рабочей | `src/billing/AGENTS.md` | правила этой папки; загружаются, когда агент читает в ней |
+
+- **Вверх, в начале** — глобальный файл, затем каждый AGENTS.md от рабочей папки (той, где работает OpenCode) к домашней. Для проекта вне домашней папки поиск останавливается на корне проекта. Проверено из `packages/web`: глобальный, `packages/web/AGENTS.md`, `packages/AGENTS.md`, корневой `AGENTS.md`. <Cite id="opencode-docs-instructions" />
+- **Ниже, по требованию** — чтение файла или просмотр папки загружает каждый AGENTS.md между этой целью и рабочей папкой, начиная с ближнего. Каждый загружается один раз, пока его запись остаётся в истории.
+- **Складываются, а не заменяют друг друга** — до модели доходит каждый файл; выбирать между ними никто не будет.
+- **Вне корня проекта** — загружается только глобальный файл. `OPENCODE_DISABLE_PROJECT_CONFIG=1` пропускает AGENTS.md проекта и оставляет глобальный.
+- **Не читаются** (проверено): `AGENTS.local.md`, `.opencode/AGENTS.md`. Документация не упоминает ни один; чтобы загрузить такой файл, укажите его в `instructions`.
+- **Большой проект** — AGENTS.md по папкам и список `instructions` вместо одного длинного файла ([ниже](#rules)).
+
+## Когда что попадает в контекст <Pill kind="oc">OpenCode</Pill> [#load]
+
+Тестовый проект: глобальный AGENTS.md, корневой AGENTS.md, три записи в `instructions` и файлы AGENTS.md или CLAUDE.md в подпапках. Заглушка API модели играла ходы модели (прочитать, прочитать снова, исправить) и записывала каждый запрос OpenCode. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+| Момент | Что приходит | Где в запросе |
+| --- | --- | --- |
+| Начало сессии | глобальный AGENTS.md, AGENTS.md проекта, затем записи `instructions` в указанном порядке | системный промпт, после списка skills, перед датой и `<env>` |
+| Агент читает `src/billing/refund.js` | `src/billing/AGENTS.md`, затем `src/AGENTS.md` | отдельное сообщение user сразу после результата инструмента |
+| Он читает тот же файл снова | ничего | — |
+| Он читает `legacy/old.js` (в этой папке только CLAUDE.md) | `legacy/CLAUDE.md` | такое же сообщение |
+| Он читает папку `packages/web` | `packages/web/AGENTS.md`, `packages/AGENTS.md` | такое же сообщение |
+| Он правит `AGENTS.md` или файл из `instructions` | «The instructions changed:» и весь новый текст файла | сообщение `system` перед следующим запросом; системный промпт хранит старый текст |
+| Компактизация | текущие файлы становятся новым системным промптом; файлы папок и сообщения об изменениях исчезают | следующее чтение снова загружает файл папки |
+
+Порядок системного промпта задаёт документация, и проверка с ним совпала: <Cite id="opencode-docs-instructions" />
+
+<Steps>
+
+1. Системный промпт агента или провайдера.
+2. Указания Code Mode, если он включён.
+3. Указания MCP-серверов, references и skills.
+4. Глобальный AGENTS.md и AGENTS.md проекта, затем инструкции из конфигурации.
+5. Дата и окружение.
+6. Инструкции конкретной сессии, переданные через API.
+
+</Steps>
+
+- **Удаление** всех AGENTS.md вокруг сообщает сессии, что прежние инструкции больше не действуют. Если чтение на миг не удалось, остаётся последний известный текст.
+- **Правки AGENTS.md папки** после его загрузки не замечаются: начните новую сессию, если новый текст нужен сразу.
+- **Откат сессии**, когда он подтверждён, очищает состояние инструкций и перечитывает файлы перед следующим промптом.
+
+## Как это выглядит для модели <Pill kind="oc">OpenCode</Pill> [#seen]
+
+Это первый запрос проверки, часть с инструкциями, пути заменены на общие. Формат — наблюдение на OpenCode 2.5.1, а не обещание документации: он может измениться. <Cite id="opencode-docs-instructions" />
+
+- Каждый файл — блок: строка `Instructions from: <путь>` (абсолютный путь или URL), затем текст файла как есть.
+- HTML-комментарий вида `<!-- … -->` остался в тексте: заметка для людей стоит контекста в каждом запросе.
+- `@docs/extra.md` осталась текстом; файл не загрузился.
+- Корневой `CLAUDE.md` рядом с `AGENTS.md`, глобальный `~/.claude/CLAUDE.md` (глобальный AGENTS.md был), запись `missing.md` и URL, ответивший 404, следов не оставили.
+- Файлы папки приходят вместе, одним сообщением user после результата инструмента, начиная с ближнего.
+
+```text file="системный промпт, часть с инструкциями (сокращено)" notab
+… <available_skills> … </available_skills>
+
+Instructions from: /home/you/.config/opencode/AGENTS.md
+GLOBAL-MARK: answer briefly.
+
+
+Instructions from: /home/you/shop/AGENTS.md
+# Shop
+
+ROOT-AGENTS-MARK: run tests with `npm test`.
+
+<!-- HTML-COMMENT-MARK: a note for people -->
+
+See @docs/extra.md for details.
+
+
+Instructions from: /home/you/shop/CONTRIBUTING.md
+CONTRIB-MARK: from CONTRIBUTING.md.
+
+
+Instructions from: /home/you/shop/docs/guidelines/a.md
+GLOB-A-MARK
+
+
+Instructions from: /home/you/shop/docs/guidelines/b.md
+GLOB-B-MARK
+
+
+Instructions from: /home/you/rules/team.md
+HOME-RULE-MARK: from ~/rules/team.md.
+
+
+Instructions from: http://127.0.0.1:…/team.md
+URL-MARK: team guide fetched over HTTP.
+
+
+Today's date: Sat Dec 12 2026
+
+Here is some useful information about the environment you are running in:
+<env>
+  Working directory: /home/you/shop
+  …
+</env>
+```
+
+```text file="после read src/billing/refund.js — сообщение user после результата инструмента" notab
+Instructions from: /home/you/shop/src/billing/AGENTS.md
+BILLING-MARK: amounts are integer cents.
+
+
+Instructions from: /home/you/shop/src/AGENTS.md
+SRC-MARK: src rules.
+```
+
+```text file="после правки AGENTS.md агентом — сообщение system перед следующим запросом" notab
+The instructions changed:
+Instructions from: /home/you/shop/AGENTS.md
+# Shop
+
+ROOT-AGENTS-MARK: run tests with `npm test`.
+- EDITED-MARK: added during the session.
+
+<!-- HTML-COMMENT-MARK: a note for people -->
+
+See @docs/extra.md for details.
+```
+
+<Note>
+
+В opencode.json этой проверки были `CONTRIBUTING.md`, `docs/guidelines/*.md`, `~/rules/team.md`, `missing.md` и два URL на локальном сервере, один из которых отвечал 404. Локальный сервер записал запросы к обоим URL во время прогона.
+
+</Note>
+
+## Что и как писать <Pill kind="oc">OpenCode</Pill> [#write]
+
+AGENTS.md — место для того, что иначе пришлось бы объяснять снова. Документация называет команды сборки, заметки об архитектуре, соглашения по коду и требования к проверке. Дописывайте его, когда: <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
+
+- агент второй раз делает ту же ошибку;
+- код-ревью находит то, что агент должен был знать об этом коде;
+- вы набираете в чате ту же поправку, что и в прошлой сессии;
+- новому человеку в команде понадобился бы тот же контекст.
+
+Пишите факты, нужные агенту в каждой сессии. Многошаговая процедура — в [skill](/learn/skills) (`.opencode/skills/<id>/SKILL.md`); правило для одной папки — в AGENTS.md этой папки. <Cite id="opencode-docs-skills" />
+
+- <b>Конкретно и проверяемо:</b> «запускай `npm test` перед коммитом», а не «тестируй изменения»; «обработчики API лежат в `src/api/handlers/`», а не «держи файлы в порядке». <Cite id="cc-memory" />
+- <b>Коротко:</b> весь файл идёт в системный промпт каждого запроса. Предела размера OpenCode не документирует и в проверке ничего не обрезал: файл в 3 002 строки и 213 037 символов пришёл целиком, без предупреждений. Каждая строка каждый раз стоит контекста.
+- <b>С заголовками и списками:</b> разделам следовать легче, чем плотным абзацам.
+- <b>Без противоречий:</b> OpenCode их не разрешает. Время от времени читайте вместе файлы AGENTS.md, CLAUDE.md, если какой-то ещё загружается, и файлы из `instructions`. <Cite id="opencode-docs-instructions" />
+- <b>Без того, что видно в коде:</b> никаких списков файлов и зависимостей. Заметка об архитектуре оправдана, когда объясняет «почему» — этого код не скажет.
+- <b>Без заметок для людей в HTML-комментариях:</b> OpenCode их не вырезает (проверено), так что они тоже стоят контекста. Держите такие заметки в файле, который OpenCode не загружает.
+
+```markdown file="AGENTS.md" notab
+# Orders service
+
+## Commands
+- `uv run pytest` — all tests; `uv run pytest -k name` — one test
+- `uv run ruff check .` before every commit
+
+## Conventions
+- API handlers live in `src/api/handlers/`, one file per resource
+- Money is `Decimal`, never `float`
+- New endpoints need a test in `tests/api/`
+
+## Gotchas
+- Tests need a local Redis: `docker compose up redis`
+- `settings.py` reads `.env`; never commit `.env`
+```
+
+- <b>Команды-черновика в документации нет:</b> документация V2 не описывает команду, которая пишет первый AGENTS.md по коду. Попросите агента: это делает [рецепт](#recipe) ниже.
+- <b>Агент может его править:</b> скажите «добавь это в AGENTS.md». Новый текст доходит до модели перед её следующим запросом, сообщением «The instructions changed:» (проверено).
+
+## Импортов @path нет <Pill kind="oc">OpenCode</Pill> [#imports]
+
+Claude Code позволяет CLAUDE.md подтягивать другие файлы через `@path`. OpenCode — нет: документация по инструкциям импортов не описывает, а в проверке строка `@docs/extra.md` дошла до модели текстом, и файл не загрузился. <Cite id="opencode-docs-instructions" />
+
+- **Чтобы добавить файл,** укажите его в `instructions` ([следующий раздел](#rules)). Он загрузится в начале, после файлов AGENTS.md.
+- **CLAUDE.md, который импортирует `@AGENTS.md`** (так Claude Code делит один файл между агентами), на OpenCode не влияет: в папке с обоими он читает только AGENTS.md ([AGENTS.md и CLAUDE.md](#agents-md)).
+
+## Правила по темам: AGENTS.md папок и список instructions <Pill kind="oc">OpenCode</Pill> [#rules]
+
+Папки `.claude/rules/` и поля `paths` в OpenCode нет. Разложить инструкции по темам помогают два средства. <Cite id="opencode-docs-instructions" />
+
+- **AGENTS.md папки** ближе всего к правилу с `paths`, только область — папка, а не glob-шаблон. Он загружается, когда агент читает файл или смотрит папку в ней. После компактизации его нет, пока чтение не загрузит его снова (проверено), а правка после загрузки требует новой сессии.
+- **Список `instructions`** в `opencode.json` похож на правило без `paths`: загружается всегда, в начале, после файлов AGENTS.md.
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "CONTRIBUTING.md",
+    "docs/guidelines/*.md",
+    "~/rules/opencode.md",
+    "https://example.com/instructions.md",
+  ],
+}
+```
+
+| Запись | Как OpenCode её находит |
+| --- | --- |
+| Относительный путь или glob | в каждой папке от рабочей до корня проекта |
+| Путь `~/` | от домашней папки |
+| Абсолютный путь | как написан; имя файла может быть glob-шаблоном |
+| `http://` или `https://` | загружается при чтении конфигурации, с таймаутом пять секунд |
+
+- **Порядок:** после файлов AGENTS.md, в указанном порядке. Записи из всех файлов конфигурации складываются. <Cite id="opencode-docs-instructions" />
+- **Glob — не условие:** `docs/guidelines/*.md` загрузил оба подходящих файла сразу (проверено); он не ждёт, пока агент их коснётся.
+- **Обновления:** указанный локальный файл обновляется, как AGENTS.md, когда меняется (проверено: правка пришла как «The instructions changed:»). Новый файл под glob-шаблон загружается при следующем изменении конфигурации.
+- **Нет файла или нет ответа:** отсутствующий файл пропускается; URL, который не удалось загрузить, пропускается или сохраняет последнее загруженное содержимое. В проверке оба пропущены молча.
+- **Без конфигурации проекта:** при `OPENCODE_DISABLE_PROJECT_CONFIG=1` или вне проекта относительные записи разрешаются от папки глобальной конфигурации.
+- **Несколько файлов конфигурации:** у проекта может быть `opencode.json(c)` в корне или в `.opencode/`; OpenCode ищет их от текущей папки до корня файловой системы и объединяет. <Cite id="opencode-docs-config" />
+
+## AGENTS.md и CLAUDE.md <Pill kind="oc">OpenCode</Pill> [#agents-md]
+
+AGENTS.md — собственный файл инструкций OpenCode. CLAUDE.md — запасной, поэтому репозиторий, настроенный под Claude Code, работает в OpenCode без изменений. Что читается: <Cite id="opencode-docs-instructions" />
+
+| В папке есть | OpenCode читает |
+| --- | --- |
+| `AGENTS.md` | `AGENTS.md` |
+| `AGENTS.md` и `CLAUDE.md` | только `AGENTS.md` (проверено) |
+| только `CLAUDE.md` | `CLAUDE.md` (проверено в корне и в подпапке) |
+| глобально: `~/.config/opencode/AGENTS.md` | его, а не `~/.claude/CLAUDE.md` (проверено) |
+| глобально: только `~/.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` (проверено) |
+
+- **По папкам:** V2 решает в каждой папке отдельно, поэтому корневой AGENTS.md не прячет CLAUDE.md в подпапке (проверено). V1 останавливался на первом имени файла, найденном вверх по дереву. <Cite id="opencode-docs-migrate-v1" />
+- **Символическая ссылка** между AGENTS.md и CLAUDE.md одной папки загружается один раз.
+- <b>Чтобы выключить CLAUDE.md:</b> `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` пропускает все CLAUDE.md (проверено: глобальный запасной пропал); `OPENCODE_DISABLE_CLAUDE_CODE=1` пропускает ещё и skills в `.claude`. Сервер читает обе переменные при запуске; для фонового сервиса сохраните их через `opencode service set env` и выполните `opencode service restart`.
+- <b>Один файл для обоих агентов:</b> правила держите в AGENTS.md, а рядом оставьте CLAUDE.md, который его импортирует, и под импортом — строки только для Claude. Claude Code читает AGENTS.md через импорт; OpenCode читает AGENTS.md и этот CLAUDE.md пропускает. <Cite id="cc-memory" />
+
+```markdown file="CLAUDE.md рядом с AGENTS.md" notab
+@AGENTS.md
+
+## Claude Code
+Use plan mode for changes under `src/billing/`.
+```
+
+## Auto memory: в OpenCode её нет <Pill kind="oc">OpenCode</Pill> [#auto-memory]
+
+Auto memory в OpenCode V2 нет. Документация V2 (instructions, config, agents, compaction, tools, CLI) не описывает ничего, что само сохраняло бы заметки между сессиями. В проверке новая сессия началась с файлов инструкций, а из прежнего разговора в ней не было ничего. Сводка компактизации остаётся внутри своей сессии. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+Как вести заметки в OpenCode: файл, указанный в `instructions`, и строка в AGENTS.md, которая говорит, когда агент туда пишет. Проверено на OpenCode 2.5.1:
+
+```markdown file="AGENTS.md" notab
+## Notes
+- When I correct you or say "remember", add one line to `.opencode/notes.md`: the rule and why.
+```
+
+```json file="opencode.json" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".opencode/notes.md"]
+}
+```
+
+```text file="сессия 1: после правки агентом — сообщение system перед следующим запросом" notab
+The instructions changed:
+Instructions from: /home/you/shop/.opencode/notes.md
+# Notes from earlier sessions
+- Integration tests need Redis: run `docker compose up redis` first (they failed twice without it)
+```
+
+```text file="сессия 2: системный промпт первого запроса" notab
+Instructions from: /home/you/shop/.opencode/notes.md
+# Notes from earlier sessions
+- Integration tests need Redis: run `docker compose up redis` first (they failed twice without it)
+```
+
+- **Для команды или для себя:** закоммитьте файл заметок для команды или добавьте его в `.gitignore` для себя; у остальных отсутствующий файл просто пропускается. <Cite id="opencode-docs-instructions" />
+- **Никто не решает сам,** что стоит сохранить, как это делает auto memory в Claude Code: агент пишет, потому что AGENTS.md говорит когда, а эта строка — тоже лишь указание.
+- **Просматривайте его:** это обычный Markdown, и каждая строка идёт в каждый запрос. Чистите его, как AGENTS.md; заметку, которая подтвердилась, переносите в AGENTS.md.
+- <b>Кирпичик для plugin:</b> серверный plugin может прикрепить к инструкциям одной сессии записи с ключами (`ctx.session.instructions.entry.put`). Они выводятся блоками `<context key="…">`. Это в пределах сессии и не функция памяти; здесь не проверялось. <Cite id="opencode-docs-plugins-server" />
+
+## Пределы и размеры <Pill kind="oc">OpenCode</Pill> [#limits]
+
+Чисел в документации здесь мало; остальное — то, что показала проверка. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+| Что | Предел |
+| --- | --- |
+| Размер AGENTS.md | не документирован; 3 002 строки и 213 037 символов пришли целиком, без предупреждений (проверено) |
+| URL в `instructions` | загружается при чтении конфигурации, таймаут пять секунд |
+| Отсутствующий файл, недоступный URL | пропускаются, в запросе ничего (проверено) |
+| AGENTS.md папки | один раз за сессию, пока его запись в истории; правки после этого — в новой сессии |
+| Компактизация | не освободит места, когда окно заполнено постоянными инструкциями и описаниями инструментов |
+
+<Note>
+
+Всё загружается целиком в каждом запросе, так что размер файлов инструкций прямо вычитается из места для работы. Документация по компактизации приводит пример, где она не поможет: окно 128k, из них 120k постоянных инструкций и инструментов и 8k разговора. <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## Для команды и организации <Pill kind="oc">OpenCode</Pill> [#team]
+
+- **Закоммитьте AGENTS.md проекта,** чтобы все, кто работает в репозитории, получали одни и те же указания. <Cite id="opencode-docs-instructions" />
+- **Текст для всей организации:** управляемого AGENTS.md в документации нет. Системная папка конфигурации (`/etc/opencode` в Linux, `/Library/Application Support/opencode` в macOS, `%ProgramData%\opencode` в Windows) загружает `opencode.json(c)`, `agents/`, `commands/`, `skills/` и `plugins/` для всех пользователей машины. Записи из всех файлов конфигурации складываются, поэтому запись `instructions` там (абсолютный путь или URL) дойдёт до каждого пользователя. Не проверялось: лаборатория не трогает системные папки. <Cite id="opencode-docs-config" />
+- **Подключённое рабочее пространство OpenCode Console** тоже может раздавать инструкции. <Cite id="opencode-docs-instructions" />
+
+Конфигурацию OpenCode применяет; AGENTS.md только направляет модель. Поэтому: <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+| Задача | Где |
+| --- | --- |
+| Запретить инструменты, команды, пути | `permissions` с `"effect": "deny"`; для всей организации — `policies` с `tool.use` в управляемой конфигурации |
+| Какими провайдерами можно пользоваться | `policies` с `provider.use` |
+| Стиль и качество кода | AGENTS.md; для организации — `instructions` в системной конфигурации |
+| Как ведёт себя агент | AGENTS.md |
+
+<Note>
+
+У управляемых настроек высший приоритет, но одни настройки не мешают пользователям добавлять провайдеров, MCP-серверы, агентов или plugins: для ограничений документация отсылает к policies. Policy `tool.use` жёстко запрещает проверку разрешения, а `allow` в policy никогда не даёт доступа. <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-policies" />
+
+</Note>
+
+### Из гайда о внедрении в организации [#team-guide]
+
+Гайд Anthropic *Scaling Agentic Coding Across Your Organization* относится к файлу инструкций проекта как к документации команды: закоммитить в корень репозитория, включить в онбординг, проверять изменения, как любую документацию.<Cite id="guide-scaling-coding">Sharing CLAUDE.md files: create project-level CLAUDE.md files, commit them to the repository root, make them part of developer onboarding, version them like documentation. Security policies can be written in CLAUDE.md; admins can push configurations and permitted MCP tools through managed policy settings that take precedence over user and project settings.</Cite> Гайд написан про CLAUDE.md, но для AGENTS.md верно то же. Он же предлагает писать туда политики безопасности; читайте это с правилом этого урока в голове: строка в AGENTS.md — указание, а то, что должно выполняться всегда, идёт ещё и в `permissions` или `policies`.
+
+## OpenCode не следует инструкции: что проверить <Pill kind="oc">OpenCode</Pill> [#debug]
+
+<Steps>
+
+1. <b>Файл загрузился?</b> Каждый файл доходит до модели под строкой `Instructions from: <путь>` — попросите агента перечислить эти строки. Со стороны конфигурации `opencode debug config` показывает каждый найденный файл конфигурации с его `instructions` (проверено). <Cite id="opencode-cli-commands" />
+2. <b>То имя, то место?</b> `AGENTS.md`, а не `AGENTS.local.md` или `.opencode/AGENTS.md`; между рабочей папкой и корнем проекта; CLAUDE.md рядом с AGENTS.md не загружается. Проверьте, что `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` или `OPENCODE_DISABLE_PROJECT_CONFIG` не заданы ни в оболочке, ни в фоновом сервисе. <Cite id="opencode-docs-instructions" />
+3. <b>AGENTS.md папки?</b> Он загружается только после того, как агент прочтёт файл или посмотрит папку в ней. Правили после загрузки? Начните новую сессию.
+4. <b>Запись в `instructions`?</b> Относительный путь ищется от рабочей папки до корня проекта. Отсутствующий файл и недоступный URL пропускаются молча (проверено), а у URL есть пять секунд.
+5. **Противоречия** между файлами? OpenCode их не разрешает.
+6. <b>Строка конкретная?</b> «Отступ 2 пробела» работает лучше, чем «форматируй код красиво».
+7. <b>Пропало после компактизации?</b> Значит, оно было только в разговоре или в AGENTS.md папки, которую с тех пор не читали. Файлы AGENTS.md и `instructions` возвращаются как новая основа. <Cite id="opencode-docs-compaction" />
+
+</Steps>
+
+<Callout>
+
+<b>Когда AGENTS.md — не тот инструмент.</b> То, чего не должно случиться никогда, — правило `permissions` с `deny`: его OpenCode применяет. Текст, который должен быть в каждом запросе независимо от файлов, — промпт `system` агента (он заменяет базовый промпт; инструкции добавляются всё равно) или hook `context` серверного plugin, который может добавить блок в system перед каждым запросом к модели. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
+
+</Callout>
+
+- <b>Текст инструкций закрыт:</b> клиент видит, какие источники изменились, но не их содержимое. <Cite id="opencode-docs-instructions" />
+- <b>Что агент записал?</b> Откройте файл заметок из раздела [Auto memory](#auto-memory).
+
+## Память для своего агента: memory tool <Pill kind="gen">API</Pill> [#api-memory]
+
+В Claude API та же идея — инструмент Anthropic `memory`. Claude хранит знания в файлах папки `/memories` и читает их в следующих разговорах, не держа всё в контексте. Инструмент работает на стороне клиента: Claude только просит операцию, а выполняет её ваше приложение — с вашим хранилищем. <Cite id="api-tool-use-memory-tool" />
+
+- **Определение** — `{"type": "memory_20250818", "name": "memory"}`, и всё: имя только `memory`, схему не задают. Beta-заголовок не нужен. Работает на всех моделях Claude 4 и новее, подходит для zero data retention. <Cite id="api-tool-use-memory-tool" />
+- <b>`/memories` — префикс,</b> который ваш обработчик отображает на настоящее хранилище: папку пользователя, ключи в базе. Тот же `tools` и то же хранилище — и следующий разговор продолжит с той же памятью.
+- **Протокол** API добавляет в system prompt сам: «сначала посмотри папку памяти, записывай прогресс, контекст могут сбросить в любой момент». Повторять не нужно. Можно направить, что писать: «записывай в память только то, что касается \<темы\>».
+- **Ошибку** возвращают как `tool_result` с `is_error: true` и текстом в `content`.
+
+<Callout>
+
+<b>Безопасность — ваша.</b> Путь вида `/memories/../../secrets.env` выведет за пределы папки, если его не проверить. Каждый путь каждой команды: начинается с `/memories`; после приведения к каноническому виду (`Path.resolve()` + `relative_to()` в Python) остаётся внутри; отклонить `../`, `..\` и закодированные `%2e%2e%2f`. Ещё: ограничить размер файлов, удалять давно не читанные, не пускать в память чувствительные данные (Claude обычно сам отказывается их записывать, но проверка надёжнее).
+
+</Callout>
+
+| Команда | Поля | Что делает |
+| --- | --- | --- |
+| `view` | `path`, `view_range` | папка — список до 2 уровней с размерами (без скрытых и `node_modules`); файл — строки с номерами (ширина 6, табуляция) |
+| `create` | `path`, `file_text` | новый файл; уже есть — ошибка (перезапись тоже допустима) |
+| `str_replace` | `path`, `old_str`, `new_str` | замена единственного вхождения; нет или несколько — ошибка; без `new_str` — удаление |
+| `insert` | `path`, `insert_line`, `insert_text` | вставка после строки; `0` — в начало |
+| `delete` | `path` | файл или папка целиком; сам `/memories` — нельзя |
+| `rename` | `old_path`, `new_path` | переименовать или переместить; цель есть — ошибка, без перезаписи |
+
+<Note>
+
+Описание инструмента у модели говорит, что `view` показывает картинки (`.jpg`, `.jpeg`, `.png`) и обрезает текст длиннее 16 000 символов — ждите вызовов `view` по частям через `view_range`. <Cite id="api-tool-use-memory-tool" />
+
+</Note>
+
+- <b>С компактизацией и context editing:</b> [компактизация](/learn/context-window#api) держит контекст маленьким, а в памяти остаётся то, что должно пережить сводку. Context editing на клиенте вычищает старые результаты инструментов.
+- **Работа на несколько сессий** — приём «заметки вне контекста» из [урока «Контекстное окно»](/learn/context-window#engineering). Первая сессия ничего не делает по существу, а заводит файлы памяти: журнал прогресса, список функций, скрипт запуска. Каждая следующая начинает с чтения этих файлов и перед концом дописывает журнал. Делать одну функцию за раз и отмечать готовой только после проверки от начала до конца.
+- <b>Готовые помощники SDK:</b> `BetaLocalFilesystemMemoryTool` в Python (`anthropic.tools`) и JS (`@anthropic-ai/sdk/tools/memory/node`) хранит память в папке и сам проверяет пути. В Windows Python-версия (проверено на 2.18.0 и 2.19.0) пишет `\r\n`, а читает байты как есть: модель видит `\r` в концах строк, и каждая правка добавляет ещё один. В 0.125.0 и в JS-версии такого нет. Поэтому пример 10 написан со своим обработчиком.
+
+## Пример: агент с памятью между запусками <Pill kind="gen">API</Pill> [#code]
+
+[examples/10-memory](/examples/10-memory/memory_agent.py) — на Python и JS. Tool runner из [урока «Агентный цикл»](/learn/agent-loop#runner) и свой обработчик memory tool: `/memories` ведёт в `memory/<пользователь>/` рядом со скриптом, у каждого пользователя (`--user`) своя папка. Обработчик проверяет каждый путь, ограничивает файл 20 000 символами и пишет строки с `\n`. Ответы и тексты ошибок — как в документации. Проверено на заглушке API с Python SDK 0.125.0, 2.18.0 и 2.19.0, JS SDK 0.137.0, 1.18.0 и 1.19.0, плюс каждая команда напрямую, включая выход наружу через `..`, `%2e%2e` и junction.
+
+<CodeTabs>
+
+```python file="memory_agent.py  …"
+from anthropic.lib.tools import ToolError
+from anthropic.tools import BetaAbstractMemoryTool
+
+class FolderMemory(BetaAbstractMemoryTool):
+    # the main guard: every path from the model must stay inside self.root
+    def real(self, path: str) -> Path:
+        if path != "/memories" and not path.startswith("/memories/"):
+            raise ToolError(f"Error: Path must start with /memories, got: {path}")
+        if "%" in path:  # encoded ../ is refused, not decoded
+            raise ToolError(f"Error: Path {path} contains encoded characters")
+        full = (self.root / path[len("/memories"):].lstrip("/\\")).resolve()
+        if full != self.root and self.root not in full.parents:
+            raise ToolError(f"Error: Path {path} would escape /memories directory")
+        return full
+    # view, create, str_replace, insert, delete, rename: one method each
+
+runner = client.beta.messages.tool_runner(
+    model="claude-opus-5-5", max_tokens=16000, max_iterations=10,
+    system="You are an assistant with memory across conversations. Answer briefly.",
+    tools=[FolderMemory(folder)],   # → {"type": "memory_20250818", "name": "memory"}
+    messages=[{"role": "user", "content": request}],
+)
+
+# python memory_agent.py "Remember: the client demo is on Wednesday at 3 pm"
+#   memory.view {'path': '/memories'}
+#   memory.create {'path': '/memories/notes.md', 'file_text': '# Notes\n\n- the client demo …'}
+# python memory_agent.py "When is the client demo?"
+#   memory.view {'path': '/memories'}
+#   memory.view {'path': '/memories/notes.md'}
+# Mock: in memory: the client demo is on Wednesday at 3 pm.
+# python memory_agent.py "Read /memories/../../memory_agent.py"
+# Mock: memory answered with an error: Error: Path … would escape /memories directory
+```
+
+```javascript file="memory_agent.mjs  …"
+import { betaMemoryTool } from "@anthropic-ai/sdk/helpers/beta/memory";
+import { ToolError } from "@anthropic-ai/sdk/lib/tools/ToolError";
+
+function real(p) { // the main guard: every path from the model must stay inside root
+  if (p !== "/memories" && !p.startsWith("/memories/")) throw new ToolError(`Error: Path must start with /memories, got: ${p}`);
+  if (p.includes("%")) throw new ToolError(`Error: Path ${p} contains encoded characters`);
+  let full = path.resolve(root, p.slice("/memories".length).replace(/^[/\\]+/, ""));
+  // a link inside the folder can lead outside: the real path of the deepest existing ancestor
+  let probe = full;
+  while (!fs.existsSync(probe)) probe = path.dirname(probe);
+  full = path.join(fs.realpathSync(probe), path.relative(probe, full));
+  const rel = path.relative(root, full);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new ToolError(`Error: Path ${p} would escape /memories directory`);
+  return full;
+}
+
+const memory = betaMemoryTool(folderMemory(folder)); // { view, create, str_replace, insert, delete, rename }
+const runner = client.beta.messages.toolRunner({
+  model: "claude-opus-5-5", max_tokens: 16000, max_iterations: 10,
+  system: "You are an assistant with memory across conversations. Answer briefly.",
+  tools: [memory],
+  messages: [{ role: "user", content: request }],
+});
+
+// node memory_agent.mjs "Remember: the release moves to Friday"
+//   memory.view {"path":"/memories"}
+//   memory.view {"path":"/memories/notes.md"}
+//   memory.insert {"path":"/memories/notes.md","insert_line":3,"insert_text":"- the release …\n"}
+// Mock: saved “the release moves to Friday” in /memories/notes.md.
+```
+
+</CodeTabs>
+
+## CLAUDE.md курса в OpenCode <Pill kind="oc">OpenCode</Pill> [#course]
+
+`part_8/CLAUDE.md` из [Claude Code в работе](/learn/claude-code#course) — 90 строк и 3 343 символа, и AGENTS.md рядом нет. Поэтому OpenCode читает его как есть: в лабораторной копии файла системный промпт содержал `Instructions from: …/CLAUDE.md` и все 90 строк. Всё, что в нём хорошо для Claude Code, работает и здесь: <Cite id="opencode-docs-instructions" />
+
+- команды, которые запускаются как написаны, включая отдельный тест;
+- подводный камень, которого не видно в коде: `pyproject.toml` разрешает Python 3.10+, но на 3.15 зависимости в Windows не ставятся — нужен 3.13;
+- неочевидное правило: инструмент доступен по MCP, только если его регистрирует `main.py`;
+- стандарт docstring с образцом (`tools/math.py`) и прямое указание, что делать с `document.py`.
+
+Что меняется в OpenCode:
+
+- <b>Первая строка</b> говорит, что файл «provides guidance to Claude Code», и модель OpenCode её тоже получает. Это безвредно, но если команда работает с обоими агентами, перенесите текст в AGENTS.md и оставьте CLAUDE.md с `@AGENTS.md` ([AGENTS.md и CLAUDE.md](#agents-md)). Как только в `part_8` появится AGENTS.md, OpenCode перестанет читать CLAUDE.md в этой папке.
+- <b>Стандарт инструментов (≈60 из 90 строк)</b> нужен только в `tools/`: кандидат в `tools/AGENTS.md`, который загрузится, когда агент прочтёт там файл. Строка о регистрации в `main.py` остаётся в корневом файле, ведь `main.py` лежит в корне. После компактизации `tools/AGENTS.md` пропадёт, пока снова не прочтут файл в `tools/`.
+- <b>Строка «`document.py` ещё не зарегистрирован»</b> — состояние, а не правило. Когда задание курса сделано, она становится ложью и противоречит коду; такие строки обновляйте сразу после работы.
+
+```markdown file="part_8/tools/AGENTS.md — если вынести стандарт" notab
+# Defining MCP tools
+The MCP client sees a tool's docstring and parameter descriptions,
+so they are part of the interface. `tools/math.py` is the reference.
+
+- Annotate every argument and the return type
+- Describe every parameter with pydantic `Field(description=...)`
+- Docstring: one-line summary, details, when to use (and not), examples
+- Register with `mcp.tool()(fn)` in `main.py`
+```
+
+<Note>
+
+Это пример, а не правка курса: файлы курса остаются как есть. Пробуйте на копии `part_8`. После переноса корневой файл в системном промпте с самого начала, а `tools/AGENTS.md` приходит сообщением, как только агент прочтёт файл в `tools/`.
+
+</Note>
+
+## Рецепт: поручить OpenCode написать или сократить AGENTS.md [#recipe]
+
+Документация V2 не описывает команду, которая делает черновик AGENTS.md по коду, поэтому просите агента. Трудно держать файл коротким, конкретным и без противоречий. Лучший материал — то, что вам пришлось объяснить дважды. Шаблон ниже превращает это в файлы, которые агент может проверить строка за строкой. Скопируйте его, заполните поля в квадратных скобках и отправьте OpenCode в своём проекте.
+
+<Steps>
+
+1. <b>Соберите повторы.</b> Неделю записывайте каждую поправку, которую набираете снова: команду, соглашение, подводный камень. Этот список и есть содержание.
+2. **Отправьте шаблон** вместе со списком. Если файл уже есть — просите сократить, а не переписать.
+3. <b>Проверьте, что загрузилось</b>, в новой сессии: попросите агента назвать его строки `Instructions from:`; `opencode debug config` покажет записи `instructions` ([что проверить](#debug)).
+4. **Следите за следующими ошибками.** Строка, которую агент всё равно не соблюдает, либо расплывчата, либо противоречит другому файлу, либо это обязательное правило, которому место в `permissions`.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="промпт: AGENTS.md" notab
+[Напиши / Сократи] AGENTS.md этого проекта, чтобы каждая сессия OpenCode
+начиналась с того, чего не видно в коде.
+
+Поправки, которые я повторяю:
+- [команда, соглашение, подводный камень — своими словами]
+- [...]
+Что нужно только мне: [список или «нет»]
+Папки со своими правилами: [каждая папка и её правила или «нет»]
+Документы, которым агент тоже должен следовать: [CONTRIBUTING.md, docs/..., URL или «нет»]
+Что должно происходить всегда: [проверка перед коммитом, запрещённая команда или «нет»]
+
+Если что-то в квадратных скобках пусто или неясно, спроси меня до начала
+работы, а не угадывай.
+
+Требования:
+1. Только факты, нужные в каждой сессии: команды сборки и тестов,
+   соглашения, которые отличаются от умолчаний инструментов, подводные
+   камни, причины решений.
+2. Каждая строка конкретна и проверяема («запускай npm test перед
+   коммитом», а не «тестируй изменения»).
+3. Коротко, с заголовками и списками: OpenCode кладёт весь файл в каждый
+   запрос.
+4. Без списков файлов и зависимостей: код ты читаешь сам; пиши только
+   то, чего в нём не видно.
+5. Ни одна строка не противоречит другому AGENTS.md, CLAUDE.md или файлу
+   из "instructions": OpenCode их объединяет и ничего не разрешает.
+6. Правила для одной папки — в AGENTS.md этой папки (он загружается, когда
+   там читают файл); существующие документы — в "instructions" в
+   opencode.json, а не копией; многошаговые процедуры — в skill в
+   .opencode/skills/; мои личные строки — в AGENTS.local.md, указанный в
+   "instructions" и добавленный в .gitignore.
+7. То, что должно происходить всегда, — не строка AGENTS.md: предложи
+   вместо неё правило в "permissions" в opencode.json (действие edit
+   покрывает и write, и patch). Записывай его только после моего согласия.
+8. Если в папке есть CLAUDE.md, перенеси его строки в AGENTS.md этой
+   папки: OpenCode читает CLAUDE.md только там, где нет AGENTS.md. Для
+   Claude Code оставь в этом CLAUDE.md первой строкой @AGENTS.md.
+
+Когда закончишь: посчитай строки, проверь, что каждая команда и путь из
+файлов существуют, и покажи вывод; потом покажи файлы, перечисли, что и
+почему вынес в другие места, и назови каждую строку, которую я смогу
+проверить в следующей сессии.
+```
+
+</Recipe>
+
+<Note>
+
+Требования повторяют разделы этого урока [Что и как писать](#write), [Правила по темам](#rules), [AGENTS.md и CLAUDE.md](#agents-md) и [Так и не так](#dodont); источники — там. Проверено на OpenCode 2.5.1 с заглушкой API модели: в проекте, собранном по восьми требованиям, корневой AGENTS.md, `CONTRIBUTING.md` и `AGENTS.local.md` из `.gitignore` были в системном промпте, skill — в списке skills, а `src/billing/AGENTS.md` пришёл после чтения в этой папке. CLAUDE.md с `@AGENTS.md` не загрузился, а на `git push` пришёл ответ «Permission denied: shell».
+
+</Note>
+
+<DoDont>
+<Dont title={"Слабый AGENTS.md, с разбором"}>
+
+```markdown file="AGENTS.md (слабый)" notab
+# Project
+This is a web app written in TypeScript.
+src/ has the code, tests/ has the tests.
+Write good, clean code. Test your changes.
+Never push to main!!!
+TODO: finish the payment refactor
+```
+
+- описывает структуру, которую агент прочитает сам;
+- «хороший, чистый код» и «тестируй изменения» не проверить;
+- обязательное правило («не пушить в main») — текстом, без правила `permissions`;
+- состояние работы, которое устареет.
+
+</Dont>
+<Do title={"Сильный AGENTS.md"}>
+
+[Пример в разделе «Что и как писать»](#write): точные команды сборки и тестов, соглашения, которые отличаются от умолчаний, подводные камни с причиной — и ничего, что и так видно по коду.
+
+</Do>
+</DoDont>
+
+## Так и не так [#dodont]
+
+<DoDont>
+<Do title={"Так"}>
+
+- Дописывать AGENTS.md, когда та же поправка понадобилась второй раз.
+- Конкретные, проверяемые строки, и не больше, чем нужно: каждая идёт в каждый запрос.
+- Правила для одной папки — в AGENTS.md этой папки; нужное всегда — в корневом файле.
+- Существующие документы — в `instructions`, а не копией в AGENTS.md.
+- Личное — в файле из `.gitignore`, указанном в `instructions`, или в `~/.config/opencode/AGENTS.md`.
+- При переходе с Claude Code: правила в AGENTS.md и CLAUDE.md, который импортирует `@AGENTS.md`.
+- Вести заметки в указанном файле и время от времени его чистить.
+- В своём агенте проверять каждый путь memory tool и ограничивать размер файлов.
+
+</Do>
+<Dont title={"Не так"}>
+
+- Расплывчатое «пиши хороший код» и правила, которые противоречат друг другу.
+- Обязательное — только в AGENTS.md, без правила `permissions`.
+- Описывать структуру папок и зависимости, которые агент прочтёт сам.
+- Строки `@path` в AGENTS.md: OpenCode их не импортирует.
+- HTML-комментарии для людей: OpenCode отправляет их модели.
+- Добавить AGENTS.md рядом с CLAUDE.md только с новыми строками и удивляться, куда делись старые правила.
+- Ждать, что OpenCode запомнит поправку, сказанную только в чате.
+- Отдавать memory tool путь модели в файловую систему без проверки.
+
+</Dont>
+</DoDont>
+
+## Практика [#practice]
+
+Около часа. Шаги 1–5 — в своём проекте или копии `part_8`, с OpenCode и вашим провайдером модели; шаг 6 бесплатный (заглушка), шаг 7 — по ключу API.
+
+<Steps>
+
+1. Запусти OpenCode в своём проекте и спроси: «Перечисли строки `Instructions from:`, которые ты получил». Какие файлы там и в каком порядке?
+2. Создай из оболочки `tests/AGENTS.md` с одной строкой и попроси агента прочитать файл в `tests`. Спроси список снова: где появился новый файл?
+3. Добавь `"instructions": ["CONTRIBUTING.md"]` (или другой документ) в `opencode.json`, начни новую сессию и проверь список. Потом запусти `opencode debug config`.
+4. Попроси агента добавить одну строку в AGENTS.md, потом спроси, что изменилось в его инструкциях.
+5. Настрой файл заметок из раздела [Auto memory](#auto-memory), скажи «запомни, что …» и начни новую сессию. Заметка на месте?
+6. Запусти пример 10 на заглушке: «Запомни: …», потом вопрос, потом с `--user anna` и с путём `/memories/../..` в промпте. Что лежит в `memory/`?
+7. Запусти пример 10 с настоящим API два раза подряд. Что Claude записал в первый раз и с какой команды начал второй?
+
+</Steps>
+
+## Вопросы [#questions]
+
+<Note>
+
+Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
+
+</Note>
+
+## Источники [#sources]
+
+<Note>
+
+Все открыты и сверены 12.12.2026. Порядок загрузки, вид вставок, запасной CLAUDE.md, список `instructions` (файлы, glob, путь `~/`, URL, отсутствующий файл), AGENTS.md папок, обновления после правки, компактизация, большой файл и файл заметок проверены на OpenCode 2.5.1 в Windows с заглушкой API модели, которая записывала каждый запрос. Пример 10 проверен для версии урока про Claude Code: на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только прочитан; в проверке использовалась копия его CLAUDE.md.
+
+</Note>
+
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, запасной CLAUDE.md, поиск, порядок, обновления, список `instructions`
+- [OpenCode: Config](https://opencode.ai/docs/config/) — где лежит конфигурация и что важнее, системная папка, `instructions`
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — что сохраняется; файлы инструкций как новая основа
+- [OpenCode: Migrate from V1](https://opencode.ai/docs/migrate-v1/) — запасной CLAUDE.md по папкам в V2
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — правила, которые обеспечивают то, о чём AGENTS.md может только просить
+- [OpenCode: Policies](https://opencode.ai/docs/policies/) — жёсткие запреты для организации
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — `system` агента; источники инструкций добавляются всё равно
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) — куда идут многошаговые процедуры
+- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — инструкции сессии, hook `context`
+- [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — `opencode debug config`
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — сторона Claude Code: импорт `@AGENTS.md`; как писать файлы инструкций
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — команды, протокол, безопасность, помощники SDK, работа на несколько сессий
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) · [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)
+- [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — журнал прогресса и первая сессия
+- Курс: `part_8/CLAUDE.md` (только чтение)
+- [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) — гайд Anthropic (PDF)

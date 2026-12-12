@@ -1,0 +1,40 @@
+---
+title: "Review recipes: check what you already have"
+---
+
+<Intro title={"Give OpenCode your AGENTS.md, skill, agent or plugin and the criteria to check it against"}>
+
+A review recipe checks something you already have (AGENTS.md files, a skill, an agent, a plugin with its rules, an MCP
+server and so on) against the same requirements the [build recipe](/learn/recipes) uses to make one. The agent reads
+the files and answers each requirement with met, not met, doesn't apply or unclear, pointing to the line that shows it.
+Where a command can check a requirement, it runs it; where something is unclear, it asks you. It changes nothing until
+you approve its list of fixes.
+
+</Intro>
+
+## How to use a review recipe [#how]
+
+1. **Pick the recipe for what you have** and put its path in the first bracket. Brackets inside the requirements
+   (a number of results, a file of questions) are optional: if you leave them, the agent asks or marks the requirement
+   unclear.
+2. **Send it to OpenCode in the project folder.** For example: copy "Review an existing skill", put your skill's folder
+   in the bracket and send it.
+3. **Read the verdicts, then answer.** Tell the agent which fixes to make; it makes them only after your OK. To see
+   that a fix holds, run the same review again.
+
+<Note>
+The requirements come straight from the build recipes and are rebuilt with the site: when a build recipe changes, its
+review recipe changes with it.
+</Note>
+
+## How the review recipes were checked [#checked]
+
+- **The requirements were checked, the review was not run.** Each review recipe is made from its build recipe's
+  requirements, and a result that meets them was loaded in OpenCode 2.5.1 (see [how the recipes were
+  checked](/learn/recipes#checked)).
+- **Not checked:** how a real model reviews with them. The lab for OpenCode has no real model, so the reviews were not
+  run; for Claude Code they were, against planted problems (see them with the Claude Code switch).
+
+## Review recipes [#list]
+
+<RecipeIndex kind="review" />

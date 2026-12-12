@@ -1,0 +1,888 @@
+---
+title: "AGENTS.md and instructions"
+---
+
+<Intro title={"AGENTS.md and instructions: what OpenCode knows when a session starts"}>
+
+Every session starts with an empty context. In OpenCode, files carry knowledge between sessions: the `AGENTS.md` files you write and the extra instruction files you list in `opencode.json`. This lesson covers where those files live, when each one enters the context, what the model sees, what changes after an edit and after compaction, and how to write them so the agent follows them. OpenCode V2 has no auto memory; the lesson shows how to keep notes instead. Then the Claude API memory tool — the same idea for your own agent. The load order, the format and the updates were tested on OpenCode 2.5.1 with a stand-in for the model API that logged every request; example 10 on the mock and four SDK versions.
+
+<Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">the memory tool is a Claude API feature</Pill> <Pill>checked 2026-12-12</Pill>
+
+</Intro>
+
+<InShort>
+
+**In one sentence:** every session starts empty, so knowledge travels in files — `AGENTS.md` files and the `instructions` in `opencode.json`, which OpenCode puts into the system prompt; OpenCode writes no memory of its own, and in your own agent the memory tool does that job. <Cite id="opencode-docs-instructions" /> <Cite id="api-tool-use-memory-tool" />
+
+**Use it** for what the agent can’t see in the code and needs every time: commands, conventions, pitfalls, corrections you’ve made twice. **Not** an enforcement mechanism: OpenCode combines the files and doesn’t resolve conflicts between them — must-haves go into `permissions` rules and policies. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" />
+
+**The smallest AGENTS.md:** short, concrete, checkable.
+
+```markdown file="AGENTS.md" notab
+# Commands
+- Run one test file: pnpm vitest run path/to/file.test.ts
+- Run `npm test` before committing
+# Conventions
+- API handlers live in src/api/handlers/
+```
+
+</InShort>
+
+## One mechanism: instruction files <Pill kind="oc">OpenCode</Pill> [#what]
+
+OpenCode V2 has one way to carry knowledge into a session: instruction files that you write. There are two kinds, and both end up in the system prompt. <Cite id="opencode-docs-instructions" />
+
+|   | AGENTS.md files | `instructions` in opencode.json |
+| --- | --- | --- |
+| Who writes it | you (or the agent, when you ask it to) | you |
+| What it holds | build commands, architecture notes, conventions, verification steps | documents you already have: `CONTRIBUTING.md`, guidelines, a team page by URL |
+| Where | `~/.config/opencode/AGENTS.md`; the project and its folders | files, globs, `~/` paths, HTTP(S) URLs |
+| In context | global and upward files at the start; a folder’s file when the agent reads there | at the start, after the AGENTS.md files |
+| CLAUDE.md | read in a folder that has no AGENTS.md | — |
+
+<Callout>
+
+<b>It’s guidance, not configuration.</b> OpenCode puts the files into the system prompt; the model reads them and tries to follow them, but there’s no guarantee, especially for vague or conflicting lines. OpenCode “combines the files and does not resolve conflicts between them”. Anything that must always happen goes into a `permissions` rule in `opencode.json`, or a `policies` statement in managed configuration: OpenCode enforces those whatever the model decides. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+</Callout>
+
+<Note>
+
+An agent with its own `system` prompt (a subagent, say) replaces only the base prompt: project instructions, skills and the other instruction sources are still added. In the context demo’s run, a subagent’s child session got the same AGENTS.md files as the main one. The V2 agents docs list no memory field for an agent. <Cite id="opencode-docs-agents" />
+
+</Note>
+
+## Examples: how to and how not to [#examples]
+
+Seven mistakes, each next to what the docs say or what the test showed.
+
+### 1. Lines you can check [#ex-concrete]
+
+<DoDont>
+<Dont title={"Wishes"}>
+
+```markdown
+- Format code properly
+- Test your changes
+- Keep files organized
+```
+
+The model treats instruction files as context, so a line it can’t check against anything is easy to read loosely. Anthropic’s advice for Claude’s instruction files holds here, since the model is the same. <Cite id="cc-memory" />
+
+</Dont>
+<Do title={"Concrete enough to verify"}>
+
+```markdown
+- Run `bun typecheck` after changing TypeScript.
+- Keep database queries in `src/database`.
+- Do not edit generated files directly.
+```
+
+OpenCode’s own example AGENTS.md: each line names a command, a folder or a file the agent can check. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 2. One rule, said one way [#ex-conflicts]
+
+<DoDont>
+<Dont title={"Two files that disagree"}>
+
+```markdown
+AGENTS.md:              - Use npm
+packages/web/AGENTS.md: - Use pnpm, never npm
+```
+
+Both files reach the model. OpenCode combines them and does not resolve the conflict, so the model may follow either. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Each rule where it applies"}>
+
+```markdown
+AGENTS.md:              - Use npm, except in packages/web
+packages/web/AGENTS.md: - Use pnpm here: this package has its own pnpm-lock.yaml
+```
+
+The docs: repository-wide guidance at the project root, more specific guidance closer to the code it covers. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 3. There are no @imports [#ex-imports]
+
+<DoDont>
+<Dont title={"An @path line in AGENTS.md"}>
+
+```markdown
+# AGENTS.md
+See @docs/style.md for the style guide.
+```
+
+OpenCode doesn’t expand it. In the test, `@docs/extra.md` reached the model as plain text and the file itself never loaded. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"List the file in instructions"}>
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["docs/style.md"]
+}
+```
+
+Configured instructions load after the AGENTS.md files, in the order listed. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 4. Personal lines stay personal [#ex-local]
+
+<DoDont>
+<Dont title={"Your setup in the team file"}>
+
+```markdown
+# AGENTS.md (committed)
+- My sandbox is https://dev-box-7.internal:8443
+```
+
+Everyone on the team now gets your URL as an instruction.
+
+</Dont>
+<Do title={"A gitignored file, listed in instructions"}>
+
+```bash
+echo "- My sandbox is https://dev-box-7.internal:8443" >> AGENTS.local.md
+echo "AGENTS.local.md" >> .gitignore
+# opencode.json: "instructions": ["AGENTS.local.md"]
+```
+
+OpenCode skips a missing file, so teammates without one lose nothing. It doesn’t read `AGENTS.local.md` on its own (tested); the entry in `instructions` loads it, gitignored or not. For lines that fit every project, use `~/.config/opencode/AGENTS.md`. <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 5. AGENTS.md and CLAUDE.md together [#ex-agents-md]
+
+<DoDont>
+<Dont title={"A new AGENTS.md next to a CLAUDE.md"}>
+
+```text
+repo/CLAUDE.md     (the team's rules, for Claude Code)
+repo/AGENTS.md     (new: two lines for OpenCode)
+```
+
+Until now OpenCode read that CLAUDE.md. A folder’s AGENTS.md always wins over its CLAUDE.md, so the team’s rules silently drop out. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"Move the rules into AGENTS.md"}>
+
+```markdown
+# CLAUDE.md
+@AGENTS.md
+- Claude-only: use plan mode for changes in billing/
+```
+
+AGENTS.md holds the shared rules. Claude Code reads it through the `@AGENTS.md` import; OpenCode reads AGENTS.md and ignores that CLAUDE.md (tested). <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
+
+</Do>
+</DoDont>
+
+### 6. “Remember this” needs a file [#ex-notes]
+
+<DoDont>
+<Dont title={"A correction said only in chat"}>
+
+```text
+You: remember, the integration tests need Redis
+```
+
+OpenCode V2 has no auto memory: the next session starts with the instruction files and nothing from this conversation. <Cite id="opencode-docs-instructions" />
+
+</Dont>
+<Do title={"A notes file the agent writes to"}>
+
+```markdown
+# AGENTS.md
+- When I say "remember", add one line to `.opencode/notes.md`: the rule and why.
+# opencode.json: "instructions": [".opencode/notes.md"]
+```
+
+Listed in `instructions`, the notes file loads in every session, and an edit reaches the model before its next request ([how it works](#auto-memory)). <Cite id="opencode-docs-instructions" />
+
+</Do>
+</DoDont>
+
+### 7. In your own agent, memory paths are checked [#ex-memory-tool]
+
+<DoDont>
+<Dont title={"Trusting the path from the model"}>
+
+```python
+def view(path):
+    return open("./memories" + path.removeprefix("/memories")).read()
+```
+
+A path such as `/memories/../../secrets.env` reaches files outside the memory folder. <Cite id="api-tool-use-memory-tool" />
+
+</Dont>
+<Do title={"Resolve, then check it stays inside"}>
+
+```python
+ROOT = Path("./memories").resolve()
+def safe(path: str) -> Path:
+    p = (ROOT / path.removeprefix("/memories").lstrip("/")).resolve()
+    p.relative_to(ROOT)          # raises if it escaped
+    return p
+```
+
+The docs: validate every path in every command — resolve to the canonical form and verify it stays in the memory directory; also cap file sizes. <Cite id="api-tool-use-memory-tool" />
+
+</Do>
+</DoDont>
+
+## Where AGENTS.md files live <Pill kind="oc">OpenCode</Pill> [#where]
+
+From the broadest scope to the narrowest. Unlike Claude Code, the project files come nearest first: the folder OpenCode works in, then its parents. <Cite id="opencode-docs-instructions" />
+
+| Scope | Path | What for, who sees it |
+| --- | --- | --- |
+| Global | `~/.config/opencode/AGENTS.md` | your habits across all projects; only you |
+| Global, fallback | `~/.claude/CLAUDE.md` | read only when there’s no global AGENTS.md |
+| Workspace and its parents | `AGENTS.md` (a folder without one: its `CLAUDE.md`) | commands, conventions, architecture notes; the whole team through git |
+| Folders below the workspace | `src/billing/AGENTS.md` | rules for that folder; loaded when the agent reads there |
+
+- **Upward, at the start** — the global file, then every AGENTS.md from the workspace (the folder OpenCode works in) toward your home folder. For a project outside your home folder, the search stops at the project root. Tested from `packages/web`: global, `packages/web/AGENTS.md`, `packages/AGENTS.md`, the root `AGENTS.md`. <Cite id="opencode-docs-instructions" />
+- **Below, on demand** — reading a file or listing a folder loads every AGENTS.md between that target and the workspace, nearest first. Each loads once while its entry stays in the history.
+- **Combined, not overriding** — every file reaches the model; nothing decides between them.
+- **Outside the project root** — only the global file loads. `OPENCODE_DISABLE_PROJECT_CONFIG=1` skips the project’s AGENTS.md files and keeps the global one.
+- **Not read** (tested): `AGENTS.local.md`, `.opencode/AGENTS.md`. The docs mention neither; list such a file in `instructions` to load it.
+- **A large project** — folder AGENTS.md files and the `instructions` list instead of one long file ([below](#rules)).
+
+## When each file enters the context <Pill kind="oc">OpenCode</Pill> [#load]
+
+A test project with a global AGENTS.md, a root AGENTS.md, three entries in `instructions` and AGENTS.md or CLAUDE.md files in subfolders. A stand-in for the model API played the model’s turns (read, read again, edit) and logged every request OpenCode sent. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+| Moment | What arrives | Where in the request |
+| --- | --- | --- |
+| Session start | the global AGENTS.md, the project’s AGENTS.md files, then the `instructions` entries in the listed order | the system prompt, after the skills list, before the date and `<env>` |
+| The agent reads `src/billing/refund.js` | `src/billing/AGENTS.md`, then `src/AGENTS.md` | a separate user message right after the tool result |
+| It reads the same file again | nothing | — |
+| It reads `legacy/old.js` (that folder has only a CLAUDE.md) | `legacy/CLAUDE.md` | the same kind of message |
+| It reads the folder `packages/web` | `packages/web/AGENTS.md`, `packages/AGENTS.md` | the same kind of message |
+| It edits `AGENTS.md` or a file from `instructions` | “The instructions changed:” and the file’s whole new text | a `system` message before the next request; the system prompt keeps the old text |
+| Compaction | the current files become the new system prompt; folder files and change messages are gone | a later read loads a folder’s file again |
+
+The docs give the order of the system prompt, and the test matched it: <Cite id="opencode-docs-instructions" />
+
+<Steps>
+
+1. The agent’s or the provider’s system prompt.
+2. Code Mode guidance, when it’s on.
+3. MCP server, reference and skill guidance.
+4. The global and project AGENTS.md files, then the configured instructions.
+5. The date and the environment.
+6. Session-specific instruction entries supplied through the API.
+
+</Steps>
+
+- **Deleting** every ambient AGENTS.md tells the session that the earlier instructions no longer apply. A read that fails for a moment keeps the last known text.
+- **Edits to a folder’s AGENTS.md** after it loaded aren’t detected: start a new session when the new text must apply now.
+- **A session revert**, once committed, clears the instruction state and reloads the files before the next prompt.
+
+## What the model actually gets <Pill kind="oc">OpenCode</Pill> [#seen]
+
+This is the test’s first request, the instructions part, with the paths made generic. The format is an observation on OpenCode 2.5.1, not a documented promise: it can change. <Cite id="opencode-docs-instructions" />
+
+- Each file is a block: a line `Instructions from: <path>` (the absolute path, or the URL), then the file’s text as it is.
+- An HTML comment like `<!-- … -->` stayed in the text: a note for people costs context in every request.
+- `@docs/extra.md` stayed as text; the file wasn’t loaded.
+- The root `CLAUDE.md` beside `AGENTS.md`, the global `~/.claude/CLAUDE.md` (a global AGENTS.md existed), a `missing.md` entry and a URL that answered 404 left no trace.
+- A folder’s files arrive together in one user message after the tool result, nearest first.
+
+```text file="the system prompt, instructions part (shortened)" notab
+… <available_skills> … </available_skills>
+
+Instructions from: /home/you/.config/opencode/AGENTS.md
+GLOBAL-MARK: answer briefly.
+
+
+Instructions from: /home/you/shop/AGENTS.md
+# Shop
+
+ROOT-AGENTS-MARK: run tests with `npm test`.
+
+<!-- HTML-COMMENT-MARK: a note for people -->
+
+See @docs/extra.md for details.
+
+
+Instructions from: /home/you/shop/CONTRIBUTING.md
+CONTRIB-MARK: from CONTRIBUTING.md.
+
+
+Instructions from: /home/you/shop/docs/guidelines/a.md
+GLOB-A-MARK
+
+
+Instructions from: /home/you/shop/docs/guidelines/b.md
+GLOB-B-MARK
+
+
+Instructions from: /home/you/rules/team.md
+HOME-RULE-MARK: from ~/rules/team.md.
+
+
+Instructions from: http://127.0.0.1:…/team.md
+URL-MARK: team guide fetched over HTTP.
+
+
+Today's date: Sat Dec 12 2026
+
+Here is some useful information about the environment you are running in:
+<env>
+  Working directory: /home/you/shop
+  …
+</env>
+```
+
+```text file="after read src/billing/refund.js — a user message after the tool result" notab
+Instructions from: /home/you/shop/src/billing/AGENTS.md
+BILLING-MARK: amounts are integer cents.
+
+
+Instructions from: /home/you/shop/src/AGENTS.md
+SRC-MARK: src rules.
+```
+
+```text file="after the agent edited AGENTS.md — a system message before the next request" notab
+The instructions changed:
+Instructions from: /home/you/shop/AGENTS.md
+# Shop
+
+ROOT-AGENTS-MARK: run tests with `npm test`.
+- EDITED-MARK: added during the session.
+
+<!-- HTML-COMMENT-MARK: a note for people -->
+
+See @docs/extra.md for details.
+```
+
+<Note>
+
+The opencode.json of that test listed `CONTRIBUTING.md`, `docs/guidelines/*.md`, `~/rules/team.md`, `missing.md` and two URLs on a local server, one of which answered 404. The local server logged requests for both URLs during the run.
+
+</Note>
+
+## What to write and how <Pill kind="oc">OpenCode</Pill> [#write]
+
+AGENTS.md is where you write down what you’d otherwise explain again. The docs name build commands, architecture notes, code conventions and verification requirements. Add to it when: <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
+
+- the agent makes the same mistake a second time;
+- a code review catches something the agent should have known about this codebase;
+- you type the same correction into chat as last session;
+- a new teammate would need the same context.
+
+Write facts the agent needs in every session. A multi-step procedure goes into a [skill](/learn/skills) (`.opencode/skills/<id>/SKILL.md`); a rule for one folder into that folder’s AGENTS.md. <Cite id="opencode-docs-skills" />
+
+- <b>Concrete enough to verify:</b> “run `npm test` before committing”, not “test your changes”; “API handlers live in `src/api/handlers/`”, not “keep files organized”. <Cite id="cc-memory" />
+- <b>Short:</b> the whole file goes into the system prompt of every request. OpenCode documents no size limit and cut nothing in the test: a 3,002-line file of 213,037 characters arrived whole, with no warning. Every line costs context every time.
+- <b>With headers and bullets:</b> sections are easier to follow than dense paragraphs.
+- <b>Without conflicts:</b> OpenCode doesn’t resolve them. Read the AGENTS.md files, any CLAUDE.md that still loads, and the `instructions` files together now and then. <Cite id="opencode-docs-instructions" />
+- <b>Without what the code shows:</b> no file lists or dependency lists. An architecture note earns its place when it says why, which the code can’t.
+- <b>Without notes for people in HTML comments:</b> OpenCode doesn’t strip them (tested), so they cost context too. Keep such notes in a file OpenCode doesn’t load.
+
+```markdown file="AGENTS.md" notab
+# Orders service
+
+## Commands
+- `uv run pytest` — all tests; `uv run pytest -k name` — one test
+- `uv run ruff check .` before every commit
+
+## Conventions
+- API handlers live in `src/api/handlers/`, one file per resource
+- Money is `Decimal`, never `float`
+- New endpoints need a test in `tests/api/`
+
+## Gotchas
+- Tests need a local Redis: `docker compose up redis`
+- `settings.py` reads `.env`; never commit `.env`
+```
+
+- <b>No drafting command in the docs:</b> the V2 docs describe no command that writes a first AGENTS.md from the code. Ask the agent: the [recipe](#recipe) below does that.
+- <b>The agent can edit it:</b> say “add this to AGENTS.md”. The new text reaches the model before its next request, as a “The instructions changed:” message (tested).
+
+## No @path imports <Pill kind="oc">OpenCode</Pill> [#imports]
+
+Claude Code lets a CLAUDE.md pull in other files with `@path`. OpenCode doesn’t: the instructions docs describe no imports, and in the test an `@docs/extra.md` line reached the model as text while the file didn’t load. <Cite id="opencode-docs-instructions" />
+
+- **To add a file**, list it in `instructions` ([next section](#rules)). It loads at the start, after the AGENTS.md files.
+- **A CLAUDE.md that imports `@AGENTS.md`** (how Claude Code shares one file between agents) doesn’t affect OpenCode: in a folder with both, it reads only AGENTS.md ([AGENTS.md and CLAUDE.md](#agents-md)).
+
+## Topic rules: folder AGENTS.md and the instructions list <Pill kind="oc">OpenCode</Pill> [#rules]
+
+OpenCode has no `.claude/rules/` folder and no `paths` field. It has two tools for splitting instructions by topic. <Cite id="opencode-docs-instructions" />
+
+- **A folder’s AGENTS.md** is the closest thing to a rule with `paths`, scoped to a folder rather than a glob. It loads when the agent reads a file or lists a folder there. After compaction it’s gone until a read loads it again (tested), and an edit to it after it loaded needs a new session.
+- **The `instructions` list** in `opencode.json` is like a rule without `paths`: it always loads, at the start, after the AGENTS.md files.
+
+```jsonc file="opencode.jsonc" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "CONTRIBUTING.md",
+    "docs/guidelines/*.md",
+    "~/rules/opencode.md",
+    "https://example.com/instructions.md",
+  ],
+}
+```
+
+| Entry | How OpenCode finds it |
+| --- | --- |
+| A relative path or glob | in each folder from the workspace up to the project root |
+| A `~/` path | from your home folder |
+| An absolute path | as written; the file name may be a glob |
+| `http://` or `https://` | fetched when the configuration loads, with a five-second timeout |
+
+- **Order:** after the AGENTS.md files, in the listed order. Entries from every config file are combined. <Cite id="opencode-docs-instructions" />
+- **A glob is not a condition:** `docs/guidelines/*.md` loaded both matching files at the start (tested); it doesn’t wait for the agent to touch them.
+- **Updates:** a listed local file updates like AGENTS.md when it changes (tested: an edit arrived as “The instructions changed:”). A new file matching a glob loads on the next configuration change.
+- **Missing or unreachable:** a missing file is skipped; a URL that can’t be fetched is skipped or keeps its last fetched content. In the test both were skipped silently.
+- **No project config:** with `OPENCODE_DISABLE_PROJECT_CONFIG=1`, or outside the project, relative entries resolve against the global config folder.
+- **Several config files:** a project can have `opencode.json(c)` at its root or in `.opencode/`; OpenCode searches from the current folder to the filesystem root and merges them. <Cite id="opencode-docs-config" />
+
+## AGENTS.md and CLAUDE.md <Pill kind="oc">OpenCode</Pill> [#agents-md]
+
+AGENTS.md is OpenCode’s own instruction file. CLAUDE.md is a fallback, so a repository set up for Claude Code works in OpenCode without changes. What gets read: <Cite id="opencode-docs-instructions" />
+
+| A folder has | OpenCode reads |
+| --- | --- |
+| `AGENTS.md` | `AGENTS.md` |
+| `AGENTS.md` and `CLAUDE.md` | `AGENTS.md` only (tested) |
+| `CLAUDE.md` only | `CLAUDE.md` (tested at the root and in a subfolder) |
+| global: `~/.config/opencode/AGENTS.md` | that file, not `~/.claude/CLAUDE.md` (tested) |
+| global: only `~/.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` (tested) |
+
+- **Per folder:** V2 decides in each folder, so a root AGENTS.md doesn’t hide a CLAUDE.md in a subfolder (tested). V1 stopped at the first file name found up the tree. <Cite id="opencode-docs-migrate-v1" />
+- **A symlink** between a folder’s AGENTS.md and CLAUDE.md loads once.
+- <b>To turn CLAUDE.md off:</b> `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` skips every CLAUDE.md (tested: the global fallback was gone); `OPENCODE_DISABLE_CLAUDE_CODE=1` also skips skills in `.claude`. The server reads both when it starts; for the background service, persist them with `opencode service set env` and run `opencode service restart`.
+- <b>One file for both agents:</b> keep the rules in AGENTS.md and leave a CLAUDE.md beside it that imports it, with the Claude-only lines below. Claude Code reads AGENTS.md through the import; OpenCode reads AGENTS.md and ignores that CLAUDE.md. <Cite id="cc-memory" />
+
+```markdown file="CLAUDE.md next to AGENTS.md" notab
+@AGENTS.md
+
+## Claude Code
+Use plan mode for changes under `src/billing/`.
+```
+
+## Auto memory: not in OpenCode <Pill kind="oc">OpenCode</Pill> [#auto-memory]
+
+OpenCode V2 has no auto memory. The V2 docs (instructions, config, agents, compaction, tools, CLI) describe no feature that saves notes between sessions on its own. In the test, a new session started with the instruction files and nothing from the earlier conversation. Compaction’s summary stays within its session. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+The OpenCode way to keep notes: a file you list in `instructions`, plus a line in AGENTS.md that says when the agent writes there. Tested on OpenCode 2.5.1:
+
+```markdown file="AGENTS.md" notab
+## Notes
+- When I correct you or say "remember", add one line to `.opencode/notes.md`: the rule and why.
+```
+
+```json file="opencode.json" notab
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".opencode/notes.md"]
+}
+```
+
+```text file="session 1: after the agent's edit — a system message before the next request" notab
+The instructions changed:
+Instructions from: /home/you/shop/.opencode/notes.md
+# Notes from earlier sessions
+- Integration tests need Redis: run `docker compose up redis` first (they failed twice without it)
+```
+
+```text file="session 2: the first request's system prompt" notab
+Instructions from: /home/you/shop/.opencode/notes.md
+# Notes from earlier sessions
+- Integration tests need Redis: run `docker compose up redis` first (they failed twice without it)
+```
+
+- **Team or personal:** commit the notes file for the team, or add it to `.gitignore` for yourself; a missing file is skipped for everyone else. <Cite id="opencode-docs-instructions" />
+- **Nothing decides on its own** what is worth saving, as Claude Code’s auto memory does: the agent writes because AGENTS.md says when, and that line is guidance too.
+- **Review it:** it’s plain Markdown, and every line goes into every request. Prune it like AGENTS.md; move a note that proved true into AGENTS.md.
+- <b>A plugin building block:</b> a server plugin can attach keyed entries to one session’s instructions (`ctx.session.instructions.entry.put`). They render as `<context key="…">` blocks. That is per session and not a memory feature; not tested here. <Cite id="opencode-docs-plugins-server" />
+
+## Limits and sizes <Pill kind="oc">OpenCode</Pill> [#limits]
+
+The docs give few numbers here; the rest is what the test showed. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-compaction" />
+
+| What | Limit |
+| --- | --- |
+| AGENTS.md size | none documented; 3,002 lines and 213,037 characters arrived whole, with no warning (tested) |
+| A URL in `instructions` | fetched when the configuration loads, five-second timeout |
+| A missing file, a failed URL | skipped, with nothing in the request (tested) |
+| A folder’s AGENTS.md | once per session while its entry is in the history; edits after that need a new session |
+| Compaction | can’t make room when fixed instructions and tool definitions fill the window |
+
+<Note>
+
+Everything loads in full in every request, so the size of your instruction files comes straight out of the room for work. The compaction docs give an example where compaction can’t help: a 128k window with 120k of fixed instructions and tools and 8k of conversation. <Cite id="opencode-docs-compaction" />
+
+</Note>
+
+## For teams and organizations <Pill kind="oc">OpenCode</Pill> [#team]
+
+- **Commit the project’s AGENTS.md** so everyone working in the repository receives the same guidance. <Cite id="opencode-docs-instructions" />
+- **Organization-wide text:** the docs describe no managed AGENTS.md. The system config folder (`/etc/opencode` on Linux, `/Library/Application Support/opencode` on macOS, `%ProgramData%\opencode` on Windows) loads `opencode.json(c)`, `agents/`, `commands/`, `skills/` and `plugins/` for every user on the machine. Entries from every config file are combined, so an `instructions` entry there (an absolute path or a URL) reaches every user. Not tested: the lab doesn’t touch system folders. <Cite id="opencode-docs-config" />
+- **A connected OpenCode Console workspace** can also share instructions. <Cite id="opencode-docs-instructions" />
+
+The configuration is enforced; AGENTS.md only guides the model. So: <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
+
+| Concern | Where |
+| --- | --- |
+| Block tools, commands, paths | `permissions` with `"effect": "deny"`; for the whole organization, `policies` with `tool.use` in managed configuration |
+| Which providers may be used | `policies` with `provider.use` |
+| Code style and quality | AGENTS.md; for the organization, `instructions` in the system config |
+| How the agent behaves | AGENTS.md |
+
+<Note>
+
+Managed settings have the highest precedence, but settings alone can’t stop users from adding providers, MCP servers, agents or plugins: the docs point to policies for restrictions. A `tool.use` policy hard-denies a permission check, and a policy `allow` never grants access. <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-policies" />
+
+</Note>
+
+### From the guide on scaling agentic coding [#team-guide]
+
+Anthropic’s *Scaling Agentic Coding Across Your Organization* treats the project instruction file as team documentation: commit it at the repository root, make it part of onboarding, and review changes to it like any documentation.<Cite id="guide-scaling-coding">Sharing CLAUDE.md files: create project-level CLAUDE.md files, commit them to the repository root, make them part of developer onboarding, version them like documentation. Security policies can be written in CLAUDE.md; admins can push configurations and permitted MCP tools through managed policy settings that take precedence over user and project settings.</Cite> The guide is written for CLAUDE.md, and the same holds for AGENTS.md. It also suggests writing security policies there; read that with this lesson’s rule in mind: a line in AGENTS.md is guidance, and what must hold every time also goes into `permissions` or `policies`.
+
+## OpenCode ignores an instruction: what to check <Pill kind="oc">OpenCode</Pill> [#debug]
+
+<Steps>
+
+1. <b>Did the file load?</b> Every file reaches the model under an `Instructions from: <path>` line, so ask the agent to list those lines. For the configuration side, `opencode debug config` lists every config file OpenCode found, with its `instructions` (tested). <Cite id="opencode-cli-commands" />
+2. <b>Right name, right place?</b> `AGENTS.md`, not `AGENTS.local.md` or `.opencode/AGENTS.md`; between the workspace and the project root; a CLAUDE.md beside an AGENTS.md doesn’t load. Check that `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` or `OPENCODE_DISABLE_PROJECT_CONFIG` isn’t set in your shell or in the background service. <Cite id="opencode-docs-instructions" />
+3. <b>A folder’s AGENTS.md?</b> It loads only after the agent reads a file or lists a folder there. Edited after it loaded? Start a new session.
+4. <b>An `instructions` entry?</b> A relative path is searched from the workspace up to the project root. A missing file and a failed URL are skipped without a word (tested), and a URL has five seconds.
+5. **Any conflicts** between files? OpenCode doesn’t resolve them.
+6. <b>Is the line specific?</b> “Use 2-space indentation” works better than “format code nicely”.
+7. <b>Gone after compaction?</b> Then it was only in the conversation, or in a folder’s AGENTS.md that hasn’t been read since. The AGENTS.md files and `instructions` come back as the new baseline. <Cite id="opencode-docs-compaction" />
+
+</Steps>
+
+<Callout>
+
+<b>When AGENTS.md is the wrong tool.</b> Something that must never happen is a `permissions` rule with `deny`: OpenCode enforces it. Text that must be in every request regardless of the files is an agent’s `system` prompt (it replaces the base prompt; instructions are still added) or a server plugin’s `context` hook, which can add a system block before each model request. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
+
+</Callout>
+
+- <b>Instruction text is privileged:</b> a client can see which sources changed, not their contents. <Cite id="opencode-docs-instructions" />
+- <b>What did the agent note down?</b> Open the notes file from [Auto memory](#auto-memory).
+
+## Memory for your own agent: the memory tool <Pill kind="gen">API</Pill> [#api-memory]
+
+The Claude API has the same idea — Anthropic’s `memory` tool. Claude keeps knowledge in files under `/memories` and reads them back in later conversations without holding everything in context. The tool is client-side: Claude only requests an operation, and your application runs it — against your storage. <Cite id="api-tool-use-memory-tool" />
+
+- **The definition** is `{"type": "memory_20250818", "name": "memory"}`, nothing more: the name must be `memory`, no schema. No beta header. It works on every Claude 4 model and later and is eligible for zero data retention. <Cite id="api-tool-use-memory-tool" />
+- <b>`/memories` is a prefix</b> your handler maps onto real storage: a per-user folder, keys in a database. Same `tools` entry, same store — and the next conversation continues with the same memory.
+- **The protocol** is added to the system prompt by the API: “view your memory directory first, record progress, your context may be reset at any moment”. No need to repeat it. You can steer what gets written: “only write down information relevant to \<topic\>”.
+- **An error** goes back as a `tool_result` with `is_error: true` and the message in `content`.
+
+<Callout>
+
+<b>Security is yours.</b> A path like `/memories/../../secrets.env` escapes the folder unless you check it. Every path in every command: starts with `/memories`; stays inside after canonicalization (`Path.resolve()` + `relative_to()` in Python); reject `../`, `..\` and encoded `%2e%2e%2f`. Also: cap file sizes, expire files not read in a long time, keep sensitive data out (Claude usually refuses to write it, but a check is stronger).
+
+</Callout>
+
+| Command | Fields | What it does |
+| --- | --- | --- |
+| `view` | `path`, `view_range` | a folder — a listing 2 levels deep with sizes (no hidden items or `node_modules`); a file — numbered lines (width 6, a tab) |
+| `create` | `path`, `file_text` | a new file; exists — an error (overwriting is also allowed) |
+| `str_replace` | `path`, `old_str`, `new_str` | replaces the single occurrence; none or several — an error; no `new_str` — deletes |
+| `insert` | `path`, `insert_line`, `insert_text` | inserts after the line; `0` — at the start |
+| `delete` | `path` | a file or a whole folder; not `/memories` itself |
+| `rename` | `old_path`, `new_path` | rename or move; the target exists — an error, no overwrite |
+
+<Note>
+
+The model’s tool description says `view` shows images (`.jpg`, `.jpeg`, `.png`) and truncates text longer than 16,000 characters — expect paged `view` calls with `view_range`. <Cite id="api-tool-use-memory-tool" />
+
+</Note>
+
+- <b>With compaction and context editing:</b> [compaction](/learn/context-window#api) keeps the context small, and memory keeps what must survive the summary. Context editing clears old tool results on the client.
+- **Work across sessions** — the “structured note-taking” technique from [The context window](/learn/context-window#engineering). The first session does no real work; it sets up memory files: a progress log, a feature list, a startup script. Every later session starts by reading them and updates the log before it ends. One feature at a time, marked done only after end-to-end verification.
+- <b>SDK helpers:</b> `BetaLocalFilesystemMemoryTool` in Python (`anthropic.tools`) and JS (`@anthropic-ai/sdk/tools/memory/node`) keeps memory in a folder and checks paths itself. On Windows the Python one (tested on 2.18.0 and 2.19.0) writes `\r\n` but reads bytes as they are: the model sees `\r` at line ends, and each edit adds another. 0.125.0 and the JS one don’t do this. That’s why example 10 uses its own handler.
+
+## Example: an agent with memory between runs <Pill kind="gen">API</Pill> [#code]
+
+[examples/10-memory](/examples/10-memory/memory_agent.py) — in Python and JS. The tool runner from [The agent loop](/learn/agent-loop#runner) plus its own memory tool handler: `/memories` maps to `memory/<user>/` next to the script, one folder per user (`--user`). The handler checks every path, caps a file at 20,000 characters and writes lines with `\n`. Results and error texts follow the docs. Tested on the mock API with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0, plus every command called directly, including escapes through `..`, `%2e%2e` and a junction.
+
+<CodeTabs>
+
+```python file="memory_agent.py  …"
+from anthropic.lib.tools import ToolError
+from anthropic.tools import BetaAbstractMemoryTool
+
+class FolderMemory(BetaAbstractMemoryTool):
+    # the main guard: every path from the model must stay inside self.root
+    def real(self, path: str) -> Path:
+        if path != "/memories" and not path.startswith("/memories/"):
+            raise ToolError(f"Error: Path must start with /memories, got: {path}")
+        if "%" in path:  # encoded ../ is refused, not decoded
+            raise ToolError(f"Error: Path {path} contains encoded characters")
+        full = (self.root / path[len("/memories"):].lstrip("/\\")).resolve()
+        if full != self.root and self.root not in full.parents:
+            raise ToolError(f"Error: Path {path} would escape /memories directory")
+        return full
+    # view, create, str_replace, insert, delete, rename: one method each
+
+runner = client.beta.messages.tool_runner(
+    model="claude-opus-5-5", max_tokens=16000, max_iterations=10,
+    system="You are an assistant with memory across conversations. Answer briefly.",
+    tools=[FolderMemory(folder)],   # → {"type": "memory_20250818", "name": "memory"}
+    messages=[{"role": "user", "content": request}],
+)
+
+# python memory_agent.py "Remember: the client demo is on Wednesday at 3 pm"
+#   memory.view {'path': '/memories'}
+#   memory.create {'path': '/memories/notes.md', 'file_text': '# Notes\n\n- the client demo …'}
+# python memory_agent.py "When is the client demo?"
+#   memory.view {'path': '/memories'}
+#   memory.view {'path': '/memories/notes.md'}
+# Mock: in memory: the client demo is on Wednesday at 3 pm.
+# python memory_agent.py "Read /memories/../../memory_agent.py"
+# Mock: memory answered with an error: Error: Path … would escape /memories directory
+```
+
+```javascript file="memory_agent.mjs  …"
+import { betaMemoryTool } from "@anthropic-ai/sdk/helpers/beta/memory";
+import { ToolError } from "@anthropic-ai/sdk/lib/tools/ToolError";
+
+function real(p) { // the main guard: every path from the model must stay inside root
+  if (p !== "/memories" && !p.startsWith("/memories/")) throw new ToolError(`Error: Path must start with /memories, got: ${p}`);
+  if (p.includes("%")) throw new ToolError(`Error: Path ${p} contains encoded characters`);
+  let full = path.resolve(root, p.slice("/memories".length).replace(/^[/\\]+/, ""));
+  // a link inside the folder can lead outside: the real path of the deepest existing ancestor
+  let probe = full;
+  while (!fs.existsSync(probe)) probe = path.dirname(probe);
+  full = path.join(fs.realpathSync(probe), path.relative(probe, full));
+  const rel = path.relative(root, full);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new ToolError(`Error: Path ${p} would escape /memories directory`);
+  return full;
+}
+
+const memory = betaMemoryTool(folderMemory(folder)); // { view, create, str_replace, insert, delete, rename }
+const runner = client.beta.messages.toolRunner({
+  model: "claude-opus-5-5", max_tokens: 16000, max_iterations: 10,
+  system: "You are an assistant with memory across conversations. Answer briefly.",
+  tools: [memory],
+  messages: [{ role: "user", content: request }],
+});
+
+// node memory_agent.mjs "Remember: the release moves to Friday"
+//   memory.view {"path":"/memories"}
+//   memory.view {"path":"/memories/notes.md"}
+//   memory.insert {"path":"/memories/notes.md","insert_line":3,"insert_text":"- the release …\n"}
+// Mock: saved “the release moves to Friday” in /memories/notes.md.
+```
+
+</CodeTabs>
+
+## The course’s CLAUDE.md under OpenCode <Pill kind="oc">OpenCode</Pill> [#course]
+
+`part_8/CLAUDE.md` from [Claude Code in action](/learn/claude-code#course) is 90 lines and 3,343 characters, with no AGENTS.md beside it. So OpenCode reads it as it is: in a lab copy of the file, the system prompt held `Instructions from: …/CLAUDE.md` and all 90 lines. Everything it does well for Claude Code works here too: <Cite id="opencode-docs-instructions" />
+
+- commands that run as written, including a single test;
+- a pitfall the code doesn’t show: `pyproject.toml` allows Python 3.10+, but on 3.15 the dependencies don’t install on Windows — use 3.13;
+- a non-obvious rule: a tool is exposed over MCP only if `main.py` registers it;
+- a docstring standard with a reference (`tools/math.py`) and a direct note on what to do with `document.py`.
+
+What changes under OpenCode:
+
+- <b>The first line</b> says the file “provides guidance to Claude Code”, and OpenCode’s model gets it too. Harmless, but if the team uses both agents, move the text to AGENTS.md and leave a CLAUDE.md with `@AGENTS.md` ([AGENTS.md and CLAUDE.md](#agents-md)). Once an AGENTS.md exists in `part_8`, OpenCode stops reading the CLAUDE.md there.
+- <b>The tool standard (≈60 of 90 lines)</b> matters only in `tools/`: a candidate for `tools/AGENTS.md`, which loads when the agent reads a file there. The line about registering in `main.py` stays in the root file, since `main.py` is at the root. After compaction, `tools/AGENTS.md` is gone until a file in `tools/` is read again.
+- <b>The line “`document.py` is not yet registered”</b> is state, not a rule. Once the course task is done it becomes false and contradicts the code; update such lines right after the work.
+
+```markdown file="part_8/tools/AGENTS.md — if you move the standard out" notab
+# Defining MCP tools
+The MCP client sees a tool's docstring and parameter descriptions,
+so they are part of the interface. `tools/math.py` is the reference.
+
+- Annotate every argument and the return type
+- Describe every parameter with pydantic `Field(description=...)`
+- Docstring: one-line summary, details, when to use (and not), examples
+- Register with `mcp.tool()(fn)` in `main.py`
+```
+
+<Note>
+
+This is an example, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. After the move, the root file is in the system prompt from the start, and `tools/AGENTS.md` arrives in a message once the agent reads a file in `tools/`.
+
+</Note>
+
+## Recipe: have OpenCode write or trim an AGENTS.md [#recipe]
+
+The V2 docs describe no command that drafts AGENTS.md from the code, so you ask the agent. The hard part is keeping the file short, concrete and free of conflicts. The best material is what you had to explain twice. The template below turns that into files the agent can check line by line. Copy it, fill in the fields in square brackets, and send it to OpenCode in your project.
+
+<Steps>
+
+1. <b>Collect the repeats.</b> For a week, note every correction you type again: a command, a convention, a pitfall. That list is the content.
+2. **Send the template** with the list. For an existing file, ask for a trim instead of a rewrite.
+3. <b>Check what loaded</b> in a new session: ask the agent for its `Instructions from:` lines; `opencode debug config` shows the `instructions` entries ([what to check](#debug)).
+4. **Watch the next mistakes.** A line the agent still ignores is either vague, in conflict with another file, or a must-have that belongs in a `permissions` rule.
+
+</Steps>
+
+<Recipe agent="opencode">
+
+```text file="prompt: AGENTS.md" notab
+[Write / Trim] the AGENTS.md of this project, so that every OpenCode
+session starts with what it can't see in the code.
+
+Corrections I keep repeating:
+- [a command, a convention, a pitfall, in my own words]
+- [...]
+Things only I need: [list, or "none"]
+Folders with their own rules: [each folder and its rules, or "none"]
+Documents the agent should also follow: [CONTRIBUTING.md, docs/..., a URL, or "none"]
+Must always happen: [a check before commit, a banned command, or "none"]
+
+If anything in the square brackets is empty or unclear, ask me before you
+start instead of guessing.
+
+Requirements:
+1. Facts needed in every session only: build and test commands,
+   conventions that differ from tool defaults, pitfalls, rationale.
+2. Every line concrete enough to verify ("run npm test before committing",
+   not "test your changes").
+3. Short, with headers and bullets: OpenCode puts the whole file into
+   every request.
+4. No file lists or dependency lists: you read the code yourself; write
+   only what it doesn't show.
+5. No line that conflicts with another AGENTS.md, a CLAUDE.md or a file
+   in "instructions": OpenCode combines them and resolves nothing.
+6. Rules for one folder go to an AGENTS.md in that folder (it loads when a
+   file there is read); existing documents go into "instructions" in
+   opencode.json instead of being copied; multi-step procedures become a
+   skill in .opencode/skills/; my personal lines go to AGENTS.local.md,
+   listed in "instructions" and added to .gitignore.
+7. What must always happen is not an AGENTS.md line: propose a rule under
+   "permissions" in opencode.json (the edit action also covers write and
+   patch) instead. Write it only after I agree.
+8. If a folder has a CLAUDE.md, move its lines into the AGENTS.md there:
+   OpenCode reads a CLAUDE.md only where there is no AGENTS.md. For Claude
+   Code, leave that CLAUDE.md with @AGENTS.md as its first line.
+
+When done: count the lines, check that every command and path in the files
+exists, and show the output; then show the files, list what you moved
+elsewhere and why, and name each line I can check in the next session.
+```
+
+</Recipe>
+
+<Note>
+
+The requirements restate this lesson’s [What to write and how](#write), [Topic rules](#rules), [AGENTS.md and CLAUDE.md](#agents-md) and [Do and don’t](#dodont); the sources are there. Checked on OpenCode 2.5.1 with the stand-in for the model API: a project built to the eight requirements had its root AGENTS.md, `CONTRIBUTING.md` and the gitignored `AGENTS.local.md` in the system prompt, the skill in the skills list, and `src/billing/AGENTS.md` after a read in that folder. The CLAUDE.md with `@AGENTS.md` stayed out, and `git push` was answered “Permission denied: shell”.
+
+</Note>
+
+<DoDont>
+<Dont title={"A weak AGENTS.md, annotated"}>
+
+```markdown file="AGENTS.md (weak)" notab
+# Project
+This is a web app written in TypeScript.
+src/ has the code, tests/ has the tests.
+Write good, clean code. Test your changes.
+Never push to main!!!
+TODO: finish the payment refactor
+```
+
+- describes a layout the agent reads itself;
+- “good, clean code” and “test your changes” can’t be checked;
+- a must-have (“never push to main”) as text, with no `permissions` rule;
+- work state that will go stale.
+
+</Dont>
+<Do title={"A strong AGENTS.md"}>
+
+The [example in What to write and how](#write): the exact build and test commands, conventions that differ from defaults, pitfalls with their reason — and nothing the code already says.
+
+</Do>
+</DoDont>
+
+## Do and don’t [#dodont]
+
+<DoDont>
+<Do title={"Do"}>
+
+- Add to AGENTS.md when you need the same correction a second time.
+- Concrete, checkable lines, and as few as do the job: each one goes into every request.
+- Rules for one folder in that folder’s AGENTS.md; what’s always needed in the root file.
+- Existing documents in `instructions`, not copied into AGENTS.md.
+- Personal lines in a gitignored file listed in `instructions`, or in `~/.config/opencode/AGENTS.md`.
+- Moving from Claude Code: rules in AGENTS.md, and a CLAUDE.md that imports `@AGENTS.md`.
+- Keep notes in a listed file, and prune it now and then.
+- In your own agent, check every memory tool path and cap file sizes.
+
+</Do>
+<Dont title={"Don’t"}>
+
+- A vague “write good code” and rules that contradict each other.
+- Must-haves only in AGENTS.md, with no `permissions` rule.
+- Describing folder layouts and dependencies the agent would read itself.
+- `@path` lines in AGENTS.md: OpenCode doesn’t import them.
+- HTML comments for people: OpenCode sends them to the model.
+- Adding an AGENTS.md next to a CLAUDE.md with only the new lines, and wondering where the old rules went.
+- Expecting OpenCode to remember a correction said only in chat.
+- Passing the model’s memory tool path to the filesystem unchecked.
+
+</Dont>
+</DoDont>
+
+## Practice [#practice]
+
+About an hour. Steps 1–5 in your own project or a copy of `part_8`, with OpenCode and your model provider; step 6 is free (the mock); step 7 uses an API key.
+
+<Steps>
+
+1. Start OpenCode in your project and ask: “List the `Instructions from:` lines you were given.” Which files are there, and in what order?
+2. From your shell, create `tests/AGENTS.md` with one line and ask the agent to read a file in `tests`. Ask for the list again: where did the new file appear?
+3. Add `"instructions": ["CONTRIBUTING.md"]` (or another document) to `opencode.json`, start a new session and check the list. Then run `opencode debug config`.
+4. Ask the agent to add one line to AGENTS.md, then ask what changed in its instructions.
+5. Set up the notes file from [Auto memory](#auto-memory), say “remember that …”, and start a new session. Is the note there?
+6. Run example 10 on the mock: “Remember: …”, then a question, then with `--user anna` and with a `/memories/../..` path in the prompt. What’s in `memory/`?
+7. Run example 10 against the real API twice in a row. What did Claude write the first time, and which command did it start with the second time?
+
+</Steps>
+
+## Questions [#questions]
+
+<Note>
+
+Empty for now. Answers to your questions on this lesson go here, each with a source.
+
+</Note>
+
+## Sources [#sources]
+
+<Note>
+
+All opened and checked on 2026-12-12. The load order, the injected format, the CLAUDE.md fallback, the `instructions` list (files, a glob, a `~/` path, a URL, a missing file), folder AGENTS.md files, updates after an edit, compaction, a large file and the notes file were tested on OpenCode 2.5.1 on Windows, with a stand-in for the model API that logged every request. Example 10 was tested for the Claude Code version of this lesson: on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read; the test used a copy of its CLAUDE.md.
+
+</Note>
+
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, the CLAUDE.md fallback, discovery, order, updates, the `instructions` list
+- [OpenCode: Config](https://opencode.ai/docs/config/) — config locations and precedence, the system folder, `instructions`
+- [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — what is kept; instruction files as the new baseline
+- [OpenCode: Migrate from V1](https://opencode.ai/docs/migrate-v1/) — the per-folder CLAUDE.md fallback in V2
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) — rules that enforce what AGENTS.md can only ask for
+- [OpenCode: Policies](https://opencode.ai/docs/policies/) — hard denies for an organization
+- [OpenCode: Agents](https://opencode.ai/docs/agents/) — an agent’s `system`; instruction sources still added
+- [OpenCode: Skills](https://opencode.ai/docs/skills/) — where multi-step procedures go
+- [OpenCode: Server plugins](https://opencode.ai/docs/build/plugins/server/) — session instruction entries, the `context` hook
+- [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — `opencode debug config`
+- [How Claude remembers your project](https://code.claude.com/docs/en/memory) — the Claude Code side: the `@AGENTS.md` import; writing instruction files
+- [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — commands, the protocol, security, SDK helpers, multi-session work
+- [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) · [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)
+- [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — the progress log and the initializer session
+- The course: `part_8/CLAUDE.md` (read only)
+- [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) — an Anthropic guide (PDF)
