@@ -119,11 +119,11 @@ export const STEPS = [
     ru: ["Claude читает всё", "Claude Code отправляет Claude всё окно целиком. Запрос подходит под описание refund-check, и Claude вызывает инструмент Skill."],
   },
   {
-    id: "skill-body", phase: "skill", actors: ["harness", "skill"], path: ["skill", "harness", "model"],
+    id: "skill-body", phase: "skill", actors: ["harness", "skill", "you"], parts: { harness: ["permission check"] }, path: ["skill", "harness", "model"],
     add: [b("skill-body", "skill", 620, "/learn/skills#lifecycle", "SKILL.md body (refund-check)", "Текст SKILL.md (refund-check)", [`${S}SKILL.md`])],
     href: "/learn/skills#lifecycle",
-    en: ["The skill's body arrives", "Claude Code reads SKILL.md and puts its body into the conversation as one message. It stays for the rest of the session; other skills remain one-line descriptions."],
-    ru: ["Приходит текст skill", "Claude Code читает SKILL.md и кладёт его текст в разговор одним сообщением. Он остаётся до конца сессии; остальные skills так и остаются однострочными описаниями."],
+    en: ["The skill's body arrives", "This skill pre-approves a command in allowed-tools, so Claude Code first asks you to allow it (or you add Skill(refund-check) to the allow rules). Then the body of SKILL.md comes in as one message, after a line with the skill's folder, and stays for the rest of the session. Other skills remain one-line descriptions."],
+    ru: ["Приходит текст skill", "Этот skill заранее разрешает команду в allowed-tools, поэтому Claude Code сначала спрашивает у вас разрешение (или вы добавляете Skill(refund-check) в правила allow). Потом текст SKILL.md приходит одним сообщением после строки с папкой skill и остаётся до конца сессии. Остальные skills так и остаются однострочными описаниями."],
   },
   {
     id: "skill-ref", phase: "skill", actors: ["model", "harness", "skill"], path: ["model", "harness", "skill"],
@@ -136,8 +136,8 @@ export const STEPS = [
     id: "tool-search", phase: "mcp", actors: ["model", "harness", "mcp"], path: ["model", "harness"],
     add: [b("mcp-schema", "mcp", 150, "/learn/mcp#claude-code", "get_order schema (via ToolSearch)", "Схема get_order (через ToolSearch)")],
     href: "/learn/mcp#claude-code",
-    en: ["Tool search", "To check the order Claude needs get_order, but only its name is loaded. Claude calls ToolSearch and the tool's full schema arrives."],
-    ru: ["Поиск инструмента", "Чтобы проверить заказ, Claude нужен get_order, а загружено только его имя. Claude вызывает ToolSearch, и приходит полная схема инструмента."],
+    en: ["Tool search", "To check the order Claude needs get_order, but only its name is loaded. Claude calls ToolSearch, Claude Code answers \"Tool loaded.\", and from the next request on the tool's full schema is in the tool list."],
+    ru: ["Поиск инструмента", "Чтобы проверить заказ, Claude нужен get_order, а загружено только его имя. Claude вызывает ToolSearch, Claude Code отвечает «Tool loaded.», и со следующего запроса полная схема инструмента уже в списке инструментов."],
   },
   {
     id: "mcp-call", phase: "mcp", actors: ["model", "harness", "mcp"], path: ["model", "harness", "mcp"],
@@ -164,16 +164,19 @@ export const STEPS = [
     ru: ["Файл и его правило", "Claude читает код возвратов. Открытие файла в src/billing/ подтягивает правило, привязанное к этому пути."],
   },
   {
-    id: "deny", phase: "edit", actors: ["model", "hooks", "files"], parts: { hooks: ["PreToolUse"] }, path: ["model", "hooks"], blocked: true,
-    add: [b("hook-deny", "hook", 40, "/learn/hooks#seen", "PreToolUse denied: .env is protected", "PreToolUse запретил: .env защищён")],
-    href: "/learn/hooks#seen",
-    en: ["A hook says no", "Claude wants to keep the limit in .env. The PreToolUse guard denies the edit; the reason comes back to Claude as an error result, and Claude uses config/refunds.json instead."],
-    ru: ["Hook говорит «нет»", "Claude хочет записать лимит в .env. Охранный PreToolUse запрещает правку; причина возвращается Claude как результат с ошибкой, и Claude берёт config/refunds.json."],
+    id: "deny", phase: "edit", actors: ["model", "harness", "hooks", "files"], parts: { harness: ["permission check"], hooks: ["PreToolUse"] }, path: ["model", "harness", "hooks"], blocked: true,
+    add: [
+      b("rule-deny", "system", 30, "/learn/claude-code#modes", "Deny rule: Edit .env refused", "Правило deny: правка .env отклонена"),
+      b("hook-deny", "hook", 40, "/learn/hooks#seen", "PreToolUse denied: .env.local", "PreToolUse запретил: .env.local"),
+    ],
+    href: "/learn/hooks#examples",
+    en: ["A rule and a hook say no", "Claude wants to keep the limit in .env. The deny rule Edit(./.env) in settings.json refuses it before any hook runs. Claude tries .env.local, which that rule doesn't cover; the PreToolUse guard matches every .env file and denies it. Both refusals come back to Claude as errors, and it uses config/refunds.json."],
+    ru: ["Правило и hook говорят «нет»", "Claude хочет записать лимит в .env. Правило deny Edit(./.env) в settings.json отклоняет правку ещё до любого hook. Claude пробует .env.local, которого это правило не касается; охранный PreToolUse ловит любой файл .env и запрещает. Оба отказа возвращаются Claude как ошибки, и Claude берёт config/refunds.json."],
   },
   {
     id: "edit", phase: "edit", actors: ["model", "hooks", "harness", "files"], parts: { hooks: ["PreToolUse", "PostToolUse"] }, path: ["model", "hooks", "harness", "files"],
     add: [
-      b("edit", "work", 500, "/learn/context-window#session", "Edit refund.js + config/refunds.json", "Правка refund.js + config/refunds.json"),
+      b("edit", "work", 500, "/learn/context-window#session", "Edit refund.js: limits from config/", "Правка refund.js: лимиты из config/"),
       b("hook-post", "hook", 100, "/learn/hooks#seen", "PostToolUse: formatter ran", "PostToolUse: форматирование выполнено"),
     ],
     href: "/learn/hooks#seen",
@@ -189,8 +192,8 @@ export const STEPS = [
       b("sub-task", "you", 80, "/learn/subagents#context", "The task Claude wrote", "Задача, которую написал Claude"),
     ],
     href: "/learn/subagents#context",
-    en: ["A fresh window for the subagent", "Claude hands the review to money-reviewer. It starts in its own context window: its system prompt, the CLAUDE.md files and the task. Not your conversation, not the files Claude read."],
-    ru: ["Новое окно для subagent", "Claude передаёт проверку money-reviewer. Он стартует в собственном окне: свой системный промпт, файлы CLAUDE.md и задача. Не ваш разговор и не файлы, которые читал Claude."],
+    en: ["A fresh window for the subagent", "Claude hands the review to money-reviewer, which starts in the background in its own context window: its system prompt, the CLAUDE.md files and the task. Not your conversation, not the files Claude read."],
+    ru: ["Новое окно для subagent", "Claude передаёт проверку money-reviewer; тот стартует в фоне, в собственном окне: свой системный промпт, файлы CLAUDE.md и задача. Не ваш разговор и не файлы, которые читал Claude."],
   },
   {
     id: "sub-work", phase: "subagent", actors: ["subagent", "files"], path: ["files", "subagent"],
@@ -206,8 +209,8 @@ export const STEPS = [
     id: "report", phase: "subagent", actors: ["subagent", "harness", "model"], path: ["subagent", "harness", "model"], subDone: true,
     add: [b("report", "subagent", 420, "/learn/subagents#flow", "Subagent's report", "Отчёт subagent")],
     href: "/learn/subagents#flow",
-    en: ["Only the report comes back", "Its short report is all that enters your context. Everything it read stays behind in its window."],
-    ru: ["Возвращается только отчёт", "В ваш контекст попадает лишь его короткий отчёт. Всё, что он прочёл, остаётся в его окне."],
+    en: ["Only the report comes back", "When it finishes, its short report arrives as a notification, and that is all that enters your context. Everything it read stays behind in its window."],
+    ru: ["Возвращается только отчёт", "Когда он заканчивает, его короткий отчёт приходит уведомлением — и только он попадает в ваш контекст. Всё, что он прочёл, остаётся в его окне."],
   },
   {
     id: "stop", phase: "finish", actors: ["model", "hooks", "harness", "files"], parts: { hooks: ["Stop"] }, path: ["model", "hooks"], blocked: true,
@@ -236,12 +239,15 @@ export const STEPS = [
   {
     id: "compact", phase: "compact", actors: ["harness", "memory", "skill"], path: ["harness"],
     compact: {
-      keep: ["sys", "env", "mem", "cmd-user", "cmd-project", "skill-list", "agent-list", "mcp-names", "skill-body"],
-      add: [b("summary", "work", 2000, "/learn/context-window#compact", "Summary of the conversation", "Сводка разговора")],
+      keep: ["sys", "env", "mem", "cmd-user", "cmd-project", "skill-list", "agent-list", "mcp-names", "hook-start"],
+      add: [
+        b("summary", "work", 2000, "/learn/context-window#compact", "Summary of the conversation", "Сводка разговора"),
+        b("recent", "work", 3000, "/learn/context-window#compact", "Recent messages and files, kept as they were", "Последние сообщения и файлы — как были"),
+      ],
     },
     href: "/learn/context-window#compact",
-    en: ["Compaction", "When the window fills, or you run /compact, Claude Code replaces the conversation with a summary. Startup content reloads from disk, the skill body comes back up to a cap, and a path rule returns when its file is read again."],
-    ru: ["Сжатие", "Когда окно заполняется или вы запускаете /compact, Claude Code заменяет разговор сводкой. Стартовое содержимое перечитывается с диска, текст skill возвращается в пределах лимита, а правило с paths вернётся, когда снова прочтут его файл."],
+    en: ["Compaction", "When the window fills, or you run /compact, Claude Code replaces the conversation with a summary and keeps the latest messages and recently read files. CLAUDE.md, AGENTS.md, MEMORY.md and the lists reload; the SessionStart hook runs again. A path rule returns when its file is read again. The docs say invoked skill bodies also come back up to a cap; in our test run (claude -p, then /compact) this skill's body did not come back."],
+    ru: ["Сжатие", "Когда окно заполняется или вы запускаете /compact, Claude Code заменяет разговор сводкой и оставляет последние сообщения и недавно прочитанные файлы. CLAUDE.md, AGENTS.md, MEMORY.md и списки перечитываются; hook SessionStart запускается снова. Правило с paths вернётся, когда снова прочтут его файл. По документации тексты вызванных skills тоже возвращаются в пределах лимита; в нашем тестовом прогоне (claude -p, затем /compact) текст этого skill не вернулся."],
   },
 ];
 

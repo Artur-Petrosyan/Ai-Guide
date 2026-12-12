@@ -6,6 +6,12 @@ import {
 } from "@ant-design/icons";
 import "./contextDemo.css";
 
+// A link inside the site, or to another site's docs (OpenCode's), which opens in a new tab.
+const To = ({ to, children, ...rest }) =>
+  /^https?:\/\//.test(to)
+    ? <a href={to} target="_blank" rel="noreferrer" {...rest}>{children}</a>
+    : <Link to={to} {...rest}>{children}</Link>;
+
 const ICONS = {
   user: UserOutlined, desktop: DesktopOutlined, robot: RobotOutlined, file: FileTextOutlined, tool: ToolOutlined,
   cloud: CloudServerOutlined, thunder: ThunderboltOutlined, team: TeamOutlined, folder: FolderOpenOutlined,
@@ -111,7 +117,7 @@ const ViewerView = ({ p }) => {
             <pre>{s.text}</pre>
           </div>
         ))}
-        <Link to={v.href} className="ag-cx-more">{p.labels.more} →</Link>
+        <To to={v.href} className="ag-cx-more">{p.labels.more} →</To>
       </div>
     </div>
   );
@@ -124,6 +130,13 @@ const ContextDemoView = (p) => {
   return (
     <section ref={p.rootRef} className={`ag-cx${p.full ? " is-full" : ""}`} tabIndex={0} onKeyDown={p.onKey} aria-label={labels.title}>
       <div className="ag-cx-bar">
+        <div className="ag-cx-agents" role="tablist" aria-label={labels.agent}>
+          {p.platforms.map((a) => (
+            <button key={a.id} type="button" role="tab" aria-selected={a.on} className={a.on ? "is-on" : ""} onClick={() => p.onPlatform(a.id)}>
+              {a.name}
+            </button>
+          ))}
+        </div>
         <div className="ag-cx-controls">
           <button type="button" className="ag-cx-btn" onClick={p.onRestart} disabled={p.atStart} aria-label={labels.restart} title={labels.restart}>
             <StepBackwardOutlined />
@@ -178,21 +191,22 @@ const ContextDemoView = (p) => {
         </aside>
 
         <div className="ag-cx-col ag-cx-stage">
-          <div className={`ag-cx-caption${p.caption?.blocked ? " is-blocked" : ""}`} aria-live="polite" key={p.index}>
-            {p.caption ? (
-              <>
-                <span className="ag-cx-phase">{p.caption.phase}</span>
-                <h3>{p.caption.title}</h3>
-                <p>{p.caption.text}</p>
-                <Link to={p.caption.href} className="ag-cx-more">{labels.more} →</Link>
-              </>
-            ) : (
-              <>
-                <h3>{labels.title}</h3>
-                <p className="ag-cx-muted">{labels.keys}</p>
-              </>
-            )}
+          {/* all captions in one cell, only the current one shown: the height stays the same on every step */}
+          <div className="ag-cx-caption-stack">
+            <div className={`ag-cx-caption${p.index < 0 ? " is-on" : ""}`} aria-hidden={p.index >= 0}>
+              <h3>{labels.title}</h3>
+              <p className="ag-cx-muted">{labels.keys}</p>
+            </div>
+            {p.captions.map((c, k) => (
+              <div key={k} className={`ag-cx-caption${c.blocked ? " is-blocked" : ""}${k === p.index ? " is-on" : ""}`} aria-hidden={k !== p.index}>
+                <span className="ag-cx-phase">{c.phase}</span>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <To to={c.href} className="ag-cx-more" tabIndex={k === p.index ? 0 : -1}>{labels.more} →</To>
+              </div>
+            ))}
           </div>
+          <div className="ag-cx-sr" aria-live="polite">{p.caption ? `${p.caption.title}. ${p.caption.text}` : ""}</div>
 
           <div className="ag-cx-path" key={`path-${p.index}`}>
             {p.path.map((a, k) => (
@@ -208,16 +222,16 @@ const ContextDemoView = (p) => {
             {p.actors.map((a) => {
               const Icon = ICONS[a.icon];
               return (
-                <Link key={a.id} to={a.href} className={`ag-cx-actor${a.active ? " is-active" : ""}`}>
+                <To key={a.id} to={a.href} className={`ag-cx-actor${a.active ? " is-active" : ""}`}>
                   <span className="ag-cx-actor-name"><Icon /> {a.label}</span>
-                  {a.active && a.parts.length > 0 && (
+                  {a.parts.length > 0 && (
                     <span className="ag-cx-parts">
                       {a.parts.map((part) => (
                         <span key={part.label} className={`ag-cx-part${part.lit ? " is-lit" : ""}`}>{part.label}</span>
                       ))}
                     </span>
                   )}
-                </Link>
+                </To>
               );
             })}
           </div>

@@ -96,6 +96,43 @@ export const MANUAL_SOURCES = {
     publisher: "Claude Platform docs",
     checked: "2026-12-10",
   },
+  // OpenCode V2 docs, opened on the date below; the context demo's OpenCode version was also run against them.
+  "opencode-docs-instructions": {
+    title: "OpenCode: Instructions",
+    url: "https://opencode.ai/docs/instructions/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
+  "opencode-docs-skills": {
+    title: "OpenCode: Skills",
+    url: "https://opencode.ai/docs/skills/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
+  "opencode-docs-agents": {
+    title: "OpenCode: Agents",
+    url: "https://opencode.ai/docs/agents/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
+  "opencode-docs-permissions": {
+    title: "OpenCode: Permissions",
+    url: "https://opencode.ai/docs/permissions/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
+  "opencode-docs-plugins-server": {
+    title: "OpenCode: Plugins, server",
+    url: "https://opencode.ai/docs/build/plugins/server/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
+  "opencode-docs-compaction": {
+    title: "OpenCode: Compaction",
+    url: "https://opencode.ai/docs/compaction/",
+    publisher: "OpenCode docs",
+    checked: "2026-12-12",
+  },
 };
 
 // Everything a lesson can cite: the sources listed in lessons (generated) and the hand-written ones above.

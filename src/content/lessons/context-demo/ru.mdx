@@ -2,13 +2,18 @@
 title: "Внутри контекстного окна: один запрос от начала до конца"
 ---
 
-<Intro title={"Всё, что Claude Code загружает, запускает и добавляет, в том порядке, в каком это происходит"}>
+<Intro title={"Всё, что Claude Code или OpenCode загружает, запускает и добавляет, в том порядке, в каком это происходит"}>
 
 Один запрос в проекте, где есть всё: CLAUDE.md и правила, skill со справочным файлом и скриптом, MCP-сервер, hooks на
 пять событий и subagent. Нажмите «Пуск» или идите по шагам стрелками. Слева — файлы проекта, и у каждого отмечено, чем он
 сейчас является для контекста; в середине — что происходит и кто участвует; справа — что этот шаг кладёт в контекстное
 окно. Любой файл или блок открывается кликом (это пример проекта с выдуманным содержимым). Кнопка в правом верхнем углу
 открывает демонстрацию во весь экран.
+
+Переключатель вверху демонстрации — тот же, что переключатель агента в шапке, — показывает тот же запрос в OpenCode — тот же проект, настроенный по-OpenCode: файлы AGENTS.md,
+skill, агент и plugin в `.opencode/`, правила в `opencode.json`. Текст каждого блока — в том виде, в каком его показал
+настоящий запуск: Claude Code 2.1.340 и OpenCode 2.5.1 работали с локальной заглушкой вместо API модели, а пути заменены
+на условные.
 
 </Intro>
 
@@ -21,15 +26,42 @@ title: "Внутри контекстного окна: один запрос о
 - **Skill платит по мере использования.** Его описание есть всегда; SKILL.md приходит, когда skill вызван, и
   остаётся; справочный файл ничего не стоит, пока его не прочли; код скрипта в контекст не попадает никогда, только
   вывод. <Cite id="cc-skills" />
-- **Hooks — то, что не зависит от Claude.** Hook PreToolUse срабатывает до запроса разрешения и может запретить вызов;
-  причина доходит до Claude. Hook Stop может вернуть Claude к работе. <Cite id="cc-permissions" /> <Cite id="cc-hooks" />
+- **Hooks — то, что не зависит от Claude.** Правило deny отклоняет вызов ещё до любого hook; hook PreToolUse
+  срабатывает до запроса разрешения и может запретить то, что правила пропустили. В обоих случаях причина доходит до
+  Claude. Hook Stop может вернуть Claude к работе. <Cite id="cc-permissions" /> <Cite id="cc-hooks" />
 - **Subagent держит большие чтения вне вашего окна.** Он стартует с нуля — свой промпт, файлы CLAUDE.md и задача, — а
   обратно приходит только отчёт. <Cite id="cc-sub-agents" />
-- **Сжатие оставляет то, что перечитывается.** Стартовое содержимое загружается с диска заново, тексты skills
-  возвращаются в пределах лимита; разговор становится сводкой, а правила с paths вернутся, когда снова прочтут их
-  файл. <Cite id="cc-context-window" />
+- **Сжатие оставляет то, что перечитывается.** Стартовое содержимое загружается с диска заново; разговор становится
+  сводкой рядом с последними сообщениями, а правила с paths вернутся, когда снова прочтут их файл. По документации
+  тексты skills возвращаются в пределах лимита; в нашем тестовом прогоне текст этого skill не вернулся.
+  <Cite id="cc-context-window" />
+
+## В OpenCode [#opencode]
+
+- **Инструкции — это файлы AGENTS.md.** Глобальный AGENTS.md и AGENTS.md проекта грузятся на старте, каждый после
+  строки `Instructions from: <путь>`. AGENTS.md из подпапки приходит вместе с первым прочитанным там файлом; где
+  AGENTS.md нет, OpenCode читает CLAUDE.md. <Cite id="opencode-docs-instructions" />
+- **Инструменты MCP идут через Code Mode.** Сервер виден как пространство имён со счётчиком инструментов; модель
+  находит инструмент через `search` и вызывает его из JavaScript внутри инструмента `execute`.
+  <Cite id="opencode-docs-mcp-servers" />
+- **Skills грузятся в те же два этапа.** Одна строка на skill (id, name, description); инструмент `skill` добавляет
+  текст, папку skill и список его файлов. <Cite id="opencode-docs-skills" />
+- **Plugins заменяют hooks.** Сначала решают правила в `opencode.json`, и заданный там deny окончателен. Hook
+  `permission.evaluate` у plugin может запретить то, что правила разрешили, а `session.prompt` — изменить ваше
+  сообщение. Hook, который удерживает конец хода, в API plugins нет, поэтому проверку перед завершением здесь задаёт
+  AGENTS.md. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
+- **Subagents работают в фоне.** Каждый получает дочернюю сессию с чистым контекстом и свой текст вместо промпта;
+  отчёт возвращается сообщением `<background-result>`. <Cite id="opencode-docs-agents" />
+- **Сжатие оставляет контрольную точку.** Структурированная сводка плюс самый недавний разговор, по умолчанию около
+  15 000 токенов; файлы AGENTS.md остаются в системном промпте. <Cite id="opencode-docs-compaction" />
 
 Числа условные, как и в симуляции из документации. Чтобы увидеть свою настоящую сессию, запустите `/context`: он
 раскладывает окно по категориям и показывает, какие файлы CLAUDE.md и памяти загрузились. В документации есть и своя
 интерактивная версия: [Explore the context window](https://code.claude.com/docs/en/context-window).
 <Cite id="cc-context-window" />
+
+## Источники [#sources]
+
+- [Explore the context window](https://code.claude.com/docs/en/context-window) · [Configure permissions](https://code.claude.com/docs/en/permissions) · [Hooks reference](https://code.claude.com/docs/en/hooks) — что Claude Code загружает и когда; правила deny и hooks
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [OpenCode: Skills](https://opencode.ai/docs/skills/) · [OpenCode: Agents](https://opencode.ai/docs/agents/) — AGENTS.md, skills и subagents в OpenCode V2
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) · [OpenCode: Compaction](https://opencode.ai/docs/compaction/) — правила, hooks plugins, Code Mode, сжатие
