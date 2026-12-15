@@ -374,12 +374,13 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
+        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
-        max_turns=12,
+        max_turns=20,
         max_budget_usd=0.50,
         resume=resume,
     )
@@ -420,12 +421,13 @@ const options = (cwd, resume) => ({
     append: "You review Python code that handles money. Get the team's checklist first, check the " +
       "code against it and write the findings to REVIEW.md as path:line — problem — fix." },
   mcpServers: { team: TEAM },
-  allowedTools: ["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
+  // (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+  allowedTools: ["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
   permissionMode: "dontAsk", // a call that would need approval is denied without asking
   settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
-  maxTurns: 12,
+  maxTurns: 20,
   maxBudgetUsd: 0.5,
   ...(resume ? { resume } : {}),
 });
@@ -481,16 +483,18 @@ Requirements:
 1. system_prompt: the claude_code preset with append for the role.
 2. setting_sources=[] unless I say which settings to load: left unset, it
    loads the user, project and local settings of whatever machine runs it.
-3. Tools: allowed_tools lists exactly what it needs; permission_mode
-   "dontAsk"; cwd = the folder. dontAsk still runs calls that need no
-   approval (reads in the folder, read-only Bash, Agent), so take away
-   every tool it must not have by bare name in disallowed_tools (Bash,
-   Agent, WebFetch, WebSearch if not needed).
+   Auto memory and ~/.claude.json are read even so: if one machine serves
+   several customers, also set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in env.
+3. Tools: the tools option names the only built-in tools it gets; the rest
+   are gone, ToolSearch included, so our own tools load upfront.
+   permission_mode "dontAsk"; cwd = the folder. allowed_tools approves what
+   would otherwise ask: Edit(*) and Write(*), never the bare names, because
+   a bare Read, Edit or Write also approves paths outside the folder. Leave
+   Read, Glob and Grep out of it: reads inside the folder need no approval,
+   and reads outside then stay denied. Shell commands one by one, such as
+   Bash(npm test).
 4. Custom tools: an in-process MCP server (@tool, create_sdk_mcp_server),
    each with a clear description; add mcp__<server>__<tool> to allowed_tools.
-   With tool search on (the default) these tools load through ToolSearch, so
-   either pass ENABLE_TOOL_SEARCH=auto in the agent's environment (a few tools
-   then load upfront) or add ToolSearch to the names your deny hook lets through.
 5. Hard rules in a PreToolUse hook function, not in the prompt (a prompt is
    followed most of the time, a hook runs on every call); the hook
    returns {} for no decision and a deny with a reason otherwise.
@@ -502,9 +506,9 @@ Requirements:
 7. Set max_turns and max_budget_usd, so a run that goes wrong stops at a
    known size and cost.
 
-When done: check that the code compiles, call the hook function on two
-sample tool calls (one it must allow, one it must deny) and show the
-output; then show the code, explain the permission choices, and give me
+When done: check that the code compiles, call the hook function on three
+sample tool calls (one it must allow, one it must deny, one with a path
+outside the folder) and show the output; then show the code, explain the permission choices, and give me
 one prompt it should complete and one it must refuse.
 ```
 
@@ -512,7 +516,7 @@ one prompt it should complete and one it must refuse.
 
 <Note>
 
-**The folder isn’t a wall by itself.** A bare `Read`, `Edit` or `Write` in `allowed_tools` also approves paths outside the agent’s folder. <Cite id="cc-permissions" /> If it must not leave the folder, check the path in a `PreToolUse` hook as [example 15](#code) does for `REVIEW.md`, or run the agent in a container.
+**The folder isn’t a wall by itself.** A bare `Read`, `Edit` or `Write` in `allowed_tools` also approves paths outside the agent’s folder; `Edit(*)` and `Write(*)` approve only paths inside it. <Cite id="cc-permissions" /> Tested on the SDK 0.2.190 in `dontAsk` mode: with the bare `Write` a file appeared outside the folder, with `Write(*)` the call was denied. Commands the agent runs through Bash aren’t covered: for a hard limit, run it in a container.
 
 </Note>
 
@@ -527,7 +531,7 @@ async for message in query(
         cwd="docs-server",
         system_prompt={"type": "preset", "preset": "claude_code"},
         setting_sources=["project"],  # loads docs-server/CLAUDE.md and docs-server/.claude/, no user settings
-        allowed_tools=["Read", "Grep", "Glob"],
+        tools=["Read", "Grep", "Glob"],  # nothing else; reads inside cwd need no approval
         permission_mode="dontAsk",
         max_turns=8,
     ),

@@ -544,7 +544,7 @@ await client.messages.create({
 
 ## Пример: три запроса и их кеш [#code]
 
-Скрипт кладёт документ в system prompt с точкой кеша, включает автоматический кеш и cache diagnostics и задаёт три вопроса подряд. Для каждого печатает, сколько прочитано, записано и обработано обычным образом, и цену против цены без кеша. Третий запрос нарочно дописывает в system дату — и diagnostics отвечает `system_changed`. Полная версия — [examples/06-caching](/examples/06-caching/caching.py), там же JS. Три платных запроса, доли цента.
+Скрипт кладёт документ в system prompt с точкой кеша, включает автоматический кеш и cache diagnostics и задаёт три вопроса подряд. Для каждого печатает, сколько прочитано, записано и обработано обычным образом, и цену против цены без кеша. Третий запрос нарочно дописывает в system дату — и diagnostics отвечает `system_changed`. Блоки thinking в истории привязаны к старому system prompt, поэтому на Claude Opus 5.5 такой запрос может получить и 400 («The block is bound to a different conversation»): пример просит API отбросить эти блоки через `thinking.block_binding`. <Cite id="api-preserved-thinking-prefix-checks" /> Полная версия — [examples/06-caching](/examples/06-caching/caching.py), там же JS. Три платных запроса; на настоящем API прогон стоил около 3 центов (2026-12-15).
 
 <CodeTabs>
 
@@ -553,7 +553,7 @@ SYSTEM = [{"type": "text", "text": f"...<document>\n{document}\n</document>",
            "cache_control": {"type": "ephemeral"}}]   # build it once
 
 response = client.beta.messages.create(
-    model=MODEL, max_tokens=400, system=system, messages=messages,
+    model=MODEL, max_tokens=1000, system=system, messages=messages,
     cache_control={"type": "ephemeral"},                  # automatic caching
     diagnostics={"previous_message_id": previous_id},     # None in the first request
     betas=["server-side-fallback-2026-07-01"], fallbacks="default",
@@ -566,7 +566,7 @@ d = response.diagnostics
 if d is not None and d.cache_miss_reason is not None:
     print("diagnostics:", d.cache_miss_reason.type)       # for example system_changed
 
-# output per request:  read 0 / written ~1100 → read ~1100 / written ~50 → system_changed
+# real API, 2026-12-15:  read 0 / written 1933 → read 1933 / written 140 → read 0 / written 2154, system_changed
 ```
 
 ```javascript file="caching.mjs  …"
@@ -574,7 +574,7 @@ const SYSTEM = [{ type: "text", text: `...<document>\n${document}\n</document>`,
                   cache_control: { type: "ephemeral" } }];  // build it once
 
 const response = await client.beta.messages.create({
-  model: MODEL, max_tokens: 400, system, messages,
+  model: MODEL, max_tokens: 1000, system, messages,
   cache_control: { type: "ephemeral" },                     // automatic caching
   diagnostics: { previous_message_id: previousId },         // null in the first request
   betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -616,7 +616,7 @@ if (reason) console.log("diagnostics:", reason.type);       // for example syste
 
 ## Практика [#practice]
 
-Минут на 15. Шаги 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> платные (доли цента). Код можно сначала проверить бесплатно на заглушке API — она считает кеш по тем же правилам; см. [examples/README.md](/examples/README.md).
+Минут на 15. Шаги 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> платные (несколько центов). Код можно сначала проверить бесплатно на заглушке API — она считает кеш по тем же правилам; см. [examples/README.md](/examples/README.md).
 
 <Steps>
 

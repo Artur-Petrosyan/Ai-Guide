@@ -79,7 +79,6 @@ optional argument). Details are in `examples/README.md`.
 ## Structure
 
 ```
-PLAN.md                     the plan: decisions, stages, migration rules — start here
 INVENTORY.md                proof that the move from the two earlier handbooks lost nothing (generated)
 docs/QA.md                  what was checked after the move, what was fixed, what is left
 examples/                   runnable examples for the lessons, and the mock API
@@ -148,4 +147,4 @@ Every block is described, with its source, in `docs/authoring/en.mdx`.
 2. Write `src/content/lessons/<slug>/en.mdx` (and `ru.mdx`). Start with `##` headings: the page shows the title.
 3. `npm run build` must pass.
 
-Lesson rules — official sources only, every example run against the mock API — are in `PLAN.md`.
+Lesson rules — official sources only, every example run against the mock API — are in `CLAUDE.md`.

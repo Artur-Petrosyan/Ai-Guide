@@ -762,8 +762,10 @@ Requirements:
    CLAUDE.local.md, added to .gitignore.
 7. What must always happen is not a CLAUDE.md line: propose a hook or a
    permissions.deny rule instead (Read(<path>) and Edit(<path>): Edit also
-   covers Write, and a Write(<path>) rule never matches). Write it to
-   .claude/settings.json only after I agree.
+   covers Write, and a Write(<path>) rule never matches). Say what
+   the rules cover: Claude's file tools and commands such as cat, but not a
+   script that opens the file itself (only the sandbox stops that). Write
+   it to .claude/settings.json only after I agree.
 8. If the repository has an AGENTS.md, the first line is @AGENTS.md:
    without the import, a CLAUDE.md stops Claude Code from reading it.
 

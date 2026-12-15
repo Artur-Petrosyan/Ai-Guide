@@ -544,7 +544,7 @@ await client.messages.create({
 
 ## Example: three requests and their cache [#code]
 
-The script puts a document in the system prompt with a breakpoint, turns on automatic caching and cache diagnostics, and asks three questions in a row. For each it prints how much was read, written and processed normally, and the price against the uncached price. The third request deliberately adds a date to system — and diagnostics answers `system_changed`. The full version is in [examples/06-caching](/examples/06-caching/caching.py), with JS next to it. Three paid requests, fractions of a cent.
+The script puts a document in the system prompt with a breakpoint, turns on automatic caching and cache diagnostics, and asks three questions in a row. For each it prints how much was read, written and processed normally, and the price against the uncached price. The third request deliberately adds a date to system — and diagnostics answers `system_changed`. The thinking blocks in the history are bound to the old system prompt, so on Claude Opus 5.5 such a request can also get a 400 (“The block is bound to a different conversation”): the example asks the API to drop those blocks with `thinking.block_binding`. <Cite id="api-preserved-thinking-prefix-checks" /> The full version is in [examples/06-caching](/examples/06-caching/caching.py), with JS next to it. Three paid requests; on the real API a run cost about 3 cents (2026-12-15).
 
 <CodeTabs>
 
@@ -553,7 +553,7 @@ SYSTEM = [{"type": "text", "text": f"...<document>\n{document}\n</document>",
            "cache_control": {"type": "ephemeral"}}]   # build it once
 
 response = client.beta.messages.create(
-    model=MODEL, max_tokens=400, system=system, messages=messages,
+    model=MODEL, max_tokens=1000, system=system, messages=messages,
     cache_control={"type": "ephemeral"},                  # automatic caching
     diagnostics={"previous_message_id": previous_id},     # None in the first request
     betas=["server-side-fallback-2026-07-01"], fallbacks="default",
@@ -566,7 +566,7 @@ d = response.diagnostics
 if d is not None and d.cache_miss_reason is not None:
     print("diagnostics:", d.cache_miss_reason.type)       # for example system_changed
 
-# output per request:  read 0 / written ~1100 → read ~1100 / written ~50 → system_changed
+# real API, 2026-12-15:  read 0 / written 1933 → read 1933 / written 140 → read 0 / written 2154, system_changed
 ```
 
 ```javascript file="caching.mjs  …"
@@ -574,7 +574,7 @@ const SYSTEM = [{ type: "text", text: `...<document>\n${document}\n</document>`,
                   cache_control: { type: "ephemeral" } }];  // build it once
 
 const response = await client.beta.messages.create({
-  model: MODEL, max_tokens: 400, system, messages,
+  model: MODEL, max_tokens: 1000, system, messages,
   cache_control: { type: "ephemeral" },                     // automatic caching
   diagnostics: { previous_message_id: previousId },         // null in the first request
   betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
@@ -616,7 +616,7 @@ if (reason) console.log("diagnostics:", reason.type);       // for example syste
 
 ## Practice [#practice]
 
-About 15 minutes. Steps 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> cost money (fractions of a cent). You can first check the code for free on the mock API — it counts the cache by the same rules; see [examples/README.md](/examples/README.md).
+About 15 minutes. Steps 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> cost money (a few cents). You can first check the code for free on the mock API — it counts the cache by the same rules; see [examples/README.md](/examples/README.md).
 
 <Steps>
 

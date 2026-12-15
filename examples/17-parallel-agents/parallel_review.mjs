@@ -106,7 +106,7 @@ async function verify(finding) {
     "You check one claim about one file. You did not write it and you don't trust it: confirm it only if the code at " +
     "that line shows the problem; otherwise reject it and say why.",
     `File: ${finding.file}\nClaim: line ${finding.line} — ${finding.claim}\n\n${numbered(join(ROOT, finding.file))}`, { schema: VERDICT_SCHEMA });
-  const verdict = out ?? { verdict: "rejected", reason: "the verifier did not answer" };
+  const verdict = out ?? { verdict: "unverified", reason: "the verifier did not answer" };
   console.log(`[verify] ${finding.file}:${finding.line} ${finding.claim.slice(0, 50)} → ${verdict.verdict}`);
   return { ...finding, ...verdict };
 }
@@ -124,11 +124,13 @@ const checked = await mapWithLimit(findings, MAX_PARALLEL, verify); // fan-out 2
 
 const confirmed = checked.filter((c) => c.verdict === "confirmed")
   .sort((a, b) => (RANK[a.severity] ?? 3) - (RANK[b.severity] ?? 3) || a.file.localeCompare(b.file) || a.line - b.line);
-const rejected = checked.filter((c) => c.verdict !== "confirmed");
+const rejected = checked.filter((c) => c.verdict === "rejected");
+const unverified = checked.filter((c) => c.verdict === "unverified"); // no answer is not a rejection
 console.log(`\nConfirmed (${confirmed.length}), most severe first:`);
 for (const c of confirmed) console.log(`  ${c.severity.padEnd(6)} ${c.file}:${c.line} — ${c.claim}`);
 console.log(`Rejected by the cross-check (${rejected.length}):`);
 for (const c of rejected) console.log(`  ${c.file}:${c.line} — ${c.claim} (${c.reason})`);
 console.log(`\nAgents: ${stats.agents} (${files.length} reviewers, ${findings.length} verifiers); requests ${stats.requests}; ` +
   `tokens: ${stats.input_tokens} in, ${stats.output_tokens} out.`);
-console.log(JSON.stringify({ confirmed: confirmed.length, rejected: rejected.length }));
+for (const c of unverified) console.log(`Unverified: ${c.file}:${c.line} — ${c.claim} (${c.reason})`);
+console.log(JSON.stringify({ confirmed: confirmed.length, rejected: rejected.length, unverified: unverified.length }));

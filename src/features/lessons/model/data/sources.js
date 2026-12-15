@@ -1,6 +1,6 @@
 // Every source a lesson cites: id → title, address, publisher and the date the page was last opened and checked.
 // Lessons cite by id: <Cite id="cc-skills">what the page says, in our words</Cite>.
-// Only official sources (see PLAN.md, section 11).
+// Only official sources (see CLAUDE.md, Project rules).
 
 import { LESSON_SOURCES } from "./sources-lessons.js";
 

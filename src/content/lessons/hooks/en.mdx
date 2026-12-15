@@ -648,17 +648,20 @@ start instead of guessing.
 Requirements:
 1. Put the logic in a script in .claude/hooks/ (Node .mjs or Python) and run
    it in exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.mjs"].
-2. Read the event JSON from stdin. To block a PreToolUse call or a Stop:
-   exit 2 with the reason on stderr, or exit 0 with one JSON object on
-   stdout — for PreToolUse {"hookSpecificOutput": {"hookEventName":
-   "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
-   "..."}} (not at the top level); for Stop {"decision": "block", "reason":
-   "..."}. A PostToolUse hook can't block: the tool has already run, and
+2. Read the event JSON from stdin. To block a PreToolUse call: exit 2 with
+   the reason on stderr, or exit 0 with one JSON object on stdout:
+   {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+   "permissionDecision": "deny", "permissionDecisionReason": "..."}} (not
+   at the top level). To block a Stop, always the JSON: exit 0 with
+   {"decision": "block", "reason": "..."}; exit 2 lets Claude stop when
+   stderr happens to contain "No such file" or "can't open", as test
+   output can. A PostToolUse hook can't block: the tool has already run, and
    decision "block" only passes the reason to Claude.
    Print nothing else on stdout.
 3. On Windows, normalize backslashes in file paths before matching.
 4. If it's a guard that must not fail open, add "onFailure": "block"
-   (Claude Code 2.1.295+). A Write|Edit guard doesn't see edits made through
+   (Claude Code 2.1.295+; it has no effect on Stop, SubagentStop and async
+   hooks, so there catch errors in the script itself). A Write|Edit guard doesn't see edits made through
    shell commands: add an Edit(<path>) deny rule to the permissions too.
 5. If it's a Stop hook, check stop_hook_active so it can't loop.
 6. Nothing slow in a blocking hook; slow side work gets "async": true.

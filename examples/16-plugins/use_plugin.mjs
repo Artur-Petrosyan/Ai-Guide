@@ -33,9 +33,9 @@ async function run(prompt, cwd) {
     systemPrompt: { type: "preset", preset: "claude_code" },
     plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
     settingSources: [], // no user, project or local settings
-    allowedTools: ["Read", "Write", "Edit"],
+    allowedTools: ["Write(*)", "Edit(*)"], // only inside cwd
     permissionMode: "dontAsk",
-    maxTurns: 4,
+    maxTurns: 12,
   };
   for await (const message of query({ prompt, options })) {
     if (message.type === "system" && message.subtype === "init") {

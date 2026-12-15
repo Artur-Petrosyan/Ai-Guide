@@ -516,6 +516,12 @@ Generate a one-day meal plan for an athlete that meets their dietary restriction
 
 </CodeTabs>
 
+<Note>
+
+**На настоящем API.** Этот короткий промпт, запущенный как есть на `claude-opus-5-5` (2026-12-15), в двух прогонах получил в среднем 5,0 и 5,7. Главная претензия оценщика — длина: примерно втрое больше, чем нужно компактному плану. С ещё одной строкой «Keep the whole plan under 300 words: the meals, their totals and nothing else» два прогона дали 7,3 и 5,3. Трёх примеров мало, чтобы верить такой разнице: добавьте примеров, прежде чем решать, что правка помогла.
+
+</Note>
+
 <Figure tree={B["criteria-and-the-report:figure1"]} />
 
 ## Параллельность и лимиты [#concurrency-and-rate-limits]

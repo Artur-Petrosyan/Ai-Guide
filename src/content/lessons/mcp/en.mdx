@@ -904,10 +904,14 @@ Requirements:
    server configuration, and log to stderr.
 7. A test that runs the server in memory and calls every tool, including
    one call with a wrong argument, and a test that starts the real entry
-   point (stdio or HTTP) and calls every tool through it once.
+   point (stdio or HTTP) and calls every tool through it once. In TypeScript
+   InMemoryTransport.createLinkedPair() speaks only the 2025 protocol: for
+   2026-07-28, give createMcpHandler(createServer).fetch to the client's
+   Streamable HTTP transport.
 8. A tool that changes data and needs my approval on every call gets
    _meta["anthropic/requiresUserInteraction"]: true in tools/list
-   (Claude Code then asks on every call).
+   (Claude Code then asks on every call; in dontAsk mode, or in claude -p
+   with nobody to answer, it denies the call).
 
 When done: run the tests and show the output; if you can't install or run
 something, list the commands I must run. Then list the tools with their

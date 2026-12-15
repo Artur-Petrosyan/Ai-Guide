@@ -10,6 +10,12 @@ examples/10-memory/memory/
 __pycache__/
 .idea/
 src/generated/
+# the owner's plan and journal: kept on their computer, not in the public repository
+/PLAN.md
 # the server database (users, sessions, uploaded lessons): never commit it.
 # Root only: src/**/model/data/ is source code.
 /data/
+
+# keys stay on this computer
+.env
+.env.*

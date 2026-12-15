@@ -70,12 +70,13 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
+        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
-        max_turns=12,
+        max_turns=20,
         max_budget_usd=0.50,
         resume=resume,
     )

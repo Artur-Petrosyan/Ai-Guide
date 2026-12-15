@@ -374,12 +374,13 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
+        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
-        max_turns=12,
+        max_turns=20,
         max_budget_usd=0.50,
         resume=resume,
     )
@@ -420,12 +421,13 @@ const options = (cwd, resume) => ({
     append: "You review Python code that handles money. Get the team's checklist first, check the " +
       "code against it and write the findings to REVIEW.md as path:line — problem — fix." },
   mcpServers: { team: TEAM },
-  allowedTools: ["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
+  // (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+  allowedTools: ["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
   permissionMode: "dontAsk", // a call that would need approval is denied without asking
   settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
-  maxTurns: 12,
+  maxTurns: 20,
   maxBudgetUsd: 0.5,
   ...(resume ? { resume } : {}),
 });
@@ -481,17 +483,19 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 1. system_prompt: пресет claude_code с append для роли.
 2. setting_sources=[], если я не скажу, какие настройки загружать: без него
    грузятся настройки user, project и local той машины, где он запущен.
-3. Инструменты: в allowed_tools — ровно то, что нужно; permission_mode
-   "dontAsk"; cwd — эта папка. dontAsk всё равно пропускает вызовы, которым
-   не нужно одобрение (чтение в папке, Bash только на чтение, Agent), так
-   что всё, чего у агента быть не должно, убери голыми именами в
-   disallowed_tools (Bash, Agent, WebFetch, WebSearch, если не нужны).
+   Автопамять и ~/.claude.json читаются всё равно: если одна машина
+   обслуживает нескольких клиентов, задай ещё
+   CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 в env.
+3. Инструменты: опция tools перечисляет единственные встроенные инструменты,
+   которые он получит; остальных нет, ToolSearch тоже, поэтому наши
+   инструменты грузятся сразу. permission_mode "dontAsk"; cwd — эта папка.
+   allowed_tools разрешает то, о чём иначе был бы вопрос: Edit(*) и Write(*),
+   но не голые имена: голое Read, Edit или Write разрешает и пути вне папки.
+   Read, Glob и Grep туда не пиши: чтению внутри папки одобрение не нужно,
+   а чтение вне её тогда остаётся запрещённым. Команды оболочки — по одной,
+   например Bash(npm test).
 4. Свои инструменты: MCP-сервер в процессе (@tool, create_sdk_mcp_server),
    у каждого понятное описание; mcp__<server>__<tool> добавь в allowed_tools.
-   При включённом поиске инструментов (по умолчанию) они грузятся через
-   ToolSearch, так что либо передай агенту в окружении ENABLE_TOOL_SEARCH=auto
-   (немного инструментов тогда грузится сразу), либо добавь ToolSearch в
-   список имён, которые пропускает твой запрещающий hook.
 5. Жёсткие правила — в функции hook PreToolUse, а не в промпте (промпт
    выполняется почти всегда, hook — при каждом вызове); hook
    возвращает {}, если решения нет, и deny с причиной в остальных случаях.
@@ -503,9 +507,9 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 7. Задай max_turns и max_budget_usd, чтобы неудачный запуск остановился
    на известном размере и цене.
 
-В конце проверь, что код компилируется, вызови функцию hook на двух
-примерах вызова инструмента (один она должна пропустить, другой запретить)
-и покажи вывод; потом покажи код, объясни выбор разрешений и дай один
+В конце проверь, что код компилируется, вызови функцию hook на трёх
+примерах вызова инструмента (один она должна пропустить, другой запретить,
+третий — с путём вне папки) и покажи вывод; потом покажи код, объясни выбор разрешений и дай один
 промпт, который он должен выполнить, и один, от которого должен отказаться.
 ```
 
@@ -513,7 +517,7 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 
 <Note>
 
-**Сама по себе папка — не стена.** Голое имя `Read`, `Edit` или `Write` в `allowed_tools` разрешает и пути вне папки агента. <Cite id="cc-permissions" /> Если выходить из неё нельзя, проверяйте путь в hook `PreToolUse`, как [пример 15](#code) проверяет `REVIEW.md`, или запускайте агента в контейнере.
+**Сама по себе папка — не стена.** Голое имя `Read`, `Edit` или `Write` в `allowed_tools` разрешает и пути вне папки агента; `Edit(*)` и `Write(*)` разрешают только пути внутри неё. <Cite id="cc-permissions" /> Проверено на SDK 0.2.190 в режиме `dontAsk`: с голым `Write` файл появился вне папки, с `Write(*)` вызов был запрещён. На команды, которые агент запускает через Bash, это не действует: для жёсткой границы запускайте его в контейнере.
 
 </Note>
 
@@ -528,7 +532,7 @@ async for message in query(
         cwd="docs-server",
         system_prompt={"type": "preset", "preset": "claude_code"},
         setting_sources=["project"],  # loads docs-server/CLAUDE.md and docs-server/.claude/, no user settings
-        allowed_tools=["Read", "Grep", "Glob"],
+        tools=["Read", "Grep", "Glob"],  # nothing else; reads inside cwd need no approval
         permission_mode="dontAsk",
         max_turns=8,
     ),

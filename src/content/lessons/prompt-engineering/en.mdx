@@ -516,6 +516,12 @@ Generate a one-day meal plan for an athlete that meets their dietary restriction
 
 </CodeTabs>
 
+<Note>
+
+**On the real API.** Run as written on `claude-opus-5-5` (2026-12-15), this short prompt averaged 5.0 and 5.7 in two runs. The grader’s main complaint was length: about three times what a compact plan needs. With one more line, “Keep the whole plan under 300 words: the meals, their totals and nothing else”, two runs gave 7.3 and 5.3. Three cases are too few to trust such a difference: add cases before you decide that a change helped.
+
+</Note>
+
 <Figure tree={B["criteria-and-the-report:figure1"]} />
 
 ## Concurrency and rate limits [#concurrency-and-rate-limits]

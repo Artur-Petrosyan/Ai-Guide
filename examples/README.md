@@ -228,7 +228,14 @@ turns, at most 6 and at most $0.50 by Claude Code's estimate (`--max-turns`, `--
 the cost estimate at the end. `14-managed-agents` is billed for the tokens of the session's model requests (a few)
 and for session runtime, $0.08 per session-hour while the session is running (a run takes seconds); it prints the
 session's list cost at the end. `15-agent-sdk` calls the model through the Claude Code inside the SDK: about seven
-turns, at most 12 and at most $0.50 by the SDK's estimate (`max_turns`, `max_budget_usd`).
+turns on the mock, twelve with the real model, at most 20 and at most $0.50 by the SDK's estimate (`max_turns`,
+`max_budget_usd`).
+
+**Measured on the real API** on 2026-12-15 (Python SDK 2.18.0, JS SDK 1.18.0, the default arguments or the ones above), in
+US dollars per language: 01 0.03 · 02 free · 03 0.02 · 04 0.01 · 05 0.01 · 06 0.03 · 07 0.05 · 08 0.03 · 10 (two runs) 0.05 ·
+11 0.08 · 12 0.14–0.19 · 13 0.04 · 14 0.05–0.06 · 15 0.21 · 16 0.14 · 17 0.11 · 18 (three tickets) 0.03–0.07 · 19 (two questions)
+0.04–0.05. Together about 1.10 for one language. `09-claude-p` ran through a subscription: 3 turns, an estimated 0.05–0.09.
+`connector.py` and `connector.mjs` of 08 need a public MCP server and were not part of this run.
 
 ## The fallback model
 

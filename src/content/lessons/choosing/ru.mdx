@@ -330,27 +330,28 @@ Skill с `disable-model-invocation: true` не держит в контекст�
 <Recipe>
 
 ```text file="промпт: где должна жить каждая инструкция" notab
-Audit my Claude Code setup: CLAUDE.md (all levels), CLAUDE.local.md,
-AGENTS.md, .claude/rules/, .claude/skills/, .claude/agents/,
-.claude/settings.json, and the same under ~/.claude/.
+Проверь мои настройки Claude Code: CLAUDE.md (всех уровней),
+CLAUDE.local.md, AGENTS.md, .claude/rules/, .claude/skills/,
+.claude/agents/, .claude/settings.json и то же самое в ~/.claude/.
 
-For every instruction, decide where it belongs, using the comparisons in
+Для каждой инструкции реши, где ей место, по сравнениям на странице
 code.claude.com/docs/en/features-overview:
-- must hold every time → permissions.deny or a hook (name the event)
-- needed every session → CLAUDE.md
-- only for some paths → .claude/rules/ with paths
-- a procedure or reference material → a skill
-- about the answer's format → an output style
-- personal, this project → CLAUDE.local.md (in .gitignore);
-  personal, every project → ~/.claude/CLAUDE.md
-- AGENTS.md in the repo → keep it loaded: a CLAUDE.md or CLAUDE.local.md
-  stops Claude Code reading it unless a CLAUDE.md imports @AGENTS.md
-- outdated or contradicting another line → delete
+- должна выполняться всегда → permissions.deny или hook (назови событие)
+- нужна в каждой сессии → CLAUDE.md
+- только для некоторых путей → .claude/rules/ с paths
+- процедура или справочный материал → skill
+- про формат ответа → output style
+- личное, для этого проекта → CLAUDE.local.md (в .gitignore);
+  личное, для всех проектов → ~/.claude/CLAUDE.md
+- в репозитории есть AGENTS.md → он должен загружаться: CLAUDE.md или
+  CLAUDE.local.md выключает его чтение в Claude Code, если CLAUDE.md не
+  импортирует @AGENTS.md
+- устарела или противоречит другой строке → удалить
 
-Show a table: instruction | now in | should be in | why. Flag conflicts.
-Don't change anything until I approve the table. After I approve and you
-move the lines, search all these files again and show that each moved
-instruction is now in one place only.
+Покажи таблицу: инструкция | где сейчас | где должна быть | почему.
+Отметь противоречия. Ничего не меняй, пока я не одобрю таблицу. Когда я
+одобрю и ты перенесёшь строки, снова найди все эти файлы и покажи, что
+каждая перенесённая инструкция теперь только в одном месте.
 ```
 
 </Recipe>
@@ -411,7 +412,8 @@ CLAUDE.md, AGENTS.md и .claude/, если они есть. Покажи таб�
    старых оставь CLAUDE.md с одним импортом).
 4. Правила для одной части кода: .claude/rules/<имя>.md с paths.
 5. Каждая повторяющаяся процедура: .claude/skills/<имя>/SKILL.md
-   (имя папки становится /командой). description: что делает и когда
+   (имя папки становится /командой; name в frontmatter должно совпадать с
+   ним, иначе команда будет из name). description: что делает и когда
    его звать — теми словами, с которыми я приду. Шаги — чек-листом;
    SKILL.md до 500 строк, подробности — в отдельных файлах. Процедуре
    с побочными эффектами (деплой, коммит, отправка) —
@@ -427,7 +429,9 @@ CLAUDE.md, AGENTS.md и .claude/, если они есть. Покажи таб�
 7. Что должно происходить всегда: предложи hook или правило
    permissions.deny (Read(<путь>) / Edit(<путь>); правило Write(<путь>) не
    срабатывает никогда) в .claude/settings.json; пиши его только после
-   моего согласия.
+   моего согласия. Скажи, что охватывает правило deny: файловые инструменты
+   Claude и команды вроде cat, но не скрипт, который сам открывает файл
+   (его остановит только песочница).
 8. Каждая строка — в одном месте; ничто не противоречит другому файлу.
 
 В конце: запусти команды сборки и тестов, которые записал в AGENTS.md, и

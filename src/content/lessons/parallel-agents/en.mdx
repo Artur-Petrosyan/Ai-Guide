@@ -405,9 +405,9 @@ The template is the explicit opt-in the Workflow tool asks for, plus what keeps 
 <Recipe>
 
 ```text file="prompt: a workflow with a cross-check" notab
-Use a workflow for this. (Type this at the Claude Code prompt or in an IDE panel: a prompt sent with
-claude -p, from an Agent SDK app or by a scheduled task doesn't start a workflow.) If this session
-has no Workflow tool, say so before anything else and offer the same plan with subagents; don't
+Use a workflow for this. (Best typed at the Claude Code prompt or in an IDE panel. In claude -p and in
+an Agent SDK app the Workflow tool also needs an allow rule, and nobody is there to approve the plan.)
+If this session has no Workflow tool, say so before anything else and offer the same plan with subagents; don't
 start until I agree.
 
 Task: [e.g. "find money-handling bugs in every file under src/billing/"]

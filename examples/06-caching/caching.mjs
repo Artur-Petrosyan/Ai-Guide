@@ -6,7 +6,8 @@
 // - usage: cache_read_input_tokens (read from the cache), cache_creation_input_tokens (written),
 //   input_tokens (after the last breakpoint), and the price of each request against the price without caching;
 // - request 3 changes the system prompt on purpose (adds the date): the cache misses, and cache diagnostics
-//   (the diagnostics field) names the reason: system_changed.
+//   (the diagnostics field) names the reason: system_changed. The thinking blocks in the history are bound to the old
+//   system prompt, so such a request can also get a 400; the example asks the API to drop them instead.
 //
 // Run:
 //   npm install @anthropic-ai/sdk
@@ -14,7 +15,7 @@
 //   node caching.mjs                      the document is this very file
 //   node caching.mjs notes.md             your own text document (at least ~512 tokens)
 //
-// Three paid requests to claude-opus-5-5 with short answers (fractions of a cent). Run the three requests
+// Three paid requests to claude-opus-5-5 with short answers (about 3 cents in all). Run the three requests
 // back to back: the cache lives for 5 minutes.
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -40,18 +41,24 @@ const client = new Anthropic(); // the SDK finds the key or the `ant auth login`
 const messages = [];
 let previousId = null; // id of the previous reply: diagnostics compares the requests with it
 
-async function ask(question, system) {
+async function ask(question, system, { prefixChanged = false } = {}) {
   messages.push({ role: "user", content: question });
+  // a fallback model on the server: if the model refuses, the API repeats the request on another one
+  const betas = ["server-side-fallback-2026-07-01"], extra = {};
+  if (prefixChanged) { // otherwise a possible 400: "The block is bound to a different conversation"
+    betas.push("thinking-binding-controls-2026-08-01");
+    extra.thinking = { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } };
+  }
   const response = await client.beta.messages.create({
     model: MODEL,
-    max_tokens: 400,
+    max_tokens: 1000,
     system,
     messages,
     cache_control: { type: "ephemeral" }, // automatic caching: a breakpoint on the last block
     diagnostics: { previous_message_id: previousId }, // null on the first request turns it on
-    // a fallback model on the server: if the model refuses, the API repeats the request on another one
-    betas: ["server-side-fallback-2026-07-01"],
+    betas,
     fallbacks: "default",
+    ...extra,
   });
   messages.push({ role: "assistant", content: response.content }); // the history is only ever appended to
   previousId = response.id;
@@ -83,5 +90,5 @@ await ask("Name one important detail from it.", SYSTEM);
 
 // A mistake on purpose: the date in the system prompt. The prefix changed, so nothing in the cache fits.
 const changed = [{ ...SYSTEM[0], text: SYSTEM[0].text + `\nToday is ${new Date().toISOString().slice(0, 10)}.` }];
-await ask("And one more?", changed);
+await ask("And one more?", changed, { prefixChanged: true });
 console.log("\nThe right way: keep system as it was and put the date into the new user message.");

@@ -1,4 +1,4 @@
-// Browser checks for every lesson (stage 3 of PLAN.md). Paste this file into the console of the running site
+// Browser checks for every lesson (see docs/QA.md). Paste this file into the console of the running site
 // (npm run dev → http://127.0.0.1:5180, any page), then run, for example:
 //   await agQa.mobile()      // nothing in a lesson is wider than a 375 px phone
 //   await agQa.contrast()    // text contrast in light and dark: 4.5:1 for text, 3:1 for labels in drawings

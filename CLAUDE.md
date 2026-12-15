@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AI Handbook is a learning site about Claude, agents and Claude Code. It is built with React 19, Vite 8, antd 6 and MDX, in
 JavaScript (no TypeScript). Lessons are in English first, with Russian after. An optional plain-Node server in
 `server/` adds sign-in and lessons written by authors. `PLAN.md` (in Russian) holds the decisions, the stages and a
-dated journal (**Журнал**): read it before larger work, and add an entry to the journal when you finish one.
+dated journal (**Журнал**): read it before larger work, and add an entry to the journal when you finish one. It exists
+only on the owner's computer: git ignores it, because the repository is public. Never commit it.
 `README.md` covers setup in more detail.
 
 ## Commands
@@ -192,7 +193,7 @@ lessons that have been edited since.
   - Card `variant`.
   - `List` is deprecated: use plain markup.
 
-## Project rules (PLAN.md §11 and the owner's instructions)
+## Project rules
 
 - **Sources.** Use only official sources: Claude and Claude Code docs, anthropic.com, MCP, agentskills.io, Anthropic's
   GitHub and Academy. For other tools, use their own docs. Open the page before stating a fact; never rely on memory.

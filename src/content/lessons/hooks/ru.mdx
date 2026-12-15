@@ -648,17 +648,20 @@ if (name.startsWith(".env") || file.includes("/.git/")) {
 Требования:
 1. Логику положи в скрипт в .claude/hooks/ (Node .mjs или Python) и запускай
    его в exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<имя>.mjs"].
-2. Читай JSON события из stdin. Чтобы остановить вызов PreToolUse или Stop:
-   выход с кодом 2 и причина в stderr или выход с кодом 0 и один JSON-объект
-   в stdout — для PreToolUse {"hookSpecificOutput": {"hookEventName":
-   "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason":
-   "..."}} (не на верхнем уровне); для Stop {"decision": "block", "reason":
-   "..."}. PostToolUse остановить не может: инструмент уже отработал, и
+2. Читай JSON события из stdin. Чтобы остановить вызов PreToolUse: выход с
+   кодом 2 и причина в stderr или выход с кодом 0 и один JSON-объект в
+   stdout: {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+   "permissionDecision": "deny", "permissionDecisionReason": "..."}} (не на
+   верхнем уровне). Чтобы остановить Stop — всегда JSON: выход с кодом 0 и
+   {"decision": "block", "reason": "..."}; с кодом 2 Claude всё же закончит,
+   если в stderr попадётся "No such file" или "can't open", а в выводе
+   тестов такое бывает. PostToolUse остановить не может: инструмент уже отработал, и
    decision "block" только передаёт причину Claude.
    Больше ничего в stdout не печатай.
 3. На Windows приводи обратные слеши в путях к прямым до сравнения.
 4. Если это охранный hook, который не должен пропускать при сбое, добавь
-   "onFailure": "block" (Claude Code 2.1.295+). Охрана на Write|Edit не
+   "onFailure": "block" (Claude Code 2.1.295+; на Stop, SubagentStop и
+   фоновые hooks не действует, там лови ошибки в самом скрипте). Охрана на Write|Edit не
    видит правок через команды shell: добавь ещё правило deny Edit(<путь>).
 5. Если это Stop-hook, проверяй stop_hook_active, чтобы он не зациклился.
 6. Ничего долгого в блокирующем hook; долгую побочную работу — с "async": true.

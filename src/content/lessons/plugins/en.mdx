@@ -371,7 +371,7 @@ options = ClaudeAgentOptions(
     setting_sources=[],  # no user, project or local settings
     allowed_tools=["Read", "Write", "Edit"],
     permission_mode="dontAsk",
-    max_turns=4,
+    max_turns=12,
 )
 async for message in query(prompt=prompt, options=options):
     if isinstance(message, SystemMessage) and message.subtype == "init":
@@ -404,7 +404,7 @@ const options = {
   settingSources: [], // no user, project or local settings
   allowedTools: ["Read", "Write", "Edit"],
   permissionMode: "dontAsk",
-  maxTurns: 4,
+  maxTurns: 12,
 };
 for await (const message of query({ prompt, options })) {
   if (message.type === "system" && message.subtype === "init") {

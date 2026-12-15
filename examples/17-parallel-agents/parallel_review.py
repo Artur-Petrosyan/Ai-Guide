@@ -115,7 +115,7 @@ def verify(finding: dict) -> dict:
                 "if the code at that line shows the problem; otherwise reject it and say why.",
                 f"File: {finding['file']}\nClaim: line {finding['line']} — {finding['claim']}\n\n"
                 f"{numbered(ROOT / finding['file'])}", schema=VERDICT_SCHEMA)
-    verdict = out or {"verdict": "rejected", "reason": "the verifier did not answer"}
+    verdict = out or {"verdict": "unverified", "reason": "the verifier did not answer"}
     print(f"[verify] {finding['file']}:{finding['line']} {finding['claim'][:50]} → {verdict['verdict']}")
     return {**finding, **verdict}
 
@@ -131,7 +131,8 @@ with ThreadPoolExecutor(max_workers=MAX_PARALLEL) as pool:
     checked = list(pool.map(verify, findings))  # fan-out 2: one verifier per finding
 
 confirmed = sorted((c for c in checked if c["verdict"] == "confirmed"), key=lambda c: (RANK.get(c["severity"], 3), c["file"], c["line"]))
-rejected = [c for c in checked if c["verdict"] != "confirmed"]
+rejected = [c for c in checked if c["verdict"] == "rejected"]
+unverified = [c for c in checked if c["verdict"] == "unverified"]  # no answer is not a rejection
 print(f"\nConfirmed ({len(confirmed)}), most severe first:")
 for c in confirmed:
     print(f"  {c['severity']:<6} {c['file']}:{c['line']} — {c['claim']}")
@@ -140,4 +141,6 @@ for c in rejected:
     print(f"  {c['file']}:{c['line']} — {c['claim']} ({c['reason']})")
 print(f"\nAgents: {stats['agents']} ({len(files)} reviewers, {len(findings)} verifiers); requests {stats['requests']}; "
       f"tokens: {stats['input_tokens']} in, {stats['output_tokens']} out.")
-print(json.dumps({"confirmed": len(confirmed), "rejected": len(rejected)}))
+for c in unverified:
+    print(f"Unverified: {c['file']}:{c['line']} — {c['claim']} ({c['reason']})")
+print(json.dumps({"confirmed": len(confirmed), "rejected": len(rejected), "unverified": len(unverified)}))

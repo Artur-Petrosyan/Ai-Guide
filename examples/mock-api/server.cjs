@@ -984,6 +984,28 @@ function skillsScript(history, body, resolved) {
   ] };
 }
 
+// Preserved thinking, as on Claude Opus 5.5: a thinking block is bound to the system prompt, the tools and the messages it
+// was produced after. The real API answers a changed prefix with "a possible 400"; the mock always does, unless the request
+// asks for drop_block. cache_control and the thinking blocks themselves don't count.
+const boundTo = new Map(); // signature → the prefix the block was produced after
+function prefixKey(body, tools, messages) {
+  const clean = (v) => JSON.parse(JSON.stringify(v ?? null, (k, x) => (k === "cache_control" ? undefined : x)));
+  const blocks = (c) => (typeof c === "string" ? [{ type: "text", text: c }] : (c || []).filter((b) => b.type !== "thinking"));
+  return JSON.stringify(clean([blocks(body.system), tools, messages.map((m) => [m.role, blocks(m.content)])]));
+}
+function checkBinding(body, tools, history, beta) {
+  const behavior = body.thinking?.block_binding?.prefix_mismatch_behavior;
+  if (behavior && !String(beta || "").includes("thinking-binding-controls-2026-08-01")) return "thinking.block_binding requires the thinking-binding-controls-2026-08-01 beta header";
+  if (behavior === "drop_block" || body.thread) return null; // in a thread the API keeps the history itself
+  for (const [i, m] of history.entries()) {
+    for (const b of Array.isArray(m.content) ? m.content : []) {
+      if (b.type !== "thinking" || !boundTo.has(b.signature)) continue;
+      if (boundTo.get(b.signature) !== prefixKey(body, tools, history.slice(0, i))) return `messages.${i}: Invalid \`signature\` in \`thinking\` block. The block is bound to a different conversation.`;
+    }
+  }
+  return null;
+}
+
 // A check: thinking blocks from earlier replies came back whole and unchanged (stricter than the real API).
 function checkThinking(history) {
   for (const m of history) {
@@ -1165,7 +1187,7 @@ http
         if (tools.length === 0) tools = prev.tools; // in a thread the tools need not be sent again
       }
 
-      const problem = checkThinking(history) || checkCitations(history, body) || checkForcedTool(body);
+      const problem = checkThinking(history) || checkBinding(body, tools, history, req.headers["anthropic-beta"]) || checkCitations(history, body) || checkForcedTool(body);
       if (problem) {
         console.log(`request rejected: ${problem}`);
         return send(res, 400, { type: "error", error: { type: "invalid_request_error", message: `(mock) ${problem}` } });
@@ -1200,6 +1222,7 @@ http
         return send(res, 400, { type: "error", error: { type: "invalid_request_error", message: `(mock) ${script.bad}` } });
       }
       const { stop, content, thinkingTokens = 0, container, runs } = script;
+      for (const b of content) if (b.type === "thinking") boundTo.set(b.signature, prefixKey(body, tools, history));
       if (!content.some((b) => b.type === "thinking")) content.filter((b) => b.type === "tool_use").forEach((b) => bareUses.add(b.id));
       const id = `msg_mock_${++counter}`;
       const cache = cacheUsage(body, history);

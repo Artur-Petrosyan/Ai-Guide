@@ -764,7 +764,10 @@ so they are part of the interface. `tools/math.py` is the reference.
 7. То, что должно происходить всегда, — не строка CLAUDE.md: предложи
    хук или правило permissions.deny (Read(<путь>) и Edit(<путь>): Edit
    покрывает и Write, а правило Write(<путь>) не срабатывает никогда).
-   В .claude/settings.json пиши его только после моего согласия.
+   Скажи, что правила охватывают: файловые инструменты Claude и команды
+   вроде cat, но не скрипт, который сам открывает файл (его остановит
+   только песочница). В .claude/settings.json пиши его только после моего
+   согласия.
 8. Если в репозитории есть AGENTS.md — первой строкой @AGENTS.md:
    без импорта CLAUDE.md выключает чтение AGENTS.md в Claude Code.
 

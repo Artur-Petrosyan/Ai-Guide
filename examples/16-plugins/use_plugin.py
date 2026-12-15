@@ -39,9 +39,9 @@ async def run(prompt: str, cwd: Path) -> None:
         system_prompt={"type": "preset", "preset": "claude_code"},
         plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
         setting_sources=[],  # no user, project or local settings
-        allowed_tools=["Read", "Write", "Edit"],
+        allowed_tools=["Write(*)", "Edit(*)"],  # only inside cwd
         permission_mode="dontAsk",
-        max_turns=4,
+        max_turns=12,
     )
     async for message in query(prompt=prompt, options=options):
         if isinstance(message, SystemMessage) and message.subtype == "init":

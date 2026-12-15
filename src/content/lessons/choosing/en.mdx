@@ -408,7 +408,8 @@ After I approve:
    versions keep a CLAUDE.md with just the import).
 4. Rules for one part of the code: .claude/rules/<name>.md with paths.
 5. Each repeated procedure: .claude/skills/<name>/SKILL.md (the folder
-   name becomes the /command). description: what it does and when to
+   name becomes the /command; a name in the frontmatter must be the same,
+   or it replaces the command). description: what it does and when to
    use it, in the words I'll use. Steps as a checklist; SKILL.md under
    500 lines, details in separate files. A procedure with side effects
    (deploy, commit, send) gets disable-model-invocation: true.
@@ -421,7 +422,9 @@ After I approve:
    only those commands. A short report format.
 7. What must always happen: propose a hook or a permissions.deny rule
    (Read(<path>) / Edit(<path>); a Write(<path>) rule never matches) for
-   .claude/settings.json; write it only after I agree.
+   .claude/settings.json; write it only after I agree. Say what a deny
+   rule covers: Claude's file tools and commands such as cat, but not a
+   script that opens the file itself (only the sandbox stops that).
 8. Each line in one place only; nothing contradicts another file.
 
 When done: run the build and test commands you put in AGENTS.md and show

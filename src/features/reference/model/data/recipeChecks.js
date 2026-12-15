@@ -9,15 +9,15 @@
 
 export const RECIPE_CHECKS = {
   "memory-recipe": {
-    hash: "eb6d3360261e",
-    checked: "2026-12-12",
+    hash: "50f7e80060a8",
+    checked: "2026-12-15",
     en: {
       how: "Run on the lab shop; 12 automatic checks on the CLAUDE.md, rules and settings it wrote.",
-      result: "12/12. Before answering it counted the lines and checked the commands the file names, and it proposed the .env deny rule (Edit(…), which matches) instead of writing it unasked. An earlier run asked what the rules for src/billing/ were, since the bracket asked only for folders; the bracket now asks for each folder and its rules.",
+      result: "12/12. Before answering it counted the lines and checked the commands the file names. It proposed the .env deny rule instead of writing it unasked, and said what the rule covers (Claude’s file tools, commands such as cat) and what it doesn’t (a script that opens the file itself).",
     },
     ru: {
       how: "Прогон на учебном магазине; 12 автоматических проверок CLAUDE.md, правил и настроек, которые он написал.",
-      result: "12/12. Перед ответом он посчитал строки и проверил команды из файла, а правило deny для .env предложил (через Edit(…), которое срабатывает), а не записал сам. Прошлый прогон спросил, какие правила у src/billing/, потому что скобка просила только папки; теперь она просит каждую папку и её правила.",
+      result: "12/12. Перед ответом он посчитал строки и проверил команды из файла. Правило deny для .env предложил, а не записал сам, и сказал, что оно охватывает (файловые инструменты Claude, команды вроде cat), а что нет (скрипт, который сам открывает файл).",
     },
   },
   "choosing-recipe": {
@@ -33,27 +33,27 @@ export const RECIPE_CHECKS = {
     },
   },
   "choosing-setup": {
-    hash: "c7435a1a6667",
-    checked: "2026-12-12",
+    hash: "c2802933eb78",
+    checked: "2026-12-15",
     en: {
-      how: "Run on the lab shop, an existing project with code: AGENTS.md, rules, a skill, a subagent, a hook and settings in one pass.",
-      result: "12/13 (the 13th is for a person to judge). In the plan it asked about the release steps it couldn't see in the repo; after approval it wrote the files and ran npm test. Its two hooks work when run by hand: the .env guard blocks, the reviewer's git guard allows git diff and blocks git commit.",
+      how: "Run on the lab shop, an existing project with code: AGENTS.md, rules, a skill, a subagent and settings in one pass.",
+      result: "12/13 (the 13th is for a person to judge). In the plan it asked about the release steps it couldn’t see in the repo and wrote nothing; after approval it wrote the files and ran npm test. The release skill can be started only by you, and the .env deny rules came with a note on what they don’t stop.",
     },
     ru: {
-      how: "Прогон на учебном магазине, существующем проекте с кодом: AGENTS.md, правила, skill, subagent, hook и настройки за один проход.",
-      result: "12/13 (13-й пункт оценивает человек). В плане он спросил о шагах релиза, которых не видно в репозитории; после одобрения записал файлы и запустил npm test. Оба его hook работают при запуске вручную: охрана .env блокирует, а git-охрана рецензента пропускает git diff и блокирует git commit.",
+      how: "Прогон на учебном магазине, существующем проекте с кодом: AGENTS.md, правила, skill, subagent и настройки за один проход.",
+      result: "12/13 (13-й пункт оценивает человек). В плане он спросил о шагах релиза, которых не видно в репозитории, и ничего не записал; после одобрения записал файлы и запустил npm test. Skill для релиза запускаете только вы, а к правилам deny для .env приложено, чего они не остановят.",
     },
   },
   "hooks-recipe": {
-    hash: "014aa63452fe",
-    checked: "2026-12-12",
+    hash: "c635b51834a5",
+    checked: "2026-12-15",
     en: {
       how: "Automatic checks, then live: Claude Code tried to edit .env with the hook installed.",
-      result: "9/9 and 10/10 live: the edit was blocked. It ran its two sample commands itself before answering, and the guard is set to block if its own script fails (onFailure: block).",
+      result: "9/9 and 10/10 live: the edit was blocked. The guard is set to block if its own script fails (onFailure: block). A Stop hook, which the recipe also describes, was not part of this run.",
     },
     ru: {
       how: "Автоматические проверки, потом на деле: Claude Code пытался изменить .env с установленным hook.",
-      result: "9/9 и 10/10 на деле: изменение заблокировано. Две команды-примера он перед ответом запустил сам, а охранник настроен блокировать, если его скрипт упал (onFailure: block).",
+      result: "9/9 и 10/10 на деле: изменение заблокировано. Охранник настроен блокировать, если его скрипт упал (onFailure: block). Stop-hook, который рецепт тоже описывает, в этом прогоне не проверялся.",
     },
   },
   "skills-recipe": {
@@ -81,15 +81,15 @@ export const RECIPE_CHECKS = {
     },
   },
   "mcp-recipe": {
-    hash: "ad2a8b0071f6",
-    checked: "2026-12-12",
+    hash: "0822fb88e2fa",
+    checked: "2026-12-15",
     en: {
       how: "12 automatic checks; its own tests run. An earlier version was also connected to Claude Code (--mcp-config) with a question that needs both tools.",
-      result: "12/12; npm test passes 15 of 15, including a test that calls both tools through the real stdio entry. In Claude Code both tools answered; the live run once found a crash that in-memory tests missed, which is why the recipe asks for that end-to-end test.",
+      result: "12/12; npm test passes 23 of 23: every tool in memory on protocol 2026-07-28 and on the 2025 one, and through the real stdio entry. With Claude Code, both tools of the earlier version answered.",
     },
     ru: {
       how: "12 автоматических проверок; запущены его собственные тесты. Прошлую версию ещё и подключали к Claude Code (--mcp-config) с вопросом, которому нужны оба инструмента.",
-      result: "12/12; npm test проходит 15 из 15, включая тест, который вызывает оба инструмента через настоящий вход stdio. В Claude Code ответили оба инструмента; живой прогон однажды нашёл падение, которое тесты в памяти пропустили, поэтому рецепт и требует этот сквозной тест.",
+      result: "12/12; npm test проходит 23 из 23: каждый инструмент в памяти на протоколе 2026-07-28 и на протоколе 2025 года и через настоящий вход stdio. В Claude Code ответили оба инструмента прошлой версии.",
     },
   },
   "plugins-recipe": {
@@ -107,15 +107,15 @@ export const RECIPE_CHECKS = {
     },
   },
   "agent-sdk-recipe": {
-    hash: "c413f2125083",
-    checked: "2026-12-12",
+    hash: "67796128d171",
+    checked: "2026-12-15",
     en: {
-      how: "14 automatic checks on the current text; the hook test it wrote was run; an earlier version of the agent was run for real with claude-agent-sdk.",
-      result: "14/14. The code compiles, and its hook test passes: the order tool is allowed; writes outside REVIEW.md, reads outside the folder and web fetches are denied. The real run looked up orders through its own tool, ran the tests and wrote only REVIEW.md.",
+      how: "15 automatic checks on the current text; the hook test it wrote was run. The permission settings were tried on claude-agent-sdk 0.2.190: a write and a read outside the folder. An earlier version of the agent was run for real.",
+      result: "15/15. The code compiles, and its hook lets REVIEW.md through and denies an edit of the code and a read outside the folder. With Write(*) in allowed_tools a write outside the folder was denied; with the bare Write, which the recipe now warns against, it went through.",
     },
     ru: {
-      how: "14 автоматических проверок на текущем тексте; запущен написанный им тест hook; прошлую версию агента запускали по-настоящему через claude-agent-sdk.",
-      result: "14/14. Код компилируется, а его тест hook проходит: инструмент заказов разрешён; запись вне REVIEW.md, чтение вне папки и запросы в веб запрещены. В настоящем запуске агент смотрел заказы своим инструментом, запустил тесты и записал только REVIEW.md.",
+      how: "15 автоматических проверок на текущем тексте; запущен написанный им тест hook. Настройки разрешений испытаны на claude-agent-sdk 0.2.190: запись и чтение вне папки. Прошлую версию агента запускали по-настоящему.",
+      result: "15/15. Код компилируется, а его hook пропускает REVIEW.md и запрещает правку кода и чтение вне папки. С Write(*) в allowed_tools запись вне папки была запрещена; с голым Write, от которого рецепт теперь предостерегает, она прошла.",
     },
   },
   "managed-agents-recipe": {
@@ -133,16 +133,16 @@ export const RECIPE_CHECKS = {
     },
   },
   "parallel-agents-recipe": {
-    hash: "7feff15102da",
-    checked: "2026-12-12",
+    hash: "51f6f27e2a58",
+    checked: "2026-12-15",
     en: {
-      how: "Run with claude -p, which starts no workflow, to see how it reacts and whether every finding gets a verifier.",
-      result: "It says there is no Workflow tool and waits instead of faking one. With subagents, 3 reviewers found 10 issues and 8 verifiers checked the most severe: 6 confirmed, 2 rejected; the other 2 are listed as unverified, not rejected, as the recipe asks. No file changed.",
+      how: "Run with claude -p, in a session that had no Workflow tool, to see how it reacts and whether every finding gets a verifier.",
+      result: "It says there is no Workflow tool and waits instead of faking one. With subagents, 3 reviewers found 9 issues and 8 verifiers checked the most severe: 7 confirmed, 1 rejected; the last one is listed as unverified, not rejected, as the recipe asks. No file changed.",
       limits: "A real workflow (opted into in an interactive session) was not part of the lab.",
     },
     ru: {
-      how: "Прогон через claude -p, который workflow не запускает: как он поступит и получит ли каждая находка проверяющего.",
-      result: "Он говорит, что инструмента Workflow нет, и ждёт, а не изображает его. Через subagents 3 рецензента нашли 10 проблем, а 8 проверяющих проверили самые серьёзные: 6 подтверждены, 2 отклонены; оставшиеся 2 помечены как непроверенные, а не отклонённые, как и требует рецепт. Ни один файл не изменён.",
+      how: "Прогон через claude -p в сессии, где не было инструмента Workflow: как он поступит и получит ли каждая находка проверяющего.",
+      result: "Он говорит, что инструмента Workflow нет, и ждёт, а не изображает его. Через subagents 3 рецензента нашли 9 проблем, а 8 проверяющих проверили самые серьёзные: 7 подтверждены, 1 отклонена; последняя помечена как непроверенная, а не отклонённая, как и требует рецепт. Ни один файл не изменён.",
       limits: "Настоящий workflow (включается в интерактивной сессии) в лаборатории не запускался.",
     },
   },
@@ -175,15 +175,15 @@ export const RECIPE_CHECKS = {
     },
   },
   "memory-review": {
-    hash: "07c5d0466611",
-    checked: "2026-12-12",
+    hash: "7949e82aaab0",
+    checked: "2026-12-15",
     en: {
-      how: "An existing CLAUDE.md (with AGENTS.md and a rule file) with 7 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 7 of 7 and changed nothing; it ran npm test itself. One mild false alarm: it suggested turning “run npm test before committing” into a hook.",
+      how: "An existing CLAUDE.md (with AGENTS.md and a rule file) with 7 problems planted against its requirements; the review run word for word and compared with an answer key.",
+      result: "Found 7 of 7 and changed nothing; it ran npm test itself and asked four questions before any fix.",
     },
     ru: {
-      how: "Готовый CLAUDE.md (с AGENTS.md и файлом правил) с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 7 из 7 и ничего не изменил; npm test запустил сам. Одна лёгкая ложная тревога: предложил сделать hook из «запускай npm test перед коммитом».",
+      how: "Готовый CLAUDE.md (с AGENTS.md и файлом правил) с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
+      result: "Нашёл 7 из 7 и ничего не изменил; npm test запустил сам и задал четыре вопроса до исправлений.",
     },
   },
   "skills-review": {
@@ -213,15 +213,17 @@ export const RECIPE_CHECKS = {
     },
   },
   "hooks-review": {
-    hash: "51144e635462",
-    checked: "2026-12-12",
+    hash: "047dc6523fc5",
+    checked: "2026-12-15",
     en: {
-      how: "An existing set of hooks (a guard and a Stop hook) with 6 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 6 of 6 and changed nothing; it ran the guard itself on a Unix and a Windows path to show which one slips through.",
+      how: "An existing set of hooks (a guard and a Stop hook) with 6 problems planted against its requirements; the review run word for word and compared with an answer key.",
+      result: "Found 6 of 6 and changed nothing; it also saw that onFailure has no effect on the Stop hook.",
+      limits: "In the lab nobody could approve commands, so it checked the hooks by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый набор hooks (охрана и Stop-hook) с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 6 из 6 и ничего не изменил; сам запустил охрану на пути Unix и пути Windows, чтобы показать, какой проскакивает.",
+      how: "Готовый набор hooks (охрана и Stop-hook) с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; заметил и то, что onFailure на Stop-hook не действует.",
+      limits: "В лаборатории некому было одобрять команды, поэтому hooks он проверил чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "plugins-review": {
@@ -239,30 +241,30 @@ export const RECIPE_CHECKS = {
     },
   },
   "mcp-review": {
-    hash: "8b5e8f38d389",
-    checked: "2026-12-12",
+    hash: "e801b309af77",
+    checked: "2026-12-15",
     en: {
-      how: "An existing MCP server with 6 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
+      how: "An existing MCP server with 6 problems planted against its requirements; the review run word for word and compared with an answer key.",
       result: "Found 6 of 6 and changed nothing; it rightly marked the HTTP and data-changing requirements as not applying to this stdio, read-only server.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый MCP-сервер с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
+      how: "Готовый MCP-сервер с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
       result: "Нашёл 6 из 6 и ничего не изменил; требования к HTTP и к изменению данных верно отметил как не относящиеся к этому stdio-серверу только для чтения.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "agent-sdk-review": {
-    hash: "4f38d4c18fb0",
-    checked: "2026-12-12",
+    hash: "465fff8f3f23",
+    checked: "2026-12-15",
     en: {
-      how: "An existing Agent SDK agent with 7 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 7 of 7 and changed nothing; it marked the SDK version as unclear and asked instead of guessing.",
+      how: "An existing Agent SDK agent with 7 problems planted against its requirements; the review run word for word and compared with an answer key.",
+      result: "Found 7 of 7 and changed nothing, the bare Write in allowed_tools included; it marked the SDK version as unclear and asked instead of guessing.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый агент на Agent SDK с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 7 из 7 и ничего не изменил; версию SDK отметил как неясную и спросил, а не угадал.",
+      how: "Готовый агент на Agent SDK с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
+      result: "Нашёл 7 из 7 и ничего не изменил, заметил и голый Write в allowed_tools; версию SDK отметил как неясную и спросил, а не угадал.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
