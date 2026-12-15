@@ -237,7 +237,7 @@
   .ag-prose .player .off { opacity: 1 !important; }
 }
 
-/* ---------- AI Guide additions: steps wrapper, source marker, recipe ---------- */
+/* ---------- AI Handbook additions: steps wrapper, source marker, recipe ---------- */
 .ag-prose .ag-steps > ol { counter-reset: s; list-style: none; padding: 0; }
 .ag-prose .ag-steps > ol > li { counter-increment: s; position: relative; padding-left: calc(2em + 10px); margin: 8px 0; }
 .ag-prose .ag-steps > ol > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2em; font: 600 18px/1.5 Inter, sans-serif; color: var(--cob); text-align: center; }

@@ -1,4 +1,4 @@
-# AI Guide
+# AI Handbook
 
 A learning site about how Claude, agents and Claude Code work — step by step, with animations, runnable examples
 in Python and JavaScript, recipes for Claude, and a source for every claim. English first, Russian second.
@@ -25,7 +25,7 @@ npm run preview
 
 Reading needs no account. Authors and admins sign in to write lessons in Markdown; an admin publishes them at
 `/community`, and the site search finds them section by section, next to the guide’s own lessons. That part needs
-the AI Guide server (`server/`, plain Node — no packages): passwords hashed with Argon2id, sessions in an HttpOnly
+the AI Handbook server (`server/`, plain Node — no packages): passwords hashed with Argon2id, sessions in an HttpOnly
 cookie, SQLite through `node:sqlite`. Requires Node 24.7 or later (Node 26 here).
 
 Lessons can have images: PNG, JPEG, WebP or GIF (no SVG), up to 5 MB and 30 per lesson, at most 10,000 px a side and
@@ -83,7 +83,7 @@ PLAN.md                     the plan: decisions, stages, migration rules — sta
 INVENTORY.md                proof that the move from the two earlier handbooks lost nothing (generated)
 docs/QA.md                  what was checked after the move, what was fixed, what is left
 examples/                   runnable examples for the lessons, and the mock API
-server/                     the AI Guide server: API for signing in, users and community lessons; serves dist/ too
+server/                     the AI Handbook server: API for signing in, users and community lessons; serves dist/ too
   index.js, api.js          the HTTP server and its routes; config.js (environment), db.js (SQLite schema)
   auth.js, passwords.js     sessions, sign-in limits, Argon2id; cli.js (npm run admin); static.js (dist/, CSP)
   images.js                 images in lessons: the type by the bytes, size limits, metadata removed

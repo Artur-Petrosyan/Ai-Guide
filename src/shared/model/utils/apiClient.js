@@ -1,4 +1,4 @@
-// Calls to the AI Guide server (/api). The session lives in an HttpOnly cookie the browser sends by itself;
+// Calls to the AI Handbook server (/api). The session lives in an HttpOnly cookie the browser sends by itself;
 // the page never sees the token. Changing requests are JSON, which the server requires (with the Origin check).
 export class ApiError extends Error {
   constructor(status, code) {

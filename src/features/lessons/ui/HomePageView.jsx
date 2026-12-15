@@ -6,7 +6,7 @@ import { ArrowRightOutlined } from "@ant-design/icons";
 const HomePageView = ({ t, tracks }) => (
   <div className="ag-home">
     <section className="ag-hero">
-      <Typography.Title level={1} style={{ marginBottom: 8 }}>AI Guide</Typography.Title>
+      <Typography.Title level={1} style={{ marginBottom: 8 }}>AI Handbook</Typography.Title>
       <Typography.Paragraph className="ag-lead">{t("tagline")}</Typography.Paragraph>
       <Link to="/learn/how-to-use">
         <Button type="primary" size="large" icon={<ArrowRightOutlined />} iconPlacement="end">

@@ -30,7 +30,7 @@ function searchIndex() {
   };
 }
 
-// When the AI Guide server isn't running, answer quietly instead of a proxy error on every page: "who is signed in"
+// When the AI Handbook server isn't running, answer quietly instead of a proxy error on every page: "who is signed in"
 // gets { user: null, serverDown: true } (the site then hides signing in), anything else a JSON 503.
 const apiProxy = {
   target: "http://127.0.0.1:5182",
@@ -100,7 +100,7 @@ export default defineConfig({
       },
     },
   },
-  // /api goes to the AI Guide server (npm run server, port 5182): sign-in, users, uploaded lessons
+  // /api goes to the AI Handbook server (npm run server, port 5182): sign-in, users, uploaded lessons
   server: { port: 5180, strictPort: true, proxy: { "/api": apiProxy } },
   preview: { port: 5181, strictPort: true, proxy: { "/api": apiProxy } },
 });

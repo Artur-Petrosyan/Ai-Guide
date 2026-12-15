@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-AI Guide is a learning site about Claude, agents and Claude Code. It is built with React 19, Vite 8, antd 6 and MDX, in
+AI Handbook is a learning site about Claude, agents and Claude Code. It is built with React 19, Vite 8, antd 6 and MDX, in
 JavaScript (no TypeScript). Lessons are in English first, with Russian after. An optional plain-Node server in
 `server/` adds sign-in and lessons written by authors. `PLAN.md` (in Russian) holds the decisions, the stages and a
 dated journal (**Журнал**): read it before larger work, and add an entry to the journal when you finish one.

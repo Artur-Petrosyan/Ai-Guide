@@ -2,7 +2,7 @@
   "name": "ai-guide",
   "private": true,
   "version": "0.1.0",
-  "description": "AI Guide: how Claude API, agents, Claude Code, skills, subagents, hooks, MCP and RAG work — step by step",
+  "description": "AI Handbook: how Claude API, agents, Claude Code, skills, subagents, hooks, MCP and RAG work — step by step",
   "type": "module",
   "scripts": {
     "dev": "vite",

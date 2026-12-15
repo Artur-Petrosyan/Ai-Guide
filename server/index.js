@@ -1,4 +1,4 @@
-// The AI Guide server: the API for signing in, users and uploaded lessons; optionally the built site too.
+// The AI Handbook server: the API for signing in, users and uploaded lessons; optionally the built site too.
 //   npm run server                 the API on http://127.0.0.1:5182 (Vite's dev server sends /api here)
 //   AG_SERVE_DIST=1 npm run server  the API and the built site from dist/, in one process
 // Settings: server/config.js. The first admin: npm run admin -- create <login>
@@ -28,7 +28,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const config = loadConfig();
   const { server } = createApp(config);
   server.listen(config.port, config.host, () => {
-    console.log(`AI Guide server on http://${config.host}:${config.port}` + (config.serveDist ? ` (site from ${config.distDir}/)` : " (API only)"));
+    console.log(`AI Handbook server on http://${config.host}:${config.port}` + (config.serveDist ? ` (site from ${config.distDir}/)` : " (API only)"));
     console.log(`Database: ${config.dbPath}; changing requests accepted from: ${config.origins.join(", ")}`);
   });
 }
