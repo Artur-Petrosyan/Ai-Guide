@@ -670,10 +670,10 @@ start instead of guessing.
 
 Requirements:
 1. Layout: one folder plugins/<name>/ with package.json (name, version,
-   "type": "module", "exports": { ".": "./src/index.ts" }, "files", and
-   @opencode/plugin in dependencies) and src/index.ts, which default-exports
-   Plugin.define({ id, setup }) from @opencode/plugin. Skill bodies stay
-   Markdown files inside the folder: skills/<id>/SKILL.md.
+   "type": "module", "exports": { ".": "./src/index.ts" }, "files": ["src",
+   "skills"], and @opencode/plugin in dependencies) and src/index.ts, which
+   default-exports Plugin.define({ id, setup }) from @opencode/plugin. Skill
+   bodies stay Markdown files inside the folder: skills/<id>/SKILL.md.
 2. setup registers each part through its own API: skills with
    ctx.skill.transform, agents with ctx.agent.transform (mode "subagent",
    their permissions kept), commands with ctx.command.transform, MCP
@@ -683,9 +683,11 @@ Requirements:
 3. Files of the plugin are found from import.meta.url, not from the
    project, and read in setup before the transforms; transform callbacks
    stay synchronous, cheap and free of side effects.
-4. Keep tool, skill and agent descriptions short and specific: they are in
-   every request. Tools stay in Code Mode; codemode: false only for a tool
-   the agent needs on most tasks.
+4. Keep skill and agent descriptions short and specific: they are in every
+   request. Tools stay in Code Mode, where the model first sees only the
+   namespace: describe what its tools are for. codemode: false only for a
+   tool the agent needs on most tasks. A tool that changes data calls
+   ctx.permission.assert first: nothing else checks it.
 5. OpenCode adds no prefix to names: put the tools in a namespace and give
    skills and agents ids that won't clash with other plugins.
 6. Settings come from ctx.options, each with a default, and are passed with
@@ -700,8 +702,9 @@ Requirements:
 When done: show the tree and the files, add the plugin to "plugins" in
 opencode.json with its options, check that it loaded (opencode plugin list
 shows its id; the server log has "loading plugin" for it and no "failed to
-load plugin"), and tell me how to publish it with npm publish and install
-an exact version with opencode plugin add.
+load plugin") and that opencode debug agents shows the same rules for its
+agents as before the move. Then tell me how to publish it with npm publish
+and install an exact version with opencode plugin add.
 ```
 
 </Recipe>

@@ -458,21 +458,25 @@ Requirements:
    servers).
 2. Every path in hooks and MCP config goes through ${CLAUDE_PLUGIN_ROOT};
    hooks run their scripts in exec form ("command" + "args"); a guard hook
-   keeps, or gets, "onFailure": "block".
-3. Keep skill and agent descriptions short and specific: they are in the
-   context of every session where the plugin is on.
+   keeps, or gets, "onFailure": "block". A plugin can't carry permission
+   rules: a guard on Write|Edit must also check the command text of
+   Bash|PowerShell, and tell me which deny rules to keep in each project.
+3. In a plugin, agent files ignore hooks, mcpServers and permissionMode. If
+   an agent relies on one of them, tell me before you move it: its guard
+   would disappear without an error.
 4. Add a .claude-plugin/marketplace.json next to the plugin folder with a
-   relative source ("./<plugin>").
+   relative source ("./<plugin>") and the same name as in plugin.json.
 5. Remember the new names: /<plugin>:<skill>, <plugin>:<agent>,
    mcp__plugin_<plugin>_<server>__<tool>; update hook matchers and
    permission rules that used the old names.
 6. version in plugin.json keeps users on that version until it changes:
    bump it with every release.
-7. Once the plugin works, delete the originals from .claude/ and the hooks
-   object from settings.json: otherwise both copies load and hooks run twice.
+7. Keep the originals until I confirm that the plugin works (until then both
+   copies load and hooks run twice). Then delete only what was moved, and
+   from settings.json only those hooks.
 
-When done: show the tree and the files, run claude plugin validate on the
-plugin and the marketplace, and tell me the commands to try it with
+When done: show the tree and the files, run claude plugin validate
+--strict on the plugin and the marketplace, and tell me the commands to try it with
 --plugin-dir and to install it from the marketplace.
 ```
 

@@ -58,9 +58,10 @@ const options = (cwd, resume) => ({
     append: "You review Python code that handles money. Get the team's checklist first, check the " +
       "code against it and write the findings to REVIEW.md as path:line — problem — fix." },
   mcpServers: { team: TEAM },
-  // (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+  // approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
   allowedTools: ["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
+  settings: { permissions: { blockReadsOutsideWorkingDirectories: true, blockWritesOutsideWorkingDirectories: true } }, // the file tools can't leave cwd
   permissionMode: "dontAsk", // a call that would need approval is denied without asking
   settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },

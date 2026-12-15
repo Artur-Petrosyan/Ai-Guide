@@ -740,18 +740,18 @@ session starts with what it can't see in the code.
 
 Corrections I keep repeating:
 - [a command, a convention, a pitfall, in my own words]
-- [...]
-Things only I need: [list, or "none"]
-Folders with their own rules: [each folder and its rules, or "none"]
-Documents the agent should also follow: [CONTRIBUTING.md, docs/..., a URL, or "none"]
-Must always happen: [a check before commit, a banned command, or "none"]
+- [...] Things only I need: [list, or "none"] Folders with their own rules:
+  [each folder and its rules, or "none"] Documents the agent should also
+  follow: [CONTRIBUTING.md, docs/..., a URL, or "none"] Must never happen: [a
+  banned command, a protected file, or "none"]
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Requirements:
-1. Facts needed in every session only: build and test commands,
-   conventions that differ from tool defaults, pitfalls, rationale.
+1. Only what you couldn't work out from the code: build and test commands,
+   which check to run after which change, conventions that differ from tool
+   defaults, places where the code misleads, pitfalls, decisions and why.
 2. Every line concrete enough to verify ("run npm test before committing",
    not "test your changes").
 3. Short, with headers and bullets: OpenCode puts the whole file into
@@ -761,13 +761,15 @@ Requirements:
 5. No line that conflicts with another AGENTS.md, a CLAUDE.md or a file
    in "instructions": OpenCode combines them and resolves nothing.
 6. Rules for one folder go to an AGENTS.md in that folder (it loads when a
-   file there is read); existing documents go into "instructions" in
-   opencode.json instead of being copied; multi-step procedures become a
-   skill in .opencode/skills/; my personal lines go to AGENTS.local.md,
-   listed in "instructions" and added to .gitignore.
-7. What must always happen is not an AGENTS.md line: propose a rule under
-   "permissions" in opencode.json (the edit action also covers write and
-   patch) instead. Write it only after I agree.
+   file there is read); existing documents are never copied: needed every
+   session → "instructions" in opencode.json (the whole file loads each time),
+   otherwise one line saying when to read them; multi-step procedures become a
+   skill in .opencode/skills/; my personal lines go to AGENTS.local.md, listed
+   in "instructions" and added to .gitignore.
+7. What must never happen is not an AGENTS.md line: propose an entry under
+   "policies" in opencode.json, for example { "action": "tool.use",
+   "resource": "shell:git push *", "effect": "deny" } (edit also covers
+   write and patch); no agent can undo it. Write it only after I agree.
 8. If a folder has a CLAUDE.md, move its lines into the AGENTS.md there:
    OpenCode reads a CLAUDE.md only where there is no AGENTS.md. For Claude
    Code, leave that CLAUDE.md with @AGENTS.md as its first line.

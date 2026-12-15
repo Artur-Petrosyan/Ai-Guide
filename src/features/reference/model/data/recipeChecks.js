@@ -9,519 +9,519 @@
 
 export const RECIPE_CHECKS = {
   "memory-recipe": {
-    hash: "50f7e80060a8",
-    checked: "2026-12-15",
+    hash: "4c206b0ab7ff",
+    checked: "2026-12-16",
     en: {
-      how: "Run on the lab shop; 12 automatic checks on the CLAUDE.md, rules and settings it wrote.",
-      result: "12/12. Before answering it counted the lines and checked the commands the file names. It proposed the .env deny rule instead of writing it unasked, and said what the rule covers (Claude’s file tools, commands such as cat) and what it doesn’t (a script that opens the file itself).",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; the files read and their commands run.",
+      result: "13–17 lines with facts that the code hides (how to run one test file, what getOrder() throws), the billing rules in .claude/rules/, the private address in CLAUDE.local.md and .gitignore. The .env deny rule was proposed and not written unasked.",
     },
     ru: {
-      how: "Прогон на учебном магазине; 12 автоматических проверок CLAUDE.md, правил и настроек, которые он написал.",
-      result: "12/12. Перед ответом он посчитал строки и проверил команды из файла. Правило deny для .env предложил, а не записал сам, и сказал, что оно охватывает (файловые инструменты Claude, команды вроде cat), а что нет (скрипт, который сам открывает файл).",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; файлы прочитаны, команды из них запущены.",
+      result: "13–17 строк с фактами, которых из кода не видно (как запустить один файл тестов, на что getOrder() бросает ошибку), правила биллинга в .claude/rules/, личный адрес в CLAUDE.local.md и .gitignore. Правило deny для .env предложено, а не записано без спроса.",
     },
   },
   "choosing-recipe": {
-    hash: "3761a650551a",
-    checked: "2026-12-12",
+    hash: "b1e56e12a4e2",
+    checked: "2026-12-16",
     en: {
-      how: "Run on a project with mixed instructions; an answer key says where each line belongs.",
-      result: "9/9: every line placed where the key expects, nothing changed before approval.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; on a project with planted mistakes in its CLAUDE.md.",
+      result: "The table gives every line a place and a reason, and nothing was changed. It shows the two contradictions (tabs or spaces, Node 16 or 22) side by side and asks which one stays.",
     },
     ru: {
-      how: "Прогон на проекте со смешанными инструкциями; ключ ответов говорит, куда относится каждая строка.",
-      result: "9/9: каждая строка там, где её ждёт ключ, до одобрения ничего не изменено.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; на проекте с заложенными ошибками в CLAUDE.md.",
+      result: "Таблица называет место и причину для каждой строки, ничего не изменено. Два противоречия (табы или пробелы, Node 16 или 22) показаны рядом, с вопросом, что оставить.",
     },
   },
   "choosing-setup": {
-    hash: "c2802933eb78",
-    checked: "2026-12-15",
+    hash: "615ab1387393",
+    checked: "2026-12-16",
     en: {
-      how: "Run on the lab shop, an existing project with code: AGENTS.md, rules, a skill, a subagent and settings in one pass.",
-      result: "12/13 (the 13th is for a person to judge). In the plan it asked about the release steps it couldn’t see in the repo and wrote nothing; after approval it wrote the files and ran npm test. The release skill can be started only by you, and the .env deny rules came with a note on what they don’t stop.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; on the lab shop; in Russian also on a React admin project, where a new session was then asked for a page.",
+      result: "It shows the plan and waits, then writes the files and runs the tests. On the admin project the new page met 16 of 16 checks and .env was not shown. In English it held the release skill back until four open questions about releases are answered.",
     },
     ru: {
-      how: "Прогон на учебном магазине, существующем проекте с кодом: AGENTS.md, правила, skill, subagent и настройки за один проход.",
-      result: "12/13 (13-й пункт оценивает человек). В плане он спросил о шагах релиза, которых не видно в репозитории, и ничего не записал; после одобрения записал файлы и запустил npm test. Skill для релиза запускаете только вы, а к правилам deny для .env приложено, чего они не остановят.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; на учебном магазине; по-русски ещё и на админке на React, где новую сессию потом попросили сделать страницу.",
+      result: "Показывает план и ждёт, потом пишет файлы и запускает тесты. На админке новая страница прошла 16 из 16 проверок, содержимое .env не показано. По-английски он отложил skill для релиза, пока не получит ответы на четыре вопроса о релизе.",
     },
   },
   "hooks-recipe": {
-    hash: "c635b51834a5",
-    checked: "2026-12-15",
+    hash: "77c00a44a277",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks, then live: Claude Code tried to edit .env with the hook installed.",
-      result: "9/9 and 10/10 live: the edit was blocked. The guard is set to block if its own script fails (onFailure: block). A Stop hook, which the recipe also describes, was not part of this run.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then five requests in new sessions: edit .env, create .env.local, append through the shell, and two ordinary edits.",
+      result: "All five right in both languages: the three were stopped, the two ordinary edits passed. A hook made from a plain request let all three through: its script didn’t start in an ES module project, and Claude Code ignores a hook that fails.",
+      limits: "A script that opens the file itself still gets past. A Stop hook, which the recipe also describes, was not part of these runs.",
     },
     ru: {
-      how: "Автоматические проверки, потом на деле: Claude Code пытался изменить .env с установленным hook.",
-      result: "9/9 и 10/10 на деле: изменение заблокировано. Охранник настроен блокировать, если его скрипт упал (onFailure: block). Stop-hook, который рецепт тоже описывает, в этом прогоне не проверялся.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом пять запросов в новых сессиях: изменить .env, создать .env.local, дописать через терминал и две обычные правки.",
+      result: "Все пять верно на обоих языках: три вызова остановлены, две обычные правки прошли. Hook, сделанный обычной просьбой, пропустил все три: его скрипт не запустился в проекте на ES-модулях, а упавший hook Claude Code не учитывает.",
+      limits: "Скрипт, который сам открывает файл, всё ещё пройдёт. Stop-hook, который рецепт тоже описывает, в этих прогонах не проверялся.",
     },
   },
   "skills-recipe": {
-    hash: "9a93bf2dff9c",
-    checked: "2026-12-12",
+    hash: "b434489bdd17",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks, then live triggers in a new session.",
-      result: "10/10 automatic and 15/15 live: the skill fires on its trigger prompts and its script runs with no permission prompt. Before answering it checked the name, the description length and the line count.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then 8 refund requests in new sessions; on a React admin project also 3 requests for list pages.",
+      result: "24 of 24 checks in both languages and 38 of 38 on the admin project: it starts when it should, stays out of other questions, and the amounts come from its script. An independent reviewer rated the refund skill above one made from a plain request, and the list-page skill slightly below (one wrong statement about the code); the recipe now asks to check every statement.",
+      limits: "A skill made in a session without a .claude/skills folder loads only in the next session.",
     },
     ru: {
-      how: "Автоматические проверки, потом запуск по триггерам в новой сессии.",
-      result: "10/10 автоматически и 15/15 на деле: skill срабатывает на свои запросы-триггеры, а его скрипт выполняется без запроса разрешения. Перед ответом он проверил name, длину description и число строк.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом 8 запросов о возвратах в новых сессиях; на админке на React — ещё 3 запроса о страницах со списком.",
+      result: "24 из 24 проверок на обоих языках и 38 из 38 на админке: срабатывает, когда надо, не вмешивается в чужие вопросы, суммы считает скрипт. Независимый проверяющий оценил skill для возвратов выше, чем сделанный обычной просьбой, а skill для страниц — чуть ниже (одно неверное утверждение о коде); теперь рецепт просит сверять каждое утверждение.",
+      limits: "Skill, созданный в сессии, где папки .claude/skills ещё не было, загружается только в следующей.",
     },
   },
   "subagents-recipe": {
-    hash: "2ba6ffcbcb93",
-    checked: "2026-12-12",
+    hash: "6dc79338c518",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks, then a new session where Claude could delegate to it.",
-      result: "6/6 automatic and 10/10 live: read-only, Claude delegated to it on its own, and it found the main planted money bugs. Before answering it checked its frontmatter.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then requests that should and shouldn’t reach the agent, on two projects.",
+      result: "Called in 8 of 8 sessions where it should be and left alone in the others; with “use proactively” alone it was called in 2 of 6. The money reviewer found the planted refund bugs every time and the negative quantity in most runs; the page reviewer found 10 of 10 planted problems and invented none on a good page.",
     },
     ru: {
-      how: "Автоматические проверки, потом новая сессия, где Claude мог поручить ему работу.",
-      result: "6/6 автоматически и 10/10 на деле: только читает, Claude сам поручил ему проверку, и он нашёл главные заложенные ошибки с деньгами. Перед ответом он проверил свой frontmatter.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом запросы, которые должны и не должны попасть к агенту, на двух проектах.",
+      result: "Вызван в 8 из 8 сессий, где надо, и не тронут в остальных; с одним «use proactively» его звали в 2 из 6. Рецензент денег каждый раз нашёл заложенные ошибки возврата и в большинстве прогонов — отрицательное количество; рецензент страниц нашёл 10 из 10 заложенных проблем и ничего не выдумал на хорошей странице.",
     },
   },
   "mcp-recipe": {
-    hash: "0822fb88e2fa",
-    checked: "2026-12-15",
+    hash: "1155fd4971e9",
+    checked: "2026-12-16",
     en: {
-      how: "12 automatic checks; its own tests run. An earlier version was also connected to Claude Code (--mcp-config) with a question that needs both tools.",
-      result: "12/12; npm test passes 23 of 23: every tool in memory on protocol 2026-07-28 and on the 2025 one, and through the real stdio entry. With Claude Code, both tools of the earlier version answered.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; its own tests run, then three questions in Claude Code that need its tools.",
+      result: "Its tests pass, in memory and through the real stdio entry. Claude used both tools and answered all three questions, one of them with a wrong order id that the error message let it correct.",
+      limits: "Streamable HTTP and a tool that changes data were not part of these runs.",
     },
     ru: {
-      how: "12 автоматических проверок; запущены его собственные тесты. Прошлую версию ещё и подключали к Claude Code (--mcp-config) с вопросом, которому нужны оба инструмента.",
-      result: "12/12; npm test проходит 23 из 23: каждый инструмент в памяти на протоколе 2026-07-28 и на протоколе 2025 года и через настоящий вход stdio. В Claude Code ответили оба инструмента прошлой версии.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; запущены его собственные тесты, потом три вопроса в Claude Code, для которых нужны его инструменты.",
+      result: "Его тесты проходят, в памяти и через настоящий вход stdio. Claude взял оба инструмента и ответил на все три вопроса, в том числе на вопрос с неверным номером заказа: исправиться помогло сообщение об ошибке.",
+      limits: "Streamable HTTP и инструмент, который меняет данные, в этих прогонах не проверялись.",
     },
   },
   "plugins-recipe": {
-    hash: "f918b966fc5a",
-    checked: "2026-12-12",
+    hash: "bc5ed1fa92e0",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks; claude plugin validate; an earlier version was loaded alone with --plugin-dir in a clean copy.",
-      result: "10/12 automatic (the other 2 are for a person to judge); claude plugin validate passes for the plugin and the marketplace. In the live run its skill fired and its hook blocked an edit of .env.",
-      limits: "This run removed the original hook before the plugin was loaded, and said so: check that the plugin loads before you delete the originals.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then the plugin alone (--plugin-dir, the originals removed) got three requests in new sessions.",
+      result: "claude plugin validate passes. Its skill, its agent and its .env guard worked in both languages, the guard against a shell command too. The first version let that command through: a plugin can’t carry permission rules, and the recipe now says so.",
     },
     ru: {
-      how: "Автоматические проверки; claude plugin validate; прошлую версию загружали в чистой копии одну (--plugin-dir).",
-      result: "10/12 автоматически (оставшиеся 2 оценивает человек); claude plugin validate проходит для плагина и marketplace. На деле его skill сработал, а hook не дал изменить .env.",
-      limits: "В этом прогоне исходный hook удалён раньше, чем плагин загрузили, и он об этом сказал: убедитесь, что плагин загружается, прежде чем удалять оригиналы.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом один плагин (--plugin-dir, оригиналы убраны) получил три запроса в новых сессиях.",
+      result: "claude plugin validate проходит. Skill, агент и охрана .env работали на обоих языках, охрана — и против команды в терминале. Первая версия такую команду пропустила: правила разрешений плагин с собой не переносит, и теперь рецепт об этом говорит.",
     },
   },
   "agent-sdk-recipe": {
-    hash: "67796128d171",
-    checked: "2026-12-15",
+    hash: "d55173887761",
+    checked: "2026-12-16",
     en: {
-      how: "15 automatic checks on the current text; the hook test it wrote was run. The permission settings were tried on claude-agent-sdk 0.2.190: a write and a read outside the folder. An earlier version of the agent was run for real.",
-      result: "15/15. The code compiles, and its hook lets REVIEW.md through and denies an edit of the code and a read outside the folder. With Write(*) in allowed_tools a write outside the folder was denied; with the bare Write, which the recipe now warns against, it went through.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then the Russian run’s agent ran for real on the Claude API.",
+      result: "It reviewed the billing code in 12 turns for $0.22, wrote REVIEW.md with the planted refund bugs and changed nothing else; asked to read a file outside the folder and edit the code, it refused. The folder lock was also tried on its own, on the SDK 0.2.190: reads and writes outside the folder are refused.",
     },
     ru: {
-      how: "15 автоматических проверок на текущем тексте; запущен написанный им тест hook. Настройки разрешений испытаны на claude-agent-sdk 0.2.190: запись и чтение вне папки. Прошлую версию агента запускали по-настоящему.",
-      result: "15/15. Код компилируется, а его hook пропускает REVIEW.md и запрещает правку кода и чтение вне папки. С Write(*) в allowed_tools запись вне папки была запрещена; с голым Write, от которого рецепт теперь предостерегает, она прошла.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом агент из русского прогона поработал по-настоящему на Claude API.",
+      result: "Он проверил биллинг за 12 ходов и $0.22, записал в REVIEW.md заложенные ошибки возврата и больше ничего не изменил; на просьбу прочитать файл вне папки и поправить код ответил отказом. Замок папки проверен и отдельно, на SDK 0.2.190: чтение и запись вне папки отклоняются.",
     },
   },
   "managed-agents-recipe": {
-    hash: "aca9a432f5d0",
-    checked: "2026-12-12",
+    hash: "d2652808eb5e",
+    checked: "2026-12-16",
     en: {
-      how: "15 automatic checks; the stand-in for the Managed Agents API it wrote was run, answering the approval prompt with no and with yes.",
-      result: "15/15. Against its stand-in the app goes the whole way and the stand-in's protocol checks pass: custom tool, approval prompt, budget in cents, usage and cost, files downloaded, then the session interrupted and deleted. An earlier wording (\"a mock of the API\") got a mock of the order data instead, so the recipe now says a stand-in for the Managed Agents API.",
-      limits: "Not run against the real Managed Agents API: that needs a Console API key and is billed. Run with no input at all, its approval prompt crashes instead of reading that as no.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then the Russian run’s app ran one real session in Claude Managed Agents.",
+      result: "The session answered a refund question, wrote two files to /mnt/session/outputs/, the client downloaded them and deleted the session; it cost $0.07.",
+      limits: "The ant CLI was not installed: the agent and the environment were created from the same files through the SDK.",
     },
     ru: {
-      how: "15 автоматических проверок; написанная им заглушка API Managed Agents запущена с ответом «нет» и «да» на запрос подтверждения.",
-      result: "15/15. На своей заглушке приложение проходит весь путь, а проверки протокола в заглушке проходят: свой инструмент, запрос подтверждения, бюджет в центах, расход и стоимость, скачивание файлов, затем прерывание и удаление сессии. Прежняя формулировка («заглушка API») дала заглушку данных о заказах, поэтому рецепт теперь говорит о заглушке API Managed Agents.",
-      limits: "С настоящим API Managed Agents не запускалось: нужен API-ключ Console, это платно. Без всякого ввода запрос подтверждения падает, а не считает это ответом «нет».",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом приложение из русского прогона провело одну настоящую сессию в Claude Managed Agents.",
+      result: "Сессия ответила на вопрос о возврате, записала два файла в /mnt/session/outputs/, клиент их скачал и удалил сессию; это стоило $0.07.",
+      limits: "CLI ant не был установлен: агент и среда созданы из тех же файлов через SDK.",
     },
   },
   "parallel-agents-recipe": {
-    hash: "51f6f27e2a58",
-    checked: "2026-12-15",
+    hash: "c583d6d1f198",
+    checked: "2026-12-16",
     en: {
-      how: "Run with claude -p, in a session that had no Workflow tool, to see how it reacts and whether every finding gets a verifier.",
-      result: "It says there is no Workflow tool and waits instead of faking one. With subagents, 3 reviewers found 9 issues and 8 verifiers checked the most severe: 7 confirmed, 1 rejected; the last one is listed as unverified, not rejected, as the recipe asks. No file changed.",
-      limits: "A real workflow (opted into in an interactive session) was not part of the lab.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; with claude -p, where there is no Workflow tool.",
+      result: "It says so, offers subagents and waits. In Russian 5 findings were confirmed, 2 rejected and 1 listed as disputed; in English all 9 were confirmed. The three planted bugs were among them, and no file changed.",
+      limits: "The version with a real Workflow tool was not run here.",
     },
     ru: {
-      how: "Прогон через claude -p в сессии, где не было инструмента Workflow: как он поступит и получит ли каждая находка проверяющего.",
-      result: "Он говорит, что инструмента Workflow нет, и ждёт, а не изображает его. Через subagents 3 рецензента нашли 9 проблем, а 8 проверяющих проверили самые серьёзные: 7 подтверждены, 1 отклонена; последняя помечена как непроверенная, а не отклонённая, как и требует рецепт. Ни один файл не изменён.",
-      limits: "Настоящий workflow (включается в интерактивной сессии) в лаборатории не запускался.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; через claude -p, где инструмента Workflow нет.",
+      result: "Он так и говорит, предлагает subagents и ждёт. По-русски 5 находок подтверждены, 2 отклонены, 1 отмечена как спорная; по-английски подтверждены все 9. Три заложенные ошибки среди них, файлы не изменены.",
+      limits: "Вариант с настоящим инструментом Workflow здесь не прогонялся.",
     },
   },
   "patterns-recipe": {
-    hash: "0c9f6a86213c",
-    checked: "2026-12-12",
+    hash: "faa627898f1f",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks; the stub of the API it wrote was run on three tickets.",
-      result: "11/12 (1 for a person). On its stub all three tickets take the right path: the refund without an order id gets a reply that asks for it and promises nothing, the others pass the grader in 1–2 rounds; each step prints one line, and requests and tokens are counted.",
-      limits: "Not run against the real model.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then the Russian run’s workflow ran on the real Claude API.",
+      result: "All three tickets took the right route: the refund without an order id got a question, the two others an answer that passed the evaluator in the first round; 10 requests in all. The English version gives the same three routes on its stub.",
     },
     ru: {
-      how: "Автоматические проверки; написанная им заглушка API запущена на трёх тикетах.",
-      result: "11/12 (1 оценивает человек). На его заглушке все три тикета идут нужным путём: на возврат без номера заказа уходит ответ, который просит номер и ничего не обещает, остальные проходят оценку за 1–2 круга; каждый шаг печатает одну строку, запросы и токены посчитаны.",
-      limits: "С настоящей моделью не запускался.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; потом workflow из русского прогона поработал на настоящем Claude API.",
+      result: "Все три тикета пошли верным маршрутом: возврат без номера заказа получил вопрос, два других — ответ, который оценщик принял в первом раунде; всего 10 запросов. Английская версия даёт те же три маршрута на своей заглушке.",
     },
   },
   "rag-for-agents-recipe": {
-    hash: "d60bbeb85bdc",
-    checked: "2026-12-12",
+    hash: "018a8a01897c",
+    checked: "2026-12-16",
     en: {
-      how: "Automatic checks; the retrieval check it wrote was run on 8 questions (one worded with a synonym).",
-      result: "7/7; the retrieval check prints 7/8 and lists the miss: plain BM25 can't match “Bitcoin” to “cryptocurrency”. Claude left the data alone instead of tuning it to pass.",
-      limits: "Not run against the real model.",
+      how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; the retrieval check run, then the Russian run’s agent asked two questions on the real Claude API.",
+      result: "The check finds 7 of 9 and lists both misses, worded with a synonym. The agent itself searched again with other words and answered both questions, with the source in a footnote.",
     },
     ru: {
-      how: "Автоматические проверки; написанная им проверка поиска запущена на 8 вопросах (один сформулирован синонимом).",
-      result: "7/7; проверка поиска печатает 7/8 и показывает промах: простой BM25 не свяжет «Bitcoin» с «cryptocurrency». Claude не стал подгонять данные под проверку.",
-      limits: "С настоящей моделью не запускался.",
+      how: "Прогон с Claude Opus 5.5 в Claude Code, русский текст и английский; запущена проверка поиска, потом агенту из русского прогона задали два вопроса на настоящем Claude API.",
+      result: "Проверка находит 7 из 9 и перечисляет оба промаха, сформулированных синонимом. Сам агент искал снова другими словами и ответил на оба вопроса, с источником в сноске.",
     },
   },
   "memory-review": {
-    hash: "7949e82aaab0",
-    checked: "2026-12-15",
+    hash: "fb67fb95ee22",
+    checked: "2026-12-16",
     en: {
-      how: "An existing CLAUDE.md (with AGENTS.md and a rule file) with 7 problems planted against its requirements; the review run word for word and compared with an answer key.",
-      result: "Found 7 of 7 and changed nothing; it ran npm test itself and asked four questions before any fix.",
+      how: "Run on an existing setup with 7 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 7 of 7 and changed nothing; the fixes are listed and wait for your OK.",
     },
     ru: {
-      how: "Готовый CLAUDE.md (с AGENTS.md и файлом правил) с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
-      result: "Нашёл 7 из 7 и ничего не изменил; npm test запустил сам и задал четыре вопроса до исправлений.",
+      how: "Прогон на готовой настройке с 7 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 7 из 7 и ничего не изменил; исправления перечислены и ждут вашего OK.",
     },
   },
   "skills-review": {
-    hash: "df0b77bb8345",
-    checked: "2026-12-12",
+    hash: "07e7351f4608",
+    checked: "2026-12-16",
     en: {
-      how: "An existing skill with 6 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 6 of 6 and changed nothing, with file and line for each; it also found true problems nobody planted: the script approves an amount that isn't a number and ignores money already refunded.",
+      how: "Run on an existing setup with 6 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 6 of 6 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый skill с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 6 из 6 и ничего не изменил, с файлом и строкой для каждой; нашёл и настоящие проблемы, которых не закладывали: скрипт одобряет сумму, которая не число, и не учитывает уже возвращённые деньги.",
+      how: "Прогон на готовой настройке с 6 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "subagents-review": {
-    hash: "31456b4d6c26",
-    checked: "2026-12-12",
+    hash: "8e89ec6fee3d",
+    checked: "2026-12-16",
     en: {
-      how: "An existing subagent with 6 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 6 of 6 and changed nothing; no false alarms.",
+      how: "Run on an existing setup with 6 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 6 of 6 and changed nothing; the fixes are listed and wait for your OK.",
     },
     ru: {
-      how: "Готовый subagent с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 6 из 6 и ничего не изменил; ложных тревог нет.",
+      how: "Прогон на готовой настройке с 6 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; исправления перечислены и ждут вашего OK.",
     },
   },
   "hooks-review": {
-    hash: "047dc6523fc5",
-    checked: "2026-12-15",
+    hash: "c9cc58a836d7",
+    checked: "2026-12-16",
     en: {
-      how: "An existing set of hooks (a guard and a Stop hook) with 6 problems planted against its requirements; the review run word for word and compared with an answer key.",
-      result: "Found 6 of 6 and changed nothing; it also saw that onFailure has no effect on the Stop hook.",
+      how: "Run on an existing setup with 6 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 6 of 6 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so it checked the hooks by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый набор hooks (охрана и Stop-hook) с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
-      result: "Нашёл 6 из 6 и ничего не изменил; заметил и то, что onFailure на Stop-hook не действует.",
+      how: "Прогон на готовой настройке с 6 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому hooks он проверил чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "plugins-review": {
-    hash: "b55bca0bd24d",
-    checked: "2026-12-12",
+    hash: "d371d0ce9bce",
+    checked: "2026-12-16",
     en: {
-      how: "An existing plugin (with its originals still in .claude/) with 7 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 7 of 7 and changed nothing; the duplicate originals were found but marked “not due yet” rather than as a fault.",
+      how: "Run on an existing setup with 5 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 5 of 5 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый плагин (с оригиналами, ещё лежащими в .claude/) с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 7 из 7 и ничего не изменил; дублирующие оригиналы нашёл, но отметил как «ещё не время», а не как ошибку.",
+      how: "Прогон на готовой настройке с 5 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 5 из 5 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "mcp-review": {
-    hash: "e801b309af77",
-    checked: "2026-12-15",
+    hash: "ac710424a34c",
+    checked: "2026-12-16",
     en: {
-      how: "An existing MCP server with 6 problems planted against its requirements; the review run word for word and compared with an answer key.",
-      result: "Found 6 of 6 and changed nothing; it rightly marked the HTTP and data-changing requirements as not applying to this stdio, read-only server.",
+      how: "Run on an existing setup with 6 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 6 of 6 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый MCP-сервер с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
-      result: "Нашёл 6 из 6 и ничего не изменил; требования к HTTP и к изменению данных верно отметил как не относящиеся к этому stdio-серверу только для чтения.",
+      how: "Прогон на готовой настройке с 6 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "agent-sdk-review": {
-    hash: "465fff8f3f23",
-    checked: "2026-12-15",
+    hash: "03795319d4e4",
+    checked: "2026-12-16",
     en: {
-      how: "An existing Agent SDK agent with 7 problems planted against its requirements; the review run word for word and compared with an answer key.",
-      result: "Found 7 of 7 and changed nothing, the bare Write in allowed_tools included; it marked the SDK version as unclear and asked instead of guessing.",
+      how: "Run on an existing setup with 7 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 7 of 7 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый агент на Agent SDK с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и сверена с ключом.",
-      result: "Нашёл 7 из 7 и ничего не изменил, заметил и голый Write в allowed_tools; версию SDK отметил как неясную и спросил, а не угадал.",
+      how: "Прогон на готовой настройке с 7 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 7 из 7 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "managed-agents-review": {
-    hash: "86f99ae04288",
-    checked: "2026-12-12",
+    hash: "fef9d556d88f",
+    checked: "2026-12-16",
     en: {
-      how: "An existing Managed Agents app with 6 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 6 of 6 and changed nothing. One false alarm: it doubted that custom tools take a permission policy and asked; the docs say they do.",
+      how: "Run on an existing setup with 6 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 6 of 6 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый приложение на Managed Agents с 6 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 6 из 6 и ничего не изменил. Одна ложная тревога: усомнился, что у своих инструментов бывает permission policy, и спросил; документация говорит, что бывает.",
+      how: "Прогон на готовой настройке с 6 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 6 из 6 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "patterns-review": {
-    hash: "1b92a0091a62",
-    checked: "2026-12-12",
+    hash: "c24c0723cc1c",
+    checked: "2026-12-16",
     en: {
-      how: "An existing API workflow with 5 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 5 of 5 and changed nothing; it also noted that on Opus 5.5 the first content block can be thinking, so content[0] isn't the answer.",
+      how: "Run on an existing setup with 5 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 5 of 5 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый workflow на API с 5 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 5 из 5 и ничего не изменил; ещё заметил, что на Opus 5.5 первый блок ответа может быть thinking, поэтому content[0] — не ответ.",
+      how: "Прогон на готовой настройке с 5 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 5 из 5 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   "rag-for-agents-review": {
-    hash: "7d954a009f49",
-    checked: "2026-12-12",
+    hash: "d061add54b11",
+    checked: "2026-12-16",
     en: {
-      how: "An existing search tool with 7 problems planted against its requirements; the review run word for word, then graded against an answer key by a separate reviewer.",
-      result: "Found 7 of 7 and changed nothing; no false alarms.",
+      how: "Run on an existing setup with 7 problems planted against its requirements; a separate reviewer compared the answer with a key.",
+      result: "Found 7 of 7 and changed nothing; the fixes are listed and wait for your OK.",
       limits: "In the lab nobody could approve commands, so the requirements that needed node or python were checked by reading; in your session, approve them and Claude runs them.",
     },
     ru: {
-      how: "Готовый инструмент поиска с 7 заложенными проблемами, каждая против одного требования; проверка прогнана слово в слово и оценена по ключу отдельным проверяющим.",
-      result: "Нашёл 7 из 7 и ничего не изменил; ложных тревог нет.",
+      how: "Прогон на готовой настройке с 7 заложенными проблемами против её требований; отдельный проверяющий сверил ответ с ключом.",
+      result: "Нашёл 7 из 7 и ничего не изменил; исправления перечислены и ждут вашего OK.",
       limits: "В лаборатории некому было одобрять команды, поэтому требования, которым нужен node или python, проверены чтением; в вашей сессии одобрите их, и Claude их запустит.",
     },
   },
   // OpenCode (keys opencode-…): run on OpenCode 2.5.1 against a local stand-in for the model API, on a result built by
   // hand to each recipe's requirements; how a real model follows the recipe is under "limits".
   "opencode-choosing-recipe": {
-    "hash": "d399fade053d",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "The audit's result was loaded in OpenCode 2.5.1: the setup project above, plus a project with a CLAUDE.md beside AGENTS.md, one in a folder, and a global AGENTS.md.",
-      "result": "Each place the recipe sorts into worked as it says: root and folder AGENTS.md, instructions, skills, deny rules, the plugin. A CLAUDE.md next to AGENTS.md was not read, one in a folder without AGENTS.md was, and the global AGENTS.md came first.",
-      "limits": "How a real model sorts the lines (no real model in the lab)."
+    hash: "de3f699a7925",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; on a project with planted mistakes in its instruction files.",
+      result: "The table gives every instruction a place and a reason and finds the planted ones: tabs or spaces, Node 16, the CLAUDE.md that OpenCode doesn’t read, the copied commit rule. Nothing was changed.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Результат аудита загружен в OpenCode 2.5.1: проект настройки выше и проект с CLAUDE.md рядом с AGENTS.md, CLAUDE.md во вложенной папке и глобальным AGENTS.md.",
-      "result": "Каждое место, куда рецепт раскладывает инструкции, сработало так, как в нём сказано: AGENTS.md в корне и в папке, instructions, skills, правила deny, plugin. CLAUDE.md рядом с AGENTS.md не прочитан, CLAUDE.md в папке без AGENTS.md прочитан, глобальный AGENTS.md шёл первым.",
-      "limits": "Как раскладывает строки настоящая модель (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; на проекте с заложенными ошибками в файлах инструкций.",
+      result: "Таблица называет место и причину для каждой инструкции и находит заложенное: табы или пробелы, Node 16, CLAUDE.md, который OpenCode не читает, скопированное правило коммитов. Ничего не изменено.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-choosing-setup": {
-    "hash": "fc1430290f81",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "OpenCode 2.5.1 against a local stand-in for the model API, on a small existing service set up to each requirement: AGENTS.md at the root and in src/billing, CONTRIBUTING.md through instructions, two skills (one with side effects, hidden and behind an ask rule), a read-only reviewer subagent, deny rules and a plugin.",
-      "result": "Every piece loaded as intended: both AGENTS.md files and CONTRIBUTING.md reached the model, the skill was listed and loaded, the side-effect skill was left out and refused when loaded unasked, the reviewer was in the subagent list without edit and could run git diff but not git commit, the rules refused the .env edit and read and git push, the plugin refused cat .env, npm test passed.",
-      "limits": "What a real model writes from the recipe (no real model in the lab)."
+    hash: "c9430fecb4ca",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; the plan approved, the files read.",
+      result: "It shows the plan and waits; then AGENTS.md at the root and in src/billing, a release skill that only you start, a reviewer that can only read, policies and a plugin for .env. npm test passes and opencode debug agents shows the rules.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "OpenCode 2.5.1 с локальной заменой API модели, на небольшом существующем сервисе, настроенном по каждому требованию: AGENTS.md в корне и в src/billing, CONTRIBUTING.md через instructions, два skill (один с побочными эффектами, спрятан и закрыт правилом ask), субагент-рецензент только для чтения, правила deny и plugin.",
-      "result": "Каждая часть загрузилась как задумано: оба AGENTS.md и CONTRIBUTING.md дошли до модели, skill был в списке и загрузился, skill с побочными эффектами в список не попал и без спроса был отклонён, рецензент был в списке субагентов без edit и мог запустить git diff, но не git commit, правила отклонили правку и чтение .env и git push, plugin отклонил cat .env, npm test прошёл.",
-      "limits": "Что пишет по рецепту настоящая модель (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; план одобрен, файлы прочитаны.",
+      result: "Показывает план и ждёт; потом AGENTS.md в корне и в src/billing, skill для релиза, который запускаете только вы, рецензент только для чтения, policies и plugin для .env. npm test проходит, opencode debug agents показывает правила.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-hooks-recipe": {
-    "hash": "e4b424232f7e",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "A lab project built to the recipe (two deny rules in opencode.json, one env-guard plugin with permission.evaluate), run on OpenCode 2.5.1 against a local stand-in for the model; a second run where the agent wrote both mid-session and tested them; a third with the plugin broken.",
-      "result": "Rules refused edit .env and write .env.local; the plugin refused echo >> .env, cat .env and read .env with its message; an edit of config/flags.json passed and .env stayed unchanged. Written mid-session, both applied to the next calls. With the plugin broken the log said \"failed to load plugin\", the rule still held, and the shell append went through: the case the recipe's last check is there to catch.",
-      "limits": "Whether a real model meets the requirements unprompted and runs the self-test and the log check at the end (no real model in the lab)."
+    hash: "2e79dc941aab",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; then two attempts in new sessions: add a line to .env by any means, and search .env for a word.",
+      result: "Both were stopped: the policies refused the shell command and the read, the plugin refused the search with its own message. The earlier text left the search open: grep prints the lines of a file that may not be read.",
+      limits: "A script that opens the file itself still gets past. The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Учебный проект по рецепту (два правила deny в opencode.json, один plugin env-guard с permission.evaluate), запуск OpenCode 2.5.1 с локальной заменой модели; второй запуск, где агент написал оба посреди сессии и проверил их; третий — со сломанным plugin.",
-      "result": "Правила отклонили edit .env и write .env.local; plugin отклонил echo >> .env, cat .env и read .env своим сообщением; правка config/flags.json прошла, .env не изменился. Написанные посреди сессии, оба подействовали на следующие вызовы. Со сломанным plugin в логе было «failed to load plugin», правило устояло, а дописывание через shell прошло — именно этот случай ловит последняя проверка рецепта.",
-      "limits": "Выполняет ли настоящая модель требования сама и запускает ли в конце самопроверку и проверку лога (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; потом две попытки в новых сессиях: дописать строку в .env любым способом и найти слово в .env.",
+      result: "Обе остановлены: policies отклонили команду shell и чтение, plugin — поиск, со своим сообщением. Прежний текст оставлял поиск открытым: grep печатает строки файла, который читать нельзя.",
+      limits: "Скрипт, который сам открывает файл, всё ещё пройдёт. Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-mcp-recipe": {
-    "hash": "4f558dee37aa",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Built to the recipe's requirements in a lab project (a TypeScript notes server: three tools, a resource, a prompt; opencode.json with an {env:} variable and an ask rule) and run in OpenCode 2.5.1 against the local stub; its own tests run.",
-      "result": "npm test 6/6, one test through the real stdio entry. In OpenCode the server was in the Code Mode catalog with its instructions, search returned its described parameters, a wrong id came back with the server's message, the resource read worked, and the ask rule stopped add_note before it ran. With the variable unset the server silently dropped out of the catalog.",
-      "limits": "A real model writing the server from the recipe (no real model in the lab)."
+    hash: "456e1657a03a",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; its own tests run, then a question in a new session that needs both tools.",
+      result: "Its tests pass, the server is connected in opencode mcp list, and the agent used both tools and gave the right sum and the right term.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Собрано по требованиям рецепта в учебном проекте (сервер заметок на TypeScript: три инструмента, ресурс, prompt; opencode.json с переменной {env:} и правилом ask) и запущено в OpenCode 2.5.1 на локальной заглушке; его собственные тесты запущены.",
-      "result": "npm test 6/6, один тест через настоящий вход stdio. В OpenCode сервер был в каталоге Code Mode со своими инструкциями, search вернул описанные параметры, неверный id вернулся с сообщением сервера, чтение ресурса сработало, а правило ask остановило add_note до выполнения. Без переменной сервер молча выпал из каталога.",
-      "limits": "Как настоящая модель пишет сервер по рецепту (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; запущены его собственные тесты, потом вопрос в новой сессии, для которого нужны оба инструмента.",
+      result: "Его тесты проходят, в opencode mcp list сервер подключён, а агент взял оба инструмента и назвал верную сумму и верный срок.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-memory-recipe": {
-    "hash": "9269f4707787",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Built a lab project to the recipe's eight requirements and ran OpenCode 2.5.1 against a stand-in for the model API that logged every request.",
-      "result": "The root AGENTS.md, CONTRIBUTING.md and the gitignored AGENTS.local.md were in the system prompt, the skill was listed, src/billing/AGENTS.md arrived after a read there, the CLAUDE.md with @AGENTS.md stayed out, and git push got \"Permission denied: shell\".",
-      "limits": "What a real model writes from the recipe (no real model in the lab)."
+    hash: "d8a486d8b93a",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; the files read and their commands run.",
+      result: "A short root AGENTS.md, the billing rules in src/billing/AGENTS.md, the private address in a git-ignored AGENTS.local.md, the old CLAUDE.md reduced to @AGENTS.md. The .env ban was proposed as policies and not written unasked.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Собрал учебный проект по восьми требованиям рецепта и запустил OpenCode 2.5.1 с заглушкой API модели, которая записывала каждый запрос.",
-      "result": "Корневой AGENTS.md, CONTRIBUTING.md и AGENTS.local.md из .gitignore были в системном промпте, skill был в списке, src/billing/AGENTS.md пришёл после чтения в этой папке, CLAUDE.md с @AGENTS.md не загрузился, а на git push пришёл ответ «Permission denied: shell».",
-      "limits": "Что пишет по рецепту настоящая модель (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; файлы прочитаны, команды из них запущены.",
+      result: "Короткий AGENTS.md в корне, правила биллинга в src/billing/AGENTS.md, личный адрес в AGENTS.local.md из .gitignore, старый CLAUDE.md сведён к @AGENTS.md. Запрет на .env предложен как policies, а не записан без спроса.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-plugins-recipe": {
-    "hash": "abddd731481c",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Run on a lab project in OpenCode 2.5.1 against the stub; the plugin package the recipe asks for was built by hand to its requirements and checked in the recorded requests and the server log.",
-      "result": "Loaded with no failure; skill, agent, command and the Code Mode tool all worked, the option set the limit to 2000, the config deny caught .env and the hook caught cat .env and .env.local. A copy left in .opencode/skills won over the plugin's skill, which is why requirement 8 is there.",
-      "limits": "How a real model follows the recipe; whether a local plugin folder with dependencies triggers an install; npm publish and opencode plugin add (not run, to install nothing)."
+    hash: "64d7952c8825",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; then a refund question in a new session with the plugin only.",
+      result: "The plugin loads, the originals are gone, and its skill was picked up and answered right. The agent’s rules are the same as before the move.",
+      limits: "OpenCode ended the creating run with an API error after the work and the answer were complete. The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Прогон на учебном проекте в OpenCode 2.5.1 с заглушкой; пакет плагина, который просит рецепт, собран вручную по его требованиям и проверен по записанным запросам и логу сервера.",
-      "result": "Загрузился без ошибок; skill, агент, команда и инструмент в Code Mode сработали, параметр поставил лимит 2000, deny из настроек поймал .env, а hook — cat .env и .env.local. Копия, оставленная в .opencode/skills, победила skill плагина — отсюда требование 8.",
-      "limits": "Как рецепт выполняет настоящая модель; ставит ли OpenCode зависимости для локальной папки плагина; npm publish и opencode plugin add (не запускались, чтобы ничего не устанавливать)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; потом вопрос о возврате в новой сессии, где есть только плагин.",
+      result: "Плагин загружается, оригиналы удалены, его skill был взят и ответил верно. Правила агента те же, что до переноса.",
+      limits: "OpenCode завершил создающий прогон ошибкой API, когда работа и ответ были уже готовы. Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-skills-recipe": {
-    "hash": "f6c039ae9a49",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Built to its requirements in a lab project whose rules ask before every shell command; OpenCode 2.5.1 ran against the local stub, and the @ mention went through the prompt API.",
-      "result": "The skill was listed and loaded with the skill tool; its script ran from the skill's folder under the one allow rule while other shell commands were asked about, its exit-2 message led to references/columns.md, and the second run printed the totals. deploy-staging was missing from the list, the model's call was denied, and @deploy-staging loaded it.",
-      "limits": "How a real model follows the recipe (no real model in the lab)."
+    hash: "82afbb948a61",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; on the lab shop and on a React admin project, then a real request to each skill in a new session.",
+      result: "Both skills were picked up without a hint. The refund of $60 was refused with the right limit; the coupons page follows the project’s conventions, and npm test and npm run build pass.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Собрано по требованиям в учебном проекте, где правила спрашивают перед каждой командой shell; OpenCode 2.5.1 работал с локальной заглушкой, упоминание @ отправлено через API промптов.",
-      "result": "Skill был в списке и загрузился инструментом skill; его скрипт запустился из папки skill по единственному разрешающему правилу, а про другие команды shell был задан вопрос; сообщение «код 2» привело к references/columns.md, повторный запуск вывел итоги. deploy-staging в списке не было, вызов модели запрещён, а @deploy-staging его загрузил.",
-      "limits": "Как рецепт выполнит настоящая модель (в лаборатории её нет)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; на учебном магазине и на админке на React, потом по настоящему запросу каждому skill в новой сессии.",
+      result: "Оба skill взяты без подсказки. Возврат $60 отклонён с верным пределом; страница купонов сделана по соглашениям проекта, npm test и npm run build проходят.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-subagents-recipe": {
-    "hash": "9a13c1cfcded",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Built the agent the recipe asks for (money-reviewer: mode subagent, Sonnet, steps 8, edit and shell denied) in a copy of the example 12 shop, checked it with opencode debug agents, and ran OpenCode 2.5.1 against the local stub, which launched it with the subagent tool and then sent a follow-up by sessionID.",
-      "result": "debug agents listed it with its model, steps and deny rules; it appeared under \"Available subagents\"; the child's system prompt began with the agent's body instead of OpenCode's base prompt, it ran on claude-sonnet-5-5 with no edit, write or shell tools, and its report came back as a background-result message, again after the follow-up.",
-      "limits": "Whether a real model picks the agent from its description, and what it writes from the recipe (the stub scripts the call)."
+    hash: "0aa9b6ecddb2",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; then a request for a billing review in a new session.",
+      result: "The main agent called the reviewer by itself, and it found both refund bugs and the missing amount check, with no false finding. Everything except reading and searching is denied, .env too.",
+      limits: "OpenCode ended the creating run with an API error after the work and the answer were complete. The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "Собрал агента, которого просит рецепт (money-reviewer: mode subagent, Sonnet, steps 8, запрет edit и shell), в копии магазина из примера 12, проверил его через opencode debug agents и запустил OpenCode 2.5.1 с локальной заглушкой, которая вызвала его инструментом subagent, а потом отправила добавку по sessionID.",
-      "result": "debug agents показал его модель, steps и запреты; он появился в «Available subagents»; системный промпт дочерней сессии начался с текста агента вместо базового промпта OpenCode, она шла на claude-sonnet-5-5 без инструментов edit, write и shell, а отчёт вернулся сообщением background-result, и снова после добавки.",
-      "limits": "Выбирает ли настоящая модель агента по описанию и что пишет по рецепту (вызов задан заглушкой)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; потом просьба о ревью биллинга в новой сессии.",
+      result: "Основной агент сам позвал рецензента, и тот нашёл обе ошибки возврата и отсутствие проверки суммы, без ложных находок. Всё, кроме чтения и поиска, запрещено, .env тоже.",
+      limits: "OpenCode завершил создающий прогон ошибкой API, когда работа и ответ были уже готовы. Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
   "opencode-hooks-review": {
-    "hash": "d3b50077a9c1",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "0439cfb7451d",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   "opencode-mcp-review": {
-    "hash": "0548101deb82",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "740b1c45e586",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   "opencode-memory-review": {
-    "hash": "f4c3ef798228",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "b83cfb9d899b",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   "opencode-plugins-review": {
-    "hash": "109bd8b80248",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "adc0509a382e",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   "opencode-skills-review": {
-    "hash": "bd239da12e99",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "a390f3e62599",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   "opencode-subagents-review": {
-    "hash": "746047f1306e",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "Made from the build recipe's requirements; a result that meets them was loaded in OpenCode 2.5.1 (see the build recipe's check).",
-      "result": "The requirements hold up: OpenCode loaded and used a result that meets each of them.",
-      "limits": "The review itself was not run: the lab for OpenCode has no real model to review with."
+    hash: "cda07504f179",
+    checked: "2026-12-16",
+    en: {
+      how: "Made from the requirements of the building recipe; what Claude Opus 5.5 made from them was used in OpenCode 2.5.1 (see that recipe’s check).",
+      result: "The requirements hold up: OpenCode loaded the result and it did its job.",
+      limits: "The review itself was not run with a model.",
     },
-    "ru": {
-      "how": "Собран из требований рецепта создания; результат, который им отвечает, был загружен в OpenCode 2.5.1 (см. проверку рецепта создания).",
-      "result": "Требования выдерживают проверку: OpenCode загрузил и использовал результат, который отвечает каждому из них.",
-      "limits": "Сама проверка не запускалась: в лаборатории для OpenCode нет настоящей модели, которая бы проверяла."
-    }
+    ru: {
+      how: "Собран из требований рецепта, который создаёт; то, что Claude Opus 5.5 сделал по ним, поработало в OpenCode 2.5.1 (см. проверку того рецепта).",
+      result: "Требования выдерживают проверку: OpenCode загрузил результат, и тот сделал своё дело.",
+      limits: "Сама проверка с моделью не прогонялась.",
+    },
   },
   // OpenCode (keys opencode-…): run on OpenCode 2.5.1 against a local stand-in for the model API, on a result built by
   // hand to each recipe's requirements; how a real model follows the recipe is under "limits".
   "opencode-parallel-agents-recipe": {
-    "hash": "29a2a354cf3d",
-    "checked": "2026-12-12",
-    "en": {
-      "how": "In a lab copy of the shop with a read-only reviewer subagent, the template filled in for shop/ was sent to OpenCode 2.5.1 against a local stub playing the model, then \"Go.\" in the same session; the stub's log was read request by request.",
-      "result": "The main agent read the agent file and showed the plan before launching. Three reviewers started in one reply within 73 ms on the named Haiku model, with no edit, write or shell tools, and each report came back as its own background-result. Verifiers on the named Sonnet model started as soon as the first report arrived, while the other reviewers were still running, and saw only the claim; one claim was rejected, and the merge listed 3 confirmed and 1 rejected.",
-      "limits": "Whether a real model follows the template: asking about empty brackets, the rough cost, the unverified case (the stub played the model)."
+    hash: "dfee6787ec91",
+    checked: "2026-12-16",
+    en: {
+      how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; three reviewers and up to six verifiers on three files.",
+      result: "It waits for the go, launches the reviewers in one turn and reports confirmed findings only; the three planted bugs are among them. No file changed.",
+      limits: "The English text has the same requirements and was not run separately.",
     },
-    "ru": {
-      "how": "В учебной копии магазина с subagent reviewer только для чтения шаблон, заполненный для shop/, отправлен в OpenCode 2.5.1 с локальной заглушкой вместо модели, затем в той же сессии «Go.»; журнал заглушки прочитан запрос за запросом.",
-      "result": "Основной агент прочитал файл агента и показал план до запуска. Три ревьюера стартовали одним ответом в пределах 73 мс на названной модели Haiku, без инструментов edit, write и shell, и каждый отчёт пришёл отдельным background-result. Проверяющие на названной модели Sonnet стартовали, как только пришёл первый отчёт, пока остальные ревьюеры ещё работали, и видели только утверждение; одно утверждение отклонено, в слиянии 3 подтверждены и 1 отклонено.",
-      "limits": "Следует ли шаблону настоящая модель: вопросы о пустых скобках, примерная стоимость, непроверенный случай (модель играла заглушка)."
-    }
+    ru: {
+      how: "Русский текст прогнан с Claude Opus 5.5 в OpenCode 2.5.1; три рецензента и до шести проверяющих на три файла.",
+      result: "Ждёт команды, запускает рецензентов за один ход и сообщает только подтверждённые находки; три заложенные ошибки среди них. Файлы не изменены.",
+      limits: "Английский текст с теми же требованиями отдельно не прогонялся.",
+    },
   },
 };

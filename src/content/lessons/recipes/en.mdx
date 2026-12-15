@@ -40,6 +40,31 @@ The recipes are kept in the lessons and collected here when the site is built: a
 up on this page by itself.
 </Note>
 
+## Where the recipes come from [#origin]
+
+The texts are written for this handbook: they are not templates published by Anthropic or OpenCode. The requirements
+inside them follow the official docs. On 2026-12-16 every statement of the 22 building recipes was compared with those
+docs: of 330 statements, 209 are there directly, 92 follow from them, 15 were wrong or out of date, and for 14 no official
+source was found. The 15 were corrected; the 14 are the handbook’s own advice.
+
+## Is a recipe better than just asking? [#vs-plain]
+
+The same things were made twice on Claude Opus 5.5: with the recipe, and with one or two ordinary sentences that held the
+same facts. Then each result got the same tasks in new sessions.
+
+| What was made | With the recipe | With a plain request |
+| --- | --- | --- |
+| A skill that checks refunds: 8 requests | 24 of 24 checks | 24 of 24 checks |
+| A skill that adds a list page: 3 requests | 38 of 38 checks | 38 of 38; with no skill at all 36 of 36 |
+| Two review subagents: 8 requests where they should be called | called 8 times | called 0 times: Claude reviewed by itself |
+| A guard for `.env`: 5 requests | 5 right | 2 right: the script failed to start and Claude Code let the edits through |
+
+A reviewer who didn’t know which was which preferred the recipe’s result in four of five pairs; of the two skills for list
+pages, the one from the plain request was a little better: shorter, and with no wrong statement about the code.
+
+So a recipe pays off most where a mistake is silent: a guard that doesn’t guard, an agent nobody calls. Where the code
+already shows how things are done, a strong model does well without a skill too: write one for what the code doesn’t show.
+
 ## How the recipes were checked [#checked]
 
 - **A test project.** A small Node.js shop with money bugs planted on purpose: a refund with no limit, dollars parsed
@@ -57,8 +82,10 @@ up on this page by itself.
   without a person to approve commands, so where a check needed one (running node or python, say), Claude stopped,
   said so and listed the commands; those were then run by hand, and the results are under each recipe.
 
-What the lab could not cover is named under each recipe: the recipes that call the Claude API were run on a local
-stand-in for the API, not against the real model.
+What the lab could not cover is named under each recipe. On 2026-12-16 all 22 building recipes were run again in their
+corrected text with Claude Opus 5.5, the OpenCode ones too, and the programs they produced ran against the real Claude API. The ten review recipes for Claude Code found 61 of 61
+planted problems; in five of those answers a side remark was wrong (a line number off by one, a claim that a server can’t
+start), so look at a finding before you act on it.
 
 ## Recipes [#list]
 

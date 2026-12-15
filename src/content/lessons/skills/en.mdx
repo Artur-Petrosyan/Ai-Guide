@@ -759,11 +759,11 @@ Prompts that should trigger it:
 - [prompt 2]
 - [prompt 3]
 And prompts that shouldn't:
-- [a similar but unrelated prompt]
-Input and result: [what comes in, what should come out]
-As a script: [calculations and checks that must come out the same every time; or "none"]
-Where: .claude/skills/[name]/ (project) or ~/.claude/skills/[name]/ (personal)
-Who invokes it: [Claude on its own] or [only me via /name — the action has side effects]
+- [a similar but unrelated prompt] Input and result: [one real example: what
+  came in, what should come out] As a script: [calculations and checks that
+  must come out the same every time; or "none"] Where: .claude/skills/[name]/
+  (project) or ~/.claude/skills/[name]/ (personal) Who invokes it: [Claude on
+  its own] or [only me via /name — the action has side effects]
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
@@ -773,11 +773,14 @@ Requirements:
    without the words anthropic or claude; matches the folder.
    description: third person, what it does and when to use it,
    in the words the user will say; at most 1,024 characters.
-2. SKILL.md holds only what you don't already know: steps, project
-   rules, paths, commands. Leave general explanations out: once the skill
-   loads, its text stays in context, so every line costs tokens each turn.
-3. One default approach. Multi-step work as a checklist.
-   Where mistakes are costly, a check step and "fix → repeat".
+2. First see how the project does this task now. SKILL.md holds only what
+   you don't already know: steps, pitfalls, project rules, paths, commands.
+   Check every statement against the code and say each thing once. Leave
+   general explanations out: once the skill loads, its text stays in
+   context, so every line costs tokens each turn.
+3. One default approach: exact commands where a step is fragile, only the
+   goal where several ways work. Multi-step work as a checklist; where
+   mistakes are costly, a check step and "fix → repeat".
 4. SKILL.md under 500 lines; details in references/, links one level
    deep from SKILL.md; forward slashes only. The most important
    instructions go first: after compaction only the start is kept.
@@ -789,13 +792,16 @@ Requirements:
 6. Instructions that stay true: outdated ways go to an "old patterns"
    section, not "before 2025 do this". One term for each thing throughout:
    consistency helps Claude follow the instructions.
-7. If the skill goes to claude.ai or the API, the frontmatter has only
+7. If only I call it: disable-model-invocation: true.
+   If the skill goes to claude.ai or the API, the frontmatter has only
    name, description, license, compatibility, metadata, allowed-tools.
 
 When done: check the name, the description length and the SKILL.md line
-count with a command and show the output; then show the file tree, walk
-through the requirements (met or not), and give three prompts to test it
-in a fresh session.
+count with a command. Then test it on a copy of the project: give a new
+subagent my example, have it follow this SKILL.md, compare its result with
+mine, fix SKILL.md and repeat. A new skill may load only in the next
+session, so finish with the prompts that should and shouldn't start it
+there, and name any requirement that isn't met.
 ```
 
 </Recipe>

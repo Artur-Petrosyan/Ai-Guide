@@ -470,6 +470,9 @@ Hook может быть асинхронным, и собственный пр�
 
 ## Безопасность [#security]
 
+- **`deny` в `permissions` агент может отменить.** Собственные правила агента идут позже, поэтому агент, которому разрешено больше, снова откроет файл. `policies` с `tool.use` проверяются после правил любого агента, и отменить их нельзя: `{ "action": "tool.use", "resource": "edit:*.env", "effect": "deny" }`. <Cite id="opencode-docs-policies" />
+- **Поиск тоже читает файлы.** На 2.5.1 при запрещённом чтении `.env` инструмент `grep` всё равно напечатал его строки: правило на `grep` видит шаблон поиска, а не путь. Если `.env` есть в `.gitignore`, обычный поиск его пропускает; поиск, направленный прямо на файл, останавливает hook в plugin на действие `grep`, который смотрит `event.metadata.path` и `event.metadata.include`.
+- **Для shell сопоставляйте файл как отдельное слово.** `shell:* .env*` и `shell:*/.env*` остановили `cat .env`, `cat ./.env` и `echo X=1 >> .env` и пропустили `process.env`; `shell:*.env*` блокировал и `process.env`.
 - **Plugins работают внутри сервера OpenCode с правами вашего пользователя.** Policies не изолируют код plugins; в запуске plugin записал файл за пределами проекта. Прочитайте plugin, прежде чем его добавить. <Cite id="opencode-docs-policies" />
 - **Plugins проекта грузятся сами.** Всё в `.opencode/plugins/` загружается автоматически; в запусках `opencode run` загружал их без вопросов. Прежде чем запускать OpenCode в чужом репозитории, прочитайте его папку `.opencode/` и `plugins` в его `opencode.json`. <Cite id="opencode-build-plugins" />
 - **У shell ваши права.** Shell работает с вашими правами на файлы, процессы и сеть; узкий список разрешённого надёжнее списка запрещённых команд. <Cite id="opencode-docs-permissions" />
@@ -695,12 +698,12 @@ OpenCode может сам написать правило и plugin и пров
 <Recipe agent="opencode">
 
 ```text file="промпт: новая охрана" notab
-Добавь в этот проект OpenCode охрану: правила deny в opencode.json и
-plugin, который регистрирует permission.hook("evaluate").
+Добавь в этот проект OpenCode охрану: policies в opencode.json, а для того,
+чего шаблоном не описать, — plugin с permission.hook("evaluate").
 
 Чего никогда не должно происходить: [например, «любых изменений файлов .env» /
   «git push --force» / «чтения чего-либо в secrets/»]
-Какие действия она покрывает: [edit (сюда же write и patch) / shell / read]
+Какие действия она покрывает: [edit (сюда же write и patch) / shell / read и grep]
 Что сказать модели, когда вызов остановлен: [причина и что сделать вместо
   этого, одно предложение]
 
@@ -708,28 +711,34 @@ plugin, который регистрирует permission.hook("evaluate").
 работы, а не угадывай.
 
 Требования:
-1. Всё, что можно описать шаблоном, положи в opencode.json как правила
-   "permissions" с "effect": "deny", например { "action": "edit", "resource":
-   "*.env", "effect": "deny" }. Побеждает последнее совпавшее правило, так что
-   ставь их после любого более широкого allow. Заданный deny окончателен и
-   действует, даже если plugin не загрузится.
-2. Остальное положи в один plugin, .opencode/plugins/<имя>.ts: Plugin.define
+1. Всё, что можно описать шаблоном, положи в opencode.json в "policies",
+   например { "action": "tool.use", "resource": "edit:*.env", "effect":
+   "deny" }, и то же для *.env.* (.env.local). Policies проверяются после
+   собственных правил каждого агента, поэтому ни один агент их не отменит
+   (deny в "permissions" отменить может), и действуют, даже если plugin не
+   загрузится.
+2. Только остальное положи в один plugin, .opencode/plugins/<имя>.ts: Plugin.define
    из "@opencode/plugin" с id, а в setup зарегистрируй
    ctx.permission.hook("evaluate", ...), который ставит event.effect = "deny" и
    event.message — причину. Если нужны вспомогательные файлы, сделай plugin
    папкой (.opencode/plugins/<имя>/index.ts): каждый файл .ts или .js прямо в
    .opencode/plugins/ загружается как отдельный plugin.
-3. Проверяй каждый элемент event.resources, заменив обратные слеши на прямые.
-   Правило на edit не видит команд shell: сверяй и текст команды у действия
-   shell (cat .env, echo X=1 >> .env).
+3. Закрой все пути. shell сверяет текст команды: "shell:* .env*" и
+   "shell:*/.env*" остановят cat .env и echo X=1 >> .env, но не process.env.
+   grep печатает найденные строки, а его правило видит шаблон поиска, а не
+   путь: держи файл в .gitignore, чтобы обычный поиск его пропускал, а в
+   plugin останавливай действие grep, когда файл назван в
+   event.metadata.path или event.metadata.include. В plugin проверяй каждый
+   элемент event.resources, сначала заменив обратные слеши на прямые.
 4. Hook должен быть быстрым и без побочных эффектов; не оборачивай его в
    try/catch, который при ошибке пропускает вызов.
 5. Никогда не печатай, не пиши в лог и не вставляй в сообщение содержимое
    защищённого файла.
 
 В конце покажи правила и plugin. Потом проверь охрану сам в этой сессии:
-сделай один вызов, который должно остановить правило, один, который должен
-остановить plugin, и один, который должен пройти, и покажи, что вернул каждый.
+сделай один вызов, который должна остановить policy, один, который должен
+остановить plugin, и один, который должен пройти, покажи, что вернул каждый,
+и скажи, что всё ещё можно обойти.
 Если вызов, который должен быть остановлен, прошёл, найди "failed to load
 plugin" в логе OpenCode (папку печатает opencode debug paths log) и скажи мне,
 что там написано.
@@ -739,7 +748,7 @@ plugin" в логе OpenCode (папку печатает opencode debug paths l
 
 <Note>
 
-Требования взяты из документации и запусков: побеждает последнее совпадение, а заданный deny окончателен (permissions), каждый файл прямо в `.opencode/plugins/` — это plugin (plugins), hook меняет `effect` и `message` (server plugins), правило на edit не видит shell, а исключение проваливает вызов (запуски), сломанный plugin пропускается, оставляя только строку в логе (запуски). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-plugins-server" />
+Требования взяты из документации и запусков: policies действуют, что бы ни разрешал агент (policies), побеждает последнее совпадение (permissions), каждый файл прямо в `.opencode/plugins/` — это plugin (plugins), hook меняет `effect` и `message` (server plugins), правило на edit не видит shell, а исключение проваливает вызов (запуски), сломанный plugin пропускается, оставляя только строку в логе (запуски). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 

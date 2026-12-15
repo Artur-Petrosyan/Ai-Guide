@@ -891,28 +891,34 @@ Requirements:
 1. The file name is its ID (or set name:). mode: subagent, so the
    subagent tool can launch it. description: short and specific about
    when to call it, so it can't be confused with other agents: the main
-   agent chooses by it.
+   agent chooses by it. If it must be called without my asking, write it as
+   an order: "ALWAYS use after any edit in <folder>; don't do that review
+   yourself".
 2. The body is its system prompt and replaces OpenCode's base prompt:
    role, steps, report format. Put all it needs in the body: it won't
    see our conversation or the files read in it (it does get AGENTS.md
    and the skills list, and can open files with its own tools).
 3. Only V2 fields: permissions as a list of action, resource, effect,
    plus steps and model — not tools, permission or maxSteps. Without
-   permissions it may do everything. Deny what it must not do: edit
-   covers edit, write and patch; shell can change files too, so deny
-   shell or allow only the commands it needs. The last matching rule
-   wins, so put the broad rule first.
-4. steps: a cap that fits the job. Keep the report short: all of it
-   lands in the main conversation.
+   permissions it may do everything, MCP tools included. So first deny
+   everything (action "*", resource "*"), then allow what it needs: read,
+   glob, grep, the exact shell commands; edit covers write and patch. The
+   last matching rule wins: after an allow on read, deny *.env and *.env.*
+   again.
+4. steps: a cap that fits the job; tell it to say what it didn't finish.
+   Keep the report short: all of it lands in the main conversation. If it
+   looks for problems, say what doesn't count as one (style, say).
 5. If only some agents may launch it, deny it with a top-level subagent
    rule and allow it in their permissions; hidden: true only hides it
    from the list.
 
 When done: run opencode debug agents and show this agent's entry (mode,
 model, steps, permissions); if it's missing, run it with --standalone
---print-logs and fix what the "agent file skipped" line names. Then show
-the file, explain the permissions and model choice, and give two
-prompts — one where you should call this agent, one where you shouldn't.
+--print-logs and fix what the "agent file skipped" line names. Then give
+the agent one real task from this project and show its report; if it missed
+something or reported what isn't a problem, fix the file and run it again.
+Finish with two prompts: one where you should call this agent, one where
+you shouldn't.
 ```
 
 </Recipe>

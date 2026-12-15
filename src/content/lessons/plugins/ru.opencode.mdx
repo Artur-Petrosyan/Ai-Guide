@@ -670,10 +670,10 @@ id плагина: [строчными, например team.money-tools]
 
 Требования:
 1. Устройство: одна папка plugins/<имя>/ с package.json (name, version,
-   "type": "module", "exports": { ".": "./src/index.ts" }, "files" и
-   @opencode/plugin в dependencies) и src/index.ts, который по умолчанию
-   экспортирует Plugin.define({ id, setup }) из @opencode/plugin. Тексты
-   skills остаются Markdown-файлами внутри папки: skills/<id>/SKILL.md.
+   "type": "module", "exports": { ".": "./src/index.ts" }, "files": ["src",
+   "skills"] и @opencode/plugin в dependencies) и src/index.ts, который по
+   умолчанию экспортирует Plugin.define({ id, setup }) из @opencode/plugin.
+   Тексты skills остаются Markdown-файлами внутри папки: skills/<id>/SKILL.md.
 2. setup регистрирует каждую часть через её собственный API: skills —
    ctx.skill.transform, агентов — ctx.agent.transform (mode "subagent",
    их permissions сохраняются), команды — ctx.command.transform,
@@ -683,9 +683,12 @@ id плагина: [строчными, например team.money-tools]
 3. Файлы плагина ищутся от import.meta.url, а не от проекта, и читаются в
    setup до transforms; callback у transforms остаются синхронными,
    дешёвыми и без побочных эффектов.
-4. Описания инструментов, skills и агентов — короткие и конкретные: они
-   есть в каждом запросе. Инструменты остаются в Code Mode; codemode: false
-   — только для инструмента, который нужен агенту почти в каждой задаче.
+4. Описания skills и агентов — короткие и конкретные: они есть в каждом
+   запросе. Инструменты остаются в Code Mode, где модель сначала видит только
+   пространство имён: опиши, для чего его инструменты. codemode: false —
+   только для инструмента, который нужен агенту почти в каждой задаче.
+   Инструмент, который меняет данные, сначала вызывает ctx.permission.assert:
+   больше его никто не проверит.
 5. OpenCode не добавляет к именам приставку: положи инструменты в
    пространство имён, а skills и агентам дай id, которые не столкнутся с
    другими плагинами.
@@ -702,8 +705,9 @@ id плагина: [строчными, например team.money-tools]
 В конце покажи дерево и файлы, добавь плагин в "plugins" в opencode.json с
 его параметрами, проверь, что он загрузился (opencode plugin list
 показывает его id; в логе сервера есть "loading plugin" для него и нет
-"failed to load plugin"), и скажи, как опубликовать его через npm publish
-и поставить точную версию через opencode plugin add.
+"failed to load plugin") и что opencode debug agents показывает для его
+агентов те же правила, что до переноса. Потом скажи, как опубликовать его
+через npm publish и поставить точную версию через opencode plugin add.
 ```
 
 </Recipe>

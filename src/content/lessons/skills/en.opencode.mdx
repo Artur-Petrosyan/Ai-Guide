@@ -789,11 +789,11 @@ Prompts that should trigger it:
 - [prompt 2]
 - [prompt 3]
 And prompts that shouldn't:
-- [a similar but unrelated prompt]
-Input and result: [what comes in, what should come out]
-As a script: [calculations and checks that must come out the same every time; or "none"]
-Where: .opencode/skills/[id]/ (project) or ~/.config/opencode/skills/[id]/ (personal)
-Who invokes it: [the agent on its own] or [only me with @[id]: the action has side effects]
+- [a similar but unrelated prompt] Input and result: [one real example: what
+  came in, what should come out] As a script: [calculations and checks that
+  must come out the same every time; or "none"] Where: .opencode/skills/[id]/
+  (project) or ~/.config/opencode/skills/[id]/ (personal) Who invokes it: [the
+  agent on its own] or [only me with @[id]: the action has side effects]
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
@@ -801,37 +801,41 @@ start instead of guessing.
 Requirements:
 1. The folder's name is the skill's id: lowercase letters, digits and
    hyphens, at most 64 characters, without the words anthropic or claude;
-   name is the same as the folder. description: third person, what it does
-   and when to use it, in the words the user will say; at most 1,024
+   name is the same as the folder. description: what it does, then "Use
+   when ..." in the words the user will say; at most 1,024
    characters. OpenCode doesn't list a skill that has no description.
-2. SKILL.md holds only what you don't already know: steps, project rules,
-   paths, commands. Leave general explanations out: once the skill loads,
-   its text stays in the conversation, so every line costs tokens each turn.
-3. One default approach. Multi-step work as a checklist. Where mistakes
-   are costly, a check step and "fix → repeat".
+2. First see how the project does this task now. SKILL.md holds only what you
+   don't already know: steps, pitfalls, project rules, paths, commands. Leave
+   general explanations out: once the skill loads, its text stays in the
+   conversation, so every line costs tokens each turn.
+3. One default approach: exact commands where a step is fragile, only the
+   goal where several ways work. Multi-step work as a checklist; where
+   mistakes are costly, a check step and "fix → repeat".
 4. SKILL.md under 500 lines, the most important instructions first;
    details in references/, linked one level deep from SKILL.md; paths
    relative to the skill's folder, forward slashes only.
-5. Scripts catch their own errors and say what to fix; every constant has
-   a reason. SKILL.md says plainly "run" or "read", and runs a script with
-   the shell's working directory set to the skill's folder (for example
-   node scripts/<file>), with absolute paths for the files it works on.
-   If opencode.json asks before shell commands, add one rule that allows
-   exactly that command, e.g.
-   { "action": "shell", "resource": "node scripts/<file> *", "effect": "allow" }.
+5. Scripts take arguments and never ask questions (they would hang); they
+   catch their own errors and say what to fix. SKILL.md says plainly "run" or
+   "read", and runs a script with the shell's working directory set to the
+   skill's folder (for example node scripts/<file>), with absolute paths for
+   the files it works on. If opencode.json asks before shell commands, add one
+   rule that allows exactly that command, e.g. { "action": "shell",
+   "resource": "node scripts/<file> *", "effect": "allow" }.
 6. Instructions that stay true: outdated ways go to an "old patterns"
    section, not "before 2025 do this". One term for each thing throughout:
    consistency helps the model follow the instructions.
 7. Frontmatter: name, description and, if needed, the standard's license,
    compatibility and metadata, so other agents can use the skill too.
-   If only I invoke it: metadata with opencode/autoinvoke: "false", plus a
-   rule in opencode.json that denies the skill action for this id, so the
-   agent neither sees nor loads it; @[id] still loads it for me.
+   If only I invoke it: disable-model-invocation: true, so the agent doesn't
+   see it, plus the rule { "action": "skill", "resource": "<id>", "effect":
+   "ask" }, so it never loads unasked; @[id] loads it for me.
 
 When done: check the folder name, the description length and the SKILL.md
-line count with a command and show the output; then show the file tree,
-walk through the requirements (met or not), and give three prompts to test
-it in a fresh session.
+line count with a command. Then test it on a copy of the project: give a
+new subagent my example, with no hint about the skill, show whether it used
+the skill, compare its result with mine, fix SKILL.md and repeat. Finish
+with the prompts that should and shouldn't start it in a new session, and
+name any requirement that isn't met.
 ```
 
 </Recipe>

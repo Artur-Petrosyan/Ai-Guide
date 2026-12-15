@@ -639,15 +639,17 @@ What must always happen: [e.g. "block any edit to .env files" /
   "before finishing, run the tests"]
 Event: [PreToolUse — block before / PostToolUse — react after /
   Stop — check before finishing / SessionStart — add context]
-Tools it applies to (matcher): [Write|Edit / Bash / mcp__server__.*]
+Tools it applies to (matcher): [Write|Edit / Bash|PowerShell / mcp__server__.*]
 What Claude should be told when it fires: [the reason, one sentence]
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Requirements:
-1. Put the logic in a script in .claude/hooks/ (Node .mjs or Python) and run
-   it in exec form: "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.mjs"].
+1. Keep the hooks already in settings.json and add this one next to them. Put
+   the logic in a script in .claude/hooks/ (Node .mjs or Python) and run it in
+   exec form: "command": "node",
+   "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/<name>.mjs"].
 2. Read the event JSON from stdin. To block a PreToolUse call: exit 2 with
    the reason on stderr, or exit 0 with one JSON object on stdout:
    {"hookSpecificOutput": {"hookEventName": "PreToolUse",
@@ -659,17 +661,19 @@ Requirements:
    decision "block" only passes the reason to Claude.
    Print nothing else on stdout.
 3. On Windows, normalize backslashes in file paths before matching.
-4. If it's a guard that must not fail open, add "onFailure": "block"
-   (Claude Code 2.1.295+; it has no effect on Stop, SubagentStop and async
-   hooks, so there catch errors in the script itself). A Write|Edit guard doesn't see edits made through
-   shell commands: add an Edit(<path>) deny rule to the permissions too.
+4. If it's a guard that must not fail open, add "onFailure": "block" (Claude
+   Code 2.1.295+; it has no effect on Stop, SubagentStop and async hooks, so
+   there catch errors in the script itself). A Write|Edit guard doesn't see
+   edits made through shell commands: add an Edit(<path>) deny rule to the
+   permissions too.
 5. If it's a Stop hook, check stop_hook_active so it can't loop.
-6. Nothing slow in a blocking hook; slow side work gets "async": true.
+6. Keep PreToolUse hooks fast. Slow side work gets "async": true, but a
+   check that must block (tests in Stop) can't be async.
 
-When done: show the settings block and the script, and give me two
-PowerShell commands that pipe sample JSON into the script, one that should
-block and one that shouldn't, with the expected exit code and stdout; run
-both and show the output.
+When done: show the settings block and the script. Pipe two sample JSON
+inputs into the script, one that should block and one that shouldn't, and
+show the exit code and the output. Then trigger the hook for real in this
+session, show what came back, and tell me what it does not catch.
 ```
 
 </Recipe>

@@ -470,6 +470,9 @@ A hook may be async, and the docs’ own `permission.hook("evaluate")` example r
 
 ## Safety [#security]
 
+- **A `deny` under `permissions` can be undone by an agent.** An agent’s own rules come later, so an agent that allows more opens the file again. `policies` with `tool.use` are checked after every agent’s rules and can’t be undone: `{ "action": "tool.use", "resource": "edit:*.env", "effect": "deny" }`. <Cite id="opencode-docs-policies" />
+- **Search reads files too.** On 2.5.1, with reading `.env` denied, `grep` still printed its lines: a rule on `grep` sees the search pattern, not the path. With `.env` in `.gitignore` a plain search skips it; a search aimed at the file needs a plugin hook on the `grep` action that looks at `event.metadata.path` and `event.metadata.include`.
+- **For shell, match the file as a word.** `shell:* .env*` and `shell:*/.env*` stopped `cat .env`, `cat ./.env` and `echo X=1 >> .env` and let `process.env` through; `shell:*.env*` blocked `process.env` as well.
 - **Plugins run inside the OpenCode server, with your user’s rights.** Policies don’t sandbox plugin code; in the run a plugin wrote a file outside the project. Read a plugin before you add it. <Cite id="opencode-docs-policies" />
 - **Project plugins load by themselves.** Everything in `.opencode/plugins/` loads automatically; in the runs `opencode run` loaded them without a question. Before running OpenCode in a repository you didn’t write, read its `.opencode/` folder and the `plugins` of its `opencode.json`. <Cite id="opencode-build-plugins" />
 - **Shell has your authority.** Shell runs with your filesystem, process and network authority; a narrow allowlist is safer than a list of forbidden commands. <Cite id="opencode-docs-permissions" />
@@ -695,12 +698,12 @@ OpenCode can write the rule and the plugin itself, and test them in the same ses
 <Recipe agent="opencode">
 
 ```text file="prompt: new guard" notab
-Add a guard to this OpenCode project: deny rules in opencode.json plus a
-plugin that registers permission.hook("evaluate").
+Add a guard to this OpenCode project: policies in opencode.json and, for
+what no pattern can express, a plugin with permission.hook("evaluate").
 
 What must never happen: [e.g. "any change to .env files" /
   "git push --force" / "reading anything under secrets/"]
-Actions it covers: [edit (also covers write and patch) / shell / read]
+Actions it covers: [edit (also covers write and patch) / shell / read and grep]
 What the model should be told when it's blocked: [the reason and what to do
   instead, one sentence]
 
@@ -708,36 +711,41 @@ If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Requirements:
-1. Put every case a pattern can express in opencode.json as "permissions"
-   rules with "effect": "deny", for example { "action": "edit", "resource":
-   "*.env", "effect": "deny" }. The last matching rule wins, so put them after
-   any broader allow. A configured deny is final and holds even if the
-   plugin fails to load.
-2. Put the rest in one plugin, .opencode/plugins/<name>.ts: Plugin.define
+1. Put every case a pattern can express in opencode.json under "policies",
+   for example { "action": "tool.use", "resource": "edit:*.env", "effect":
+   "deny" }, and the same for *.env.* (.env.local). Policies come after every
+   agent's own rules, so no agent can undo them (it can undo a deny under
+   "permissions"), and they hold even if the plugin fails to load.
+2. Put only the rest in one plugin, .opencode/plugins/<name>.ts: Plugin.define
    from "@opencode/plugin" with an id, and in setup register
    ctx.permission.hook("evaluate", ...) that sets event.effect = "deny" and
    event.message to the reason. If you need helper files, make the plugin a
    folder (.opencode/plugins/<name>/index.ts): every .ts or .js file directly
    in .opencode/plugins/ loads as a plugin of its own.
-3. Check every entry of event.resources, after turning backslashes into
-   slashes. A rule on edit doesn't see shell commands: match the command
-   text of the shell action too (cat .env, echo X=1 >> .env).
+3. Cover every way in. shell matches the command text: "shell:* .env*" and
+   "shell:*/.env*" stop cat .env and echo X=1 >> .env but not process.env.
+   grep prints the lines it finds, and its rule sees the search pattern, not
+   the path: keep the file in .gitignore, so that a plain search skips it,
+   and in the plugin stop the grep action when event.metadata.path or
+   event.metadata.include names the file. In the plugin, check every entry
+   of event.resources and turn backslashes into slashes first.
 4. Keep the hook fast and free of side effects, and don't wrap it in a
    try/catch that lets the call through on an error.
 5. Never print, log or put the contents of a protected file in the message.
 
 When done: show me the rules and the plugin. Then test the guard yourself in
-this session: make one call the rule must stop, one the plugin must stop and
-one that must pass, and show what each returned. If a call that should be
-blocked goes through, look for "failed to load plugin" in the OpenCode log
-(opencode debug paths log prints its folder) and tell me what it says.
+this session: make one call the policy must stop, one the plugin must stop and
+one that must pass, show what each returned, and say what still gets past. If
+a call that should be blocked goes through, look for "failed to load plugin"
+in the OpenCode log (opencode debug paths log prints its folder) and tell me
+what it says.
 ```
 
 </Recipe>
 
 <Note>
 
-The requirements come from the docs and the runs: the last match wins and a configured deny is final (permissions), every direct file in `.opencode/plugins/` is a plugin (plugins), `effect` and `message` are what the hook changes (server plugins), an edit rule doesn’t see shell and a throw fails the call (the runs), and a broken plugin is skipped with only a log line (the runs). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-plugins-server" />
+The requirements come from the docs and the runs: policies hold whatever an agent allows (policies), the last match wins (permissions), every direct file in `.opencode/plugins/` is a plugin (plugins), `effect` and `message` are what the hook changes (server plugins), an edit rule doesn’t see shell and a throw fails the call (the runs), and a broken plugin is skipped with only a log line (the runs). <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 

@@ -438,37 +438,42 @@ async function call(model, system, prompt, { tool, schema } = {}) {
 <Recipe>
 
 ```text file="промпт: workflow в моём коде" notab
-Build a [prompt chaining / routing / evaluator-optimizer] workflow in [file],
-using the Claude API directly (no framework).
+Сделай workflow вида [prompt chaining / routing / evaluator-optimizer] в [файл],
+напрямую на Claude API (без фреймворка).
 
-Input: [e.g. a support ticket as text]
-Steps: [1. classify into refund / technical / general (claude-haiku-5-5)
-        2. extract facts: order_id, problem, wants (claude-haiku-5-5)
-        3. write the reply from the facts (claude-sonnet-5-5)
-        4. grade against the criteria below (claude-opus-5-5), revise]
-Gates (plain code between steps): [a refund without order_id → ask the customer]
-Criteria for the evaluator: [≤ 120 words; names the order id; says when]
-Limits: at most [3] evaluator rounds, then hand over to a person.
+Вход: [например, тикет в поддержку текстом]
+Шаги: [1. определить тип: refund / technical / general (claude-haiku-5-5)
+       2. достать факты: order_id, problem, wants (claude-haiku-5-5)
+       3. написать ответ по фактам (claude-sonnet-5-5)
+       4. оценить по критериям ниже (claude-opus-5-5) и доработать]
+Gates (обычный код между шагами): [возврат без order_id → спросить клиента]
+Проверки результата в коде: [не длиннее 120 слов; есть номер заказа]
+Критерии для оценщика: [решает проблему клиента; сказано, когда]
+Пределы: не больше [3] раундов оценки, потом — передать человеку.
 
-If anything in the square brackets is empty or unclear, ask me before you
-start instead of guessing.
+Если что-то в квадратных скобках пусто или неясно, спроси меня до начала
+работы, а не угадывай.
 
-Requirements:
-1. Every result passed between steps is data: structured outputs (JSON schema)
-   on Opus 5.5 / Sonnet 5.5, a forced tool only on models that accept it.
-2. One function per step; print each step's model and result in one line.
-3. Count requests and tokens; print them at the end.
-4. No retries hidden inside steps: create the client with max_retries=0
-   (maxRetries: 0 in JavaScript/TypeScript; the SDK retries twice by default); a failed call stops the run with a
-   message. A reply with stop_reason refusal or max_tokens is a failed
-   step too: its output may not match the schema.
-5. A reply the code writes itself (a gate) promises nothing that the ticket
-   or our docs don't say: no deadlines or outcomes of its own.
+Требования:
+1. Всё, что передаётся между шагами, — данные: structured outputs (JSON
+   Schema) на Opus 5.5 / Sonnet 5.5; принудительный инструмент — только на
+   моделях, которые его принимают.
+2. Одна функция на шаг; модель и результат каждого шага печатай одной строкой.
+3. Считай запросы и токены; в конце напечатай их.
+4. Короткие сбои SDK повторяет сам (по умолчанию дважды: 429, 5xx, таймауты);
+   своих повторов вокруг шагов не добавляй. Вызов, который всё равно не
+   удался, останавливает прогон с сообщением. Ответ со stop_reason
+   refusal или max_tokens — тоже неудачный шаг: его вывод может не
+   соответствовать схеме.
+5. Ответ, который пишет сам код (gate), не обещает ничего, чего нет в тикете
+   или в наших документах: никаких своих сроков и решений.
 
-Show me the step list and the schemas, then stop and wait for my OK before
-you write any code. After you write it, run it once per route against a
-stub of the API that returns schema-valid answers (no real calls), and
-show the output.
+Покажи список шагов и схемы и честно скажи, если хватит одного вызова; потом
+остановись и жди моего одобрения, прежде чем писать код. Когда напишешь,
+запусти его один раз на каждый маршрут с заглушкой API, которая возвращает
+ответы по схеме (без настоящих вызовов), и покажи вывод. Потом дай команду для
+настоящего прогона по [файл с 10+ настоящими входами и ожидаемым маршрутом], с
+отметкой «прошёл / не прошёл».
 ```
 
 </Recipe>

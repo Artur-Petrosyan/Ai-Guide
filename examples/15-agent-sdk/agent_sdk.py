@@ -24,6 +24,7 @@ Paid: claude-opus-5-5, a few turns; max_turns and max_budget_usd cap a run.
 """
 
 import asyncio
+import json
 import shutil
 import sys
 import tempfile
@@ -70,9 +71,11 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        # approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
         allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
+        settings=json.dumps({"permissions": {"blockReadsOutsideWorkingDirectories": True,  # the file tools can't leave cwd
+                                             "blockWritesOutsideWorkingDirectories": True}}),
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},

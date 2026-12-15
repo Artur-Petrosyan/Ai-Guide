@@ -545,7 +545,8 @@ start instead of guessing.
 Requirements:
 1. Define the agent as agents/<name>.md for ant apply (frontmatter =
    configuration, body = system prompt) and the environment as
-   environments/<name>.yaml. Model: claude-opus-5-5.
+   environments/<name>.yaml; the client reads both ids from the
+   claude-lock.json that ant apply writes. Model: claude-opus-5-5.
 2. Built-in tools: only what the job needs; turn web_search and web_fetch
    off unless required. Set networking explicitly: limited, with only the
    hosts above. Permission policies: auto for most tools, always_ask for a
@@ -555,20 +556,24 @@ Requirements:
 3. Each custom tool: a description of 3–4 sentences (what, when, when not,
    each parameter, limits), returns only what the agent needs.
 4. The client: create a session, open the event stream before sending the
-   user.message (it delivers only events emitted after it opens); on every tool event (agent.custom_tool_use included) check
-   evaluated_permission: "ask" → user.tool_confirmation, "deny" → run nothing;
-   run an allowed custom tool and answer with user.custom_tool_result; stop on
-   session.status_idle unless stop_reason is requires_action, handle
-   session.error.
+   user.message (it delivers only events emitted after it opens); on every
+   tool event (agent.custom_tool_use included) check evaluated_permission:
+   "ask" → user.tool_confirmation, "deny" → run nothing; run an allowed custom
+   tool and answer with user.custom_tool_result; stop on session.status_idle
+   unless stop_reason is requires_action; report budget_reached as unfinished
+   work, not as success; handle session.error.
 5. Set the budget when creating the session: a whole number of cents as a
-   string ("500" = $5). At the end print usage and list_cost, download the
-   files the session wrote (they are deleted with it), then delete the
-   session; if it is still running, first send user.interrupt by itself
+   string ("500" = $5). At the end print usage and list_cost. The agent
+   writes its results to /mnt/session/outputs/ (say so in its prompt): list
+   them until the expected files appear (they can lag a few seconds),
+   download them, and only then delete the session, because its files go
+   with it; if it is still running, first send user.interrupt by itself
    and wait for idle.
 
 When done: run it once against a stand-in for the Managed Agents API (no
 real session, no API key) and show the output; then show the files, explain
-the tool and network choices, and tell me how to run it against the real API.
+the tool and network choices, tell me how to run it against the real API,
+and give me two real tasks with the result I should see.
 ```
 
 </Recipe>

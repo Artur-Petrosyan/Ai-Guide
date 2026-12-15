@@ -374,9 +374,11 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        # approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
         allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
+        settings=json.dumps({"permissions": {"blockReadsOutsideWorkingDirectories": True,  # the file tools can't leave cwd
+                                             "blockWritesOutsideWorkingDirectories": True}}),
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
@@ -421,9 +423,10 @@ const options = (cwd, resume) => ({
     append: "You review Python code that handles money. Get the team's checklist first, check the " +
       "code against it and write the findings to REVIEW.md as path:line — problem — fix." },
   mcpServers: { team: TEAM },
-  // (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+  // approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
   allowedTools: ["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
+  settings: { permissions: { blockReadsOutsideWorkingDirectories: true, blockWritesOutsideWorkingDirectories: true } }, // the file tools can't leave cwd
   permissionMode: "dontAsk", // a call that would need approval is denied without asking
   settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
@@ -480,20 +483,22 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 работы, а не угадывай.
 
 Требования:
-1. system_prompt: пресет claude_code с append для роли.
+1. system_prompt: для работы с кодом — пресет claude_code с append для роли;
+   для любой другой работы — свой промпт: роль, какой инструмент когда, чего
+   нельзя никогда.
 2. setting_sources=[], если я не скажу, какие настройки загружать: без него
    грузятся настройки user, project и local той машины, где он запущен.
    Автопамять и ~/.claude.json читаются всё равно: если одна машина
-   обслуживает нескольких клиентов, задай ещё
+   обслуживает нескольких клиентов, дай каждому свой контейнер и задай ещё
    CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 в env.
 3. Инструменты: опция tools перечисляет единственные встроенные инструменты,
    которые он получит; остальных нет, ToolSearch тоже, поэтому наши
    инструменты грузятся сразу. permission_mode "dontAsk"; cwd — эта папка.
-   allowed_tools разрешает то, о чём иначе был бы вопрос: Edit(*) и Write(*),
-   но не голые имена: голое Read, Edit или Write разрешает и пути вне папки.
-   Read, Glob и Grep туда не пиши: чтению внутри папки одобрение не нужно,
-   а чтение вне её тогда остаётся запрещённым. Команды оболочки — по одной,
-   например Bash(npm test).
+   Запри файловые инструменты в папке через опцию settings (строка JSON):
+   permissions, где blockReadsOutsideWorkingDirectories и
+   blockWritesOutsideWorkingDirectories равны true. allowed_tools разрешает
+   то, о чём иначе был бы вопрос: Edit(*), Write(*) и команды оболочки по
+   одной, например Bash(npm test); команды оболочки этот замок не держит.
 4. Свои инструменты: MCP-сервер в процессе (@tool, create_sdk_mcp_server),
    у каждого понятное описание; mcp__<server>__<tool> добавь в allowed_tools.
 5. Жёсткие правила — в функции hook PreToolUse, а не в промпте (промпт
@@ -504,20 +509,22 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 6. Печатай текст и вызовы инструментов; в конце — subtype, num_turns, usage,
    total_cost_usd (с пометкой, что это оценка) и session_id; поддержи
    --resume <session_id>.
-7. Задай max_turns и max_budget_usd, чтобы неудачный запуск остановился
-   на известном размере и цене.
+7. Задай max_turns и max_budget_usd, чтобы неудачный запуск остановился.
+   После результата с ошибкой, например error_max_turns, SDK бросает
+   исключение: поймай его, чтобы итог из пункта 6 всё равно напечатался.
 
-В конце проверь, что код компилируется, вызови функцию hook на трёх
-примерах вызова инструмента (один она должна пропустить, другой запретить,
-третий — с путём вне папки) и покажи вывод; потом покажи код, объясни выбор разрешений и дай один
-промпт, который он должен выполнить, и один, от которого должен отказаться.
+В конце проверь, что код компилируется, вызови функцию hook на трёх примерах
+вызова инструмента (один она должна пропустить, другой запретить, третий — с
+путём вне папки) и покажи вывод; потом покажи код, объясни выбор разрешений и
+дай один промпт, который он должен выполнить, и один, от которого должен
+отказаться.
 ```
 
 </Recipe>
 
 <Note>
 
-**Сама по себе папка — не стена.** Голое имя `Read`, `Edit` или `Write` в `allowed_tools` разрешает и пути вне папки агента; `Edit(*)` и `Write(*)` разрешают только пути внутри неё. <Cite id="cc-permissions" /> Проверено на SDK 0.2.190 в режиме `dontAsk`: с голым `Write` файл появился вне папки, с `Write(*)` вызов был запрещён. На команды, которые агент запускает через Bash, это не действует: для жёсткой границы запускайте его в контейнере.
+**Сама по себе папка — не стена.** Голое имя `Read`, `Edit` или `Write` в `allowed_tools` разрешает и пути вне папки агента. `Edit(*)` и `Write(*)` разрешают только пути внутри неё, но документация предупреждает: на это не полагайтесь, а заприте файловые инструменты настройками `permissions.blockReadsOutsideWorkingDirectories` и `permissions.blockWritesOutsideWorkingDirectories` через опцию `settings`. <Cite id="cc-permissions" /> Проверено на SDK 0.2.190 в режиме `dontAsk`: с голыми именами файл вне папки прочитался, а другой записался; с замком оба вызова были отклонены, что бы ни стояло в `allowed_tools`. На команды, которые агент запускает через Bash, это не действует: для жёсткой границы запускайте его в контейнере.
 
 </Note>
 

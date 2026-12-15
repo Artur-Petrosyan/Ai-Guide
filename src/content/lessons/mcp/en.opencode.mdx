@@ -1073,16 +1073,17 @@ If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Before writing code: check the SDK's README for the current package names and
-import paths (for TypeScript v2: the server from @modelcontextprotocol/server,
-the stdio transport from @modelcontextprotocol/server/stdio, schemas with
-Zod v4). Add every package you use to package.json and keep the existing
-npm test passing.
+import paths (for TypeScript v2: McpServer from @modelcontextprotocol/server,
+serveStdio from @modelcontextprotocol/server/stdio, schemas with Zod v4).
+Add every package you use to the project's dependencies and keep its
+existing tests passing.
 
 Requirements:
-1. Tool descriptions and the server instructions are written as prompts:
-   what it does, what it returns, when to call it. Every parameter is
-   described, with its format and an example. OpenCode shows the model
-   only the server's name and tool count until it searches, so the
+1. Few tools, each covering a whole task: if my list should be merged or
+   split, say so first. Tool descriptions and the server instructions are
+   written as prompts: what it does, what it returns, when to call it. Every
+   parameter is described, with its format and an example. OpenCode shows the
+   model only the server's name and tool count until it searches, so the
    instructions say what the server is for.
 2. Errors reach the model: ToolError / isError: true with a message that
    says what to do next, so the model can correct the call and retry. An
@@ -1093,9 +1094,11 @@ Requirements:
    forwards the client's token to other APIs.
 5. No secrets in code or in opencode.json: {env:NAME} references only
    (OpenCode does not expand $NAME in its config).
-6. Leave out roots, sampling, protocol logging and the HTTP+SSE transport:
-   they are deprecated. Pass directories and files as tool parameters or
-   server configuration, and log to stderr.
+6. Results hold only what the model needs next: names, not just raw ids; a
+   limit on every list, with a line on how to get the rest. Data with fields
+   also gets outputSchema and structuredContent; readOnlyHint and
+   destructiveHint say what the tool does. No roots, sampling, protocol
+   logging or HTTP+SSE transport: they are deprecated.
 7. A test that runs the server in memory and calls every tool, including
    one call with a wrong argument, and a test that starts the real entry
    point (stdio or HTTP) and calls every tool through it once.
@@ -1105,8 +1108,9 @@ Requirements:
    that changes data and needs my approval gets a rule in the same file:
    { "action": "<server>_<tool>", "resource": "*", "effect": "ask" }.
 
-When done: run the tests and show the output; if you can't install or run
-something, list the commands I must run. Then list the tools with their
+When done: run the tests and show the output, then opencode mcp list: the
+server must be "connected". If you can't install or run something, list
+the commands I must run. Then list the tools with their
 descriptions as the model will see them, walk through the requirements
 (met or not), and show the opencode.json entry and rules you added.
 ```

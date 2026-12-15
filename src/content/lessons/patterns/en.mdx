@@ -447,7 +447,8 @@ Steps: [1. classify into refund / technical / general (claude-haiku-5-5)
         3. write the reply from the facts (claude-sonnet-5-5)
         4. grade against the criteria below (claude-opus-5-5), revise]
 Gates (plain code between steps): [a refund without order_id → ask the customer]
-Criteria for the evaluator: [≤ 120 words; names the order id; says when]
+Checks in code on the result: [≤ 120 words; contains the order id]
+Criteria for the evaluator: [answers the customer's problem; says when]
 Limits: at most [3] evaluator rounds, then hand over to a person.
 
 If anything in the square brackets is empty or unclear, ask me before you
@@ -458,17 +459,19 @@ Requirements:
    on Opus 5.5 / Sonnet 5.5, a forced tool only on models that accept it.
 2. One function per step; print each step's model and result in one line.
 3. Count requests and tokens; print them at the end.
-4. No retries hidden inside steps: create the client with max_retries=0
-   (maxRetries: 0 in JavaScript/TypeScript; the SDK retries twice by default); a failed call stops the run with a
-   message. A reply with stop_reason refusal or max_tokens is a failed
-   step too: its output may not match the schema.
+4. The SDK retries short failures itself (twice by default: 429, 5xx,
+   timeouts); add no retries of your own around the steps. A call that still
+   fails stops the run with a message. A reply with stop_reason refusal or
+   max_tokens is a failed step too: its output may not match the schema.
 5. A reply the code writes itself (a gate) promises nothing that the ticket
    or our docs don't say: no deadlines or outcomes of its own.
 
-Show me the step list and the schemas, then stop and wait for my OK before
-you write any code. After you write it, run it once per route against a
-stub of the API that returns schema-valid answers (no real calls), and
-show the output.
+Show me the step list and the schemas, and say honestly if one call would do
+the job as well; then stop and wait for my OK before you write any code. After
+you write it, run it once per route against a stub of the API that returns
+schema-valid answers (no real calls), and show the output. Then give me the
+command for a real run over [file with 10+ real inputs and the expected
+route], with pass or fail for each one.
 ```
 
 </Recipe>

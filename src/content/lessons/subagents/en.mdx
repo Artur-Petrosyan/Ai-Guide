@@ -116,7 +116,7 @@ Claude picks a subagent by its description; two that could mean the same thing m
 # test-writer.md   description: Writes missing unit tests for a named function. Use when asked to add tests.
 ```
 
-The docs: design focused subagents and write descriptions that single out one subagent; “use proactively” encourages delegation. <Cite id="cc-sub-agents" />
+The docs: design focused subagents and write descriptions that single out one subagent; “use proactively” encourages delegation. <Cite id="cc-sub-agents" /> It is a hint, not a guarantee: in our runs on a small project Claude called a reviewer described this way in 2 of 6 sessions and did the review itself in the others. With an order in the description (“ALWAYS use it after any edit in src/billing/ and for every review of it; don’t do that review yourself”) it called the agent in 6 of 6, and so it did with the same order in CLAUDE.md. To be sure, name the agent in your message.
 
 </Do>
 </DoDont>
@@ -762,7 +762,7 @@ Claude Code suggests this route itself: describe the agent and Claude writes the
 Create a Claude Code subagent in .claude/agents/[name].md.
 
 Role: [one task, e.g. "runs the tests and reports only the failures"]
-When to call it: [situations; if it should be called unprompted, say: use proactively]
+When to call it: [situations; only when I ask, or on its own as well]
 What it needs to know: [files, paths, rules — it can't see our conversation]
 What to return: [report format, e.g. "path:line — problem — fix",
   most important first, short]
@@ -774,25 +774,32 @@ If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Requirements:
-1. name: a unique id such as code-reviewer, without ':' (the file name
-   needn't match). description: short and specific about when to call
-   it, so it can't be confused with other agents.
+1. name: a unique id such as code-reviewer, without ':' (the file name needn't
+   match). description: short and specific about when to call it, so it can't
+   be confused with other agents. If it must be called on its own, write that
+   as an order: "ALWAYS use it after any edit in <folder> and for every review
+   of it; don't do that review yourself". "Use proactively" alone is often
+   skipped when the job is small.
 2. The body is its system prompt: role, steps, report format. Put all it
    needs in the body: it won't see our conversation or the files read in
    it (it does get CLAUDE.md and can open files with its own tools).
 3. tools: only what's needed. If it mustn't change files, no Edit or
    Write — and remember Bash can change files too. If it has Bash but
-   must not run some commands (git commit, say), add a PreToolUse hook
-   in its frontmatter: the tools list can't do that.
-4. Keep the report short: all of it lands in the main conversation.
-5. If it needs memory across sessions: memory: project. It adds Read,
-   Write and Edit, which work outside the memory folder too, so a
-   read-only agent goes without memory.
+   must not run some commands, the tools list can't do that: use a deny rule
+   such as Bash(git commit *) if it may hold for the whole project,
+   otherwise a PreToolUse hook in its frontmatter.
+4. Keep the report short: all of it lands in the main conversation. If it
+   looks for problems, say what doesn't count as one (style, say).
+5. If it needs memory across sessions: memory: project, and a line in the
+   body to read it first and update it at the end. It adds Write and Edit
+   for all files, so a read-only agent goes without memory.
 
-When done: check that the frontmatter parses and that tools lists only
-what you chose, and show the output; then show the file, explain the tools
-and model choice, and give two prompts — one where you should call this
-agent, one where you shouldn't.
+When done: run claude plugin validate .claude/agents, then test it: have a
+new subagent work by this file on one real task from this project and show
+its report; if it missed something or reported what isn't a problem, fix the
+file and repeat. The agent itself may load only in the next session, so
+finish with two prompts to try there, one where you should call it and one
+where you shouldn't, and tell me how to call it by name.
 ```
 
 </Recipe>

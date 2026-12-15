@@ -340,12 +340,15 @@ code.claude.com/docs/en/features-overview:
 - needed every session → CLAUDE.md
 - only for some paths → .claude/rules/ with paths
 - a procedure or reference material → a skill
+- a side job with long output (tests, research, review) → a subagent
 - about the answer's format → an output style
 - personal, this project → CLAUDE.local.md (in .gitignore);
   personal, every project → ~/.claude/CLAUDE.md
 - AGENTS.md in the repo → keep it loaded: a CLAUDE.md or CLAUDE.local.md
   stops Claude Code reading it unless a CLAUDE.md imports @AGENTS.md
-- outdated or contradicting another line → delete
+- outdated, or something you can see in the code (layout, dependencies) →
+  delete
+- contradicting another line → show both and ask me which one stays
 
 Show a table: instruction | now in | should be in | why. Flag conflicts.
 Don't change anything until I approve the table. After I approve and you
@@ -395,6 +398,7 @@ start instead of guessing.
 Step 1, plan only. Read the README, the build and CI files, and any
 existing CLAUDE.md, AGENTS.md and .claude/. Show a table:
 what | file | why. If files exist, say what moves where.
+Propose only what I listed above; the rest waits until it's needed.
 Write nothing and wait for my approval.
 
 After I approve:
@@ -407,14 +411,15 @@ After I approve:
    Claude Code reads AGENTS.md on its own (v2.1.277 and later; on older
    versions keep a CLAUDE.md with just the import).
 4. Rules for one part of the code: .claude/rules/<name>.md with paths.
-5. Each repeated procedure: .claude/skills/<name>/SKILL.md (the folder
-   name becomes the /command; a name in the frontmatter must be the same,
-   or it replaces the command). description: what it does and when to
-   use it, in the words I'll use. Steps as a checklist; SKILL.md under
-   500 lines, details in separate files. A procedure with side effects
-   (deploy, commit, send) gets disable-model-invocation: true.
+5. Each repeated procedure: .claude/skills/<name>/SKILL.md (the folder name is
+   the /command; a name in the frontmatter must be the same). description:
+   what it does and when to use it, in the words I'll use. Steps as a
+   checklist; SKILL.md under 500 lines, details in separate files. A procedure
+   with side effects (deploy, commit, send) gets disable-model-invocation:
+   true.
 6. Each job to hand off: .claude/agents/<name>.md. A short description
-   of when to call it. The body holds everything it needs: it won't see
+   of when to call it; if without my asking, as an order ("ALWAYS use it
+   after …; don't do it yourself"). The body holds everything it needs: it won't see
    our conversation. List only the tools it needs (no Edit or Write if
    it only reads; Bash can change files too). If a read-only agent needs
    git diff or git log, leave Bash out and have the caller pass the diff,
@@ -424,7 +429,8 @@ After I approve:
    (Read(<path>) / Edit(<path>); a Write(<path>) rule never matches) for
    .claude/settings.json; write it only after I agree. Say what a deny
    rule covers: Claude's file tools and commands such as cat, but not a
-   script that opens the file itself (only the sandbox stops that).
+   script that opens the file itself (that takes the sandbox, which runs on
+   macOS, Linux and WSL2 only).
 8. Each line in one place only; nothing contradicts another file.
 
 When done: run the build and test commands you put in AGENTS.md and show

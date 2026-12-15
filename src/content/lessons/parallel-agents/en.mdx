@@ -405,19 +405,17 @@ The template is the explicit opt-in the Workflow tool asks for, plus what keeps 
 <Recipe>
 
 ```text file="prompt: a workflow with a cross-check" notab
-Use a workflow for this. (Best typed at the Claude Code prompt or in an IDE panel. In claude -p and in
-an Agent SDK app the Workflow tool also needs an allow rule, and nobody is there to approve the plan.)
-If this session has no Workflow tool, say so before anything else and offer the same plan with subagents; don't
-start until I agree.
+Use a workflow for this. If this session has no Workflow tool, say so first
+and offer the same plan with subagents; don't start until I agree.
 
 Task: [e.g. "find money-handling bugs in every file under src/billing/"]
 Split by: [one agent per file / per module / per question]
 What each agent returns: [JSON: path, line, claim, severity]
 Verification: for every finding, a separate agent that sees the code and the
 claim (not the first agent's reasoning) confirms or rejects it.
-Size: at most [N] review agents and at most [M] verifiers; first run only on
-[a small part]. If there are more findings than verifiers, verify the most
-severe first and list the rest as unverified (not rejected).
+Size: at most [N] review agents and at most [K] verifiers per reviewed item;
+first run only on [a small part]. In each item verify the most severe
+findings first and list the rest as unverified (not rejected).
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
@@ -428,15 +426,17 @@ Requirements:
    parallel() calls: parallel() waits for all its tasks.
 2. Give every agent a schema for its result.
 3. Each task says the objective, the files, the output format and what
-   is out of scope, so agents don't duplicate each other.
+   doesn't count as a finding (style, say): an agent asked for problems
+   always finds some.
 4. Agents only read, unless I say otherwise.
-5. Return only confirmed findings, most severe first, plus the count of
-   rejected ones with reasons. A finding whose verifier returned nothing
-   (null) is listed as unverified, not rejected.
+5. Merge duplicates, then return only confirmed findings, most severe first,
+   plus the count of rejected ones with reasons. A finding whose verifier
+   returned nothing (null) is listed as unverified, not rejected.
 6. Name the model for each phase: a smaller one where the strongest
    isn't needed.
 
-Before running, show me the plan and a rough cost.
+Before running, show me the plan, how many agents each phase starts and the
+permissions they need.
 ```
 
 </Recipe>

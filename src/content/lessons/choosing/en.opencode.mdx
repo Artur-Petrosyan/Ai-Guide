@@ -370,19 +370,22 @@ permissions, agents, commands, skills), .opencode/skills/,
 
 Requirements:
 1. Sort every instruction by what it needs (opencode.ai/docs):
-   - must hold every time → a permissions rule in opencode.json (action,
-     resource, effect deny or ask); what no rule can express → a plugin
-     with ctx.permission.hook("evaluate"); formatting after edits →
+   - must never happen, whichever agent → policies in opencode.json (action
+     "tool.use", resource such as "edit:*.env", effect "deny"); needs my OK →
+     a permissions rule with effect ask; what no pattern can express → a
+     plugin with ctx.permission.hook("evaluate"); formatting after edits →
      formatter
    - needed every session in the whole repo → the root AGENTS.md
    - only for one folder → an AGENTS.md in that folder
-   - already written in a repo doc (CONTRIBUTING.md…) → that file in
-     instructions, not a copy
+   - already written in a repo doc (CONTRIBUTING.md…) → never a copy: needed
+     every session → that file in instructions (it loads whole each time),
+     otherwise one AGENTS.md line saying when to read it
    - a procedure or reference material → a skill
    - a prompt I type to start a task → a command in .opencode/commands/
    - personal, every project → ~/.config/opencode/AGENTS.md
    - a CLAUDE.md next to an AGENTS.md → OpenCode doesn't read it there:
-     move what it says, then delete it
+     move what it says; keep it as one line, @AGENTS.md, if anyone here
+     uses Claude Code, otherwise delete it
    - outdated or contradicting another line → delete
 2. Show a table: instruction | now in | should be in | why. Flag conflicts.
 3. Change nothing until I approve the table.
@@ -443,27 +446,32 @@ Requirements:
    enough to check; no directory layouts or dependency lists.
 2. A part of the code with its own rules: an AGENTS.md in that folder
    (OpenCode loads it when the agent reads or lists files there).
-3. A doc the repo already has (CONTRIBUTING.md, docs/…): its path in
-   instructions in opencode.json, not a copy in AGENTS.md. A CLAUDE.md
-   next to an AGENTS.md isn't read by OpenCode: move its lines.
+3. A doc the repo already has (CONTRIBUTING.md, docs/…) is never copied.
+   Needed every session: its path in instructions in opencode.json (it loads
+   whole each time); otherwise one AGENTS.md line saying when to read it. A
+   CLAUDE.md next to an AGENTS.md isn't read by OpenCode: move its lines.
 4. Each repeated procedure: .opencode/skills/<id>/SKILL.md (the folder
    name is the id). description: what it does and when to use it, in the
    words I'll use. Steps as a checklist, details in files beside SKILL.md.
    A procedure with side effects (deploy, commit, send) gets
    disable-model-invocation: true and a permissions rule
    { "action": "skill", "resource": "<id>", "effect": "ask" }, so it
-   never loads unasked.
+   never loads unasked, and an ask rule on the risky command itself (shell,
+   git push *).
 5. Each job to hand off: .opencode/agents/<name>.md with mode: subagent
    and a short description of when to use it. The body holds everything
-   it needs: it starts with fresh context. Its permissions allow only what
-   it needs: edit denied if it only reads; shell denied, then allow rules
-   for the exact commands it runs (e.g. git diff *). A short report format.
-6. What must never happen: deny rules in opencode.json (read and edit
-   match paths, shell matches the command text; the last matching rule
-   wins). What no rule can express, such as a protected file named inside
-   a shell command: a plugin in .opencode/plugins/ with
-   ctx.permission.hook("evaluate"). Propose them and write them only after
-   I agree.
+   it needs: it starts with fresh context. Its permissions first deny
+   everything (action "*", resource "*"), then allow only what it needs:
+   read, glob, grep, the exact shell commands (e.g. git diff *); after an
+   allow on read, deny *.env and *.env.* again. A short report format.
+6. What must never happen: policies in opencode.json, for example
+   { "action": "tool.use", "resource": "edit:*.env", "effect": "deny" }; no
+   agent can undo them. Cover every way in: read and edit match paths, shell
+   the command text ("shell:* .env*", "shell:*/.env*"), grep only its search
+   pattern, so keep a secret file in .gitignore too. What no pattern can
+   express: a plugin in .opencode/plugins/ with
+   ctx.permission.hook("evaluate"). Propose them and write them only after I
+   agree.
 7. Each line in one place only; nothing contradicts another file.
 
 When done: run the build and test commands you put in AGENTS.md and show

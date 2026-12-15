@@ -384,9 +384,9 @@ The mock’s searches and answers are scripted, so you can watch the flow withou
 ```text file="prompt: a search tool for my agent" notab
 Add a search tool to my agent in [file].
 
-Knowledge base: [folder / database / API], about [N] documents.
-One result is: [a section under a ## heading / a paragraph / a ticket].
-source: [a stable id or URL, e.g. kb/<file>#<section>]; title: ["Document › Section"].
+Knowledge base: [folder / database / API], about [N] documents. One result is:
+[a section under a ## heading / a paragraph / a ticket]. source: [a stable id
+or URL, e.g. kb/<file>#<section>]; title: ["Document › Section"].
 
 If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
@@ -395,24 +395,28 @@ First: if the whole knowledge base is under about 200,000 tokens, tell me —
 it may fit in the prompt (with prompt caching) and need no search at all.
 
 Requirements:
-1. One tool, search_docs(query, max_results): returns at most [3] results
+1. One tool, search_docs(query, max_results): returns at most [10] results
    as search_result blocks with citations enabled, one text block per paragraph.
    The tool_result holds only search_result blocks: mixing in other block
    types is a validation error.
 2. Nothing found → a text block "No results found. Try fewer or different
    keywords." — never an exception.
 3. Ranking: BM25 over the text plus its title line. Keep the index build
-   separate from the tool so I can swap in hybrid search later.
+   separate from the tool. If check 7 shows misses, propose the next step and
+   wait for my OK, in this order: a sentence or two of context added to each
+   result before indexing, embeddings next to BM25 (hybrid), reranking.
 4. Tool description: what it searches, how many results, "use 1–3 keywords;
    search again with other words if the results don't answer".
-5. System prompt: search before answering, broad then narrow, say so when the
-   knowledge base doesn't cover the question. At most [6] model calls.
+5. System prompt: search before answering, with several small targeted
+   searches rather than one broad one; answer only from the results and say
+   so when they don't cover the question. At most [6] model calls.
 6. Print every query and the titles it returned; print the answer's
    citations as footnotes.
 7. A retrieval check: for my questions in [file], is the expected source in
    the results? Print the hit rate. Include a question worded differently
    from its source (a synonym): plain BM25 misses those, so list every miss
-   rather than changing the data to pass.
+   rather than changing the data to pass. For three questions also show the
+   agent's answer next to the passage it cites.
 
 Show me the result shape and the tool definition, then stop and wait for my
 OK before you write any code. After you write it, run the retrieval check

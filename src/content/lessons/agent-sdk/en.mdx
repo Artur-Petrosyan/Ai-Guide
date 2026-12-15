@@ -374,9 +374,11 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
                        "append": "You review Python code that handles money. Get the team's checklist first, check the "
                                  "code against it and write the findings to REVIEW.md as path:line — problem — fix."},
         mcp_servers={"team": TEAM},
-        # (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+        # approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
         allowed_tools=["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
+        settings=json.dumps({"permissions": {"blockReadsOutsideWorkingDirectories": True,  # the file tools can't leave cwd
+                                             "blockWritesOutsideWorkingDirectories": True}}),
         permission_mode="dontAsk",  # a call that would need approval is denied without asking
         setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
@@ -421,9 +423,10 @@ const options = (cwd, resume) => ({
     append: "You review Python code that handles money. Get the team's checklist first, check the " +
       "code against it and write the findings to REVIEW.md as path:line — problem — fix." },
   mcpServers: { team: TEAM },
-  // (*): only inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
+  // approves edits inside cwd; a bare "Write" would approve any path. Reads inside cwd need no approval
   allowedTools: ["Edit(*)", "Write(*)", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
+  settings: { permissions: { blockReadsOutsideWorkingDirectories: true, blockWritesOutsideWorkingDirectories: true } }, // the file tools can't leave cwd
   permissionMode: "dontAsk", // a call that would need approval is denied without asking
   settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
@@ -480,19 +483,22 @@ If anything in the square brackets is empty or unclear, ask me before you
 start instead of guessing.
 
 Requirements:
-1. system_prompt: the claude_code preset with append for the role.
+1. system_prompt: for work on code, the claude_code preset with append for
+   the role; for any other job, your own prompt: role, which tool when, what
+   it must never do.
 2. setting_sources=[] unless I say which settings to load: left unset, it
    loads the user, project and local settings of whatever machine runs it.
    Auto memory and ~/.claude.json are read even so: if one machine serves
-   several customers, also set CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in env.
+   several customers, give each its own container and also set
+   CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in env.
 3. Tools: the tools option names the only built-in tools it gets; the rest
    are gone, ToolSearch included, so our own tools load upfront.
-   permission_mode "dontAsk"; cwd = the folder. allowed_tools approves what
-   would otherwise ask: Edit(*) and Write(*), never the bare names, because
-   a bare Read, Edit or Write also approves paths outside the folder. Leave
-   Read, Glob and Grep out of it: reads inside the folder need no approval,
-   and reads outside then stay denied. Shell commands one by one, such as
-   Bash(npm test).
+   permission_mode "dontAsk"; cwd = the folder. Lock the file tools in the
+   folder through the settings option (a JSON string): permissions with
+   blockReadsOutsideWorkingDirectories and
+   blockWritesOutsideWorkingDirectories set to true. allowed_tools approves
+   what would otherwise ask: Edit(*), Write(*), and shell commands one by
+   one, such as Bash(npm test); the lock doesn't cover shell commands.
 4. Custom tools: an in-process MCP server (@tool, create_sdk_mcp_server),
    each with a clear description; add mcp__<server>__<tool> to allowed_tools.
 5. Hard rules in a PreToolUse hook function, not in the prompt (a prompt is
@@ -503,20 +509,22 @@ Requirements:
 6. Print the text and tool calls; at the end print subtype, num_turns,
    usage, total_cost_usd (say it is an estimate) and session_id; support
    --resume <session_id>.
-7. Set max_turns and max_budget_usd, so a run that goes wrong stops at a
-   known size and cost.
+7. Set max_turns and max_budget_usd, so a run that goes wrong stops. The SDK
+   raises after an error result such as error_max_turns: catch it, so the
+   summary from point 6 still prints.
 
 When done: check that the code compiles, call the hook function on three
 sample tool calls (one it must allow, one it must deny, one with a path
-outside the folder) and show the output; then show the code, explain the permission choices, and give me
-one prompt it should complete and one it must refuse.
+outside the folder) and show the output; then show the code, explain the
+permission choices, and give me one prompt it should complete and one it must
+refuse.
 ```
 
 </Recipe>
 
 <Note>
 
-**The folder isn’t a wall by itself.** A bare `Read`, `Edit` or `Write` in `allowed_tools` also approves paths outside the agent’s folder; `Edit(*)` and `Write(*)` approve only paths inside it. <Cite id="cc-permissions" /> Tested on the SDK 0.2.190 in `dontAsk` mode: with the bare `Write` a file appeared outside the folder, with `Write(*)` the call was denied. Commands the agent runs through Bash aren’t covered: for a hard limit, run it in a container.
+**The folder isn’t a wall by itself.** A bare `Read`, `Edit` or `Write` in `allowed_tools` also approves paths outside the agent’s folder. `Edit(*)` and `Write(*)` approve only paths inside it, but the docs warn against relying on that: lock the file tools with `permissions.blockReadsOutsideWorkingDirectories` and `permissions.blockWritesOutsideWorkingDirectories`, passed through the `settings` option. <Cite id="cc-permissions" /> Tested on the SDK 0.2.190 in `dontAsk` mode: with the bare names a file outside the folder was read and another one written; with the lock both calls were refused, whatever `allowed_tools` said. Commands the agent runs through Bash aren’t covered: for a hard limit, run it in a container.
 
 </Note>
 

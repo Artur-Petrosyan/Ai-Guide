@@ -622,20 +622,22 @@ Requirements:
    reviewers. Don't sleep, poll or redo a subagent's work.
 2. Give every subagent the exact format of its result, and ask for
    nothing else.
-3. Each prompt is complete on its own: the objective, the files, the
-   format and what is out of scope. A subagent sees only its prompt, not
-   this conversation or the other reports. Tell each verifier the claim
-   may be wrong.
-4. Subagents only read: use the agent I named. Read its definition first;
-   if its permissions allow edit or shell, tell me before you start.
-5. Return only confirmed findings, most severe first, plus the count of
-   rejected ones with reasons. A finding whose verifier reported nothing
-   usable is listed as unverified, not rejected.
+3. Each prompt is complete on its own: the objective, the files, the format
+   and what doesn't count as a finding (style, say). A subagent sees only its
+   prompt, not this conversation or the other reports. Tell each verifier the
+   claim may be wrong. If a report comes in the wrong format, ask the same
+   subagent again by its sessionID.
+4. Subagents only read: use the agent I named. See its rules in opencode
+   debug agents first (OpenCode V2 keeps them as a permissions list of
+   action, resource, effect); if it may edit or run shell commands, tell me
+   before you start.
+5. Merge duplicates, then return only confirmed findings, most severe first,
+   plus the count of rejected ones with reasons. A finding whose verifier
+   reported nothing usable is listed as unverified, not rejected.
 6. Pass the model I named for each phase as the subagent call's model.
 
 Before launching anything, show me the plan: the phases, how many
-subagents of each kind, the agent, the models and a rough cost. Wait for
-my go.
+subagents of each kind, the agent and the models. Wait for my go.
 ```
 
 </Recipe>
