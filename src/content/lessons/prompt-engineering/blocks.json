@@ -176,10 +176,23 @@
          "a": {
           "class": "s",
           "x": "276",
-          "y": "98"
+          "y": "98",
+          "lang": "ru"
          },
          "c": [
-          "temperature 1.0"
+          "разные ситуации"
+         ]
+        },
+        {
+         "t": "text",
+         "a": {
+          "class": "s",
+          "x": "276",
+          "y": "98",
+          "lang": "en"
+         },
+         "c": [
+          "different situations"
          ]
         },
         {
@@ -237,7 +250,7 @@
           "lang": "ru"
          },
          "c": [
-          "0.7 · параллельно"
+          "параллельно"
          ]
         },
         {
@@ -249,7 +262,7 @@
           "lang": "en"
          },
          "c": [
-          "0.7 · in parallel"
+          "in parallel"
          ]
         },
         {
@@ -477,7 +490,7 @@
           "lang": "ru"
          },
          "c": [
-          "0.0 · критерии"
+          "критерии + схема"
          ]
         },
         {
@@ -489,7 +502,7 @@
           "lang": "en"
          },
          "c": [
-          "0.0 · criteria"
+          "criteria + schema"
          ]
         },
         {
@@ -644,7 +657,7 @@
         "lang": "ru"
        },
        "c": [
-        "Каждой фазе — своя temperature: идеям нужен разброс, оценке — стабильность."
+        "Идеям нужен разброс: его даёт просьба о разных ситуациях. Оценке нужна стабильность: её дают критерии и схема ответа."
        ]
       },
       {
@@ -653,7 +666,7 @@
         "lang": "en"
        },
        "c": [
-        "Each phase gets its own temperature: ideas need variety, grading needs stability."
+        "Ideas need variety: asking for different situations gives it. Grading needs stability: the criteria and the answer’s schema give it."
        ]
       }
      ]
@@ -1061,7 +1074,7 @@
           "run_prompt"
          ]
         },
-        " из part_3 (сокращено). Цифры — номера приёмов в таблице."
+        " (сокращено). Цифры — номера приёмов в таблице."
        ]
       },
       {
@@ -1070,7 +1083,7 @@
         "lang": "en"
        },
        "c": [
-        "Anatomy of the part_3 ",
+        "Anatomy of the ",
         {
          "t": "code",
          "c": [
@@ -1162,7 +1175,7 @@
               "lang": "ru"
              },
              "c": [
-              "В отчёте"
+              "Итог"
              ]
             },
             {
@@ -1171,7 +1184,7 @@
               "lang": "en"
              },
              "c": [
-              "In the report"
+              "Verdict"
              ]
             }
            ]
@@ -1446,7 +1459,7 @@
         "lang": "ru"
        },
        "c": [
-        "Финальный промпт на реальном датасете: 3 кейса, средний балл 8.0, pass 3 из 3"
+        "Финальный промпт на сгенерированном датасете: 3 кейса, средний балл 8.0, pass 3 из 3"
        ]
       },
       {
@@ -1455,7 +1468,7 @@
         "lang": "en"
        },
        "c": [
-        "Final prompt on the real dataset: 3 cases, average 8.0, 3 of 3 pass"
+        "Final prompt on the generated dataset: 3 cases, average 8.0, 3 of 3 pass"
        ]
       }
      ]
@@ -1598,7 +1611,7 @@
         "lang": "ru"
        },
        "c": [
-        "Из part_3/output.json Python-проекта. Шкала 0–10, порог pass — 7."
+        "Один прогон на claude-haiku-4-5, данные из output.json. Шкала 1–10, порог pass — 7."
        ]
       },
       {
@@ -1607,7 +1620,7 @@
         "lang": "en"
        },
        "c": [
-        "From part_3/output.json in the Python project. Scale 0–10, pass threshold 7."
+        "One run on claude-haiku-4-5, data from output.json. Scale 1–10, pass threshold 7."
        ]
       }
      ]

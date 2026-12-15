@@ -134,7 +134,7 @@
           "lang": "ru"
          },
          "c": [
-          "этот курс"
+          "свой код"
          ]
         },
         {
@@ -146,7 +146,7 @@
           "lang": "en"
          },
          "c": [
-          "this course"
+          "your own code"
          ]
         },
         {
@@ -515,7 +515,7 @@
               "lang": "ru"
              },
              "c": [
-              "Свой код на API (курс)"
+              "Свой код на API"
              ]
             },
             {
@@ -524,7 +524,7 @@
               "lang": "en"
              },
              "c": [
-              "Your code on the API (course)"
+              "Your code on the API"
              ]
             }
            ]
@@ -1249,7 +1249,7 @@
           {
            "t": "td",
            "c": [
-            "temperature, prefill, structured outputs"
+            "temperature, prefill"
            ]
           },
           {

@@ -8,11 +8,11 @@ export default function useHomePage() {
   const { agent } = useSettings();
   return {
     t,
+    tagline: t(agent === "opencode" ? "taglineOpencode" : "tagline"),
     tracks: TRACKS.map((track, i) => ({
       id: track.id,
       number: i + 1,
       title: track.title[lang],
-      course: track.course || null,
       lessons: track.lessons.map((l) => ({ slug: l.slug, title: lessonTitle(l, lang, agent) })),
     })),
   };

@@ -1,6 +1,5 @@
 ---
 title: "Messages API"
-source: "Claude AI System Guide/source/g02_messages.html"
 ---
 
 import B from "./blocks.json";
@@ -37,52 +36,52 @@ console.log(r.stop_reason, r.usage.output_tokens);
 
 Three fields are required: `model`, `max_tokens` (a ceiling on the reply, not a target) and `messages`. The reply is an object with an array of `content` blocks, a `stop_reason` and a `usage` token count. <Cite id="api-working-with-messages" />
 
-The text is at `message.content[0].text`, but only when the first block is text. With tools there are several blocks: check each `type`.
+The text is in the blocks whose `type` is `text`. Don’t read `content[0]`: on current models a `thinking` block can come first, and with tools there are several blocks. Thinking also counts toward `max_tokens`, so leave room for it. <Cite id="api-thinking" />
 
 <Note>
 
-part\_1/001\_requests · model `claude-sonnet-4-6`
+The examples use `claude-opus-5-5`: the docs suggest starting with it for most workloads. <Cite id="api-overview" />
 
 </Note>
 
 <CodeTabs>
 
-```python file="part_1/001_requests.ipynb"
-from anthropic import Anthropic
-from dotenv import load_dotenv
+```python file="first_request.py"
+import anthropic
 
-load_dotenv()                 # ANTHROPIC_API_KEY from .env
-client = Anthropic()
-model = "claude-sonnet-4-6"
+client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
 
 message = client.messages.create(
-    model=model,
+    model="claude-opus-5-5",
     max_tokens=1000,
     messages=[
         {"role": "user",
          "content": "What is quantum computing? Answer in one sentence"}
     ],
 )
-print(message.content[0].text)
+for block in message.content:
+    if block.type == "text":    # a thinking block can come first
+        print(block.text)
+print(message.stop_reason, message.usage.output_tokens)
 ```
 
-```javascript file="part_1/001_requests.js"
+```javascript file="first_request.mjs"
 import Anthropic from "@anthropic-ai/sdk";
-import { loadEnv } from "../lib/env.js";
 
-loadEnv(import.meta.dirname);   // ANTHROPIC_API_KEY from .env
-const client = new Anthropic(); // or ant auth login
-const model = "claude-sonnet-4-6";
+const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
 
 const message = await client.messages.create({
-  model,
+  model: "claude-opus-5-5",
   max_tokens: 1000,
   messages: [
     { role: "user",
       content: "What is quantum computing? Answer in one sentence" },
   ],
 });
-console.log(message.content[0].text);
+for (const block of message.content) {
+  if (block.type === "text") console.log(block.text); // a thinking block can come first
+}
+console.log(message.stop_reason, message.usage.output_tokens);
 ```
 
 </CodeTabs>
@@ -125,7 +124,7 @@ The docs: send the full history with each request, and add the response’s `con
 <Dont title={"Using the text as is"}>
 
 ```python
-summary = r.content[0].text  # may be cut off mid-sentence
+summary = next(b.text for b in r.content if b.type == "text")  # may be cut off mid-sentence
 ```
 
 If the reply hit `max_tokens`, the text simply stops; nothing else tells you. <Cite id="api-handling-stop-reasons" />
@@ -172,7 +171,7 @@ The pattern the docs’ own example uses. <Cite id="api-working-with-messages" /
 <Dont title={"A regex over free text, or a prefill"}>
 
 ```python
-text = r.content[0].text           # "Sure! Here is the JSON: ```json {...} ```"
+text = next(b.text for b in r.content if b.type == "text")  # "Sure! Here is the JSON: ```json {...} ```"
 data = json.loads(re.search(r"\{.*\}", text, re.S).group())
 ```
 
@@ -182,11 +181,12 @@ Free text can carry a preamble, a code fence, a missing field. A prefill — the
 <Do title={"A schema the API enforces"}>
 
 ```python
-r = client.messages.create(model=M, max_tokens=1000, messages=messages,
+r = client.messages.create(model=M, max_tokens=4000, messages=messages,
                            output_config={"format": {"type": "json_schema", "schema": SCHEMA}})
+data = json.loads(next(b.text for b in r.content if b.type == "text"))
 ```
 
-Structured outputs use constrained decoding: always valid JSON, with the required fields and types. <Cite id="api-structured-outputs" />
+Structured outputs compile the schema into a grammar that the reply follows: valid JSON with the required fields and types, unless the reply is a refusal or is cut off at `max_tokens`. <Cite id="api-structured-outputs" />
 
 </Do>
 </DoDont>
@@ -200,7 +200,7 @@ Structured outputs use constrained decoding: always valid JSON, with the require
 r = client.messages.create(model=M, max_tokens=64000, messages=messages)
 ```
 
-A long non-streaming request can hit a timeout; the SDK checks that a non-streaming request isn’t expected to take more than 10 minutes. <Cite id="api-errors" />
+The SDK doesn’t even send this call: above 21,333 `max_tokens` it expects the reply to take over 10 minutes and raises a `ValueError` (Python) or throws an `AnthropicError` (JS). <Cite id="api-sdks-python" /> <Cite id="api-errors" />
 
 </Dont>
 <Do title={"Stream it, even if you only need the end"}>
@@ -217,13 +217,13 @@ The docs: use streaming for long requests and avoid a large `max_tokens` without
 
 ## Multi-turn conversation [#multi-turn-conversation]
 
-The API stores nothing. To make Claude “remember”, your code keeps the `messages` list, appends the assistant’s reply and the next question, and sends the whole list again. <Cite id="api-working-with-messages" />
+By default, the API stores nothing. To make Claude “remember”, your code keeps the `messages` list, appends the assistant’s reply (its whole `content`, unchanged) and the next question, and sends the whole list again. <Cite id="api-working-with-messages" />
 
 Consequence: each turn costs more than the last, because input grows. Roles alternate: `user`, `assistant`, `user`…
 
 <Note>
 
-part\_1/001\_requests · add\_user\_message · add\_assistant\_message · chat
+Functions in the example: add\_user\_message · add\_assistant\_message · text\_of · chat
 
 </Note>
 
@@ -231,37 +231,49 @@ part\_1/001\_requests · add\_user\_message · add\_assistant\_message · chat
 
 <CodeTabs>
 
-```python file="part_1/001_requests.ipynb"
+```python file="conversation.py"
+import anthropic
+
+client = anthropic.Anthropic()
+
 def add_user_message(messages, text):
     messages.append({"role": "user", "content": text})
 
-def add_assistant_message(messages, text):
-    messages.append({"role": "assistant", "content": text})
+def add_assistant_message(messages, message):      # all blocks, unchanged
+    messages.append({"role": "assistant", "content": message.content})
+
+def text_of(message):
+    return "".join(b.text for b in message.content if b.type == "text")
 
 def chat(messages):
-    message = client.messages.create(
-        model=model, max_tokens=1000, messages=messages)
-    return message.content[0].text
+    return client.messages.create(
+        model="claude-opus-5-5", max_tokens=4000, messages=messages)
 
 messages = []
 add_user_message(messages, "Define quantum computing in one sentence")
 answer = chat(messages)
 add_assistant_message(messages, answer)    # without this Claude “forgets”
 add_user_message(messages, "Write another sentence")
-print(chat(messages))
+print(text_of(chat(messages)))
 ```
 
-```javascript file="part_1/001_requests.js"
+```javascript file="conversation.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
 function addUserMessage(messages, text) {
   messages.push({ role: "user", content: text });
 }
-function addAssistantMessage(messages, text) {
-  messages.push({ role: "assistant", content: text });
+function addAssistantMessage(messages, message) {  // all blocks, unchanged
+  messages.push({ role: "assistant", content: message.content });
 }
-async function chat(messages) {
-  const message = await client.messages.create({
-    model, max_tokens: 1000, messages });
-  return message.content[0].text;
+function textOf(message) {
+  return message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+}
+function chat(messages) {
+  return client.messages.create({
+    model: "claude-opus-5-5", max_tokens: 4000, messages });
 }
 
 const messages = [];
@@ -269,91 +281,84 @@ addUserMessage(messages, "Define quantum computing in one sentence");
 const answer = await chat(messages);
 addAssistantMessage(messages, answer);     // without this Claude “forgets”
 addUserMessage(messages, "Write another sentence");
-console.log(await chat(messages));
+console.log(textOf(await chat(messages)));
 ```
 
 </CodeTabs>
 
-## System prompt and temperature [#system-prompt-and-temperature]
+## System prompt [#system-prompt]
 
-**system** is a separate parameter, not a message. It sets the role and rules for the whole conversation: in the lesson Claude becomes a tutor who guides step by step instead of answering. Pass it only when you have one: the API rejects `system=None`. <Cite id="api-working-with-messages" />
-
-**temperature** (0…1) reshapes next-token probabilities before the pick. 0 almost always takes the most likely token, so answers are stable. 1 gives less likely tokens a chance, so answers vary. Different answers at 1 are not guaranteed, only more likely. <Cite id="api-working-with-messages" />
-
-<Html tree={B["system-prompt-and-temperature:html1"]} />
-
-<Note>
-
-part\_1/002\_System\_Messages
-
-</Note>
+**system** is a separate parameter, not a message. It sets the role and rules for the whole conversation: in the code below Claude becomes a tutor who guides step by step instead of answering. Pass it only when you have one: the API rejects `system=None`. <Cite id="api-working-with-messages" />
 
 <CodeTabs>
 
-```python file="part_1/002_System_Messages.ipynb"
+```python file="system_prompt.py"
+# client and text_of: from conversation.py above
 system = """
 You are a patient math tutor.
 Do not directly answer a student's questions.
 Guide them to a solution step by step.
 """
 
-def chat(messages, system=None, temperature=1.0):
-    params = {"model": model, "max_tokens": 1000,
-              "messages": messages, "temperature": temperature}
+def chat(messages, system=None):
+    params = {"model": "claude-opus-5-5", "max_tokens": 4000, "messages": messages}
     if system:                         # the API rejects None
         params["system"] = system
-    message = client.messages.create(**params)
-    return message.content[0].text
+    return client.messages.create(**params)
+
+question = [{"role": "user", "content": "How do I solve 5x + 2 = 3 for x?"}]
+print(text_of(chat(question, system)))
 ```
 
-```javascript file="part_1/002_System_Messages.js"
+```javascript file="system_prompt.mjs"
+// client and textOf: from conversation.mjs above
 const system = `
 You are a patient math tutor.
 Do not directly answer a student's questions.
 Guide them to a solution step by step.
 `;
 
-async function chat(messages, { system = null, temperature = 1.0 } = {}) {
-  const params = { model, max_tokens: 1000, messages, temperature };
+function chatWithSystem(messages, system = null) {
+  const params = { model: "claude-opus-5-5", max_tokens: 4000, messages };
   if (system) params.system = system;  // the API rejects null
-  const message = await client.messages.create(params);
-  return message.content[0].text;
+  return client.messages.create(params);
 }
+
+const question = [{ role: "user", content: "How do I solve 5x + 2 = 3 for x?" }];
+console.log(textOf(await chatWithSystem(question, system)));
 ```
 
 </CodeTabs>
 
-<Html tree={B["system-prompt-and-temperature:html2"]} />
-
 ## Streaming [#streaming]
 
-Without streaming the user waits for the whole reply. With streaming text arrives in pieces as it is generated. The event order is always the same (diagram on the right). <Cite id="api-streaming" />
+Without streaming the user waits for the whole reply. With streaming text arrives in pieces as it is generated. The event order is always the same (see the diagram below). <Cite id="api-streaming" />
 
-Three ways: `stream=True` gives raw events; the `messages.stream()` helper gives just the text; `get_final_message()` / `finalMessage()` assembles the full message, e.g. to store it or append it to history.
-
-<Note>
-
-part\_1/003\_Streaming
-
-</Note>
+Three ways: `stream=True` gives raw events; the `messages.stream()` helper gives the same events and, through `text_stream` / `on("text")`, just the text; `get_final_message()` / `finalMessage()` assembles the full message, e.g. to store it or append it to history.
 
 <Figure tree={B["streaming:figure1"]} />
 
 <CodeTabs>
 
-```python file="part_1/003_Streaming.ipynb"
+```python file="streaming.py"
+# client: from conversation.py above
+question = [{"role": "user", "content": "Explain quantum computing in three sentences"}]
+
 with client.messages.stream(
-    model=model, max_tokens=1000, messages=messages
+    model="claude-opus-5-5", max_tokens=4000, messages=question
 ) as stream:
     for text in stream.text_stream:
-        print(text, end="")
+        print(text, end="", flush=True)
 
     final_message = stream.get_final_message()  # whole message, for history
 ```
 
-```javascript file="part_1/003_Streaming.js"
+```javascript file="streaming.mjs"
+// client: from conversation.mjs above
+const question = [{ role: "user", content: "Explain quantum computing in three sentences" }];
+
 const stream = client.messages.stream({
-  model, max_tokens: 1000, messages });
+  model: "claude-opus-5-5", max_tokens: 4000, messages: question });
 
 stream.on("text", (text) => process.stdout.write(text));
 
@@ -364,48 +369,113 @@ const finalMessage = await stream.finalMessage(); // whole message, for history
 
 ## Controlling the output format [#controlling-the-output-format]
 
-Ask for JSON and you often get a preamble and a ```` ```json ```` wrapper. The course shows two fixes: **prefill + stop sequence** (part\_2, Haiku 4.5) and **structured outputs** (part\_1, Sonnet 4.6). Models 4.6 and newer don’t support prefill, so for them it is structured outputs only. <Cite id="api-structured-outputs" />
+Ask for JSON and you often get a preamble and a ```` ```json ```` wrapper. **Structured outputs** fix that: pass a JSON schema in `output_config.format`, and the reply is JSON that follows it. Check `stop_reason` before parsing: a refusal, or a reply cut off at `max_tokens`, may not match the schema. <Cite id="api-structured-outputs" />
 
 <Html tree={B["controlling-the-output-format:html1"]} />
 
-<Note>
+<CodeTabs>
 
-part\_1/004\_Controlling\_Output · part\_2/001\_prompt\_evals
+```python file="json_output.py"
+# client and text_of: from conversation.py above
+import json
 
-</Note>
+contact_schema = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "email": {"type": "string"},
+        "demo_requested": {"type": "boolean"},
+    },
+    "required": ["name", "email", "demo_requested"],
+    "additionalProperties": False,           # required for every object
+}
+email = "Ann Lee (ann@example.com) would like a demo on Tuesday."
+
+response = client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    messages=[{"role": "user", "content": f"Extract the contact from this email: {email}"}],
+    output_config={"format": {"type": "json_schema", "schema": contact_schema}},
+)
+if response.stop_reason == "end_turn":       # not a refusal, not cut off
+    contact = json.loads(text_of(response))
+    print(contact["name"], contact["demo_requested"])
+```
+
+```javascript file="json_output.mjs"
+// client and textOf: from conversation.mjs above
+const contactSchema = {
+  type: "object",
+  properties: {
+    name: { type: "string" },
+    email: { type: "string" },
+    demo_requested: { type: "boolean" },
+  },
+  required: ["name", "email", "demo_requested"],
+  additionalProperties: false,               // required for every object
+};
+const email = "Ann Lee (ann@example.com) would like a demo on Tuesday.";
+
+const response = await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000,
+  messages: [{ role: "user", content: `Extract the contact from this email: ${email}` }],
+  output_config: { format: { type: "json_schema", schema: contactSchema } },
+});
+if (response.stop_reason === "end_turn") {   // not a refusal, not cut off
+  const contact = JSON.parse(textOf(response));
+  console.log(contact.name, contact.demo_requested);
+}
+```
+
+</CodeTabs>
+
+## In older code [#older-code]
+
+Two habits from older code are a 400 error on current models. <Cite id="api-working-with-messages" />
+
+**temperature** (0…1) reshaped next-token probabilities before the pick. At 0 the most likely token almost always won, so answers were stable; at 1 less likely tokens got a chance, so answers varied.
+
+<Html tree={B["older-code:html1"]} />
+
+Claude 4.7 and later reject any value but the default. From API version `2026-10-21` (Python SDK 2.x, JS SDK 1.x) any value is an error on every model, and so are `top_p` and `top_k`. Python SDK 2.x doesn’t have the parameter at all: `temperature=` is a `TypeError` before anything is sent (checked on 2.18.0). Instead, say in the prompt what you want: a rubric and a fixed format for grading, “clearly different ideas” for variety. <Cite id="api-working-with-messages" /> <Cite id="api-thinking" />
+
+A **prefill** is an `assistant` message put last in `messages`. Claude continued it, so ```` ```json ```` plus the stop sequence ```` ``` ```` gave clean JSON. Claude 4.5 and earlier still accept it; later models don’t. Instead, use structured outputs for JSON; for any other format, or to skip the preamble, say so in the system prompt. <Cite id="api-working-with-messages" />
 
 <CodeTabs>
 
-````python file="part_1/004_Controlling_Output.ipynb"
-# 1. Structured outputs (Claude 4.6+)
-response = client.messages.create(
-    model=model, max_tokens=1000, messages=messages,
-    output_config={"format": {"type": "json_schema",
-                              "schema": event_bridge_rule_schema}},
+````python file="before → after"
+# before: Claude 4.5 and earlier, API version 2023-06-01
+client.messages.create(
+    model="claude-haiku-4-5", max_tokens=1000,
+    temperature=0.0,                                         # gone
+    messages=[{"role": "user", "content": prompt},
+              {"role": "assistant", "content": "```json"}],  # the prefill
+    stop_sequences=["```"],
 )
-rule = json.loads(response.content[0].text)  # always parses
 
-# 2. Prefill + stop sequence (Haiku 4.5, part_2)
-add_user_message(messages, prompt)
-add_assistant_message(messages, "```json")   # Claude continues from here
-text = chat(messages, stop_sequences=["```"])  # and stops here
-data = json.loads(text)
+# after: the prompt says what to do, the schema holds the format
+client.messages.create(
+    model="claude-opus-5-5", max_tokens=4000,
+    messages=[{"role": "user", "content": prompt}],
+    output_config={"format": {"type": "json_schema", "schema": schema}},
+)
 ````
 
-````javascript file="part_1/004_Controlling_Output.js"
-// 1. Structured outputs (Claude 4.6+)
-const response = await client.messages.create({
-  model, max_tokens: 1000, messages,
-  output_config: { format: { type: "json_schema",
-                             schema: eventBridgeRuleSchema } },
+````javascript file="before → after"
+// before: Claude 4.5 and earlier, API version 2023-06-01
+await client.messages.create({
+  model: "claude-haiku-4-5", max_tokens: 1000,
+  temperature: 0.0,                                          // gone
+  messages: [{ role: "user", content: prompt },
+             { role: "assistant", content: "```json" }],     // the prefill
+  stop_sequences: ["```"],
 });
-const rule = JSON.parse(response.content[0].text); // always parses
 
-// 2. Prefill + stop sequence (Haiku 4.5, part_2)
-addUserMessage(messages, prompt);
-addAssistantMessage(messages, "```json");    // Claude continues from here
-const text = await chat(messages, { stopSequences: ["```"] }); // and stops here
-const data = JSON.parse(text);
+// after: the prompt says what to do, the schema holds the format
+await client.messages.create({
+  model: "claude-opus-5-5", max_tokens: 4000,
+  messages: [{ role: "user", content: prompt }],
+  output_config: { format: { type: "json_schema", schema } },
+});
 ````
 
 </CodeTabs>
@@ -420,9 +490,9 @@ Rules for any code that calls the Messages API.
 - Keep history in your code and send all of it
 - Check `stop_reason`: `max_tokens` means the reply was cut off
 - Keep the key in an environment variable or use `ant auth login`
-- temperature 0 for grading and extraction, higher for ideas
+- Leave room in `max_tokens`: thinking counts toward it
 - Stream long replies and show text right away
-- For JSON on new models, use structured outputs
+- For JSON, use structured outputs
 
 </Do>
 <Dont title={"Don’t"}>
@@ -431,17 +501,17 @@ Rules for any code that calls the Messages API.
 - Put the key in code or print `.env` to a log
 - Read `content[0].text` without checking the block type
 - Pull JSON out of free text with a regex
-- Use prefill on 4.6+ models
-- Set a huge `max_tokens` “just in case” without streaming: the request can time out
+- Send `temperature`, `top_p`, `top_k` or a prefill: current models answer with a 400
+- Set a huge `max_tokens` “just in case” without streaming: the SDK refuses to send the request
 
 </Dont>
 </DoDont>
 
 ## Practice [#practice]
 
-1. Send one question and print `message.usage` and `stop_reason`. Set `max_tokens` to 20 and send it again: what is `stop_reason` now, and where did the text stop?
-2. Build a three-turn conversation with `add_user_message` and `add_assistant_message`. Then leave out one assistant message and send the history again: what does Claude “remember” now?
-3. Stream an answer (part\_1/003\_Streaming) and print the type of every event: find `message_start`, the deltas and `message_stop`.
+1. Send one question and print `message.usage` and `stop_reason`. Set `max_tokens` to 20 and send it again: what is `stop_reason` now, and is there any text at all?
+2. Build a three-turn conversation with `add_user_message` and `add_assistant_message`. Then send only the last question, without the history: what does Claude “remember” now?
+3. Stream an answer (as in [Streaming](#streaming)) and print the type of every event: find `message_start`, the deltas and `message_stop`.
 4. Ask for a JSON object with `output_config.format` and parse the reply with `json.loads` / `JSON.parse` without any cleanup.
 
 ## Sources [#sources]
@@ -450,5 +520,7 @@ Rules for any code that calls the Messages API.
 - [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) — stream events and SDK helpers
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — JSON that matches a schema
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) — `stop_reason` values
+- [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) — thinking blocks, `max_tokens`, rejected sampling parameters
+- [Models overview](https://platform.claude.com/docs/en/models/overview) — which model to start with
+- [Migrating to API version 2026-10-21](https://platform.claude.com/docs/en/api/migration-2026-10-21) — what changed in the API and the SDKs
 - [Errors](https://platform.claude.com/docs/en/api/errors) — long requests, timeouts, streaming
-- The course: `part_1` notebooks (read only)

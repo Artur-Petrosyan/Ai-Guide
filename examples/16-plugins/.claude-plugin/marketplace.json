@@ -1,8 +1,8 @@
 {
   "name": "ai-guide-examples",
-  "description": "Plugins from the AI Guide examples",
+  "description": "Plugins from the AI Handbook examples",
   "owner": {
-    "name": "AI Guide examples"
+    "name": "AI Handbook examples"
   },
   "plugins": [
     {

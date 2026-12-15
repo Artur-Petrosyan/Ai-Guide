@@ -185,7 +185,7 @@ async function run(question) {
     const s = await client.beta.sessions.retrieve(session.id);
     const u = s.usage;
     console.log(`Usage: ${u.input_tokens} input and ${u.output_tokens} output tokens, ` +
-      `${(u.active_seconds ?? 0).toFixed(1)} s of runtime; list cost $${u.list_cost?.amount ?? "?"}`);
+      `${(u.active_seconds ?? 0).toFixed(1)} s of runtime; list cost $${u.list_cost ? (Number(u.list_cost.amount) / 100).toFixed(2) : "?"}`);
     if (s.status === "running") { // a running session can't be deleted
       await client.beta.sessions.events.send(session.id, { events: [{ type: "user.interrupt" }] });
       console.log(`The session is still running: interrupted it; delete ${session.id} later.`);

@@ -387,7 +387,7 @@ OpenCode compacts on its own near the limit. You can act earlier, keep the windo
 | See what's in the window | `opencode api get /api/session/<id>/context`: the messages after the last compaction; `"debug": { "turn_tokens": true }` in `cli.json` shows token usage per turn |
 | Your own rules | a plugin's `context` hook can change the system prompt, messages and tools of each model call in the agent loop (not the stored history); its `compaction` hook can write the summary itself |
 
-The commands and keys are in the TUI and keybinds docs; the API, `cli.json` and plugin hooks in their own references. `opencode session list` prints session ids. The docs describe no per-category breakdown of the window like Claude Code's `/context`. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
+The commands and keys are in the TUI and keybinds docs; the API, `cli.json` and plugin hooks in their own references. `opencode session list` prints session ids. The docs describe no per-category breakdown of the window. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
 
 ## Context engineering: four techniques <Pill kind="gen">common</Pill> [#engineering]
 
@@ -429,11 +429,11 @@ Which to pick, per the article: compaction for long back-and-forth; note-taking 
 
 ## The same in the API: counting tokens <Pill kind="gen">API</Pill> [#api]
 
-In your own agent you decide what goes into a request and can learn its cost in advance. `messages.count_tokens` takes the same fields as a normal request (system, tools, messages, images and PDFs) and returns the input token count. Counting is free, with a requests-per-minute limit; the number is an estimate and can differ slightly. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+In your own agent you decide what goes into a request and can learn its cost in advance. `messages.count_tokens` takes the same fields as a normal request (system, tools, messages, images and PDFs as base64; server tools except the advisor tool, the MCP connector and files by URL or `file_id` return an error) and returns the input token count. Counting is free, with a requests-per-minute limit; the number is an estimate and can differ slightly. <Cite id="api-token-counting" />
 
 Models from Claude 4.7 on use a newer tokenizer: the same text yields about 30% more tokens than on earlier models. Recount prompts against the model you will use. <Cite id="api-token-counting" />
 
-The example in [examples/02-context](/examples/02-context/count_tokens.py) takes a file as the system prompt, so give it your AGENTS.md: it shows what the file costs in one request and over 20 agent requests. Context management in the API itself — server-side compaction and clearing old tool results (both in beta) — gets its own lesson later; for saving on a repeated prefix see [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+The example in [examples/02-context](/examples/02-context/count_tokens.py) takes a file as the system prompt, so give it your AGENTS.md: it shows what the file costs in one request and over 20 agent requests. Context management in the API itself — server-side compaction and clearing old tool results (both in beta) — gets its own lesson later; for saving on a repeated prefix see [Prompt caching](/learn/caching). <Cite id="api-compaction" /> <Cite id="api-context-editing" />
 
 <CodeTabs>
 
@@ -504,14 +504,6 @@ About 15 minutes. Step 5 calls the API, but token counting is free.
 6. Ask: “use the explore subagent to find where X is defined.” Compare the token growth with OpenCode searching itself.
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 

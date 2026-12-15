@@ -281,7 +281,7 @@
               "lang": "ru"
              },
              "c": [
-              "Структура: задача первой строкой, данные в XML, пример"
+              "Структура: задача первой строкой (но ниже длинных документов), данные в XML, пример"
              ]
             },
             {
@@ -290,7 +290,7 @@
               "lang": "en"
              },
              "c": [
-              "Structure: task first, data in XML, an example"
+              "Structure: task first (but below long documents), data in XML, an example"
              ]
             }
            ]
@@ -364,7 +364,7 @@
               "lang": "ru"
              },
              "c": [
-              "structured outputs не ломают парсер"
+              "structured outputs соответствуют схеме, если ответ не отклонён и не обрезан: проверяйте stop_reason"
              ]
             },
             {
@@ -373,7 +373,7 @@
               "lang": "en"
              },
              "c": [
-              "structured outputs never break the parser"
+              "structured outputs fit the schema, unless the reply is refused or cut off: check stop_reason"
              ]
             }
            ]
@@ -713,7 +713,7 @@
    ]
   }
  ],
- "mistakes-in-the-course-code:html1": [
+ "common-bugs:html1": [
   {
    "t": "div",
    "a": {
@@ -837,7 +837,7 @@
           {
            "t": "td",
            "c": [
-            "part_3 generate_unique_ideas"
+            "generate_unique_ideas"
            ]
           },
           {
@@ -943,7 +943,6 @@
           {
            "t": "td",
            "c": [
-            "part_3 ",
             {
              "t": "span",
              "a": {
@@ -1050,7 +1049,24 @@
           {
            "t": "td",
            "c": [
-            "part_4 TextEditorTool"
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "инструмент-редактор"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a text editor tool"
+             ]
+            }
            ]
           },
           {
@@ -1105,14 +1121,14 @@
             {
              "t": "code",
              "c": [
-              "Path.is_relative_to"
+              "resolve() + is_relative_to"
              ]
             },
             " / ",
             {
              "t": "code",
              "c": [
-              "path.relative"
+              "realpathSync + path.relative"
              ]
             }
            ]
@@ -1125,7 +1141,7 @@
           {
            "t": "td",
            "c": [
-            "part_4 run_conversation"
+            "run_conversation"
            ]
           },
           {
@@ -1212,7 +1228,7 @@
           {
            "t": "td",
            "c": [
-            "part_5 chunk_by_char / chunk_by_sentence"
+            "chunk_by_char / chunk_by_sentence"
            ]
           },
           {
@@ -1280,7 +1296,6 @@
           {
            "t": "td",
            "c": [
-            "part_5 ",
             {
              "t": "span",
              "a": {
@@ -1373,7 +1388,6 @@
           {
            "t": "td",
            "c": [
-            "part_5 ",
             {
              "t": "span",
              "a": {
@@ -1492,7 +1506,24 @@
           {
            "t": "td",
            "c": [
-            "part_4 001_tools"
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "имя функции"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "a function name"
+             ]
+            }
            ]
           },
           {

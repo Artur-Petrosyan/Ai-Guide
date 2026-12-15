@@ -110,7 +110,7 @@ function view(s) { // the session resource with the current usage
   return {
     ...s.resource, status: s.status, updated_at: now(),
     stats: { active_seconds: active, duration_seconds: (Date.now() - Date.parse(s.resource.created_at)) / 1000 },
-    usage: { ...s.usage, active_seconds: active, list_cost: { amount: cost.toFixed(6), currency: "USD" } },
+    usage: { ...s.usage, active_seconds: active, list_cost: { amount: String(Math.round(cost * 100)), currency: "USD" } },
   };
 }
 

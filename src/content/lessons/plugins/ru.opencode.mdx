@@ -49,11 +49,11 @@ export default Plugin.define({
 
 Плагин — один пакет или один файл, в котором до четырёх частей, каждая — экспорт пакета: серверная часть (`.` или `./server`) работает в сервере OpenCode и добавляет инструменты, hooks, интеграции, команды и агентов; `./tui` работает в терминальном интерфейсе; `./gui-experimental` — в OpenCode Desktop; `./rpc` — типизированный контракт, который вызывают остальные части. Урок — о серверной части: именно она меняет то, что умеет агент. <Cite id="opencode-build-plugins" />
 
-Чем это отличается от плагина Claude Code:
+Что важно знать о его устройстве:
 
-- <b>Код, а не папка компонентов.</b> Плагин Claude Code — папка компонентов (skills, агенты, hooks, MCP-серверы), обычно с манифестом. У плагина OpenCode нет списка компонентов: его `setup` вызывает API для каждой вещи, которую добавляет (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
+- <b>Код, а не папка компонентов.</b> У плагина нет списка компонентов: его `setup` вызывает API для каждой вещи, которую добавляет (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
 - <b>Нет marketplace.</b> Плагины — пакеты npm, git-репозитории или локальные папки; их перечисляют в `plugins` или ставят командой `opencode plugin add`. <Cite id="opencode-docs-plugins" />
-- <b>Нет приставки к именам.</b> Skill плагина `money-checklist` так и называется `money-checklist`, а не `money-tools:money-checklist`; инструменты можно положить в пространство имён. <Cite id="opencode-docs-plugins-server" />
+- <b>Нет приставки к именам.</b> Skill `money-checklist` плагина `money-tools` так и называется `money-checklist`; инструменты можно положить в пространство имён. <Cite id="opencode-docs-plugins-server" />
 - <b>Hooks — функции,</b> а не команды оболочки: они выполняются в сервере и меняют событие, которое получили (`event.effect = "deny"`). <Cite id="opencode-docs-plugins-server" />
 
 Когда его делать:
@@ -154,7 +154,7 @@ readFileSync(own("../skills/money-checklist/SKILL.md"), "utf8")
 editor.add({ name: "search", … })   // another plugin's "search" can replace it, or be replaced
 ```
 
-OpenCode не ставит id плагина перед именами его инструментов, skills и агентов, как это делает Claude Code (в опыте: `refund_limit`, `money-checklist`, `money-reviewer`): более поздняя корректная регистрация заменяет инструмент с тем же итоговым именем, а skills выбираются по id. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
+OpenCode не ставит id плагина перед именами его инструментов, skills и агентов (в опыте: `refund_limit`, `money-checklist`, `money-reviewer`): более поздняя корректная регистрация заменяет инструмент с тем же итоговым именем, а skills выбираются по id. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
 
 </Dont>
 <Do title={"Пространство имён для инструментов, особые id для остального"}>
@@ -416,7 +416,7 @@ export default Plugin.define({
 <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-cli-plugins" />
 
 - **Списки складываются:** массивы `plugins` всех подходящих файлов настроек применяются от низшего приоритета к высшему, а не заменяют друг друга. Относительные пути отсчитываются от файла настроек, где они записаны. <Cite id="opencode-docs-plugins" />
-- <b>Пакеты проекта OpenCode ставит сам,</b> в отличие от уровня project в Claude Code, который только включает плагин: при запуске сервер загружает пакеты из кеша, а недостающие ставит в фоне. <Cite id="opencode-docs-plugins" />
+- <b>Пакеты проекта OpenCode ставит сам:</b> при запуске сервер загружает пакеты из кеша, а недостающие ставит в фоне. <Cite id="opencode-docs-plugins" />
 - **Команда** управляет глобальными плагинами-пакетами: `opencode plugin add <package>` ставит пакет и добавляет его в глобальные настройки; ещё `list` (с `--builtin` — и встроенные), `check`, `update` и `remove`. В опыте, где были только локальные плагины, `opencode plugin check` напечатал `No package plugins found`. <Cite id="opencode-docs-plugins" />
 - **Обновления:** пакет, который называет, за чем следить, — `@latest`, диапазон вроде `@^1.2.0`, ветка git, — проверяется при запуске и каждые 24 часа, ставится и перезагружается; если новая версия не загрузилась, продолжает работать прежняя. Голое имя, репозиторий без ветки и другие теги остаются на установленной версии; `plugin check` сообщает об их обновлениях, а `plugin update` их ставит. Точные версии и хеши коммитов закреплены: обе команды их пропускают. <Cite id="opencode-docs-plugins" />
 - **Источники:** имена npm с версиями, тегами или диапазонами и git-репозитории — коротким именем хостинга, по HTTPS или SSH, приватные — через ваши учётные данные git, с `::path:` для подпапки. Локальные пути пишут прямо в `plugins`; tarball и npm-алиасы `plugin add` не принимает. <Cite id="opencode-docs-plugins" />
@@ -708,11 +708,11 @@ id плагина: [строчными, например team.money-tools]
 
 </Recipe>
 
-## Курс: где здесь плагины [#course]
+## В проекте: один плагин для MCP-серверов [#project]
 
-В курсе плагинов нет, но прошлые уроки предложили для `part_8` несколько частей: skill `register-mcp-tool` ([Skills](/learn/skills#course)), subagent `test-runner` ([Subagents](/learn/subagents#course)) и проверку, которая запускает тесты перед тем, как агент закончит ([Hooks](/learn/hooks#course)). В OpenCode первые две складываются в один плагин для проектов с MCP-серверами вроде `part_7` и `part_8`. У третьей соответствия нет: в OpenCode нет Stop-hook (hooks плагинов перечислены [выше](#api)), поэтому правило про тесты идёт в AGENTS.md. Плагин мог бы следить за событием `session.idle`; в этом уроке это не пробовали. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-plugins-migrate-v1" />
+Прошлые уроки предлагают для проекта-примера `docs-server` ([OpenCode в работе](/learn/claude-code#project)) три части: skill `register-mcp-tool` ([Skills](/learn/skills#project)), subagent `test-runner` ([Subagents](/learn/subagents#project)) и проверку, которая запускает тесты перед тем, как агент закончит ([Hooks](/learn/hooks#project)). В OpenCode первые две складываются в один плагин для проектов с MCP-серверами вроде `docs-server` и [`docs-chat`](/learn/mcp#older-code). Третья не может быть hook: в OpenCode нет такого, который задерживает конец хода (hooks плагинов перечислены [выше](#api)), поэтому правило про тесты идёт в AGENTS.md. Плагин мог бы следить за событием `session.idle`; в этом уроке это не пробовали. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-plugins-migrate-v1" />
 
-```text file="mcp-server-dev/ — предложение" notab
+```text file="mcp-server-dev/" notab
 mcp-server-dev/
 ├── package.json                      exports "." → ./src/index.ts
 ├── src/index.ts                      Plugin.define({ id: "mcp-server-dev", setup }):
@@ -723,7 +723,7 @@ AGENTS.md (in the project)            run uv run pytest before you finish
 
 <Note>
 
-Это предложение, а не правка курса: файлы курса остаются как есть. Подключите его через `"plugins": ["./mcp-server-dev"]` в копии `part_8`; skill сохранит свой id `register-mcp-tool`, без приставки.
+Это раскладка, а не готовый плагин. Когда файлы на месте, подключите его через `"plugins": ["./mcp-server-dev"]` в копии проекта; skill сохранит свой id `register-mcp-tool`, без приставки.
 
 </Note>
 
@@ -767,19 +767,11 @@ AGENTS.md (in the project)            run uv run pytest before you finish
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-12. Запускалось в OpenCode 2.5.1 (`@opencode/cli`) под Windows, у каждой проверки своя домашняя папка, против локальной заглушки API модели, которая записывала каждый запрос: локальные плагины, найденные в `.opencode/plugins/` (папка и файл) и `~/.config/opencode/plugins/`, папка-пакет из `plugins` с параметрами, `-<id>` в `plugins`, сломанный плагин, сохранённый при работающем сервере, `opencode plugin list` (с `--builtin` и без) и `plugin check`, команда плагина, запущенная через API сервера. `plugin add`, `update` и `remove`, MCP-серверы и провайдеры из плагина, части TUI и Desktop и SDK не запускались. Курс только читался.
+Всё открыто и проверено 2026-12-12. Запускалось в OpenCode 2.5.1 (`@opencode/cli`) под Windows, у каждой проверки своя домашняя папка, против локальной заглушки API модели, которая записывала каждый запрос: локальные плагины, найденные в `.opencode/plugins/` (папка и файл) и `~/.config/opencode/plugins/`, папка-пакет из `plugins` с параметрами, `-<id>` в `plugins`, сломанный плагин, сохранённый при работающем сервере, `opencode plugin list` (с `--builtin` и без) и `plugin check`, команда плагина, запущенная через API сервера. `plugin add`, `update` и `remove`, MCP-серверы и провайдеры из плагина, части TUI и Desktop и SDK не запускались.
 
 </Note>
 
@@ -796,4 +788,3 @@ AGENTS.md (in the project)            run uv run pytest before you finish
 - [CLI](https://opencode.ai/docs/cli/) — общий фоновый сервер
 - [Troubleshooting](https://opencode.ai/docs/troubleshooting/) — лог и `role=server`
 - [SDK](https://opencode.ai/docs/build/sdk/) — плагины в `OpenCode.create()`
-- Курс: `part_7`, `part_8` (только чтение)

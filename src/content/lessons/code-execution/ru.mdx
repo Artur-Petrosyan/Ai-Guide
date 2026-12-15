@@ -1,6 +1,5 @@
 ---
 title: "Code execution и Files API"
-source: "Claude AI System Guide/agents/source/pages/code-execution.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Инструмент code execution даёт Claude изолированный Linux-контейнер с Python и Bash на серверах Anthropic. Claude сам пишет и запускает код, видит вывод и исправляет ошибки, и всё это — внутри одного запроса: ваш код ничего не выполняет и `tool_result` не отправляет. Files API доставляет туда ваши файлы (CSV, Excel, картинки) и забирает обратно то, что Claude создал: графики, отчёты, таблицы.
 
-<Pill kind="gen">инструмент Claude API</Pill> <Pill kind="cc">Claude Code запускает код у вас</Pill> <Pill>проверено 10.12.2026</Pill>
+<Pill kind="gen">инструмент Claude API</Pill> <OnlyAgent agent="claude"><Pill kind="cc">Claude Code запускает код у вас</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">OpenCode запускает код у вас</Pill></OnlyAgent> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -264,7 +263,7 @@ When multiple code execution environments are available, be aware that:
 
 <Note>
 
-На Claude Haiku 4.5 (модель курса) REPL и programmatic tool calling недоступны: новые версии там работают как `20250825`. Текущие web search и web fetch (`…_20260209`) требуют code execution `20260120` или новее. <Cite id="api-tool-use-code-execution-tool" />
+На Claude Haiku 4.5 REPL и programmatic tool calling недоступны: новые версии там работают как `20250825`. Текущие web search и web fetch (`…_20260209`) требуют code execution `20260120` или новее. <Cite id="api-tool-use-code-execution-tool" />
 
 </Note>
 
@@ -310,7 +309,7 @@ Claude этот список не видит. Если файл важен, по
 
 <Note>
 
-Картинки, видео и звук, созданные Claude, при скачивании через Claude API несут подписанные метаданные C2PA Content Credentials: «файл создан Claude». Текст, PDF и офисные файлы не подписываются. <Cite id="api-tool-use-code-execution-tool" />
+Картинки, видео и звук, созданные Claude, при скачивании через Claude API несут подписанные метаданные C2PA Content Credentials: «Claude предоставил этот файл». Текст, PDF и офисные файлы не подписываются. <Cite id="api-tool-use-code-execution-tool" />
 
 </Note>
 
@@ -380,7 +379,7 @@ for (const block of response.content) {
 
 - 1 550 бесплатных часов в месяц на организацию; <Cite id="api-tool-use-code-execution-tool" />
 - дальше — $0,05 за час на контейнер; <Cite id="api-tool-use-code-execution-tool" />
-- минимум 5 минут на запрос;
+- минимум времени выполнения — 5 минут;
 - если в запросе есть файлы, время оплачивается, даже если Claude не запустил код.
 
 <Callout>
@@ -435,11 +434,11 @@ for (const block of response.content) {
 
 ## Code execution в своём агенте <Pill kind="gen">API</Pill> [#agents]
 
-- <b>Когда брать:</b> анализ данных, графики, отчёты в файлах, точные вычисления — без своей песочницы и без риска для своей машины. <Cite id="api-skills-guide" />
+- <b>Когда брать:</b> анализ данных, графики, отчёты в файлах, точные вычисления — без своей песочницы и без риска для своей машины. <Cite id="api-tool-use-code-execution-tool" />
 - <b>Когда свой инструмент:</b> нужен доступ к вашим файлам, сети, базе или пакетам, которых нет в контейнере. Тогда — свой bash-инструмент ([урок «Агентный цикл»](/learn/agent-loop)) в своей изоляции.
 - **Оба сразу** — это два разных компьютера, и Claude может их перепутать. Документация советует объяснить в system prompt: состояние между средами не общее, code execution — для вычислений, свой инструмент — для вашей системы, данные между ними передавать явно. Особенно когда web search или web fetch сами включают code execution.
 - <b>Свой инструмент рядом с code execution:</b> если Claude вызвал ваш инструмент, API вернёт вызов code execution без результата; результат придёт в следующем ответе, после ваших `tool_result`.
-- **Skills в API** работают в этом же контейнере и требуют инструмент code execution — подробнее в [уроке «Skills»](/learn/skills).
+- **Skills в API** работают в этом же контейнере и требуют инструмент code execution — подробнее в [уроке «Skills»](/learn/skills). <Cite id="api-skills-guide" />
 
 <CodeTabs>
 
@@ -461,11 +460,13 @@ const SYSTEM = `When multiple code execution environments are available, be awar
 
 </CodeTabs>
 
+<OnlyAgent agent="claude">
+
 ## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code не пользуется контейнером Anthropic: код запускается **на вашем компьютере** через инструменты Bash и PowerShell, с вашими файлами, сетью и правами. Команды проходят через правила разрешений. <Cite id="cc-sandboxing" /> <Cite id="cc-tools-reference" />
 
-Чтобы ограничить команды, есть встроенная **песочница** (sandbox). По умолчанию выключена; включается командой `/sandbox` или настройкой `sandbox.enabled`. Она задаёт, куда командам можно писать и в какие домены ходить.
+Чтобы ограничить команды, есть встроенная **песочница** (sandbox). По умолчанию выключена; включается командой `/sandbox` или настройкой `sandbox.enabled`. Она задаёт, куда командам можно писать и в какие домены ходить. Это не граница безопасности: Claude может повторить команду вне песочницы. Чтобы ограничить сам Claude Code, документация советует контейнер или виртуальную машину. <Cite id="cc-sandboxing" />
 
 <Callout>
 
@@ -479,25 +480,43 @@ Claude Code не пользуется контейнером Anthropic: код �
 
 </Note>
 
-## Код курса и сегодняшний API [#course]
+</OnlyAgent>
 
-Ноутбук `part_6/005_code_execution.ipynb` загружает `streaming.csv` через Files API и просит Claude Haiku 4.5 найти причины оттока клиентов с `code_execution_20250825`. Схема та же и сейчас. Что важно знать:
+<OnlyAgent agent="opencode">
 
-- <b>«Каждый запуск — с чистого листа»</b> в промпте курса верно для `20250825` и для Haiku 4.5: переменные Python между запусками не сохраняются. С `20260120` и новее на других моделях состояние Python-REPL может сохраняться (вместе с programmatic tool calling).
-- <b>Курс не забирает график:</b> ноутбук не ищет `file_id` в ответе. Чтобы получить картинку, попросите сохранить её в `$OUTPUT_DIR` и скачайте, как [выше](#output).
-- <b>Курс не обрабатывает `pause_turn`</b> и не передаёт `container`.
+## В OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+Инструмент `shell` в OpenCode запускает команды **на вашем компьютере**, с правами вашего пользователя на файлы, процессы и сеть. Они проходят через правила разрешений, и по умолчанию агент Build выполняет их без вопроса. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" />
+
+Чтобы ограничить команды, напишите правила `shell` в `opencode.json`. Документация советует узкий список разрешённого, а не шаблоны, пытающиеся поймать каждую опасную команду. Песочницы для команд она не описывает: для изоляции берите контейнер или виртуальную машину; есть Docker-образ сервера. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-cli-web" />
+
+<Note>
+
+Встроенный инструмент `execute` — это не этот контейнер, а Code Mode: JavaScript, который вызывает инструменты MCP и служебные инструменты самого OpenCode. Подробнее — в уроках [«OpenCode в работе»](/learn/claude-code#what) и [«MCP»](/learn/mcp#code-mode). <Cite id="opencode-docs-tools" />
+
+</Note>
+
+</OnlyAgent>
+
+## Старый код и сегодняшний API [#older-code]
+
+Возьмём анализ оттока клиентов: старый код загружает `streaming.csv` через Files API и просит Claude Haiku 4.5 найти причины оттока с `code_execution_20250825`. Схема та же и сейчас. Что важно знать:
+
+- <b>«Каждый запуск — с чистого листа»</b> в старом промпте верно для `20250825` и для Haiku 4.5: переменные Python между запусками не сохраняются. С `20260120` и новее на других моделях состояние Python-REPL может сохраняться (вместе с programmatic tool calling).
+- <b>График никто не забирает:</b> старый код не ищет `file_id` в ответе. Чтобы получить картинку, попросите сохранить её в `$OUTPUT_DIR` и скачайте, как [выше](#output).
+- <b>Старый код не обрабатывает `pause_turn`</b> и не передаёт `container`.
 - **Таблица MIME-типов** в `upload()` больше не обязательна: без заголовка тип определяется сам, в Python можно передать просто `Path`.
-- **Загруженный файл остаётся в хранилище** — курс его не удаляет. Задайте `expires_in_seconds` или удалите сами.
-- `temperature` в `chat()` на версии API `2026-10-21` — ошибка 400 ([урок «Thinking и effort»](/learn/thinking#course)).
+- **Загруженный файл остаётся в хранилище** — старый код его не удаляет. Задайте `expires_in_seconds` или удалите сами.
+- Старый код передаёт `temperature`: на версии API `2026-10-21` это ошибка 400 ([урок «Thinking и effort»](/learn/thinking#older-code)).
 
 <CodeTabs>
 
-```python file="курс → сейчас"
-# course: its own MIME type table and a (name, file, type) tuple
+```python file="было → стало"
+# before: its own MIME type table and a (name, file, type) tuple
 with open(file_path, "rb") as file:
     meta = client.files.upload(file=(filename, file, mime_type))
 
-# now: a path and a lifetime; the API works out the type
+# after: a path and a lifetime; the API works out the type
 meta = client.files.upload(file=Path("streaming.csv"),
                            expires_in_seconds=3600)   # deleted in an hour
 
@@ -511,8 +530,8 @@ tools = [{"type": "code_execution_20260521", "name": "code_execution"}]
 # + download the file_ids from the results, delete the files
 ```
 
-```javascript file="курс → сейчас"
-// now: a file stream and a lifetime; the API works out the type
+```javascript file="было → стало"
+// after: a file stream and a lifetime; the API works out the type
 const meta = await client.files.upload({
   file: createReadStream("streaming.csv"),
   expires_in_seconds: 3600,                          // deleted in an hour
@@ -628,19 +647,11 @@ try {
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 10.12.2026.
+Все открыты и сверены 10.12.2026 (урок сверен с ними ещё раз 15.12.2026)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 12.12.2026</OnlyAgent>.
 
 </Note>
 
@@ -648,5 +659,5 @@ try {
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files) — загрузка, лимиты, срок, безопасность, миграция с беты
 - [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)
 - [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) — skills требуют code execution
-- [Claude Code: sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
-- [Claude Code: tools reference](https://code.claude.com/docs/en/tools-reference) — Bash и PowerShell
+- <OnlyAgent agent="claude">[Claude Code: sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Tools](https://opencode.ai/docs/tools/) — `shell`, `execute`</OnlyAgent>
+- <OnlyAgent agent="claude">[Claude Code: tools reference](https://code.claude.com/docs/en/tools-reference) — Bash и PowerShell</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Web](https://opencode.ai/docs/cli/web/) — правила `shell`; Docker-образ</OnlyAgent>

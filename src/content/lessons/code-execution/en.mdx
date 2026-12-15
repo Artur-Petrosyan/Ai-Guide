@@ -1,6 +1,5 @@
 ---
 title: "Code execution and Files API"
-source: "Claude AI System Guide/agents/source/pages/code-execution.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 The code execution tool gives Claude an isolated Linux container with Python and Bash on Anthropic’s servers. Claude writes and runs code, sees the output and fixes errors, all within one request: your code runs nothing and sends no `tool_result`. The Files API delivers your files there (CSV, Excel, images) and brings back what Claude created: charts, reports, spreadsheets.
 
-<Pill kind="gen">a Claude API tool</Pill> <Pill kind="cc">Claude Code runs code on your machine</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="gen">a Claude API tool</Pill> <OnlyAgent agent="claude"><Pill kind="cc">Claude Code runs code on your machine</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">OpenCode runs code on your machine</Pill></OnlyAgent> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -264,7 +263,7 @@ The version is the `type`. Every supported model accepts all three current versi
 
 <Note>
 
-On Claude Haiku 4.5 (the course’s model) the REPL and programmatic tool calling aren’t available: the newer versions behave like `20250825` there. The current web search and web fetch (`…_20260209`) need code execution `20260120` or later. <Cite id="api-tool-use-code-execution-tool" />
+On Claude Haiku 4.5 the REPL and programmatic tool calling aren’t available: the newer versions behave like `20250825` there. The current web search and web fetch (`…_20260209`) need code execution `20260120` or later. <Cite id="api-tool-use-code-execution-tool" />
 
 </Note>
 
@@ -380,7 +379,7 @@ On top of tokens, code execution is billed by **container time**, separately fro
 
 - 1,550 free hours a month per organization; <Cite id="api-tool-use-code-execution-tool" />
 - then $0.05 per hour per container; <Cite id="api-tool-use-code-execution-tool" />
-- a 5-minute minimum per request;
+- execution time has a 5-minute minimum;
 - if the request includes files, time is billed even if Claude ran no code.
 
 <Callout>
@@ -435,11 +434,11 @@ Anthropic’s numbers: on a 75-tool project-management agent, about −38% bille
 
 ## Code execution in your own agent <Pill kind="gen">API</Pill> [#agents]
 
-- <b>When to use it:</b> data analysis, charts, file reports, exact math — without your own sandbox and without risk to your machine. <Cite id="api-skills-guide" />
+- <b>When to use it:</b> data analysis, charts, file reports, exact math — without your own sandbox and without risk to your machine. <Cite id="api-tool-use-code-execution-tool" />
 - <b>When to use your own tool:</b> you need your files, network, database, or packages the container lacks. Then a bash tool of your own ([The agent loop](/learn/agent-loop)) in your own isolation.
 - **Both at once** means two different computers, and Claude can mix them up. The docs advise saying in the system prompt: state isn’t shared between environments, code execution is for computation, your tool is for your system, and data between them is passed explicitly. Especially when web search or web fetch turn on code execution by themselves.
 - <b>Your tool next to code execution:</b> if Claude calls your tool, the API returns the code execution call without its result; the result comes in a later response, after your `tool_result` blocks.
-- **Skills in the API** run in this same container and require the code execution tool — more in [Skills](/learn/skills).
+- **Skills in the API** run in this same container and require the code execution tool — more in [Skills](/learn/skills). <Cite id="api-skills-guide" />
 
 <CodeTabs>
 
@@ -461,11 +460,13 @@ const SYSTEM = `When multiple code execution environments are available, be awar
 
 </CodeTabs>
 
+<OnlyAgent agent="claude">
+
 ## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code doesn’t use Anthropic’s container: code runs **on your machine** through the Bash and PowerShell tools, with your files, network and rights. Commands go through permission rules. <Cite id="cc-sandboxing" /> <Cite id="cc-tools-reference" />
 
-To restrict commands there’s a built-in **sandbox**. It’s off by default; turn it on with `/sandbox` or the `sandbox.enabled` setting. It sets where commands may write and which domains they may reach.
+To restrict commands there’s a built-in **sandbox**. It’s off by default; turn it on with `/sandbox` or the `sandbox.enabled` setting. It sets where commands may write and which domains they may reach. It isn’t a security boundary: Claude can rerun a command outside it. To limit what Claude Code itself can reach, the docs advise a container or a virtual machine. <Cite id="cc-sandboxing" />
 
 <Callout>
 
@@ -479,25 +480,43 @@ The sandbox covers shell commands only. Read, Edit, Write and WebFetch run outsi
 
 </Note>
 
-## The course code and today’s API [#course]
+</OnlyAgent>
 
-The `part_6/005_code_execution.ipynb` notebook uploads `streaming.csv` via the Files API and asks Claude Haiku 4.5 to find churn drivers with `code_execution_20250825`. The shape still holds. What to know:
+<OnlyAgent agent="opencode">
 
-- <b>“Every run starts with a clean slate”</b> in the course prompt holds for `20250825` and for Haiku 4.5: Python variables don’t carry between runs. From `20260120` on other models the Python REPL state can persist (together with programmatic tool calling).
-- <b>The course never collects the chart:</b> the notebook doesn’t look for a `file_id` in the response. To get the image, ask to save it in `$OUTPUT_DIR` and download it, as [above](#output).
-- <b>The course doesn’t handle `pause_turn`</b> and doesn’t pass `container`.
+## In OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+OpenCode’s `shell` tool runs commands **on your machine**, with your user’s rights over files, processes and the network. They go through permission rules, and by default the Build agent runs them without asking. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" />
+
+To restrict commands, write `shell` rules in `opencode.json`. The docs advise a narrow allowlist rather than patterns meant to catch every dangerous command. They describe no sandbox for commands: for isolation use a container or a VM; there is a Docker image of the server. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-cli-web" />
+
+<Note>
+
+The built-in tool `execute` is not this container. It is Code Mode: JavaScript that calls MCP tools and OpenCode’s own utilities. More in [OpenCode in practice](/learn/claude-code#what) and [MCP](/learn/mcp#code-mode). <Cite id="opencode-docs-tools" />
+
+</Note>
+
+</OnlyAgent>
+
+## Older code and today’s API [#older-code]
+
+Take a churn analysis: older code uploads `streaming.csv` via the Files API and asks Claude Haiku 4.5 to find churn drivers with `code_execution_20250825`. The shape still holds. What to know:
+
+- <b>“Every run starts with a clean slate”</b> in the older prompt holds for `20250825` and for Haiku 4.5: Python variables don’t carry between runs. From `20260120` on other models the Python REPL state can persist (together with programmatic tool calling).
+- <b>The chart is never collected:</b> the older code doesn’t look for a `file_id` in the response. To get the image, ask to save it in `$OUTPUT_DIR` and download it, as [above](#output).
+- <b>The older code doesn’t handle `pause_turn`</b> and doesn’t pass `container`.
 - **The MIME table** in `upload()` is no longer required: without the header the type is detected, and in Python a plain `Path` works.
-- **The uploaded file stays in storage** — the course never deletes it. Set `expires_in_seconds` or delete it yourself.
-- `temperature` in `chat()` is a 400 error on API version `2026-10-21` ([Thinking and effort](/learn/thinking#course)).
+- **The uploaded file stays in storage** — the older code never deletes it. Set `expires_in_seconds` or delete it yourself.
+- Older code passes `temperature`: on API version `2026-10-21` that’s a 400 error ([Thinking and effort](/learn/thinking#older-code)).
 
 <CodeTabs>
 
-```python file="course → now"
-# course: its own MIME type table and a (name, file, type) tuple
+```python file="before → after"
+# before: its own MIME type table and a (name, file, type) tuple
 with open(file_path, "rb") as file:
     meta = client.files.upload(file=(filename, file, mime_type))
 
-# now: a path and a lifetime; the API works out the type
+# after: a path and a lifetime; the API works out the type
 meta = client.files.upload(file=Path("streaming.csv"),
                            expires_in_seconds=3600)   # deleted in an hour
 
@@ -511,8 +530,8 @@ tools = [{"type": "code_execution_20260521", "name": "code_execution"}]
 # + download the file_ids from the results, delete the files
 ```
 
-```javascript file="course → now"
-// now: a file stream and a lifetime; the API works out the type
+```javascript file="before → after"
+// after: a file stream and a lifetime; the API works out the type
 const meta = await client.files.upload({
   file: createReadStream("streaming.csv"),
   expires_in_seconds: 3600,                          // deleted in an hour
@@ -628,19 +647,11 @@ About 20 minutes. Steps 1–3 are free on the mock API — it stores files, answ
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12</OnlyAgent>.
 
 </Note>
 
@@ -648,5 +659,5 @@ All opened and checked on 2026-12-10.
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files) — upload, limits, lifetime, security, migrating off the beta
 - [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)
 - [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) — skills require code execution
-- [Claude Code: sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
-- [Claude Code: tools reference](https://code.claude.com/docs/en/tools-reference) — Bash and PowerShell
+- <OnlyAgent agent="claude">[Claude Code: sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Tools](https://opencode.ai/docs/tools/) — `shell`, `execute`</OnlyAgent>
+- <OnlyAgent agent="claude">[Claude Code: tools reference](https://code.claude.com/docs/en/tools-reference) — Bash and PowerShell</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Web](https://opencode.ai/docs/cli/web/) — `shell` rules; the Docker image</OnlyAgent>

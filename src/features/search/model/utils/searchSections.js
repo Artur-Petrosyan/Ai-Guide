@@ -5,12 +5,35 @@ import GithubSlugger from "github-slugger";
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1[^\S\n]*$/gm;
 
+// Replaces every code fence of an MDX lesson. As in Markdown, a fence ends at a line with at least as many backticks as
+// it opened with and nothing after them, so ```! or a shorter fence inside a longer one doesn't end it.
+function replaceFences(src, replace) {
+  const out = [];
+  let fence = null; // { ticks, lines }
+  for (const line of src.split("\n")) {
+    if (fence) {
+      fence.lines.push(line);
+      const end = line.match(/^\s*(`{3,})\s*$/);
+      if (end && end[1].length >= fence.ticks) {
+        out.push(replace(fence.lines.join("\n")));
+        fence = null;
+      }
+      continue;
+    }
+    const start = line.match(/^\s*(`{3,})[^`]*$/);
+    if (start) fence = { ticks: start[1].length, lines: [line] };
+    else out.push(line);
+  }
+  if (fence) out.push(replace(fence.lines.join("\n"))); // never closed: code to the end of the file
+  return out.join("\n");
+}
+
 // Plain text from MDX or Markdown: no frontmatter, code fences, tags or links' addresses (their text stays).
 // `mdx` also drops imports and {expressions}; in Markdown braces are ordinary text.
 export function plain(src, { mdx = true } = {}) {
   let s = src.replace(/^---[\s\S]*?\n---\n/, "");
   if (mdx) s = s.replace(/^(import|export)\s.*$/gm, "");
-  s = s.replace(/```[\s\S]*?```/g, " ");
+  s = mdx ? replaceFences(s, () => " ") : s.replace(/```[\s\S]*?```/g, " ");
   if (!mdx) s = s.replace(/~~~[\s\S]*?~~~/g, " ");
   s = s.replace(/<[A-Za-z][^>]*\/>/g, " ").replace(/<\/?[A-Za-z][^>]*>/g, " ");
   if (mdx) s = s.replace(/\{[^{}\n]*\}/g, " ");
@@ -24,10 +47,19 @@ export function plain(src, { mdx = true } = {}) {
     .trim();
 }
 
+// A lesson as one coding agent's reader sees it: the other agent's <OnlyAgent agent="…"> parts are dropped, the
+// reader's own are unwrapped. Code fences are left alone.
+export function agentView(src, agent) {
+  const fences = [];
+  return replaceFences(src, (m) => `\uE002${fences.push(m) - 1}\uE003`)
+    .replace(/<OnlyAgent agent="(\w+)">([\s\S]*?)<\/OnlyAgent>/g, (_, a, body) => (a === agent ? body : ""))
+    .replace(/\uE002(\d+)\uE003/g, (_, i) => fences[i]);
+}
+
 // The guide's lessons (MDX): sections at ##, ### text belongs to its ## section; `## Title [#id]` fixes the id,
 // other ids are made the way rehype-slug makes them.
 export function lessonSections(src) {
-  const body = src.replace(/^---[\s\S]*?\n---\n/, "").replace(/```[\s\S]*?```/g, (m) => m.replace(/^#/gm, " "));
+  const body = replaceFences(src.replace(/^---[\s\S]*?\n---\n/, ""), (m) => m.replace(/^#/gm, " "));
   const slugger = new GithubSlugger(); // same ids as rehype-slug for headings without [#id]
   const out = [{ title: "", anchor: "", lines: [] }];
   for (const line of body.split("\n")) {

@@ -20,18 +20,20 @@ title: "С чего начать: ключ, SDK, заглушка"
 import anthropic
 
 client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
-r = client.messages.create(model="claude-opus-5-5", max_tokens=300,
+r = client.messages.create(model="claude-opus-5-5", max_tokens=1000,
                            messages=[{"role": "user", "content": "Say hello in one sentence."}])
-print(r.content[0].text)
+for block in r.content:
+    if block.type == "text":  # a thinking block can come first
+        print(block.text)
 ```
 
 ```javascript file="first.mjs" code=js notab
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
-const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 300,
+const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 1000,
   messages: [{ role: "user", content: "Say hello in one sentence." }] });
-console.log(r.content[0].text);
+for (const block of r.content) if (block.type === "text") console.log(block.text); // a thinking block can come first
 ```
 
 </InShort>
@@ -147,7 +149,7 @@ GitHub Actions / AWS / Google Cloud → подписанный токен лич
 <DoDont>
 <Dont title={"Забытая переменная"}>
 
-```powershell
+```bash
 ant auth login      # signed in…
 python first.py     # …but an old ANTHROPIC_API_KEY is still set
 ```
@@ -157,8 +159,8 @@ python first.py     # …but an old ANTHROPIC_API_KEY is still set
 </Dont>
 <Do title={"Убрать и проверить"}>
 
-```powershell
-Remove-Item Env:ANTHROPIC_API_KEY
+```bash
+unset ANTHROPIC_API_KEY      # PowerShell: Remove-Item Env:ANTHROPIC_API_KEY
 ant auth status
 ```
 
@@ -240,9 +242,9 @@ node quickstart.mjs
 
 </Note>
 
-## Как в курсе: файл .env [#course]
+## Ключ в файле .env [#env-file]
 
-Ноутбуки курса хранят ключ в файле `.env` и загружают его через `python-dotenv` (`pip install "anthropic<1" python-dotenv`, затем `load_dotenv()`). Для ключа это работает и сейчас. Важна привязка `<1`: новые SDK (Python 2.x, JS 1.x) работают с версией API `2026-10-21`, где часть старых параметров — ошибка, например `temperature` в `chat()` курса ([урок «Thinking и effort»](/learn/thinking#course)). Если держите `.env`, добавьте его в `.gitignore`.
+Старый код может хранить ключ в файле `.env` и загружать его через `python-dotenv` (`pip install "anthropic<1" python-dotenv`, затем `load_dotenv()`). Для ключа это работает и сейчас. Для старого кода важна привязка `<1`: новые SDK (Python 2.x, JS 1.x) работают с версией API `2026-10-21`, где часть старых параметров — ошибка, например `temperature` ([урок «Thinking и effort»](/learn/thinking#older-code)). Если держите `.env`, добавьте его в `.gitignore`.
 
 ## Примеры без ключа [#mock]
 

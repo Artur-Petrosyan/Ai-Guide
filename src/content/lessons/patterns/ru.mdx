@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 LLM-системы, которые лучше всего работают в продакшене, редко строят на сложных фреймворках: их собирают из нескольких простых паттернов, которые сочетаются. Anthropic делит их на два вида. В workflow путь задаёт ваш код, а модель делает каждый шаг; в агенте путь выбирает сама модель. В этом уроке — строительный блок (LLM с поиском, инструментами и памятью), пять workflows — prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer, — затем агенты, как выбирать и сочетать паттерны, и пример 18, который проводит один тикет поддержки через три из них.
 
-<Pill kind="gen">общее для любого LLM-приложения</Pill> <Pill>проверено 2026-12-11</Pill>
+<Pill kind="gen">общее для любого LLM-приложения</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -43,8 +43,8 @@ Anthropic называет все такие системы *агентными*
 | --- | --- | --- |
 | Кто решает следующий шаг | ваш код, по заранее заданному пути | модель, по тому, что вернули инструменты |
 | Подходит для | чётко определённых задач: предсказуемо, стабильно | открытых задач, где число шагов нельзя знать заранее |
-| Цена и риск | известны заранее | больше вызовов, больше задержка, ошибки могут накапливаться |
-| Где вы это видели | пример 17 (план — это код), пример 18 | [Агентный цикл](/learn/agent-loop), Claude Code |
+| Цена и риск | предсказуемее | больше вызовов, больше задержка, ошибки могут накапливаться |
+| Где вы это видели | пример 17 (план — это код), пример 18 | [Агентный цикл](/learn/agent-loop), <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> |
 
 <b>Начинайте с самого простого.</b> Совет статьи: ищите самое простое решение, которое работает, и усложняйте только при необходимости — иногда это значит вовсе обойтись без агентной системы. Многим приложениям хватает одного вызова, улучшенного поиском и примерами в контексте. <Cite id="art-building-effective-agents" />
 
@@ -231,7 +231,7 @@ route = call(ROUTER_MODEL, ROUTER_PROMPT, ticket, tool=ROUTE_TICKET)   # you see
 
 - <b>Поиск:</b> [RAG](/learn/rag) и [RAG для агентов](/learn/rag-for-agents).
 - <b>Инструменты:</b> [Tool use](/learn/tool-use); один из способов подключить многие сразу — [MCP](/learn/mcp).
-- <b>Память:</b> [CLAUDE.md и память](/learn/memory).
+- <b>Память:</b> <OnlyAgent agent="claude">[CLAUDE.md и память](/learn/memory)</OnlyAgent><OnlyAgent agent="opencode">[AGENTS.md и инструкции](/learn/memory)</OnlyAgent>.
 
 Важнее всего две вещи: подстроить эти возможности под свою задачу и дать модели простой, хорошо описанный интерфейс к ним. <Cite id="art-building-effective-agents" />
 
@@ -283,7 +283,7 @@ Routing классифицирует вход и отправляет его н�
 - <b>Когда:</b> подзадачи нельзя предсказать — в программировании сколько файлов меняется и как, зависит от задачи.
 - <b>Примеры из статьи:</b> продукты для кода, которые делают сложные изменения во многих файлах; поисковые задачи, собирающие и анализирующие информацию из многих источников.
 
-Так устроен Research в Anthropic: ведущий агент координирует работу и поручает её специализированным субагентам, работающим параллельно. <Cite id="art-multi-agent-research-system" /> В вашем коде это пример 12 ([Субагенты](/learn/subagents)); в Claude Code — субагенты и dynamic workflows. <Cite id="cc-sub-agents" />
+Так устроен Research в Anthropic: ведущий агент координирует работу и поручает её специализированным субагентам, работающим параллельно. <Cite id="art-multi-agent-research-system" /> В вашем коде это пример 12 ([Субагенты](/learn/subagents)); <OnlyAgent agent="claude">в Claude Code — субагенты и dynamic workflows. <Cite id="cc-sub-agents" /></OnlyAgent><OnlyAgent agent="opencode">в OpenCode — субагенты: основной агент запускает каждого инструментом `subagent`. <Cite id="opencode-docs-agents" /></OnlyAgent>
 
 ## Evaluator-optimizer [#evaluator]
 
@@ -325,7 +325,7 @@ Routing классифицирует вход и отправляет его н�
 
 Фреймворки вроде Claude Agent SDK облегчают старт: берут на себя вызовы моделей, описание и разбор инструментов, сцепление вызовов. Цена: лишние слои абстракции могут спрятать промпты и ответы, усложнить отладку и подтолкнуть к лишней сложности. <Cite id="art-building-effective-agents" />
 
-Статья советует начинать с API напрямую — многие паттерны занимают несколько строк кода, — а если фреймворк всё же нужен, понимать, что он делает внутри: неверные предположения об этом — частый источник ошибок. <Cite id="art-building-effective-agents" /> Цикл Claude Code как библиотека — в уроке [Agent SDK](/learn/agent-sdk).
+Статья советует начинать с API напрямую — многие паттерны занимают несколько строк кода, — а если фреймворк всё же нужен, понимать, что он делает внутри: неверные предположения об этом — частый источник ошибок. <Cite id="art-building-effective-agents" /> <OnlyAgent agent="claude">Цикл Claude Code как библиотека — в уроке [Agent SDK](/learn/agent-sdk).</OnlyAgent><OnlyAgent agent="opencode">Чтобы использовать OpenCode из своего кода, `@opencode/sdk` встраивает его в ваше приложение. <Cite id="opencode-build-sdk" /></OnlyAgent>
 
 ## Инструменты — это интерфейс (ACI) [#aci]
 
@@ -356,7 +356,7 @@ Routing классифицирует вход и отправляет его н�
 def call(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None):
     """One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
     (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either."""
-    kwargs = dict(model=model, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}])
+    kwargs = dict(model=model, max_tokens=4000, system=system, messages=[{"role": "user", "content": prompt}])
     if tool:
         kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
     if schema:
@@ -402,7 +402,7 @@ for rnd in range(1, MAX_ROUNDS + 1):
 // One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
 // (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either.
 async function call(model, system, prompt, { tool, schema } = {}) {
-  const params = { model, max_tokens: 1000, system, messages: [{ role: "user", content: prompt }] };
+  const params = { model, max_tokens: 4000, system, messages: [{ role: "user", content: prompt }] };
   if (tool) Object.assign(params, { tools: [tool], tool_choice: { type: "tool", name: tool.name } });
   if (schema) params.output_config = { format: { type: "json_schema", schema } };
   …
@@ -425,7 +425,7 @@ async function call(model, system, prompt, { tool, schema } = {}) {
 
 ## Рецепт: пусть Claude построит workflow [#recipe]
 
-Шаблон, чтобы попросить Claude Code построить один из этих паттернов в вашем коде. В нём названы паттерн, шаги и что между ними передаётся, gates, критерии и пределы — то, что делает workflow предсказуемым.
+Шаблон, чтобы попросить <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> построить один из этих паттернов в вашем коде. В нём названы паттерн, шаги и что между ними передаётся, gates, критерии и пределы — то, что делает workflow предсказуемым.
 
 <Steps>
 
@@ -512,19 +512,11 @@ show the output.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-11. Пример 18 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
+Всё открыто и проверено 2026-12-11 (урок сверен с ними ещё раз 2026-12-15)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 2026-12-12</OnlyAgent>. Пример 18 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
 
 </Note>
 
@@ -532,4 +524,4 @@ show the output.
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — архитектура orchestrator-worker в продакшене
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — JSON между шагами; какие модели отклоняют принудительный инструмент
 - [Python SDK: retries](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python) — по умолчанию SDK дважды повторяет часть ошибок; `max_retries=0` это выключает
-- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers в Claude Code
+- <OnlyAgent agent="claude">[Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers в Claude Code</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Agents](https://opencode.ai/docs/agents/) · [OpenCode: SDK overview](https://opencode.ai/docs/build/sdk/) — orchestrator-workers в OpenCode; OpenCode как библиотека</OnlyAgent>

@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Claude Managed Agents is Anthropic’s ready-made agent harness running in Anthropic’s infrastructure. You don’t write the agent loop, run tools or host a sandbox: you define an agent, pick an environment, start a session and exchange events with it. This lesson covers the four parts, tools and permissions, the sandbox and its network, the event stream, cost, security, and two ways to define an agent: in code and as a Markdown file. Example 14 runs in Python and JS against a mock built from the docs and the SDK’s types; the real service wasn’t called.
 
-<Pill kind="gen">Claude API · beta</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="gen">Claude API · beta</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -54,13 +54,13 @@ Anthropic offers two ways to build with Claude. The Messages API gives you direc
 
 <Cite id="api-ma-overview" /> <Cite id="api-ma-migration" />
 
-- <b>Choose Managed Agents</b> for tasks that run minutes or hours with many tool calls, when you need a secure cloud sandbox, or when you don’t want to build a loop, a sandbox and tool execution yourself. Sessions keep their files and history between messages; agents can also run on a schedule. <Cite id="api-ma-overview" />
+- <b>Choose Managed Agents</b> for tasks that run minutes or hours with many tool calls, when you need a secure cloud sandbox, or when you don’t want to build a loop, a sandbox and tool execution yourself. Sessions keep their history between messages, and their files for 30 days after the sandbox is created; agents can also run on a schedule. <Cite id="api-ma-overview" /> <Cite id="api-ma-events-and-streaming" />
 - <b>The Agent SDK</b> gives you the same ideas — agents, tools, sessions — but runs in a process you operate. With Managed Agents they run in Anthropic’s infrastructure. Details in [Agent SDK](/learn/agent-sdk). <Cite id="api-ma-migration" />
 - <b>Stay with the Messages API</b> when you need full control of each step, or a single request does the job: start with the simplest option, as in [the agent loop](/learn/agent-loop).
 
 <Callout>
 
-<b>Beta, stateful, not for every kind of data.</b> Every endpoint needs the `managed-agents-2026-04-01` beta header; the SDK adds it for you. Sessions store their history, sandbox state and outputs on the server, so Managed Agents is not eligible for Zero Data Retention or a HIPAA BAA. Transcripts are kept until you delete them. <Cite id="api-ma-overview" />
+<b>Beta, stateful, not for every kind of data.</b> Every endpoint needs the `managed-agents-2026-04-01` beta header; the SDK adds it for you. Sessions store their history, sandbox state and outputs on the server, so Managed Agents is not eligible for Zero Data Retention (except the fully self-hosted service) or a HIPAA BAA. Transcripts are kept until you delete them. <Cite id="api-ma-overview" />
 
 </Callout>
 
@@ -207,7 +207,7 @@ If the agent keeps working, nothing stops the spend but you.
 
 ```python
 session = client.beta.sessions.create(agent=AGENT_ID, environment_id=ENV_ID, title=…,
-    budget={"type": "limit", "max_list_cost": {"amount": "5", "currency": "USD"}})
+    budget={"type": "limit", "max_list_cost": {"amount": "500", "currency": "USD"}})   # whole cents: $5
 ```
 
 A session budget is a hard spend ceiling; the platform prices everything at list rates and stops new model requests when it’s reached. <Cite id="api-ma-budgets" />
@@ -294,7 +294,7 @@ You analyze sales data. Get the data with get_orders, save it to a file and comp
 
 <Note>
 
-`ant apply` can’t adopt an agent created in the Console or by code: applying a file that describes an existing agent creates a second one. Deleting a file leaves the resource in place; `--prune` removes it. Example 14 reads `claude-lock.json` when it exists, so after `ant apply` it uses the agent from the file; this path was tested with a lockfile written by hand, since `ant` runs on Windows only inside WSL. <Cite id="api-cli-apply" />
+`ant apply` can’t adopt an agent created in the Console or by code: applying a file that describes an existing agent creates a second one. Deleting a file leaves the resource in place; `--prune` removes it. Example 14 reads `claude-lock.json` when it exists, so after `ant apply` it uses the agent from the file; this path was tested with a lockfile written by hand, not by `ant`. <Cite id="api-cli-apply" />
 
 </Note>
 
@@ -303,7 +303,7 @@ You analyze sales data. Get the data with get_orders, save it to a file and comp
 
 ## Tools [#tools]
 
-`agent_toolset_20260401` turns on the built-in tools; all of them are on by default. They run in the sandbox: <Cite id="api-ma-tools" />
+`agent_toolset_20260401` turns on the built-in tools; all of them are on by default. They run in the sandbox, except `web_fetch` and `web_search`, which run on Anthropic’s servers: <Cite id="api-ma-tools" /> <Cite id="api-ma-environments" />
 
 | Tool | Name | What it does |
 | --- | --- | --- |
@@ -314,7 +314,7 @@ You analyze sales data. Get the data with get_orders, save it to a file and comp
 
 - <b>Turn off what isn’t needed</b> with `configs` (as the example turns off the web), or start with everything off and turn on only what’s needed. Output over 100,000 characters goes to a file in the sandbox; the model gets a preview and the path. <Cite id="api-ma-tools" />
 - **Custom tools** work like client tools in the Messages API: Claude asks, your code runs the tool and sends the result back. The docs’ advice: a detailed description, three or four sentences — what it does, when to use it and when not, each parameter, the limits; group related actions into one tool; prefix names by resource; return only what Claude needs for the next step. <Cite id="api-ma-tools" />
-- **MCP servers** are declared on the agent by name and URL; their credentials come from a vault on the session. <Cite id="api-ma-agent-setup" />
+- **MCP servers** are declared on the agent by name and URL; their credentials come from a vault on the session. <Cite id="api-ma-migration" />
 
 ## Permissions [#permissions]
 
@@ -393,7 +393,7 @@ Managed Agents is billed for tokens and for session runtime. <Cite id="pricing" 
 <Cite id="pricing" />
 
 - **A budget** is a hard ceiling you set when you create a session. The platform prices everything at list rates and stops new model requests once the cost reaches the budget; the request in flight still finishes. <Cite id="api-ma-budgets" />
-- <b>What a session cost:</b> its `usage` has the tokens, `active_seconds` and `list_cost`; the Console has a session viewer for Developers and Admins, and OpenTelemetry tracing is available. <Cite id="api-ma-session-observability" />
+- <b>What a session cost:</b> its `usage` has the tokens, `active_seconds` and `list_cost` (in whole cents); the Console has a session viewer for Developers and Admins, and OpenTelemetry tracing is available. <Cite id="api-ma-session-observability" />
 
 ## Security [#security]
 
@@ -418,7 +418,7 @@ The docs’ checklist, most important first: <Cite id="api-ma-secure-deployment"
 - **Skills:** Anthropic’s (`pptx`, `xlsx`, `docx`, `pdf`) and your own, as in [Skills](/learn/skills); each adds a little to the context. <Cite id="api-ma-skills" />
 - **Memory stores:** a session starts with a fresh context; a memory store carries preferences, conventions and past mistakes across sessions. <Cite id="api-ma-memory" />
 - **Several agents:** one agent hands work to others, each with its own context, in parallel. Compare with [Subagents](/learn/subagents). <Cite id="api-ma-multiagent-orchestration" />
-- **Outcomes:** you describe the result and a rubric; a grader in a separate context checks the work, and the agent iterates until it passes. <Cite id="api-ma-define-outcomes" />
+- **Outcomes:** you describe the result and a rubric; a grader in a separate context checks the work, and the agent iterates until it passes or runs out of iterations (3 by default). <Cite id="api-ma-define-outcomes" />
 - **Scheduled deployments:** the agent starts sessions on a cron schedule. <Cite id="api-ma-scheduled-deployments" />
 
 ## Example: an agent with your own tool <Pill kind="gen">API</Pill> [#code]
@@ -463,7 +463,7 @@ finally:
 # [sandbox] bash {"command": "python3 -c \"import csv, collections; s = collections.Counter(); …
 # [agent] Mock: 54 orders, revenue 701,430. By product: Coffee: 326,250 (47%); Cocoa: 205,580 (29%); Tea: 169,600 (24%). The top product is Coffee.
 # [session] idle: end_turn
-# Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.043758
+# Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.04
 # Deleted the session sesn_mock_….
 ```
 
@@ -503,7 +503,7 @@ try {
 // [agent] I will get the orders from your system first.
 // [your machine] get_orders {} → 1613 chars
 // [agent] Mock: 54 orders, revenue 701,430. By product: Coffee: 326,250 (47%); Cocoa: 205,580 (29%); Tea: 169,600 (24%). The top product is Coffee.
-// Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.043758
+// Usage: 7769 input and 634 output tokens, 0.1 s of runtime; list cost $0.04
 ```
 
 </CodeTabs>
@@ -573,23 +573,23 @@ the tool and network choices, and tell me how to run it against the real API.
 
 </Recipe>
 
-## The course: where Managed Agents fits [#course]
+## In a project: a churn analysis as a session [#project]
 
-The course builds the pieces by hand. `part_4` writes the tool loop: `tool_use`, run the tool, `tool_result`, repeat. `part_6/005_code_execution` uploads `streaming.csv` through the Files API and has Claude analyze customer churn in Anthropic’s code execution container. Managed Agents does both for you: the loop runs on Anthropic’s side, and the session’s sandbox replaces the container, with session runtime instead of container hours.
+With the Messages API you build the pieces by hand. You write the tool loop: `tool_use`, run the tool, `tool_result`, repeat. For a churn analysis, you upload `streaming.csv` through the Files API and ask for the main reasons customers leave; Claude analyzes the file in Anthropic’s code execution container. Managed Agents does both for you: the loop runs on Anthropic’s side, and the session’s sandbox replaces the container, with session runtime instead of container hours.
 
-```python file="part_6 churn analysis as a Managed Agents session — a proposal" notab
+```python file="the churn analysis as a Managed Agents session" notab
 file = client.files.upload(file=Path("streaming.csv"))
 session = client.beta.sessions.create(
     agent=agent.id, environment_id=env.id,
     resources=[{"type": "file", "file_id": file.id, "mount_path": "/streaming.csv"}],
 )
-# then, as in example 14: open the stream, send the same prompt as the notebook,
+# then, as in example 14: open the stream, ask for the main churn reasons,
 # read the events until session.status_idle with end_turn
 ```
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. With `mount_path: "/streaming.csv"` the agent reads the file at `/mnt/session/uploads/streaming.csv`; charts it saves to `/mnt/session/outputs/` can be downloaded through the Files API. <Cite id="api-ma-files" />
+With `mount_path: "/streaming.csv"` the agent reads the file at `/mnt/session/uploads/streaming.csv`; charts it saves to `/mnt/session/outputs/` can be downloaded through the Files API. <Cite id="api-ma-files" />
 
 </Note>
 
@@ -636,19 +636,11 @@ About an hour. Steps 1–3 are free (the mock); steps 4–6 use an API key and c
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. The API shapes come from the docs and from the types of the installed SDKs (Python 0.125.0, 2.18.0, 2.19.0; JS 0.137.0, 1.18.0, 1.19.0, all of which have agents, environments and sessions). Example 14 ran only against the mock; the real service and `ant` were not called. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). The API shapes come from the docs and from the types of the installed SDKs (Python 0.125.0, 2.18.0, 2.19.0; JS 0.137.0, 1.18.0, 1.19.0, all of which have agents, environments and sessions). Example 14 ran only against the mock; the real service and `ant` were not called.
 
 </Note>
 
@@ -663,4 +655,3 @@ All opened and checked on 2026-12-10. The API shapes come from the docs and from
 - [Manage resources as code with ant apply](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/apply) — agents as Markdown files, `claude-lock.json`, CI
 - [Migration](https://platform.claude.com/docs/en/managed-agents/migration) — from a Messages API loop and from the Agent SDK
 - [Adding files](https://platform.claude.com/docs/en/managed-agents/files) · [Accessing GitHub](https://platform.claude.com/docs/en/managed-agents/github) · [Skills](https://platform.claude.com/docs/en/managed-agents/skills) · [Using agent memory](https://platform.claude.com/docs/en/managed-agents/memory) · [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration) · [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes) · [Scheduled deployments](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments)
-- The course: `part_4`, `part_6` (read only)

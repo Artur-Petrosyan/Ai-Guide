@@ -25,6 +25,7 @@ import Figure from "./Figure.jsx";
 import Html from "./Html.jsx";
 import InShort from "./InShort.jsx";
 import LessonMap from "./LessonMap.jsx";
+import OnlyAgent from "./OnlyAgent.jsx";
 import OnlyCode from "./OnlyCode.jsx";
 import Player from "./Player.jsx";
 import Recipe from "./Recipe.jsx";
@@ -40,6 +41,7 @@ const mdxComponents = {
   // Lesson blocks
   Intro,
   InShort,
+  OnlyAgent,
   OnlyCode,
   LessonMap,
   RecipeIndex,

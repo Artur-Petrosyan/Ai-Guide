@@ -69,7 +69,7 @@ def upload() -> None:
         state["version"] = version.id
         print(f"New version {version.id} skill {version.name}: {version.description[:80]}…")
     else:
-        skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+        skill = client.skills.create(files=files, display_name="CSV insights (AI Handbook example)")
         state = {"skill_id": skill.id, "version": skill.latest_version_id}
         print(f"Created skill {skill.id} “{skill.display_name}”, version {skill.latest_version_id}")
     save_state(state)  # run takes exactly this version, not "latest"

@@ -1,6 +1,5 @@
 ---
 title: "System map"
-source: "Claude AI System Guide/agents/source/pages/index.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 On its own, the Claude model only turns text into text. The program around it makes it an agent: it gives the model tools, runs the calls the model asks for and returns the results until the task is done. Anthropic now defines an agent simply as a model that uses tools on its own, in a loop. Everything else — CLAUDE.md, skills, subagents, hooks, MCP, plugins — decides what reaches the model’s context and what happens around the loop.
 
-<Pill kind="gen">common to all agents</Pill> <Pill kind="cc">Claude Code only</Pill> <Pill>checked 2026-12-09</Pill>
+<Pill kind="gen">common to all agents</Pill> <Pill kind="cc">Claude Code only</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -30,8 +29,7 @@ Every lesson has the same parts, so you can open it for a single question:
 - **Anatomy** — files, fields, parameters.
 - **Example** — Python or JS code (switch at the top) and ready files in `examples/`.
 - **Do and don’t** — good and bad practice.
-- **Practice** — something to do by hand in 10–15 minutes.
-- **My questions** — answers to your questions on the topic.
+- **Practice** — something to do by hand, from 15 minutes to an hour.
 - **Sources** — where the facts come from and when they were checked.
 
 <Callout>
@@ -71,18 +69,18 @@ More in [What works in other agents](/learn/other-agents).
 | Level | What |
 | --- | --- |
 | <Pill kind="gen">open standard</Pill> | **Agent Skills** — the `SKILL.md` format; agentskills.io/clients lists 46 products, among them ChatGPT and Codex, Gemini CLI, GitHub Copilot, Cursor. **MCP** — a protocol; an MCP server isn’t tied to Claude. |
-| <Pill>shared idea, own format</Pill> | The project instruction file (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), subagents, hooks. A file from `.claude/agents/` won’t work in another agent without rework. |
-| <Pill kind="cc">Claude Code only</Pill> | `settings.json`, the hooks format, plugins, the `/init` and `/agents` commands, the Claude Agent SDK. |
+| <Pill>shared idea, own format</Pill> | The project instruction file (`CLAUDE.md`, `GEMINI.md`; `AGENTS.md` is the shared one, which Codex, Cursor, Gemini CLI and Claude Code can read), subagents, hooks, plugins, commands such as `/init`. Some tools also read Claude Code’s files: [GitHub Copilot CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference), for one, loads `.claude/agents/` and runs the [hooks from `.claude/settings.json`](https://docs.github.com/en/copilot/reference/hooks-reference). |
+| <Pill kind="cc">Claude Code only</Pill> | `settings.json` keys such as `claudeMdExcludes` and `autoMemoryEnabled`, the Claude Agent SDK. |
 
 ## All lessons [#roadmap]
 
-Lessons are added one at a time. Finished ones open; the others show their status. The “course part” tag says which part of the course *Building with the Claude API* a lesson covers.
+Every lesson of the site, by track, in reading order.
 
 <LessonMap />
 
 ## Reading the originals [#sources]
 
-The Claude Code docs have a Russian version: replace `/en/` with `/ru/` in the URL. Anthropic’s articles are in English. All links opened and checked on 2026-12-09.
+The Claude Code docs have a Russian version: replace `/en/` with `/ru/` in the URL. Anthropic’s articles are in English. All links opened and checked on 2026-12-09 (the lesson was checked against them again on 2026-12-15).
 
 #### How Claude Code works
 

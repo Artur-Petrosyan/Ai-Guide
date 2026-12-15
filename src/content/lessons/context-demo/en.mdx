@@ -4,20 +4,23 @@ title: "Inside the context window: one request, start to finish"
 
 <Intro title={"Everything Claude Code or OpenCode loads, runs and adds, in the order it happens"}>
 
-One request in a project that has it all: CLAUDE.md and rules, a skill with a reference file and a script, an MCP
-server, hooks on five events and a subagent. Press Play, or step with the arrows. On the left are the project's files,
+One request in a project that has it all: <OnlyAgent agent="claude">CLAUDE.md and rules, a skill with a reference file and a script, an MCP
+server, hooks on five events and a subagent</OnlyAgent><OnlyAgent agent="opencode">AGENTS.md files, rules in `opencode.json`, a skill with a reference file and a script, an MCP
+server, a plugin and a subagent</OnlyAgent>. Press Play, or step with the arrows. On the left are the project's files,
 each marked with what it is to the context right now; in the middle, what happens and who takes part; on the right, what
 that step puts into the context window. Click any file or block to see what's in it (an example project, with made-up
 contents). The button in the top right corner shows the demo full screen.
 
-The switch at the top of the demo, the same as the agent switch in the header, shows the same request in OpenCode, with the same project set up the OpenCode way: AGENTS.md
-files, a skill, an agent and a plugin in `.opencode/`, rules in `opencode.json`. Each block's text has the form a real
+The switch at the top of the demo, the same as the agent switch in the header, shows the same request in <OnlyAgent agent="claude">OpenCode, with the same project set up the OpenCode way: AGENTS.md
+files, a skill, an agent and a plugin in `.opencode/`, rules in `opencode.json`</OnlyAgent><OnlyAgent agent="opencode">Claude Code, with the same project set up for it</OnlyAgent>. Each block's text has the form a real
 run showed: Claude Code 2.1.340 and OpenCode 2.5.1 were run against a local stand-in for the model API, with the paths
 made generic.
 
 </Intro>
 
 <ContextDemo />
+
+<OnlyAgent agent="claude">
 
 ## What to take from it [#takeaways]
 
@@ -26,7 +29,7 @@ made generic.
 - **A skill pays as it goes.** Its description is always there; SKILL.md arrives when the skill is used and stays; a
   reference file costs nothing until read; a script's code never enters the context, only its output.
   <Cite id="cc-skills" />
-- **Hooks are the part that doesn't depend on Claude.** A deny rule refuses a call before any hook runs; a PreToolUse
+- **Hooks are the part that doesn't depend on Claude.** A deny rule blocks a call whatever a hook returns; a PreToolUse
   hook runs before the permission prompt and can deny what the rules let through. Either way the reason reaches Claude.
   A Stop hook can send Claude back to work. <Cite id="cc-permissions" /> <Cite id="cc-hooks" />
 - **A subagent keeps big reads out of your window.** It starts fresh, with its own prompt, the CLAUDE.md files and the
@@ -35,6 +38,8 @@ made generic.
   latest messages, and path rules return when their file is read again. The docs say skill bodies come back up to a
   cap; in our test run this skill's body didn't. <Cite id="cc-context-window" />
 
+</OnlyAgent>
+
 ## In OpenCode [#opencode]
 
 - **Instructions are AGENTS.md files.** The global and the project AGENTS.md load at the start, each after a line
@@ -42,9 +47,9 @@ made generic.
   OpenCode reads CLAUDE.md. <Cite id="opencode-docs-instructions" />
 - **MCP tools go through Code Mode.** A server shows up as a namespace with a tool count; the model finds a tool with
   `search` and calls it from JavaScript inside the `execute` tool. <Cite id="opencode-docs-mcp-servers" />
-- **Skills load in the same two stages.** One line per skill (id, name, description); the `skill` tool adds the body,
-  the skill's folder and a list of its files. <Cite id="opencode-docs-skills" />
-- **Plugins take the place of hooks.** The rules in `opencode.json` decide first, and a configured deny is final. A
+- **Skills load in <OnlyAgent agent="claude">the same </OnlyAgent>two stages.** One line per skill (id, name, description); the `skill` tool adds the body,
+  the skill's folder and up to ten of its file paths. <Cite id="opencode-docs-skills" />
+- **Plugins <OnlyAgent agent="claude">take the place of hooks</OnlyAgent><OnlyAgent agent="opencode">carry the hooks</OnlyAgent>.** The rules in `opencode.json` decide first, and a configured deny is final. A
   plugin's `permission.hook("evaluate")` hook can deny what the rules allow, and `session.hook("prompt")` can edit your message. The
   plugin API has no hook that holds back the end of a turn, so the check before finishing comes from AGENTS.md here.
   <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
@@ -53,9 +58,22 @@ made generic.
 - **Compaction leaves a checkpoint.** A structured summary plus the most recent conversation, about 15,000 tokens by
   default; the AGENTS.md files stay in the system prompt. <Cite id="opencode-docs-compaction" />
 
+<OnlyAgent agent="claude">
+
 The numbers are illustrative, as in the docs' own simulation. To see your real session, run `/context`: it breaks the
 window down by category and lists the CLAUDE.md and memory files that loaded. The docs have their own interactive
 version too: [Explore the context window](https://code.claude.com/docs/en/context-window). <Cite id="cc-context-window" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+The numbers are illustrative. To see your real session, run `opencode api get /api/session/<id>/context`: it returns the
+messages after the last compaction, and `opencode session list` prints the session ids. `"debug": { "turn_tokens": true }`
+in `cli.json` shows token usage per turn ([The context window](/learn/context-window#manage)).
+<Cite id="opencode-build-api" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-config" />
+
+</OnlyAgent>
 
 ## Sources [#sources]
 

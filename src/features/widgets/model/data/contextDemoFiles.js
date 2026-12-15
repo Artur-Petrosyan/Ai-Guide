@@ -287,7 +287,7 @@ export const STATE_NOTES = {
   context: { en: "This text is in your context window.", ru: "Этот текст — в вашем контекстном окне." },
   sub: { en: "This text is in the subagent's window, not yours.", ru: "Этот текст — в окне subagent, а не в вашем." },
   ran: { en: "It ran; only its output, if any, entered the context. Its code never did.", ru: "Он запускался; в контекст попал только его вывод, если был. Код — никогда." },
-  denied: { en: "Claude tried to edit it; the deny rule Edit(./.env) refused the edit before any hook ran.", ru: "Claude пытался его изменить; правило deny Edit(./.env) отклонило правку ещё до hooks." },
+  denied: { en: "Claude tried to edit it; the deny rule Edit(./.env) refused the edit.", ru: "Claude пытался его изменить; правило deny Edit(./.env) отклонило правку." },
   edited: { en: "Claude changed it; the edit is in the context.", ru: "Claude его изменил; правка в контексте." },
   summarized: { en: "Compaction folded it into the summary; Claude reads it again if it needs it.", ru: "Сжатие свернуло его в сводку; если понадобится, Claude прочтёт его снова." },
 };

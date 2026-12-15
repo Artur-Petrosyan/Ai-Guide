@@ -1,6 +1,5 @@
 ---
 title: "Prompt evaluation"
-source: "Claude AI System Guide/source/g03_evals.html"
 ---
 
 import B from "./blocks.json";
@@ -41,7 +40,7 @@ Without evals you check a prompt by eye on one or two examples, and a fix in one
 
 <Note>
 
-part\_2/001\_prompt\_evals · model `claude-haiku-4-5`
+Model in the code: `claude-opus-5-5`. It writes the tests, answers them and grades the answers, to keep the code short; the docs advise grading with a different model than the one that answered. <Cite id="api-develop-tests" />
 
 </Note>
 
@@ -91,10 +90,10 @@ With no criteria the grader’s numbers drift from run to run, and you can’t t
 ```text
 <rubric>The answer names the AWS service in the first sentence and gives a working command.
 If either is missing, it is incorrect.</rubric>
-Think it through, then output 'correct' or 'incorrect' in <result> tags.
+Output 'correct' or 'incorrect' in <result> tags.
 ```
 
-The docs: detailed, clear rubrics; an empirical answer (correct/incorrect or a 1–5 scale); and reasoning before the score — it improves grading on complex judgments. <Cite id="api-develop-tests" />
+The docs: detailed, clear rubrics; an empirical answer (correct/incorrect or a 1–5 scale); and a grader with thinking on, so that it reasons before the score — this improves grading on complex judgments. <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
@@ -119,7 +118,7 @@ except ValueError: syntax = 0
 score = (model_score + syntax) / 2
 ```
 
-The docs’ order: code-based grading first — fastest and most reliable — and a model where judgement is needed. The course combines both exactly like this. <Cite id="api-develop-tests" />
+The docs’ order: code-based grading first — fastest and most reliable — and a model where judgement is needed. The code above combines both. <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
@@ -168,66 +167,105 @@ v1: prompt A on dataset 1 → 7.2
 v2: prompt B on dataset 1 → 8.1
 ```
 
-The point of an eval is to compare versions on the same tests; the docs describe it as a held-out test set you score every version against. <Cite id="api-develop-tests" />
+The point of an eval is to compare versions on the same tests. In the docs’ cycle you test and refine on your test cases, then check the final prompt on held-out evals. <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
 
 ## Dataset: let Claude write the tests [#dataset-let-claude-write-the-tests]
 
-The model itself generates test cases for the “write AWS code” prompt. Each case is a task plus the expected answer format: `python`, `json` or `regex`. The grader uses the format to pick a syntax check. <Cite id="api-develop-tests" />
+The model itself generates test cases for the “write AWS code” prompt. Each case is a task plus the expected answer format: `python` (`javascript` in the JS code), `json` or `regex`. The grader uses the format to pick a syntax check. <Cite id="api-develop-tests" />
 
-To get a clean JSON array the code prefills ```` ```json ```` and stops at ```` ``` ````. The dataset is saved to `dataset.json` and then left unchanged.
+The list comes back as clean JSON through structured outputs: the schema names the two fields, and `enum` allows only the three formats. Their capitalization isn’t guaranteed, so the code lowercases the value. The dataset is saved to `dataset.json` and then left unchanged. <Cite id="api-structured-outputs" />
 
 <Html tree={B["dataset-let-claude-write-the-tests:html1"]} />
 
 <CodeTabs>
 
-````python file="part_2/001_prompt_evals.ipynb"
+```python file="prompt_evals.py"
+import ast
+import json
+import re
+
+import anthropic
+
+client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
+
+def ask(prompt, schema=None):
+    params = {"model": "claude-opus-5-5", "max_tokens": 16000,  # thinking counts toward it
+              "messages": [{"role": "user", "content": prompt}]}
+    if schema:
+        params["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+    message = client.messages.create(**params)
+    if message.stop_reason != "end_turn":
+        raise RuntimeError(f"stopped early: {message.stop_reason}")
+    text = "".join(b.text for b in message.content if b.type == "text")
+    return json.loads(text) if schema else text
+
+def obj(**fields):              # a JSON schema: an object with exactly these fields
+    return {"type": "object", "properties": fields,
+            "required": list(fields), "additionalProperties": False}
+
+TEST_CASE = obj(task={"type": "string"},
+                format={"type": "string", "enum": ["python", "json", "regex"]})
+
 def generate_dataset():
-    prompt = """
-Generate an evaluation dataset for a prompt evaluation. ...
-Generate an array of JSON objects, each representing task that
-requires Python, JSON, or a Regex to complete.
-...
-Please generate 3 objects.
-"""
-    messages = []
-    add_user_message(messages, prompt)
-    add_assistant_message(messages, "```json")         # prefill
-    text = chat(messages, stop_sequences=["```"])      # stop
-    return json.loads(text)
+    return ask("""
+Generate an evaluation dataset for a prompt that writes Python, JSON or a regex for AWS tasks.
+Each item is a task and the format of its answer.
+* Focus on tasks solved by one Python function, one JSON object or one regex
+* Focus on tasks that do not need much code
+Please generate 3 items.
+""", obj(cases={"type": "array", "items": TEST_CASE}))["cases"]
 
 dataset = generate_dataset()
-with open("dataset.json", "w") as f:
+with open("dataset.json", "w", encoding="utf-8") as f:
     json.dump(dataset, f, indent=2)
-````
+```
 
-````javascript file="part_2/001_prompt_evals.js"
+```javascript file="prompt_evals.mjs"
+import { writeFileSync } from "node:fs";
+import vm from "node:vm";
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
+
+async function ask(prompt, schema = null) {
+  const params = { model: "claude-opus-5-5", max_tokens: 16000,  // thinking counts toward it
+    messages: [{ role: "user", content: prompt }] };
+  if (schema) params.output_config = { format: { type: "json_schema", schema } };
+  const message = await client.messages.create(params);
+  if (message.stop_reason !== "end_turn") throw new Error(`stopped early: ${message.stop_reason}`);
+  const text = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  return schema ? JSON.parse(text) : text;
+}
+
+const obj = (fields) => ({      // a JSON schema: an object with exactly these fields
+  type: "object", properties: fields, required: Object.keys(fields), additionalProperties: false });
+
+const TEST_CASE = obj({ task: { type: "string" },
+  format: { type: "string", enum: ["javascript", "json", "regex"] } });
+
 async function generateDataset() {
-  const prompt = `
-Generate an evaluation dataset for a prompt evaluation. ...
-Generate an array of JSON objects, each representing task that
-requires Python, JSON, or a Regex to complete.
-...
-Please generate 3 objects.
-`;
-  const messages = [];
-  addUserMessage(messages, prompt);
-  addAssistantMessage(messages, "```json");            // prefill
-  const text = await chat(messages, { stopSequences: ["```"] }); // stop
-  return JSON.parse(text);
+  const { cases } = await ask(`
+Generate an evaluation dataset for a prompt that writes JavaScript, JSON or a regex for AWS tasks.
+Each item is a task and the format of its answer.
+* Focus on tasks solved by one JavaScript function, one JSON object or one regex
+* Focus on tasks that do not need much code
+Please generate 3 items.
+`, obj({ cases: { type: "array", items: TEST_CASE } }));
+  return cases;
 }
 
 const dataset = await generateDataset();
-writeText("dataset.json", pyJsonDumps(dataset, { indent: 2 }));
-````
+writeFileSync("dataset.json", JSON.stringify(dataset, null, 2));
+```
 
 </CodeTabs>
 
 ## Three kinds of graders [#three-kinds-of-graders]
 
-The course combines two: a model grades quality, code grades syntax. The final score is the mean: `(model_score + syntax_score) / 2`. <Cite id="api-develop-tests" />
+The code below combines two: a model grades quality, code grades syntax. The final score is the mean: `(model_score + syntax_score) / 2`. What keeps the model grader steady is the rubric, which says what each score means, and the schema, which fixes the form of the answer. <Cite id="api-develop-tests" />
 
 <Html tree={B["three-kinds-of-graders:html1"]} />
 
@@ -235,27 +273,40 @@ The course combines two: a model grades quality, code grades syntax. The final s
 
 <CodeTabs>
 
-````python file="part_2/001_prompt_evals.ipynb"
+```python file="prompt_evals.py"
+def run_prompt(test_case):      # the prompt you are testing
+    return ask(f"""
+Please solve the following task:
+{test_case["task"]}
+* Respond only with the Python code, the JSON or the plain regex
+* No code fences, no comments, no explanation
+""")
+
+STRINGS = {"type": "array", "items": {"type": "string"}}
+GRADE = obj(strengths=STRINGS, weaknesses=STRINGS, explanation={"type": "string"},
+            score={"type": "integer", "enum": list(range(1, 11))})
+
 def grade_by_model(test_case, output):
-    eval_prompt = f"""
-    You are an expert code reviewer. Evaluate this AI-generated solution.
-    Task: {test_case["task"]}
-    Solution: {output}
-    Provide your evaluation as a structured JSON object with:
-    - "strengths": An array of 1-3 key strengths
-    - "weaknesses": An array of 1-3 key areas for improvement
-    - "reasoning": A concise explanation of your assessment
-    - "score": A number between 1-10
-    """
-    messages = []
-    add_user_message(messages, eval_prompt)
-    add_assistant_message(messages, "```json")
-    return json.loads(chat(messages, stop_sequences=["```"]))
+    return ask(f"""
+You are an expert code reviewer. Evaluate this AI-generated solution.
+<task>{test_case["task"]}</task>
+<solution>{output}</solution>
+<rubric>
+9-10: solves the whole task, nothing to fix
+7-8: correct, with minor flaws
+4-6: works only in part or misses a requirement
+1-3: wrong or unusable
+</rubric>
+Give 1-3 strengths, 1-3 weaknesses, a short explanation and the score.
+""", GRADE)
 
 def grade_syntax(output, test_case):       # 10 or 0
-    if test_case["format"] == "json":   return validate_json(output)    # json.loads
-    if test_case["format"] == "python": return validate_python(output)  # ast.parse
-    return validate_regex(output)                                       # re.compile
+    parse = {"json": json.loads, "python": ast.parse, "regex": re.compile}[test_case["format"].lower()]
+    try:
+        parse(output.strip())
+        return 10
+    except (ValueError, SyntaxError, re.error):
+        return 0
 
 def run_test_case(test_case):
     output = run_prompt(test_case)
@@ -263,31 +314,53 @@ def run_test_case(test_case):
     syntax_score = grade_syntax(output, test_case)
     score = (model_grade["score"] + syntax_score) / 2
     return {"output": output, "test_case": test_case,
-            "score": score, "reasoning": model_grade["reasoning"]}
-````
+            "score": score, "explanation": model_grade["explanation"]}
 
-````javascript file="part_2/001_prompt_evals.js"
-async function gradeByModel(testCase, output) {
-  const evalPrompt = `
-    You are an expert code reviewer. Evaluate this AI-generated solution.
-    Task: ${testCase["task"]}
-    Solution: ${output}
-    Provide your evaluation as a structured JSON object with:
-    - "strengths": An array of 1-3 key strengths
-    - "weaknesses": An array of 1-3 key areas for improvement
-    - "reasoning": A concise explanation of your assessment
-    - "score": A number between 1-10
-    `;
-  const messages = [];
-  addUserMessage(messages, evalPrompt);
-  addAssistantMessage(messages, "```json");
-  return JSON.parse(await chat(messages, { stopSequences: ["```"] }));
+results = [run_test_case(test_case) for test_case in dataset]
+print("Average:", sum(r["score"] for r in results) / len(results))
+```
+
+```javascript file="prompt_evals.mjs"
+function runPrompt(testCase) {  // the prompt you are testing
+  return ask(`
+Please solve the following task:
+${testCase.task}
+* Respond only with the JavaScript code (no import or export), the JSON or the plain regex
+* No code fences, no comments, no explanation
+`);
+}
+
+const STRINGS = { type: "array", items: { type: "string" } };
+const GRADE = obj({ strengths: STRINGS, weaknesses: STRINGS, explanation: { type: "string" },
+  score: { type: "integer", enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } });
+
+function gradeByModel(testCase, output) {
+  return ask(`
+You are an expert code reviewer. Evaluate this AI-generated solution.
+<task>${testCase.task}</task>
+<solution>${output}</solution>
+<rubric>
+9-10: solves the whole task, nothing to fix
+7-8: correct, with minor flaws
+4-6: works only in part or misses a requirement
+1-3: wrong or unusable
+</rubric>
+Give 1-3 strengths, 1-3 weaknesses, a short explanation and the score.
+`, GRADE);
 }
 
 function gradeSyntax(output, testCase) {   // 10 or 0
-  if (testCase.format === "json") return validateJson(output);     // isValidPythonJson
-  if (testCase.format === "python") return validatePython(output); // isValidPython
-  return validateRegex(output);                                    // compilePythonRegex
+  const parse = {
+    json: JSON.parse,
+    javascript: (code) => new vm.Script(code),   // parses a script (not an ES module), doesn't run it
+    regex: (pattern) => new RegExp(pattern),
+  }[testCase.format.toLowerCase()];
+  try {
+    parse(output.trim());
+    return 10;
+  } catch {
+    return 0;
+  }
 }
 
 async function runTestCase(testCase) {
@@ -295,15 +368,19 @@ async function runTestCase(testCase) {
   const modelGrade = await gradeByModel(testCase, output);
   const syntaxScore = gradeSyntax(output, testCase);
   const score = (modelGrade.score + syntaxScore) / 2;
-  return { output, test_case: testCase, score, reasoning: modelGrade.reasoning };
+  return { output, testCase, score, explanation: modelGrade.explanation };
 }
-````
+
+const results = [];
+for (const testCase of dataset) results.push(await runTestCase(testCase));
+console.log("Average:", results.reduce((sum, r) => sum + r.score, 0) / results.length);
+```
 
 </CodeTabs>
 
 <Note>
 
-Field order in the grader’s reply matters: strengths, weaknesses and reasoning first, the score last. The model reasons before it scores.
+Field order in the grader’s reply matters: strengths, weaknesses and the explanation first, the score last. With structured outputs, required fields come in the order of the schema. The reasoning itself happens in thinking, which is always on for Claude Opus 5.5, so ask only for a short explanation: a field for step-by-step reasoning can end in a `reasoning_extraction` refusal. <Cite id="api-structured-outputs" /> <Cite id="api-thinking" />
 
 </Note>
 
@@ -316,7 +393,7 @@ Rules for evaluating prompts.
 
 - Freeze the dataset and change only the prompt
 - Combine a code grader (cheap) with a model grader (meaning)
-- Ask the grader for reasoning before the score
+- Use a grader that thinks before it scores
 - Give the grader explicit criteria
 - Read the low-scoring cases, not only the average
 - Start with 3–5 cases and grow
@@ -328,18 +405,19 @@ Rules for evaluating prompts.
 - Change the prompt and the dataset at once
 - Ask “rate 1 to 10” with no criteria
 - Check syntax with a model when a parser will do
-- Run the grader at a high temperature
+- Reach for `temperature` to steady a grader: [current models reject it](/learn/messages-api#older-code)
 
 </Dont>
 </DoDont>
 
 ## Practice [#practice]
 
-1. Let Claude generate a dataset of ten test cases for the course task (part\_2) and save it as JSON.
-2. Grade the outputs twice: with a code grader (does the output parse?) and with a model grader (a 1–10 score with its reasoning).
-3. Change one line of the prompt and run the eval again. Keep the change only if the average score moved.
+1. Let Claude generate a dataset of ten test cases for the “write AWS code” prompt and save it as JSON.
+2. Grade the outputs twice: with a code grader (does the output parse?) and with a model grader (a 1–10 score with a short explanation).
+3. Change one line of the prompt and run the eval again. Keep the change only if the average score went up.
 
 ## Sources [#sources]
 
 - [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — success criteria, test sets, graders
-- The course: `part_2` notebooks (read only)
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) — JSON by a schema, the order of fields, refusals
+- [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) — which models always think

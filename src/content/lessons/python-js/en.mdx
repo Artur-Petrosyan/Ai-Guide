@@ -1,20 +1,34 @@
 ---
 title: "Python ↔ JS pitfalls"
-source: "Claude AI System Guide/source/g09_pyjs.html"
 ---
 
-import B from "./blocks.json";
+<Intro title={"Same call, different bytes"}>
 
-<Intro title={"Python ↔ JS: pitfalls"}>
-
-Porting SDK calls is easy. Making JS send the API the same bytes as Python is the hard part. Here is what it took.
+The SDKs look alike in both languages, but the code around them doesn’t behave the same. This matters when you port a program, compare two versions, or rely on an exact prompt prefix: prompt caching, for example, needs the same bytes each time.
 
 </Intro>
 
 ## What differs [#what-differs]
 
-Each row is a real mismatch the tests caught. The fixes live in the JS project’s `lib/` folder.
+Every row was run on Python 3.13 and Node.js 26 on 2026-12-15, except the last three in the second table, which say what JavaScript doesn’t have.
 
-<Figure tree={B["what-differs:figure1"]} />
+### The result is different
 
-<Html tree={B["what-differs:html1"]} />
+| Python and JS | What changes | What to do |
+| --- | --- | --- |
+| `json.dumps` → `JSON.stringify` | Python writes `"caf\u00e9"`, spaces after `:` and `,`, `8.0` and `NaN`; JS writes `"café"`, no spaces, `8` and `null` | in Python: `ensure_ascii=False, separators=(",", ":")`; compare parsed data, not strings |
+| `open().read()` → `fs.readFileSync` | Python turns `\r\n` into `\n` | `open(…, newline="")` keeps the file as it is |
+| `str.strip()` → `trim()` | JS also removes the BOM `U+FEFF`; Python also removes `\x1c`–`\x1f` and `\x85` | strip a list of characters you name yourself |
+| `sum()` → `reduce((a, b) => a + b)` | ten times `0.1` is `1.0` in Python 3.12 and later and `0.9999999999999999` in JS | compare floats with a tolerance |
+| `re.search(r"b$", …)` → `/b$/` | Python’s `$` also matches before a final `\n` | use `\Z` in Python |
+
+### The tool is different
+
+| Python | In JS |
+| --- | --- |
+| `(?P<n>…)` and `\Z` in a regular expression | `(?<n>…)` and `$` |
+| a `dict` keyed by an object’s `id()` | `Map`; a plain object turns every key into a string |
+| `load_dotenv()` from `python-dotenv` | `process.loadEnvFile()`, built into Node.js |
+| `ThreadPoolExecutor(max_workers=n)` | no built-in limit: `Promise.all` starts everything at once. A small pool is in [Prompt engineering](/learn/prompt-engineering) |
+| `strftime("%Y-%m-%d")` | no format strings: `toISOString().slice(0, 10)` gives the UTC date |
+| `ast.parse` to check Python code | no Python parser: use a package such as `@lezer/python` |

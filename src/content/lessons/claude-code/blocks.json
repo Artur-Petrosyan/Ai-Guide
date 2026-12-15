@@ -9,7 +9,7 @@
     "a": {
      "viewBox": "0 10 760 320",
      "role": "img",
-     "aria-label": "You in the terminal, Claude Code with the phases gather context, take action and verify, and the part_8 project"
+     "aria-label": "You in the terminal, Claude Code with the phases gather context, take action and verify, and the docs-server project"
     },
     "c": [
      {
@@ -426,7 +426,7 @@
          "y": "68"
         },
         "c": [
-         "part_8"
+         "docs-server"
         ]
        },
        {
@@ -1511,7 +1511,7 @@
         "Yes, and use auto mode"
        ]
       },
-      " (дальше без вопросов, с классификатором), ",
+      " (меньше вопросов, с классификатором), ",
       {
        "t": "b",
        "c": [
@@ -1541,7 +1541,7 @@
         "Yes, and use auto mode"
        ]
       },
-      " (no more prompts, with the classifier), ",
+      " (fewer prompts, with the classifier), ",
       {
        "t": "b",
        "c": [
@@ -1603,7 +1603,7 @@
         "main.py"
        ]
       },
-      " (регистрация). В режиме auto перед каждым действием отдельная модель-классификатор решает, не рискованно ли оно. ",
+      " (регистрация). В режиме auto отдельная модель-классификатор проверяет большинство действий и блокирует рискованные. ",
       {
        "t": "code",
        "c": [
@@ -1633,7 +1633,7 @@
         "main.py"
        ]
       },
-      " (registration). In auto mode a separate classifier model decides before each action whether it’s risky. ",
+      " (registration). In auto mode a separate classifier model reviews most actions and blocks the risky ones. ",
       {
        "t": "code",
        "c": [

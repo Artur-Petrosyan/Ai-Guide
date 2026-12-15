@@ -4,7 +4,7 @@ title: "Official guides and docs"
 
 <Intro title={"Where every fact on this site comes from"}>
 
-The official sources behind the lessons, by topic: documentation pages (the reference, always current), Anthropic guides (longer PDFs with patterns and checklists) and Anthropic articles (how Anthropic’s own teams build). Every link was opened on 2026-12-10. When a guide and the docs disagree, the docs win: guides carry their own date.
+The official sources behind the lessons, by topic: documentation pages (the reference, always current), Anthropic guides (longer PDFs with patterns and checklists) and Anthropic articles (how Anthropic’s own teams build). Every link was opened on 2026-12-10<OnlyAgent agent="opencode">, the OpenCode pages on 2026-12-12</OnlyAgent>. When a guide and the docs disagree, the docs win: guides carry their own date.
 
 </Intro>
 
@@ -14,7 +14,7 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 | --- | --- | --- |
 | [Get started with Claude](https://platform.claude.com/docs/en/get-started) | account, sign-in, the first request in each language | [Getting started](/learn/getting-started) |
 | [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication) | CLI sign-in, Workload Identity Federation, API keys, which credential wins | [Getting started](/learn/getting-started) |
-| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | the course this site follows | [Claude API at a glance](/learn/api-map) |
+| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | Anthropic’s course on the Claude API; some short snippets and the sample project `docs-server` in the lessons come from it | [Claude API at a glance](/learn/api-map) |
 
 ## Messages, prompting, evaluation [#messages]
 
@@ -22,7 +22,7 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 | --- | --- | --- |
 | [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | conversations, system prompts, core patterns | [Messages API](/learn/messages-api) |
 | [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) | stream events and SDK helpers | [Messages API](/learn/messages-api) |
-| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON that always matches a schema | [Messages API](/learn/messages-api) |
+| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON that matches a schema, and the cases when it might not | [Messages API](/learn/messages-api) |
 | [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) | every `stop_reason` and what to do | [The agent loop](/learn/agent-loop) |
 | [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | how to write prompts for current models | [Prompt engineering](/learn/prompt-engineering) |
 | [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) | success criteria, test sets, graders | [Prompt evaluation](/learn/prompt-evals) |
@@ -41,7 +41,7 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 
 | Source | What you’ll find | Lesson |
 | --- | --- | --- |
-| [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) | thinking blocks, modes, effort | [Thinking and effort](/learn/thinking) |
+| [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) · [Effort](https://platform.claude.com/docs/en/build-with-claude/effort) | thinking blocks, modes, effort | [Thinking and effort](/learn/thinking) |
 | [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) · [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) | images, PDFs, answers that point to their source | [Images, PDF, citations](/learn/vision-pdf) |
 | [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | breakpoints, lifetimes, prices, diagnostics | [Prompt caching](/learn/caching) |
 | [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) · [Files API](https://platform.claude.com/docs/en/build-with-claude/files) | Claude runs code in a sandbox; files by reference | [Code execution and Files API](/learn/code-execution) |
@@ -54,8 +54,10 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 | [Building Effective AI Agents: Architecture Patterns](https://claude.com/resources/guides/building-effective-ai-agents) (guide, PDF) | single vs multi-agent, hierarchical, parallel, evaluator-optimizer, how to choose | [Subagents](/learn/subagents) |
 | [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) (article) | keeping the context small and useful | [The context window](/learn/context-window) |
 | [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (article) | an orchestrator with parallel subagents in production | [Subagents](/learn/subagents) |
-| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (article) | work that spans many sessions | [CLAUDE.md and memory](/learn/memory) |
-| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (guide, PDF) | least agency, permissions, prompt injection, tool access, credentials | [Claude Code in action](/learn/claude-code), [MCP](/learn/mcp) |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (article) | work that spans many sessions | <OnlyAgent agent="claude">[CLAUDE.md and memory](/learn/memory)</OnlyAgent><OnlyAgent agent="opencode">[AGENTS.md and instructions](/learn/memory)</OnlyAgent> |
+| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (guide, PDF) | least agency, permissions, prompt injection, tool access, credentials | <OnlyAgent agent="claude">[Claude Code in action](/learn/claude-code)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode in practice](/learn/claude-code)</OnlyAgent>, [MCP](/learn/mcp) |
+
+<OnlyAgent agent="claude">
 
 ## Claude Code [#claude-code]
 
@@ -68,11 +70,34 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 | [Plugins overview](https://code.claude.com/docs/en/plugins/overview) | packaging skills, subagents, hooks and MCP | [Plugins](/learn/plugins) |
 | [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) (guide, PDF) | rollout, shared CLAUDE.md, security, managed settings | [CLAUDE.md and memory](/learn/memory) |
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## OpenCode [#claude-code]
+
+The pages of the V2 docs. The V1 docs live at `/v1/docs/` and use other names for some settings. <Cite id="opencode-docs-migrate-v1" />
+
+| Source | What you’ll find | Lesson |
+| --- | --- | --- |
+| [OpenCode: Intro](https://opencode.ai/docs/) · [OpenCode: CLI intro](https://opencode.ai/docs/cli/) · [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) | what OpenCode is, installing it, the terminal interface | [OpenCode in practice](/learn/claude-code) |
+| [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) · [OpenCode: Keybinds](https://opencode.ai/docs/cli/keybinds/) | `opencode run` and its flags, CI, sessions, cost; the keys | [OpenCode in practice](/learn/claude-code) |
+| [OpenCode: Instructions](https://opencode.ai/docs/instructions/) | AGENTS.md, the CLAUDE.md fallback, `instructions` | [AGENTS.md and instructions](/learn/memory) |
+| [OpenCode: Config](https://opencode.ai/docs/config/) · [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Policies](https://opencode.ai/docs/policies/) | config files and which one wins; allow, ask, deny; denies a project can’t lift | [OpenCode in practice](/learn/claude-code), [Hooks in OpenCode](/learn/hooks) |
+| [OpenCode: Agents](https://opencode.ai/docs/agents/) | Build, Plan, General, Explore; agent files and their permissions | [Subagents](/learn/subagents) |
+| [OpenCode: Commands](https://opencode.ai/docs/commands/) | command files, arguments, shell blocks | [OpenCode in practice](/learn/claude-code) |
+| [OpenCode: Tools](https://opencode.ai/docs/tools/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) | the built-in tools, Code Mode; connecting servers | [MCP](/learn/mcp) |
+| [OpenCode: Compaction](https://opencode.ai/docs/compaction/) · [OpenCode: Snapshots](https://opencode.ai/docs/snapshots/) | what compaction keeps; undo and redo | [The context window](/learn/context-window), [OpenCode in practice](/learn/claude-code) |
+| [OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Providers](https://opencode.ai/docs/providers/) | choosing a model, variants, prompt caching; connecting a provider | [OpenCode in practice](/learn/claude-code) |
+| [OpenCode: Plugins](https://opencode.ai/docs/plugins/) · [Building plugins](https://opencode.ai/docs/build/plugins/) · [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) | loading plugins; tools, agents, commands and hooks in code | [Plugins](/learn/plugins), [Hooks in OpenCode](/learn/hooks) |
+
+</OnlyAgent>
+
 ## Skills [#skills]
 
 | Source | What you’ll find | Lesson |
 | --- | --- | --- |
-| [Extend Claude with skills](https://code.claude.com/docs/en/skills) | skills in Claude Code: locations, frontmatter, invocation | [Skills](/learn/skills) |
+| <OnlyAgent agent="claude">[Extend Claude with skills](https://code.claude.com/docs/en/skills)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Skills](https://opencode.ai/docs/skills/)</OnlyAgent> | <OnlyAgent agent="claude">skills in Claude Code: locations, frontmatter, invocation</OnlyAgent><OnlyAgent agent="opencode">skills in OpenCode: where it looks for them, frontmatter, the `skill` tool, permissions</OnlyAgent> | [Skills](/learn/skills) |
 | [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) · [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | loading levels, rules, how to write skills | [Skills](/learn/skills) |
 | [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) | upload, versions, `container.skills` | [Skills](/learn/skills) |
 | [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (guide, PDF, January 2026) | planning, tests, success criteria, patterns, troubleshooting, sharing | [Skills](/learn/skills) |
@@ -90,7 +115,7 @@ The official sources behind the lessons, by topic: documentation pages (the refe
 
 | Source | What you’ll find | Lesson |
 | --- | --- | --- |
-| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (article) | the Claude Code harness as a library | [Agent SDK](/learn/agent-sdk) |
+| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (article) | <OnlyAgent agent="claude">the Claude Code harness as a library</OnlyAgent><OnlyAgent agent="opencode">a ready-made agent harness as a library</OnlyAgent> | [Agent SDK](/learn/agent-sdk) |
 | [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) | Anthropic’s hosted harness: agent, environment, session | [Managed Agents](/learn/managed-agents) |
 
 <Note>

@@ -55,14 +55,14 @@ from Claude Console in `ANTHROPIC_API_KEY`. Never write the key in code or commi
 | 06 | [06-caching](/examples/06-caching) | [Prompt caching](/learn/caching) | three questions about a cached document: cache reads, writes and the price |
 | 07 | [07-code-execution](/examples/07-code-execution) | [Code execution and Files API](/learn/code-execution) | a CSV in the Files API; Claude computes revenue in a container and draws a chart |
 | 08 | [08-mcp](/examples/08-mcp) | [MCP: server and client](/learn/mcp) | an MCP server of notes and an agent that uses it |
-| 09 | [09-claude-p](/examples/09-claude-p) | [Claude Code in action](/learn/claude-code) | a documentation check for CI: `claude --bare -p` with one tool and a JSON schema |
-| 10 | [10-memory](/examples/10-memory) | [CLAUDE.md and memory](/learn/memory) | an agent that remembers between runs: the memory tool and your own handler |
+| 09 | [09-claude-p](/examples/09-claude-p)<OnlyAgent agent="opencode"> (Claude Code)</OnlyAgent> | <OnlyAgent agent="claude">[Claude Code in action](/learn/claude-code)</OnlyAgent><OnlyAgent agent="opencode">the same check with `opencode run`: [OpenCode in practice](/learn/claude-code#code)</OnlyAgent> | a documentation check for CI: `claude --bare -p` with one tool and a JSON schema |
+| 10 | [10-memory](/examples/10-memory) | <OnlyAgent agent="claude">[CLAUDE.md and memory](/learn/memory)</OnlyAgent><OnlyAgent agent="opencode">[AGENTS.md and instructions](/learn/memory)</OnlyAgent> | an agent that remembers between runs: the memory tool and your own handler |
 | 11 | [11-skills](/examples/11-skills) | [Skills](/learn/skills) | your own skill uploaded to the Skills API and used in a request |
 | 12 | [12-subagents](/examples/12-subagents) | [Subagents](/learn/subagents) | an agent that delegates to subagents with their own prompts, tools and models |
 | 13 | [13-hooks](/examples/13-hooks) | [Hooks](/learn/hooks) | hooks in your own loop: before a tool, after it, and before the agent stops |
 | 14 | [14-managed-agents](/examples/14-managed-agents) | [Managed Agents](/learn/managed-agents) | an agent, an environment and a session in Claude Managed Agents |
-| 15 | [15-agent-sdk](/examples/15-agent-sdk) | [Agent SDK](/learn/agent-sdk) | Claude Code’s loop and tools as a library, with your own tool and a hook |
-| 16 | [16-plugins](/examples/16-plugins) | [Plugins](/learn/plugins) | a plugin with a skill, a subagent and a hook, and a marketplace for it |
+| 15 | [15-agent-sdk](/examples/15-agent-sdk)<OnlyAgent agent="opencode"> (Claude Code)</OnlyAgent> | [Agent SDK](/learn/agent-sdk) | Claude Code’s loop and tools as a library, with your own tool and a hook |
+| 16 | [16-plugins](/examples/16-plugins)<OnlyAgent agent="opencode"> (Claude Code)</OnlyAgent> | [Plugins](/learn/plugins) | a plugin with a skill, a subagent and a hook, and a marketplace for it |
 | 17 | [17-parallel-agents](/examples/17-parallel-agents) | [Parallel agents](/learn/parallel-agents) | reviewers in parallel and verifiers that cross-check them |
 | 18 | [18-patterns](/examples/18-patterns) | [Patterns: workflows and agents](/learn/patterns) | routing, a prompt chain and evaluator–optimizer on a support ticket |
 | 19 | [19-agentic-search](/examples/19-agentic-search) | [RAG and search for agents](/learn/rag-for-agents) | an agent with one search tool over a small help center |
@@ -70,13 +70,13 @@ from Claude Console in `ANTHROPIC_API_KEY`. Never write the key in code or commi
 ## What they touch [#safety]
 
 - **01–06, 12, 17, 18, 19** only read files; the tools never leave the folder you give them. **08** keeps its
-  notes in memory. **09** gives Claude Code one tool, `Read`.
+  notes in memory.<OnlyAgent agent="claude"> **09** gives Claude Code one tool, `Read`.</OnlyAgent>
 - **07** uploads your CSV to the Files API, saves the chart to `out/` and deletes both files from storage at the end.
   **10** writes only to `memory/<user>/` and refuses paths that lead outside it. **11** writes `.skill.json` and
   `out/`. **13** and **15** work in a temporary copy of `sample/`.
 - **11** and **14** create things in your Claude workspace (a skill; an agent and an environment). Delete them when
   you are done: `python skills_agent.py delete`, `python managed_agent.py cleanup`.
-- **16:** `claude --plugin-dir` loads the plugin for one session; `claude plugin install` keeps it until
-  `claude plugin uninstall`.
+- <OnlyAgent agent="claude">**16:** `claude --plugin-dir` loads the plugin for one session; `claude plugin install` keeps it until
+  `claude plugin uninstall`.</OnlyAgent><OnlyAgent agent="opencode">**09**, **15** and **16** run Claude Code, not OpenCode: 09 and 16 an installed one, 15 the one inside the Agent SDK.</OnlyAgent>
 
 How to run each example, with its arguments, and what it was tested on is in [examples/README.md](/examples).

@@ -1,19 +1,18 @@
 ---
 title: "Что переносится в другие агенты"
-source: "Claude AI System Guide/source/g10_harnesses.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"Те же идеи в Claude Code и OpenCode"}>
 
-Курс учит строить всё самому поверх API. Агенты для программирования (Claude Code, OpenCode) — готовый «harness»: цикл, инструменты и контекст уже написаны. Принципы те же, меняется то, где вы их применяете.
+На API вы строите всё сами. Агенты для программирования (Claude Code, OpenCode) — готовый «harness»: цикл, инструменты и контекст уже написаны. Принципы те же, меняется то, где вы их применяете.
 
 </Intro>
 
 <InShort>
 
-**Одним предложением:** агент для кода вроде Claude Code или OpenCode — готовая обвязка: цикл, инструменты и управление контекстом из курса уже написаны, поэтому принципы переносятся и переезжают из вашего кода в настройки: файлы инструкций, описания агентов, MCP-серверы. <Cite id="cc-how-claude-code-works" />
+**Одним предложением:** агент для кода вроде Claude Code или OpenCode — готовая обвязка: цикл, инструменты и управление контекстом, которые на API вы писали бы вручную, в ней уже есть, поэтому принципы переносятся и переезжают из вашего кода в настройки: файлы инструкций, описания агентов, MCP-серверы. <Cite id="cc-how-claude-code-works" />
 
 **Нужно,** когда переходите от разработки на API к работе в готовом агенте или используете несколько агентов в одном проекте. **Не** повод пересобирать в обвязке то, что она уже делает: цикл, историю, сжатие.
 
@@ -38,7 +37,7 @@ import B from "./blocks.json";
 
 ## Что куда переезжает [#where-each-idea-goes]
 
-Каждая часть курса имеет аналог в harness.
+У того, что вы собираете вручную на API, есть аналог в harness.
 
 <Note>
 
@@ -48,7 +47,9 @@ OpenCode быстро меняется: имена файлов и полей с
 
 <Html tree={B["where-each-idea-goes:html1"]} />
 
-## Что из курса пригодится [#what-carries-over]
+Режимы разрешений, hooks, агенты и плагины обоих рядом: [Из Claude Code в OpenCode](#claude-code-opencode).
+
+## Что переносится [#what-carries-over]
 
 Знание того, как устроен цикл, помогает понимать, почему агент поступает так, а не иначе, и чинить его настройками.
 
@@ -56,7 +57,7 @@ OpenCode быстро меняется: имена файлов и полей с
 <Do title={"Переносится как есть"}>
 
 - Описания инструментов: в MCP они так же решают, вызовет ли агент инструмент
-- Приёмы промптов: CLAUDE.md / AGENTS.md — это system prompt проекта
+- Приёмы промптов: так же работают в CLAUDE.md / AGENTS.md — постоянных инструкциях проекта
 - Правка файлов заменой уникальной строки
 - Eval: датасет задач + грейдер, теперь для агента целиком
 - Возврат ошибок инструмента, проверка путей
@@ -68,14 +69,14 @@ OpenCode быстро меняется: имена файлов и полей с
 - Ручная история сообщений — harness сам сжимает контекст
 - `temperature` и prefill на каждый запрос
 - Векторный RAG по коду — чаще хватает grep и чтения файлов
-- Права: harness спрашивает разрешение на действия, в своём коде это ваша забота
+- Права: в harness они встроены, но проверьте умолчания: OpenCode разрешает почти всё, пока вы не добавите правила <Cite id="opencode-docs-permissions" />; в своём коде это целиком ваша забота
 
 </Dont>
 </DoDont>
 
 ## Примеры: как надо и как не надо [#examples]
 
-Шесть способов перенести курс в готовую обвязку — рядом с тем, что говорит документация.
+Шесть способов перенести в готовую обвязку то, что вы собрали вручную на API, — рядом с тем, что говорит документация.
 
 ### 1. Цикл в обвязке уже есть [#ex-loop]
 
@@ -94,10 +95,10 @@ while not done:
 <Do title={"Один вызов; цикл ведёт обвязка"}>
 
 ```bash
-claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --output-format json
+claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --allowedTools "Read,Edit,Bash(npm test *)" --output-format json
 ```
 
-Из скрипта вызывайте CLI с `-p`; из Python или TypeScript тот же цикл даёт Agent SDK как библиотека. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
+Из скрипта вызывайте CLI с `-p` и заранее разрешите нужные инструменты: правка или команда, которую никто не разрешил, отклоняется. `--bare` не использует вход claude.ai, поэтому задайте `ANTHROPIC_API_KEY`. Из Python или TypeScript тот же цикл даёт Agent SDK как библиотека. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
 
 </Do>
 </DoDont>
@@ -123,7 +124,7 @@ AGENTS.md   — "use npm"     (updated last month, CLAUDE.md wasn't)
 - Claude-only lines go here.
 ```
 
-OpenCode читает AGENTS.md как инструкции проекта; Claude Code читает его через импорт (или напрямую, если CLAUDE.md нет). <Cite id="opencode-docs-rules" /> <Cite id="cc-memory" />
+OpenCode читает AGENTS.md как инструкции проекта; Claude Code читает его через импорт (или напрямую, если CLAUDE.md нет). <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
 
 </Do>
 </DoDont>
@@ -147,7 +148,7 @@ claude mcp add --transport stdio db -- python db_server.py
 opencode mcp add db …        # the same server, in OpenCode's configuration
 ```
 
-MCP — общий протокол: один сервер работает в любом хосте, который на нём говорит. Обе документации советуют подключать только нужные серверы — их инструменты занимают контекст. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
+MCP — общий протокол: один сервер работает в любом хосте, который на нём говорит. Документация OpenCode советует подключать только нужные серверы: инструменты MCP занимают контекст; Claude Code при старте загружает только имена инструментов и инструкции серверов, поэтому ещё один сервер занимает мало контекста. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
 
 </Do>
 </DoDont>
@@ -161,7 +162,7 @@ MCP — общий протокол: один сервер работает в �
 chunk every file → embeddings → vector DB → re-index on every commit
 ```
 
-Индекс устаревает с каждой правкой, а куски кода теряют структуру. <Cite id="art-effective-context-engineering-for-ai-agents" />
+Индекс устаревает с каждой правкой. <Cite id="art-effective-context-engineering-for-ai-agents" />
 
 </Dont>
 <Do title={"Пусть агент ищет, когда нужно"}>
@@ -184,7 +185,7 @@ chunk every file → embeddings → vector DB → re-index on every commit
 "set temperature to 0.2 and think step by step"
 ```
 
-В обвязке сэмплинг на запрос не задают; такие фразы — обычный текст промпта. <Cite id="cc-best-practices" />
+Такие фразы — обычный текст промпта. <Cite id="cc-best-practices" /> В OpenCode `temperature` задают у варианта модели в настройках, а не в промпте. <Cite id="opencode-docs-migrate-v1" />
 
 </Dont>
 <Do title={"Объём — в промпте, глубина — через effort"}>
@@ -217,16 +218,100 @@ Tried the new AGENTS.md on one task, it worked → keep it
 20 real tasks × (old AGENTS.md, new AGENTS.md) → tests pass? diff size? → compare the numbers
 ```
 
-Метод eval из курса переносится: фиксированный набор задач, автоматический оценщик, число на каждую версию. <Cite id="api-develop-tests" />
+Метод eval из урока [Оценка промптов](/learn/prompt-evals) переносится: фиксированный набор задач, автоматический оценщик, число на каждую версию. <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
+
+## Из Claude Code в OpenCode [#claude-code-opencode]
+
+Если вы знаете Claude Code, эти таблицы показывают, что ближе всего в OpenCode. «Нет» значит, что документация OpenCode V2 ничего похожего не описывает.
+
+### Режимы разрешений [#cc-oc-modes]
+
+| Режим Claude Code | Ближе всего в OpenCode |
+| --- | --- |
+| `default` (Manual) | правила `ask`: `shell` и `edit` на `ask`, плюс allow для безопасного |
+| `acceptEdits` | `edit` разрешён, `shell` спрашивает |
+| `plan` | агент Plan: исследует и планирует, не правя файлы проекта |
+| `auto` с классификатором | нет: классификатора, проверяющего действия, документация V2 не описывает |
+| `dontAsk` | `opencode run` без `--auto`: любой `ask` отклоняется (проверено) |
+| `bypassPermissions` | `--auto` или `autoaccept`; правила `deny` и policies действуют |
+
+<Cite id="cc-permission-modes" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-policies" />
+
+### Hooks [#cc-oc-hooks]
+
+| Hook Claude Code | В OpenCode |
+| --- | --- |
+| `SessionStart` (добавить контекст) | hook нет; AGENTS.md, строка из `session.hook("context")` или запись инструкций сессии |
+| `UserPromptSubmit` | `session.hook("prompt")` |
+| `PreToolUse` | правила разрешений и `permission.hook("evaluate")`; `tool.hook("execute.before")`, чтобы переписать ввод |
+| `PermissionRequest` | `permission.hook("evaluate")` при решении `ask` |
+| `PostToolUse`, `PostToolUseFailure` | `tool.hook("execute.after")` со `status` `completed` или `error` |
+| `Notification` | события; экспериментальный push-hook для уведомлений на телефон |
+| `Stop` | нет: конец хода — только событие. Вместо него — строка в AGENTS.md или plugin, который после хода отправляет повторное сообщение |
+| `PreCompact` | `session.hook("compaction")` |
+
+<Cite id="cc-hooks" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
+
+### Несколько агентов сразу [#cc-oc-teams]
+
+|   | Команды агентов в Claude Code | Subagents в OpenCode |
+| --- | --- | --- |
+| Контекст | свой; полностью независимы | чистый; отчёт уходит родителю |
+| Общение | пишут друг другу напрямую | отчёт родителю; родитель шлёт продолжения по `sessionID` |
+| Координация | общий список задач, самоорганизация | основной агент, ход за ходом |
+
+<Cite id="cc-agent-teams" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+| В Claude Code | В OpenCode |
+| --- | --- |
+| Dynamic workflows <Cite id="cc-workflows" /> | нет: subagents запускает сам основной агент или ваш скрипт через сервер OpenCode <Cite id="opencode-docs-tools" /> <Cite id="opencode-build-sdk" /> |
+| Agent view <Cite id="cc-agent-view" /> | нет; `GET /api/session/active` перечисляет сессии, которые работают прямо сейчас <Cite id="opencode-build-api" /> |
+| Cross-session messaging <Cite id="cc-cross-session-messaging" /> | нет: сообщениями обмениваются только родитель и его subagents <Cite id="opencode-docs-tools" /> |
+| `/batch` <Cite id="cc-commands" /> | нет |
+| `.worktreeinclude` <Cite id="cc-worktrees" /> | нет: в новом worktree игнорируемых файлов нет (проверено) |
+| Поля агента для инструментов, skills, MCP-серверов, hooks, памяти, worktree <Cite id="cc-sub-agents" /> | инструменты, skills и MCP сужают правила `permissions`; hooks — это plugins; полей для памяти и worktree нет; каждый subagent работает в фоне <Cite id="opencode-docs-agents" /> |
+
+### Плагины [#cc-oc-plugins]
+
+|   | Claude Code | OpenCode |
+| --- | --- | --- |
+| Что это | папка компонентов (skills, агенты, hooks, MCP-серверы), обычно с манифестом | код: его `setup` вызывает API для каждой вещи, которую добавляет |
+| Откуда берётся | marketplace или прямо из папки | пакет npm, git-репозиторий или локальная папка; marketplace нет |
+| Имена | с приставкой плагина: `money-tools:money-checklist` | без приставки: `money-checklist`; инструменты можно положить в пространство имён |
+| Hooks | обработчики, например команда оболочки | функции, которые выполняются в сервере и меняют полученное событие |
+| В настройках проекта | включается; каждый всё равно ставит его сам | недостающие пакеты OpenCode ставит сам, в фоне |
+
+<Cite id="cc-plugins-overview" /> <Cite id="cc-plugins-create" /> <Cite id="cc-plugins-install" /> <Cite id="cc-hooks" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-plugins" />
+
+### Инструкции, контекст и команды [#cc-oc-rest]
+
+| В Claude Code | В OpenCode |
+| --- | --- |
+| CLAUDE.md, который приходит в разговоре как system reminder <Cite id="cc-glossary" /> | AGENTS.md в самом system prompt; файлы из вложенных папок добавляются в разговор позже <Cite id="opencode-docs-instructions" /> |
+| Импорты `@path` в CLAUDE.md <Cite id="cc-memory" /> | нет: строка доходит до модели текстом (проверено); укажите файл в `instructions` <Cite id="opencode-docs-instructions" /> |
+| Правила с `paths` в `.claude/rules/` <Cite id="cc-memory" /> | фильтра по путям нет: область действия — папка со своим AGENTS.md <Cite id="opencode-docs-instructions" /> |
+| `CLAUDE.local.md` <Cite id="cc-memory" /> | такого файла нет; укажите в `instructions` файл, который git игнорирует (отсутствующий пропускается), или пишите в `~/.config/opencode/AGENTS.md` для всех проектов <Cite id="opencode-docs-instructions" /> |
+| Auto memory <Cite id="cc-memory" /> | нет; держите файл заметок в списке `instructions` <Cite id="opencode-docs-instructions" /> |
+| Output styles <Cite id="cc-features-overview" /> | нет; сделайте основного агента, чьё тело заменяет базовый промпт <Cite id="opencode-docs-agents" /> |
+| Аргументы и вывод shell в skill <Cite id="cc-skills" /> | в skills нет; и то и другое есть у команд <Cite id="opencode-docs-commands" /> |
+| Checkpoints, `/rewind` <Cite id="cc-checkpointing" /> | snapshots, `/undo` и `/redo`; «checkpoint» в OpenCode — точка, до которой сжатие пересказало разговор <Cite id="opencode-docs-snapshots" /> <Cite id="opencode-docs-compaction" /> |
+| `/context` <Cite id="cc-context-window" /> | в TUI нет; в API есть экспериментальный `GET /api/experimental/session/<id>/context/usage` <Cite id="opencode-build-api" /> |
+| `/init` | есть в 2.5.1, но документация его не описывает <Cite id="opencode-docs-commands" /> |
+| `/goal`, `/code-review`, `/verify` | встроенных нет; большую часть пробела закрывает команда в `.opencode/commands/` <Cite id="opencode-docs-commands" /> |
+| `/usage` | `opencode stats` в оболочке; с `--cost` — стоимость и токены <Cite id="opencode-cli-commands" /> |
+| Песочница для команд оболочки <Cite id="cc-sandboxing" /> | нет: `shell` работает с правами вашего пользователя на файлы, процессы и сеть; защита — узкие правила `shell` <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" /> |
+| Языковые серверы (из плагина) <Cite id="cc-plugins-components" /> | V2 принимает настройки `lsp`, но не запускает ни одного языкового сервера; пользуйтесь линтером, проверкой типов или компилятором проекта <Cite id="opencode-docs-migrate-v1" /> |
 
 ## Источники [#sources]
 
 - [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) · [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — обвязка и её цикл; `claude -p`
 - [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) — тот же цикл как библиотека
 - [How Claude remembers your project](https://code.claude.com/docs/en/memory) · [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) — импорт AGENTS.md; MCP-серверы
-- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, запасной CLAUDE.md; настройка MCP
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, запасной CLAUDE.md; настройка MCP
+- [Permission modes](https://code.claude.com/docs/en/permission-modes) · [Hooks reference](https://code.claude.com/docs/en/hooks) · [Orchestrate teams of Claude Code sessions](https://code.claude.com/docs/en/agent-teams) · [Plugins overview](https://code.claude.com/docs/en/plugins/overview) — сторона Claude Code в таблицах
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) · [Agents](https://opencode.ai/docs/agents/) · [Plugins](https://opencode.ai/docs/plugins/) · [Instructions](https://opencode.ai/docs/instructions/) — сторона OpenCode в таблицах
 - [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — поиск точно вовремя через glob и grep
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — effort и объём; evals

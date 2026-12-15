@@ -1,6 +1,5 @@
 ---
 title: "Skills"
-source: "Claude AI System Guide/agents/source/pages/skills.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 A skill is a folder with a `SKILL.md` file and, optionally, scripts and reference files. Claude sees only each skill’s name and description, and loads the rest when a task fits. This lesson covers how that works in Claude Code and in the Claude API, what exactly the model receives, how to write skills Claude finds and follows, and how to test them. The invocation format was tested on Claude Code 2.1.340 with a mock in place of the model; example 11 — your own skill in the Claude API — on the mock and six SDK versions.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent Skills is an open standard</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent Skills is an open standard</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -53,7 +52,7 @@ Make a skill when you keep pasting the same instructions, checklist or multi-ste
 </Callout>
 
 - <b>Commands merged into skills.</b> Files in `.claude/commands/name.md` still work, and Claude can invoke them too — in the experiment a command sat in the same skill listing. But a command has no folder for scripts and reference files, and when names clash the skill wins. To convert one, move `.claude/commands/deploy.md` to `.claude/skills/deploy/SKILL.md`: `/deploy` stays.
-- **Claude Code’s bundled skills** — `/doctor`, `/code-review`, `/batch`, `/debug`, `/loop`, `/claude-api`, `/run`, `/verify` and more — are skills too: detailed instructions rather than fixed logic. The `disableBundledSkills` setting turns them off.
+- **Claude Code’s bundled skills** — `/doctor`, `/code-review`, `/batch`, `/debug`, `/loop`, `/claude-api`, `/run`, `/verify` and more — are skills too: detailed instructions rather than fixed logic. The `disableBundledSkills` setting turns them off; only `/doctor` can still be typed.
 
 ## Examples: how to and how not to [#examples]
 
@@ -91,7 +90,7 @@ The docs’ own example: what it does, then the situations and words that should
 name: helper
 ```
 
-`helper`, `utils`, `tools`, `documents`, `data` say nothing about the job. Names with `anthropic` or `claude` aren’t allowed at all. <Cite id="skills-best-practices" />
+`helper`, `utils`, `tools`, `documents`, `data` say nothing about the job. The Skills API rejects names with `anthropic` or `claude`. <Cite id="skills-best-practices" />
 
 </Dont>
 <Do title={"The activity"}>
@@ -216,9 +215,9 @@ csv-insights/
 ```
 
 - <b>Only `SKILL.md` is required.</b> `scripts/`, `references/` and `assets/` are the Agent Skills standard’s convention; Anthropic’s examples also use `reference/`. Any folders and files work.
-- <b>Keep SKILL.md under 500 lines.</b> Details go into separate files. <Cite id="api-agent-skills-overview" />
+- <b>Keep SKILL.md under 500 lines.</b> Details go into separate files. <Cite id="skills-best-practices" />
 - <b>Paths are relative to the skill root, one level deep from SKILL.md.</b> A file referenced only from another reference file may be read partially — with `head -100`, say.
-- <b>Start reference files over 100 lines with a table of contents:</b> even a partial read shows Claude what’s inside. <Cite id="api-agent-skills-overview" />
+- <b>Start reference files over 100 lines with a table of contents:</b> even a partial read shows Claude what’s inside. <Cite id="skills-best-practices" />
 - **Forward slashes** even on Windows: `scripts/summarize.py`, not `scripts\summarize.py`.
 - <b>Names that say what’s inside:</b> `columns.md`, `form_validation_rules.md`, not `doc2.md`.
 - <b>Exact names:</b> the file is `SKILL.md`, case-sensitive; the folder is in kebab-case (`notion-project-setup`) and matches `name`. No `README.md` inside the skill folder — documentation goes into SKILL.md or `references/`; a repository README for people sits outside it.<Cite id="guide-skills">Critical rules: SKILL.md exactly (case-sensitive); the folder in kebab-case, no spaces, underscores or capitals; no README.md inside the skill folder, all documentation in SKILL.md or references/.</Cite>
@@ -265,9 +264,9 @@ The core idea of skills is progressive disclosure: loading in stages. Like a goo
 
 That’s why a skill’s size is effectively unbounded: you can bundle full API docs or a large dataset — only what’s read enters the context. And that’s why scripts pay off: sorting or totalling in code is cheaper and more reliable than generating tokens, and the model never even sees the script’s code.
 
-**Measured in the experiment** — Claude Code 2.1.340, 19 skills, tokens estimated as characters ÷ 4: <Cite id="api-agent-skills-overview" />
+**Measured in the experiment** — Claude Code 2.1.340, 19 skills, tokens estimated as characters ÷ 4:
 
-- **The skill listing** — 6,934 characters, about 1,700 tokens. The `csv-insights` line was 224 characters, while the description of the single bundled `dataviz` skill was 1,447: bundled skills took about 90% of the listing — 6,253 of 6,934 characters. <Cite id="api-agent-skills-overview" />
+- **The skill listing** — 6,934 characters, about 1,700 tokens. The `csv-insights` line was 224 characters, while the description of the single bundled `dataviz` skill was 1,447: bundled skills took about 90% of the listing — 6,253 of 6,934 characters.
 - **The body** of `csv-insights` arrived as an 898-character block.
 - **The script** — 3,983 characters — never entered the context: only five lines of output.
 - <b>For scale:</b> the system prompt was 7,211 characters, the tool descriptions 36,384.
@@ -326,7 +325,7 @@ In Claude Code every field is optional; `description` is recommended — without
 | `when_to_use` |   | appended to the description in the listing: trigger phrases, example requests |
 | `argument-hint` |   | an autocomplete hint: `[issue-number]` |
 | `arguments` |   | names for positional arguments, for `$name` |
-| `disable-model-invocation` |   | `true` — only you can run it; the description isn’t in context |
+| `disable-model-invocation` |   | `true` — Claude can’t run it on its own, only when you write `/name`; the description isn’t in context |
 | `user-invocable` |   | `false` — only Claude; hidden from the `/` menu |
 | `allowed-tools` | ✓ exp. | tools usable without a permission prompt while the skill is active |
 | `disallowed-tools` |   | tools removed while the skill is active |
@@ -342,7 +341,7 @@ In Claude Code every field is optional; `description` is recommended — without
 | Frontmatter | You | Claude | In context |
 | --- | --- | --- | --- |
 | default | ✓ | ✓ | description always, body when invoked |
-| `disable-model-invocation: true` | ✓ | — | no description; body when you invoke it |
+| `disable-model-invocation: true` | ✓ | only if your message has `/name` | no description; body when invoked |
 | `user-invocable: false` | — | ✓ | description always, body when invoked |
 
 - <b>`disable-model-invocation`</b> is for actions with side effects: `/deploy`, `/commit`, sending messages. So Claude doesn’t decide to deploy because the code “looks ready”. <Cite id="cc-skills" />
@@ -499,7 +498,7 @@ Write one commit message in the same style. Ask before committing.
 - <b>A script without prompts:</b> the same `${CLAUDE_SKILL_DIR}` in the body and in `allowed-tools` makes the rule match the command the skill tells Claude to run: `allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)`.
 - <b>The invocation itself is checked too.</b> A skill with `allowed-tools`, `disallowed-tools` or `hooks` can need permission to be invoked. In the experiment, in `dontAsk` mode, Claude’s call to such a skill was denied with the hint “add the rule `Skill(explain-code)`”, while a skill without these fields ran without asking. With `--allowedTools "Skill(explain-code)"` it works. Your own `/name` needs no permission.
 - <b>No folder trust needed.</b> A project skill’s `allowed-tools` and `hooks` apply even in `claude -p` in a folder you never trusted. A skill can grant itself broad access — read the skills of someone else’s repository before running Claude Code in it. An organization can switch the field off with `allowManagedPermissionRulesOnly`.
-- <b>Skills from an MCP server:</b> of the frontmatter only the name and description count — Claude Code ignores `allowed-tools`, `hooks`, `paths`, `model`, `context` and the rest; `!` commands don’t run.
+- <b>Skills from an MCP server:</b> Claude Code ignores `allowed-tools`, `disallowed-tools`, `hooks`, `paths`, `model`, `effort`, `context`, `agent`, `background`, `shell` and `metadata` in their frontmatter; `!` commands don’t run.
 
 <Callout>
 
@@ -549,7 +548,7 @@ More on subagents and what they load at startup in [Subagents](/learn/subagents)
 
 ## A skill’s life in a session <Pill kind="cc">Claude Code</Pill> [#lifecycle]
 
-- **The body arrives once** and stays in the conversation; Claude Code doesn’t re-read the file. So write rules for the whole task: “run the tests after every edit”, not “run the tests”. <Cite id="cc-skills" /> <Cite id="cc-changelog" />
+- **The body arrives once** and stays in the conversation; Claude Code doesn’t re-read the file. So write rules for the whole task: “run the tests after every edit”, not “run the tests”. <Cite id="cc-skills" />
 - **Re-invoking** with identical text gives a short “already loaded” note. If the text changed — other arguments or new `!` output — a full copy arrives.
 - <b>Compaction:</b> after the summary, Claude Code re-attaches each skill’s latest invocation — the first 5,000 tokens, 25,000 in all, most recent first. With many invocations, older skills can drop out entirely. Put what matters at the top of SKILL.md; if Claude stops following a skill after `/compact`, invoke it again. <Cite id="cc-skills" />
 - <b>`allowed-tools` doesn’t last as long as the body:</b> the grant ends with your next message, while the instructions stay.
@@ -568,8 +567,8 @@ The skill listing is paid for in every request, even if a skill is never invoked
 In December 2025 Anthropic published the format as an open standard — [agentskills.io](https://agentskills.io/specification). Claude Code follows it and adds its own fields and features. Which other agents understand the format is in [What carries over to other agents](/learn/other-agents). <Cite id="agent-skills-spec" />
 
 - <b>Six fields:</b> `name` and `description` are required; `license`, `compatibility` (up to 500 characters, rarely needed), `metadata` (string → string), `allowed-tools` (experimental, space-separated) aren’t. <Cite id="agent-skills-spec" />
-- <b>Validation:</b> `skills-ref validate ./my-skill` from the standard’s repository; in Claude Code, `claude plugin validate .claude/skills` (2.1.233+) finds frontmatter that doesn’t parse. <Cite id="agent-skills-spec" />
-- <b>Surfaces don’t sync.</b> A claude.ai skill won’t appear in the API and vice versa; Claude Code skills are just files. Upload to each surface separately.
+- <b>Validation:</b> `skills-ref validate ./my-skill` from the standard’s repository; in Claude Code, `claude plugin validate .claude/skills` (2.1.233+) finds frontmatter that doesn’t parse. <Cite id="agent-skills-spec" /> <Cite id="cc-skills" />
+- <b>Surfaces don’t sync.</b> A claude.ai skill won’t appear in the API and vice versa; Claude Code skills are just files. Upload to each surface separately. The one exception: Claude Code downloads the skills enabled on your claude.ai account, and never uploads its own.
 - <b>Runtimes differ:</b> Claude Code — network like any program, install packages locally only; Claude API — no network, no package installs; claude.ai — per user and admin settings.
 
 **Anthropic’s skills** live in the [anthropics/skills](https://github.com/anthropics/skills) repository: examples (art, music, design, testing web apps, building MCP servers, enterprise communications) and the `docx`, `pdf`, `pptx`, `xlsx` document skills behind Claude’s document features. Many skills, the document skills included, are Apache 2.0. The repository is for reference and learning: Claude itself may behave differently from these skills. In Claude Code it works as a plugin marketplace:
@@ -582,7 +581,7 @@ In December 2025 Anthropic published the format as an open standard — [agentsk
 
 <Note>
 
-In the Claude API the document skills are ready without uploading: `{"type": "anthropic", "skill_id": "xlsx"}`. Claude Code doesn’t have them until you install the plugin; only the `claude-api` skill is bundled. In claude.ai you upload your own skills as a zip — on Pro, Max, Ultra, Team and Enterprise with code execution on.
+In the Claude API the document skills are ready without uploading: `{"type": "anthropic", "skill_id": "xlsx"}`. Claude Code doesn’t bundle them: skills such as `pdf` and `xlsx` arrive when you sign in with a claude.ai account (2.1.273+), or with the plugin; from this repository only `claude-api` is bundled. In claude.ai you upload your own skills as a zip — on Pro, Max, Ultra, Team and Enterprise with code execution on.
 
 </Note>
 
@@ -704,7 +703,7 @@ A skill triggering only means Claude found it. Measure two things: whether Claud
 | Symptom | What to check |
 | --- | --- |
 | Doesn’t trigger | the user’s words in the description; is it in the answer to “What skills are available?”; does `/name` work; YAML — `--debug`; `paths` — relative to the primary working folder |
-| Triggers too often | a negative trigger (“Do NOT use for … — use … instead”, [above](#guide)); a more specific description; or `disable-model-invocation: true` |
+| Triggers too often | a negative trigger (“Do NOT use for … — use … instead”, [below](#guide)); a more specific description; or `disable-model-invocation: true` |
 | Stops following it | must-haves into a hook; guidance worded “for the whole task”; after compaction, invoke again |
 | Descriptions cut short | the listing budget ([above](#budget)) |
 | `<branch>` shows as `&lt;` | `[branch]` or `argument-hint` |
@@ -803,7 +802,7 @@ in a fresh session.
 
 <Note>
 
-Requirements 1–6 restate the official “Checklist for effective Skills”; 7 is the rule for uploads outside Claude Code ([above](#frontmatter)).
+Requirements 1–6 are drawn from Anthropic’s best practices, their “Checklist for effective Skills” and the Claude Code skills page; 7 is the rule for uploads outside Claude Code ([above](#frontmatter)).
 
 </Note>
 
@@ -847,16 +846,18 @@ Read C:\data\orders.csv and calculate the totals.
 from anthropic.lib import files_from_dir
 
 def upload():
+    state = load_state()  # .skill.json, or None the first time
     files = [f for f in files_from_dir(SKILL_DIR) if "__pycache__" not in f[0]]
     if state:  # the skill exists: a new version is a full snapshot of the folder
         version = client.skills.versions.create(state["skill_id"], files=files)
         state["version"] = version.id
     else:
-        skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+        skill = client.skills.create(files=files, display_name="CSV insights (AI Handbook example)")
         state = {"skill_id": skill.id, "version": skill.latest_version_id}
     save_state(state)  # run takes this version, not "latest"
 
 def run(csv_path):
+    state = load_state()
     uploaded = client.files.upload(file=csv_path, expires_in_seconds=3600)
     messages = [{"role": "user", "content": [
         {"type": "text", "text": "The orders are attached. Who leads in revenue …? I need a report."},
@@ -878,7 +879,7 @@ def run(csv_path):
 
 # python skills_agent.py upload
 # Skill files: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
-# Created skill skill_mock_4 “CSV insights (AI Guide example)”, version skver_mock_5
+# Created skill skill_mock_4 “CSV insights (AI Handbook example)”, version skver_mock_5
 # python skills_agent.py run
 # In container container_mock_3: skill_mock_4@skver_mock_5
 #   ▶ text_editor_code_execution: view /skills/csv-insights/SKILL.md
@@ -908,7 +909,7 @@ async function skillFiles(dir = SKILL_DIR) { // like files_from_dir: paths such 
   return files;
 }
 
-const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+const skill = await client.skills.create({ files, display_name: "CSV insights (AI Handbook example)" });
 const version = await client.skills.versions.create(state.skill_id, { files }); // a repeated upload
 
 const container = { skills: [{ type: "custom", skill_id: state.skill_id, version: state.version }] };
@@ -926,17 +927,17 @@ await client.skills.delete(state.skill_id); // with all its versions
 // node skills_agent.mjs upload
 // New version skver_mock_6 of skill csv-insights: Summarizes a CSV of orders or sales …
 // node skills_agent.mjs list
-// skill_mock_4  CSV insights (AI Guide example)  latest version skver_mock_6  ← this example
+// skill_mock_4  CSV insights (AI Handbook example)  latest version skver_mock_6  ← this example
 ```
 
 </CodeTabs>
 
-## The course: where skills fit [#course]
+## In a project: where skills fit [#project]
 
-The course has no skills, but two places lead straight to them.
+Two tasks lead straight to a skill.
 
-- <b>`part_6/005_code_execution.ipynb`</b> uploads `streaming.csv` through the Files API, passes it as a `container_upload` block and asks for the drivers of customer churn, while the prompt explains that every code run starts from a clean slate. A skill is the next step along the same path: the same container and tool, but the analysis procedure and the script live in the skill, the prompt stays short, and the script isn’t rewritten each time. That’s what example 11 does.
-- <b>`part_8/CLAUDE.md`</b>: the “Defining MCP tools” section — about 60 of 90 lines — is a procedure, not a fact. [CLAUDE.md and memory](/learn/memory#course) suggested moving it into a rule with `paths`. A skill is the other option: it loads only when needed, survives compaction, and can be called explicitly with `/register-mcp-tool`.
+- <b>A churn analysis:</b> upload `streaming.csv` through the Files API, pass it as a `container_upload` block, ask for the main reasons for customer churn, and explain in the prompt that every code run starts from a clean slate. A skill is the next step along the same path: the same container and tool, but the analysis procedure and the script live in the skill, the prompt stays short, and the script isn’t rewritten each time. That’s what example 11 does.
+- <b>A procedure in CLAUDE.md.</b> In the sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)), the “Defining MCP tools” section of CLAUDE.md — about 60 of 90 lines — is a procedure, not a fact. [CLAUDE.md and memory](/learn/memory#project) suggests moving it into a rule with `paths`. A skill is the other option: it loads only when needed, survives compaction, and can be called explicitly with `/register-mcp-tool`.
 
 |   | A rule with `paths` | Skill |
 | --- | --- | --- |
@@ -944,7 +945,7 @@ The course has no skills, but two places lead straight to them.
 | After `/compact` | gone until the next such file | re-attached (up to 5,000 tokens) |
 | Best for | rules that apply to any edit | “do X step by step” procedures |
 
-```markdown file="part_8/.claude/skills/register-mcp-tool/SKILL.md — if you move the procedure out" notab
+```markdown file="docs-server/.claude/skills/register-mcp-tool/SKILL.md — if you move the procedure out" notab
 ---
 name: register-mcp-tool
 description: Brings a function in tools/ up to the project's MCP tool standard (type hints, Field descriptions, docstring) and registers it in main.py. Use when adding an MCP tool or exposing an existing function such as tools/document.py.
@@ -967,7 +968,7 @@ Target: $ARGUMENTS. `tools/math.py` is the reference: read it first.
 
 <Note>
 
-This is an example, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. `allowed-tools` removes the prompt for running the tests, but the model invoking such a skill needs permission ([above](#permissions)).
+`allowed-tools` removes the prompt for running the tests, but the model invoking such a skill needs permission ([above](#permissions)).
 
 </Note>
 
@@ -1010,25 +1011,17 @@ About an hour. Steps 1–5 in your own project on your subscription; step 6 is f
 2. Ask “What skills are available?” and open `/context`. How much does the Skills row take?
 3. Rename the `price` column to `unit_price` in a copy of the CSV. Did Claude read `references/columns.md`?
 4. Add `disable-model-invocation: true` to csv-insights and ask the same question. Then run `/csv-insights` yourself.
-5. Break the YAML: `description: Totals: revenue: by month` without quotes. Run `claude --debug` — what shows? Does `/csv-insights` still work?
+5. Break the YAML: `description: "Totals by month` with no closing quote. Run `claude --debug` — what shows? Does `/csv-insights` still work?
 6. Example 11 on the mock: `run` before uploading, `upload`, `run`, `upload` again, `list`, `delete`. Which version did `run` use?
 7. Example 11 against the real API. Which steps did Claude take on its own? Do the numbers in `out/report.md` match a local `python csv-insights/scripts/summarize.py orders.csv report.md`?
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. The skill listing, the invocation format, repeats, arguments, `!` commands, refusals, `paths`, `context: fork`, permissions in `dontAsk` and Git Bash were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests; the `csv-insights` skill both in Claude Code and in example 11. Example 11 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0, including the mock’s refusals by the documented rules. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). The skill listing, the invocation format, repeats, arguments, `!` commands, refusals, `paths`, `context: fork`, permissions in `dontAsk` and Git Bash were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests; the `csv-insights` skill both in Claude Code and in example 11. Example 11 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0, including the mock’s refusals by the documented rules.
 
 </Note>
 
@@ -1042,5 +1035,4 @@ All opened and checked on 2026-12-10. The skill listing, the invocation format, 
 - [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (Anthropic guide, PDF, January 2026) — planning, frontmatter rules, triggering and functional tests, success criteria, patterns, troubleshooting, distribution
 - [Agent Skills specification](https://agentskills.io/specification) — the six fields, folders, validation
 - [anthropics/skills](https://github.com/anthropics/skills) · [Equipping agents for the real world with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
-- The course: `part_6/005_code_execution.ipynb`, `part_8/CLAUDE.md` (read only)
 - [Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide) — rules that must hold every time

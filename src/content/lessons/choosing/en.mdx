@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Claude Code gives you many places to put an instruction: CLAUDE.md, rules, skills, subagents, hooks, output styles, MCP servers, plugins. They differ in three things — when the instruction loads, what it costs in context, and how much authority it has. This lesson turns that into a short list of questions, shows the comparisons from the docs side by side, lists the triggers that tell you when to add each one, and maps the same choice onto your own agent on the API.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">the same choice in your own agent</Pill> <Pill>checked 2026-12-11</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">the same choice in your own agent</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -40,8 +40,8 @@ Each mechanism trades context cost against authority. <Cite id="claude-steering-
 | Skill | description at start; content when used | low | an instruction, applied with judgement | reference material, procedures, `/name` workflows |
 | Subagent | when spawned | its own context | its own system prompt | side tasks that would flood the conversation |
 | Hook | on its event | zero unless it returns output | enforced: it runs whatever Claude decides | must-happen-every-time automation, guardrails |
-| Permission rules | before a tool runs | none | enforced in every mode | what tools may touch at all |
-| Output style | session start | every request | system prompt | tone, length, role |
+| Permission rules | before a tool runs | none | deny rules are enforced in every mode | what tools may touch |
+| Output style | session start | every request | an instruction | tone, length, role |
 | MCP server | tool names at start; schemas on demand | low until used | — | external data and actions |
 | Plugin | — | what it contains | — | sharing a setup with other projects or people |
 
@@ -70,7 +70,7 @@ An instruction in CLAUDE.md or a skill is a request, not a guarantee. <Cite id="
 { "permissions": { "deny": ["Edit(./.env)", "Read(./.env)"] } }
 ```
 
-If a rule must hold every time, make it a hook or a permission rule; a `PreToolUse` hook that blocks the edit is enforcement. <Cite id="cc-features-overview" /> <Cite id="cc-best-practices" />
+If a rule must hold every time, make it a hook or a permission rule; a `PreToolUse` hook that blocks the edit is enforcement. These deny rules cover Claude’s file tools and commands such as `cat .env`, not a script that opens the file: for that, turn on the sandbox (macOS, Linux, WSL2). <Cite id="cc-features-overview" /> <Cite id="cc-best-practices" />
 
 </Do>
 </DoDont>
@@ -118,12 +118,13 @@ Every line of CLAUDE.md loads into every session, whether the task needs it or n
 # .claude/skills/deploy/SKILL.md
 ---
 name: deploy
-description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+description: Deploys to staging, then production, with the team's checks.
+disable-model-invocation: true
 ---
 1. …
 ```
 
-Procedures belong in skills: only the description loads each session; the body loads when invoked. <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
+Procedures belong in skills: the body loads only when invoked. A deploy has side effects, so `disable-model-invocation: true` leaves the start to you; without it the description loads each session and Claude may start the skill itself. <Cite id="cc-skills" /> <Cite id="claude-steering-claude-code-skills-hooks-rules-subagents-and-more" /> <Cite id="cc-features-overview" />
 
 </Do>
 </DoDont>
@@ -479,19 +480,11 @@ About 40 minutes, in Claude Code.
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-11.
+All opened and checked on 2026-12-11 (the lesson was checked against them again on 2026-12-15).
 
 </Note>
 

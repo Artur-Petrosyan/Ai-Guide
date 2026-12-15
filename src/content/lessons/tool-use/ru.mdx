@@ -1,6 +1,5 @@
 ---
 title: "Инструменты (tool use)"
-source: "Claude AI System Guide/source/g05_tools.html"
 ---
 
 import B from "./blocks.json";
@@ -37,7 +36,7 @@ Claude не выполняет код сам. Он просит: «вызови 
 
 <Note>
 
-part\_4/001\_tools · get\_current\_datetime · add\_duration\_to\_datetime · set\_reminder
+Инструменты в примере: get\_current\_datetime · add\_duration\_to\_datetime · set\_reminder
 
 </Note>
 
@@ -45,47 +44,89 @@ part\_4/001\_tools · get\_current\_datetime · add\_duration\_to\_datetime · s
 
 <CodeTabs>
 
-```python file="part_4/001_tools.ipynb"
+```python file="tools.py"
+import json
+from datetime import datetime, timedelta
+
+import anthropic
+
+client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
+MAX_TURNS = 10
+
+def get_current_datetime():
+    return datetime.now().isoformat(timespec="seconds")
+
+def add_duration_to_datetime(start, days):
+    return (datetime.fromisoformat(start) + timedelta(days=days)).isoformat()
+
+def set_reminder(content, timestamp):
+    print(f"Reminder for {timestamp}: {content}")   # your app would save it here
+    return {"saved": True, "timestamp": timestamp}
+
+FUNCTIONS = {"get_current_datetime": get_current_datetime,
+             "add_duration_to_datetime": add_duration_to_datetime,
+             "set_reminder": set_reminder}
+
 def run_tools(message):
-    tool_requests = [b for b in message.content if b.type == "tool_use"]
     tool_result_blocks = []
-    for tool_request in tool_requests:
+    for block in message.content:
+        if block.type != "tool_use":
+            continue
         try:
-            tool_output = run_tool(tool_request.name, tool_request.input)
+            tool_output = FUNCTIONS[block.name](**block.input)
             tool_result_blocks.append({
-                "type": "tool_result", "tool_use_id": tool_request.id,
-                "content": json.dumps(tool_output), "is_error": False})
+                "type": "tool_result", "tool_use_id": block.id,
+                "content": json.dumps(tool_output)})
         except Exception as e:
             tool_result_blocks.append({
-                "type": "tool_result", "tool_use_id": tool_request.id,
+                "type": "tool_result", "tool_use_id": block.id,
                 "content": f"Error: {e}", "is_error": True})
     return tool_result_blocks
 
 def run_conversation(messages):
-    while True:
-        response = chat(messages, tools=[get_current_datetime_schema,
-                                         add_duration_to_datetime_schema,
-                                         set_reminder_schema])
-        add_assistant_message(messages, response)   # the whole content, not just text
+    for _ in range(MAX_TURNS):                   # every loop has a cap
+        response = client.messages.create(
+            model="claude-opus-5-5", max_tokens=16000, messages=messages,
+            tools=TOOLS)                         # the schemas: the next part of this file, below
+        # the whole content, not just text
+        messages.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
-            break
-        add_user_message(messages, run_tools(response))
-    return messages
+            return response
+        messages.append({"role": "user", "content": run_tools(response)})
+    raise RuntimeError(f"no answer after {MAX_TURNS} turns")
 ```
 
-```javascript file="part_4/001_tools.js"
+```javascript file="tools.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
+const MAX_TURNS = 10;
+
+const FUNCTIONS = {
+  get_current_datetime: () => new Date().toISOString(),
+  add_duration_to_datetime: ({ start, days }) => {
+    const date = new Date(start);
+    date.setDate(date.getDate() + days);
+    return date.toISOString();
+  },
+  set_reminder: ({ content, timestamp }) => {
+    console.log(`Reminder for ${timestamp}: ${content}`); // your app would save it here
+    return { saved: true, timestamp };
+  },
+};
+
 function runTools(message) {
-  const toolRequests = message.content.filter((b) => b.type === "tool_use");
   const toolResultBlocks = [];
-  for (const toolRequest of toolRequests) {
+  for (const block of message.content) {
+    if (block.type !== "tool_use") continue;
     try {
-      const toolOutput = runTool(toolRequest.name, toolRequest.input);
+      const toolOutput = FUNCTIONS[block.name](block.input);
       toolResultBlocks.push({
-        type: "tool_result", tool_use_id: toolRequest.id,
-        content: pyJsonDumps(toolOutput), is_error: false });
+        type: "tool_result", tool_use_id: block.id,
+        content: JSON.stringify(toolOutput) });
     } catch (e) {
       toolResultBlocks.push({
-        type: "tool_result", tool_use_id: toolRequest.id,
+        type: "tool_result", tool_use_id: block.id,
         content: `Error: ${e.message}`, is_error: true });
     }
   }
@@ -93,14 +134,16 @@ function runTools(message) {
 }
 
 async function runConversation(messages) {
-  while (true) {
-    const response = await chat(messages, {
-      tools: [getCurrentDatetimeSchema, addDurationToDatetimeSchema, setReminderSchema] });
-    addAssistantMessages(messages, response);  // the whole content, not just text
-    if (response.stop_reason !== "tool_use") break;
-    addUserMessages(messages, runTools(response));
+  for (let turn = 0; turn < MAX_TURNS; turn++) { // every loop has a cap
+    const response = await client.messages.create({
+      model: "claude-opus-5-5", max_tokens: 16000, messages,
+      tools: TOOLS });                           // the schemas: the next part of this file, below
+    // the whole content, not just text
+    messages.push({ role: "assistant", content: response.content });
+    if (response.stop_reason !== "tool_use") return response;
+    messages.push({ role: "user", content: runTools(response) });
   }
-  return messages;
+  throw new Error(`no answer after ${MAX_TURNS} turns`);
 }
 ```
 
@@ -237,61 +280,124 @@ else:
 
 ## Схема инструмента [#tool-schema]
 
-Claude видит только схему: `name`, `description` и `input_schema` (JSON Schema). Описание — главное: 3–4 предложения о том, что делает инструмент, когда его вызывать и что он вернёт. Каждому аргументу — своё описание с примером формата. <Cite id="api-tool-use-overview" />
+Claude видит только схему: `name`, `description` и `input_schema` (JSON Schema). Описание — главное: не меньше 3–4 предложений о том, что делает инструмент, когда его вызывать и что он вернёт. Каждому аргументу — своё описание с примером формата. <Cite id="api-tool-use-define-tools" />
 
-Совет из курса: попросите Claude написать схему по вашей функции и документации по tool use, потом проверьте.
+Совет: попросите Claude написать схему по вашей функции и документации по tool use, потом проверьте.
 
 <CodeTabs>
 
-```python file="part_4/001_tools.ipynb"
+```python file="tools.py"
 set_reminder_schema = {
     "name": "set_reminder",
     "description": "Creates a timed reminder that will notify the user at "
-        "the specified time with the provided content. ... It should be used "
+        "the specified time with the provided content. It should be used "
         "when a user wants to be reminded about something specific at a "
-        "future point in time. ...",
+        "future point in time. It returns a confirmation with the saved "
+        "time; it cannot list, change or delete reminders.",
     "input_schema": {
         "type": "object",
         "properties": {
             "content": {"type": "string",
-                "description": "The message text that will be displayed ..."},
+                "description": "The message text that will be displayed "
+                               "in the reminder, e.g. Call the dentist"},
             "timestamp": {"type": "string",
-                "description": "... formatted as an ISO 8601 timestamp "
-                               "(YYYY-MM-DDTHH:MM:SS) or a Unix timestamp. ..."},
+                "description": "When to remind, as an ISO 8601 timestamp "
+                               "(YYYY-MM-DDTHH:MM:SS)"},
         },
         "required": ["content", "timestamp"],
     },
 }
+get_current_datetime_schema = {
+    "name": "get_current_datetime",
+    "description": "Returns the current local date and time as an ISO 8601 "
+        "timestamp. Use it before working out any relative date, such as "
+        "tomorrow or in two weeks.",
+    "input_schema": {"type": "object", "properties": {}},
+}
+add_duration_to_datetime_schema = {
+    "name": "add_duration_to_datetime",
+    "description": "Adds a number of days to a date and returns the new ISO "
+        "8601 timestamp. Use it instead of counting days yourself.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "start": {"type": "string",
+                "description": "The start, as an ISO 8601 timestamp"},
+            "days": {"type": "integer",
+                "description": "Days to add; a negative number goes back"},
+        },
+        "required": ["start", "days"],
+    },
+}
+TOOLS = [get_current_datetime_schema, add_duration_to_datetime_schema,
+         set_reminder_schema]
+
+response = run_conversation([{"role": "user",
+    "content": "Remind me to call the dentist 10 days from now."}])
+print("".join(b.text for b in response.content if b.type == "text"))
 ```
 
-```javascript file="part_4/001_tools.js"
+```javascript file="tools.mjs"
 const setReminderSchema = {
   name: "set_reminder",
   description:
     "Creates a timed reminder that will notify the user at the specified time " +
-    "with the provided content. ... It should be used when a user wants to be " +
-    "reminded about something specific at a future point in time. ...",
+    "with the provided content. It should be used when a user wants to be " +
+    "reminded about something specific at a future point in time. It returns a " +
+    "confirmation with the saved time; it cannot list, change or delete reminders.",
   input_schema: {
     type: "object",
     properties: {
       content: { type: "string",
-        description: "The message text that will be displayed ..." },
+        description: "The message text that will be displayed in the reminder, " +
+                     "e.g. Call the dentist" },
       timestamp: { type: "string",
-        description: "... formatted as an ISO 8601 timestamp " +
-                     "(YYYY-MM-DDTHH:MM:SS) or a Unix timestamp. ..." },
+        description: "When to remind, as an ISO 8601 timestamp (YYYY-MM-DDTHH:MM:SS)" },
     },
     required: ["content", "timestamp"],
   },
 };
+const getCurrentDatetimeSchema = {
+  name: "get_current_datetime",
+  description:
+    "Returns the current date and time as an ISO 8601 timestamp in UTC. Use it " +
+    "before working out any relative date, such as tomorrow or in two weeks.",
+  input_schema: { type: "object", properties: {} },
+};
+const addDurationToDatetimeSchema = {
+  name: "add_duration_to_datetime",
+  description:
+    "Adds a number of days to a date and returns the new ISO 8601 timestamp. " +
+    "Use it instead of counting days yourself.",
+  input_schema: {
+    type: "object",
+    properties: {
+      start: { type: "string", description: "The start, as an ISO 8601 timestamp" },
+      days: { type: "integer", description: "Days to add; a negative number goes back" },
+    },
+    required: ["start", "days"],
+  },
+};
+const TOOLS = [getCurrentDatetimeSchema, addDurationToDatetimeSchema, setReminderSchema];
+
+const response = await runConversation([{ role: "user",
+  content: "Remind me to call the dentist 10 days from now." }]);
+console.log(response.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
 ```
 
 </CodeTabs>
 
 ## Несколько инструментов и tool\_choice [#several-tools-and-tool_choice]
 
-В одном ответе Claude может запросить несколько инструментов сразу. Выполните все и верните все `tool_result` в одном сообщении `user`. В уроке есть и `batch_tool`: один инструмент, внутри которого Claude перечисляет несколько вызовов (в цикл курса он не подключён). <Cite id="api-tool-use-overview" />
+В одном ответе Claude может запросить несколько инструментов сразу. Выполните все и верните все `tool_result` в одном сообщении `user`. <Cite id="api-tool-use-parallel-tool-use" /> В cookbook от Anthropic есть ещё необязательный [`batch_tool`](https://platform.claude.com/cookbook/tool-use-parallel-tools): один инструмент, внутри которого Claude перечисляет несколько вызовов. Он не нужен, если Claude и так возвращает все вызовы одним ответом (в цикл выше он не подключён).
 
 <Html tree={B["several-tools-and-tool_choice:html1"]} />
+
+<Note>
+
+Принудительный вызов (`any` или конкретный инструмент) — ошибка 400 на любом запросе к Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1; там используйте `tool_choice: auto` со strict tool use или structured outputs. Остальные модели его принимают и в таком ответе не думают; исключение — ручной режим extended thinking (`thinking: {type: "enabled"}`): с ним это тоже ошибка. <Cite id="api-thinking" />
+
+</Note>
 
 #### Клиентские и серверные инструменты
 
@@ -299,151 +405,189 @@ const setReminderSchema = {
 
 ## Стриминг вызовов инструментов [#streaming-tool-calls]
 
-Аргументы инструмента приходят событиями `input_json_delta` с полем `partial_json`. По умолчанию API буферизует и проверяет JSON, поэтому куски приходят пачками с задержкой. **Fine-grained** стриминг (beta-заголовок `fine-grained-tool-streaming-2025-05-14`) отдаёт куски сразу, но JSON может оказаться неполным или невалидным — проверка на вашей стороне.
+Аргументы инструмента приходят событиями `input_json_delta` с полем `partial_json`. <Cite id="api-streaming" /> По умолчанию API буферизует и проверяет каждый аргумент, поэтому длинный приходит поздно и целиком. **Fine-grained** стриминг отдаёт куски по мере того, как Claude их пишет, но JSON может оказаться неполным или невалидным — проверка на вашей стороне.
 
-Режимы урока: `fine` и `forced` (fine-grained + `tool_choice`; цикл выходит после первого вызова). В новых SDK есть флаг инструмента `eager_input_streaming: true` с тем же эффектом.
-
-<Note>
-
-part\_4/003\_tool\_streaming · `npm run p4:tool-streaming -- forced`
-
-</Note>
+Включите его для инструмента полем `eager_input_streaming: true`. Старый код может вместо этого отправлять beta-заголовок `fine-grained-tool-streaming-2025-05-14`; поле его заменяет.
 
 <Figure tree={B["streaming-tool-calls:figure1"]} />
 
 <CodeTabs>
 
-```python file="part_4/003_tool_streaming.ipynb"
-with client.beta.messages.stream(
-    model=model, max_tokens=1000, messages=messages,
-    tools=[save_article_schema],
-    tool_choice={"type": "tool", "name": "save_article"},
-    betas=["fine-grained-tool-streaming-2025-05-14"],
+```python file="tool_streaming.py"
+import anthropic
+
+client = anthropic.Anthropic()
+
+save_article_schema = {
+    "name": "save_article",
+    "description": "Saves an article. Use it when the user asks to write and save one.",
+    "eager_input_streaming": True,               # fine-grained streaming for this tool
+    "input_schema": {
+        "type": "object",
+        "properties": {"title": {"type": "string"}, "content": {"type": "string"}},
+        "required": ["title", "content"],
+    },
+}
+with client.messages.stream(
+    model="claude-opus-5-5", max_tokens=16000, tools=[save_article_schema],
+    messages=[{"role": "user", "content": "Write a short article about tides and save it."}],
 ) as stream:
-    for chunk in stream:
-        if chunk.type == "content_block_delta" \
-                and chunk.delta.type == "input_json_delta":
-            print(chunk.delta.partial_json, end="")   # a piece of JSON
-    response = stream.get_final_message()
+    for event in stream:
+        if event.type == "input_json":
+            print(event.partial_json, end="", flush=True)   # a piece of JSON
+    response = stream.get_final_message()        # run the tool from here, as in the loop
 ```
 
-```javascript file="part_4/003_tool_streaming.js"
-const stream = client.beta.messages.stream({
-  model, max_tokens: 1000, messages,
-  tools: [saveArticleSchema],
-  tool_choice: { type: "tool", name: "save_article" },
-  betas: ["fine-grained-tool-streaming-2025-05-14"],
+```javascript file="tool_streaming.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
+const saveArticleSchema = {
+  name: "save_article",
+  description: "Saves an article. Use it when the user asks to write and save one.",
+  eager_input_streaming: true,                   // fine-grained streaming for this tool
+  input_schema: {
+    type: "object",
+    properties: { title: { type: "string" }, content: { type: "string" } },
+    required: ["title", "content"],
+  },
+};
+const stream = client.messages.stream({
+  model: "claude-opus-5-5", max_tokens: 16000, tools: [saveArticleSchema],
+  messages: [{ role: "user", content: "Write a short article about tides and save it." }],
 });
-for await (const chunk of stream) {
-  if (chunk.type === "content_block_delta" &&
-      chunk.delta.type === "input_json_delta") {
-    process.stdout.write(chunk.delta.partial_json);    // a piece of JSON
-  }
-}
-const response = await stream.finalMessage();
+stream.on("inputJson", (partialJson) => process.stdout.write(partialJson)); // a piece of JSON
+const response = await stream.finalMessage();    // run the tool from here, as in the loop
 ```
 
 </CodeTabs>
-
-<Note>
-
-Курс принуждает к инструменту через `tool_choice`. На Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1 принудительный вызов (`any` или конкретный инструмент) — ошибка 400 на любом запросе; там используйте `tool_choice: auto` со strict tool use или structured outputs. Остальные модели его принимают и в таком ответе не думают. <Cite id="api-thinking" />
-
-</Note>
 
 ## Text editor tool [#text-editor-tool]
 
-Встроенный инструмент: схему знает Claude, вы передаёте только `type` и `name`. А вот выполнение — ваше: класс `TextEditorTool` читает и пишет файлы. Так Claude правит код, как в IDE. <Cite id="api-text-editor" />
+Встроенный инструмент: схему знает Claude, вы передаёте только `type` и `name`. А вот выполнение — ваше: файлы читает и пишет ваш обработчик. Так Claude правит код, как в IDE. В коде ниже — проверка пути и `str_replace`; остальные команды устроены так же. <Cite id="api-text-editor" />
 
 <Html tree={B["text-editor-tool:html1"]} />
 
-<Note>
-
-part\_4/005\_text\_editor\_tool
-
-</Note>
-
 <CodeTabs>
 
-```python file="part_4/005_text_editor_tool.ipynb"
-def get_text_edit_schema(model):
-    if model.startswith("claude-3"):
-        return {"type": "text_editor_20250124", "name": "str_replace_editor"}
-    return {"type": "text_editor_20250728",
-            "name": "str_replace_based_edit_tool"}
+```python file="text_editor_tool.py"
+from pathlib import Path
 
-# 0 or 2+ matches is an error; Claude adds more context
-if match_count == 0:
-    raise ToolError("No match found for replacement. ...")
-if match_count > 1:
-    raise ToolError(f"Found {match_count} matches for replacement text. ...")
+BASE_DIR = Path("project").resolve()     # the only folder Claude may touch
+
+text_editor_tool = {"type": "text_editor_20250728",   # goes into tools
+                    "name": "str_replace_based_edit_tool"}
+
+def safe_path(path):
+    full = (BASE_DIR / path).resolve()
+    if not full.is_relative_to(BASE_DIR):
+        raise ValueError(f"{path} is outside the project folder")
+    return full
+
+def str_replace(path, old_str, new_str=""):
+    file = safe_path(path)
+    text = file.read_bytes().decode("utf-8")
+    match_count = text.count(old_str)
+    # 0 or 2+ matches is an error; Claude adds more context
+    if match_count == 0:
+        raise ValueError("No match found for old_str")
+    if match_count > 1:
+        raise ValueError(f"Found {match_count} matches for old_str; it must match once")
+    file.write_bytes(text.replace(old_str, new_str).encode("utf-8"))
+    return "Replaced"
 ```
 
-```javascript file="part_4/005_text_editor_tool.js"
-function getTextEditSchema(model) {
-  if (model.startsWith("claude-3")) {
-    return { type: "text_editor_20250124", name: "str_replace_editor" };
-  }
-  return { type: "text_editor_20250728",
-           name: "str_replace_based_edit_tool" };
+```javascript file="text_editor_tool.mjs"
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+const BASE_DIR = realpathSync("project"); // the only folder Claude may touch
+
+const textEditorTool = { type: "text_editor_20250728",   // goes into tools
+                         name: "str_replace_based_edit_tool" };
+
+function safePath(requested) {
+  // follows links; the file must exist (for a new file, check its folder)
+  const full = realpathSync(path.resolve(BASE_DIR, requested));
+  const relative = path.relative(BASE_DIR, full);
+  if (relative.startsWith("..") || path.isAbsolute(relative))
+    throw new Error(`${requested} is outside the project folder`);
+  return full;
 }
 
-// 0 or 2+ matches is an error; Claude adds more context
-if (matchCount === 0)
-  throw new ToolError("No match found for replacement. ...");
-if (matchCount > 1)
-  throw new ToolError(`Found ${matchCount} matches for replacement text. ...`);
+function strReplace({ path: requested, old_str: oldStr, new_str: newStr = "" }) {
+  const file = safePath(requested);
+  const text = readFileSync(file, "utf8");
+  const matchCount = text.split(oldStr).length - 1;
+  // 0 or 2+ matches is an error; Claude adds more context
+  if (matchCount === 0) throw new Error("No match found for old_str");
+  if (matchCount > 1)
+    throw new Error(`Found ${matchCount} matches for old_str; it must match once`);
+  writeFileSync(file, text.replace(oldStr, () => newStr));
+  return "Replaced";
+}
 ```
 
 </CodeTabs>
 
 <Note>
 
-Безопасность: путь от Claude нужно проверять. Python-версия курса проверяет `abs_path.startswith(base_dir)`, и папка `C:\work\app-old` проходит проверку для `C:\work\app`. <OnlyCode code="py">Правильно: `Path(abs_path).is_relative_to(base_dir)`.</OnlyCode><OnlyCode code="js">JS-версия использует `path.relative`.</OnlyCode>
+Безопасность: путь от Claude нужно проверять. Проверки `abs_path.startswith(base_dir)` мало: папка `C:\work\app-old` проходит её для `C:\work\app`. <OnlyCode code="py">Правильно: `Path(abs_path).resolve().is_relative_to(base_dir)`, причём `base_dir` тоже приведён через `resolve()`; без `resolve()` путь с `..` проходит.</OnlyCode><OnlyCode code="js">Правильно: раскрыть ссылки через `fs.realpathSync`, потом сравнить через `path.relative`.</OnlyCode>
 
 </Note>
 
-### Резервные копии курса и undo_edit [#text-editor-backups]
+### Резервные копии и undo_edit [#text-editor-backups]
 
-Класс курса копирует файл перед каждым изменением (`_backup_file`) и умеет команду `undo_edit`, которая восстанавливает самую новую копию (`_restore_backup`). Перед тем как брать его себе, учтите две вещи:
+Класс текстового редактора может копировать файл перед каждым изменением (`_backup_file`) и иметь команду `undo_edit`, которая восстанавливает самую новую копию (`_restore_backup`). Прежде чем делать так, учтите две вещи:
 
-- **Claude 4 и новее не присылают `undo_edit`.** Команда была до `text_editor_20250124`; в `text_editor_20250429` (первая версия для Claude 4) её убрали, а `text_editor_20250728` от неё отличается только исправлениями и необязательным `max_characters`.<Cite id="api-text-editor">История версий: text_editor_20250429 убирает команду undo_edit; text_editor_20250728 в остальном совпадает с ней и добавляет max_characters.</Cite> `get_text_edit_schema` курса даёт всем современным моделям `text_editor_20250728`, так что для них восстановление не срабатывает никогда. Копии оставьте — документация советует делать их перед правками, — но восстанавливайте из своего приложения или из git, а не через модель.
-- **Копии различаются только по имени файла.** Копия называется `{имя_файла}.{mtime}` в одной папке `.backups`, а `_restore_backup` берёт самую новую копию, имя которой начинается с имени файла. Два файла `utils.py` в разных папках делят одни имена — восстановление одного может вернуть содержимое другого. Две правки в одну секунду перезаписывают одну копию: в имени mtime в целых секундах. Папка `.backups` по умолчанию лежит внутри `base_dir`, и `view` показывает её модели.
+- **Claude 4 и новее не присылают `undo_edit`.** Команда была до `text_editor_20250124`; в `text_editor_20250429` (первая версия для Claude 4) её убрали, а `text_editor_20250728` от неё отличается только исправлениями и необязательным `max_characters`.<Cite id="api-text-editor">История версий: text_editor_20250429 убирает команду undo_edit; text_editor_20250728 в остальном совпадает с ней и добавляет max_characters.</Cite> Поэтому с `text_editor_20250728` восстановление не срабатывает никогда. Копии оставьте — документация советует делать их перед правками, — но восстанавливайте из своего приложения или из git, а не через модель.
+- **Копии, которые различаются только по имени файла, путаются.** Пусть копия называется `{имя_файла}.{mtime}` в одной папке `.backups`, а `_restore_backup` берёт самую новую копию, имя которой начинается с имени файла. Два файла `utils.py` в разных папках делят одни имена — восстановление одного может вернуть содержимое другого. Две правки в одну секунду перезаписывают одну копию, если в имени mtime в целых секундах. А если папка `.backups` лежит внутри `base_dir`, `view` показывает её модели.
 
 Лучше: называть копию по пути относительно `base_dir` плюс счётчик, хранить копии вне папки, доступной модели, и проверять каждый путь, как в заметке о безопасности выше.
 
 ## Web search — серверный инструмент [#web-search--a-server-tool]
 
-Поиск выполняет Anthropic: цикл на вашей стороне не нужен. В ответе — блоки `server_tool_use` (запрос), `web_search_tool_result` (найденные страницы) и текст с цитатами. Ограничения: `max_uses` и `allowed_domains` (в уроке только nih.gov). <Cite id="api-tool-use-web-search-tool" />
+Поиск выполняет Anthropic: цикл инструментов на вашей стороне не нужен. Если `stop_reason` — `pause_turn`, отправьте ответ обратно без изменений, чтобы продолжить. В ответе — блоки `server_tool_use` (запрос), `web_search_tool_result` (найденные страницы) и текст с цитатами. Ограничения: `max_uses` и `allowed_domains` (в коде ниже только nih.gov). <Cite id="api-tool-use-web-search-tool" />
 
-Курс использует `web_search_20250305`. Для новых моделей есть `web_search_20260209` с динамической фильтрацией.
-
-<Note>
-
-part\_4/web-search
-
-</Note>
+Код ниже использует `web_search_20250305` — базовый поиск. `web_search_20260209` и новее добавляют динамическую фильтрацию, для Claude 4.6 и новее: Claude фильтрует результаты кодом до того, как они попадут в контекст. <Cite id="api-tool-use-web-search-tool" />
 
 <CodeTabs>
 
-```python file="part_4/web-search.ipynb"
+```python file="web_search.py"
+import anthropic
+
+client = anthropic.Anthropic()
+
 web_search_schema = {
     "type": "web_search_20250305",
     "name": "web_search",
     "max_uses": 5,
     "allowed_domains": ["nih.gov"],
 }
-response = chat(messages, tools=[web_search_schema])  # one request, no loop
+response = client.messages.create(          # one request, no tool loop
+    model="claude-opus-5-5", max_tokens=16000, tools=[web_search_schema],
+    messages=[{"role": "user", "content": "How much sleep do adults need?"}],
+)
+print("".join(b.text for b in response.content if b.type == "text"))
 ```
 
-```javascript file="part_4/web-search.js"
+```javascript file="web_search.mjs"
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
 const webSearchSchema = {
   type: "web_search_20250305",
   name: "web_search",
   max_uses: 5,
   allowed_domains: ["nih.gov"],
 };
-const response = await chat(messages, { tools: [webSearchSchema] }); // no loop
+const response = await client.messages.create({ // one request, no tool loop
+  model: "claude-opus-5-5", max_tokens: 16000, tools: [webSearchSchema],
+  messages: [{ role: "user", content: "How much sleep do adults need?" }],
+});
+console.log(response.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
 ```
 
 </CodeTabs>
@@ -477,10 +621,10 @@ const response = await chat(messages, { tools: [webSearchSchema] }); // no loop
 
 ## Практика [#practice]
 
-1. Опишите инструмент схемой (текущие дата и время из курса — хорошее начало) и крутите цикл, пока `stop_reason` не станет `end_turn`, выводя каждый `tool_use` и `tool_result`.
+1. Опишите инструмент схемой (текущие дата и время — хорошее начало) и крутите цикл, пока `stop_reason` не станет `end_turn`, выводя каждый `tool_use` и `tool_result`.
 2. Сделайте так, чтобы инструмент упал, и верните ошибку с `is_error: true`. Что Claude сделает дальше?
-3. Дайте Claude два инструмента и попробуйте `tool_choice`: `auto`, `any`, потом один инструмент по имени.
-4. Запустите text editor на копии папки и попросите путь за её пределами: обработчик должен отказать (исправьте проверку пути, как в [заметке о безопасности](#text-editor-tool)).
+3. Дайте Claude два инструмента и попробуйте `tool_choice`: `auto` и `none`, потом `any` и один инструмент по имени на `claude-haiku-5-5`, который их принимает.
+4. Запустите text editor на копии папки и попросите путь за её пределами: обработчик должен отказать (проверяйте путь, как в [заметке о безопасности](#text-editor-tool)).
 
 ## Источники [#sources]
 
@@ -488,6 +632,6 @@ const response = await chat(messages, { tools: [webSearchSchema] }); // no loop
 - [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) · [Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) — описания, объединение, имена; результаты параллельных вызовов
 - [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool) — версии, команды, советы по безопасности
 - [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) — серверный инструмент
+- [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming) — события `input_json_delta` и `eager_input_streaming`
 - [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) — как проектировать инструменты (статья Anthropic)
-- Курс: ноутбуки `part_4` (только чтение)
 - [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — какие модели отклоняют `tool_choice` any или конкретный инструмент

@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 The Claude Agent SDK gives your Python or TypeScript program the agent loop, built-in tools and context management that power Claude Code. You call `query()`; the SDK starts Claude Code as a subprocess on your machine, and Claude reads, searches and edits files there, calls your own tools and stops when the work is done. This lesson covers how it runs, the options that matter, permissions, your own tools, hooks, sessions, cost and hosting. Example 15 ran with the real SDKs — Python 0.2.190 (Claude Code 2.1.337 inside) and JS 0.3.341 (Claude Code 2.1.341) — against a mock in place of the model.
 
-<Pill kind="cc">Agent SDK · Python 0.2.190 · JS 0.3.341</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Agent SDK · Python 0.2.190 · JS 0.3.341</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -109,8 +109,8 @@ When `setting_sources` is omitted, `query()` loads the same filesystem settings 
 <Do title={"An explicit list"}>
 
 ```python
-ClaudeAgentOptions(setting_sources=[])            # nothing from disk
-ClaudeAgentOptions(setting_sources=["project"])   # only the repo's .claude/
+ClaudeAgentOptions(setting_sources=[])            # no user, project or local settings
+ClaudeAgentOptions(setting_sources=["project"])   # only the repo's CLAUDE.md and .claude/
 ```
 
 Pass `[]` to disable user, project and local settings, or name exactly the sources you want. <Cite id="cc-agent-sdk-python" />
@@ -133,10 +133,10 @@ Tools not in `allowed_tools` still exist; calls to them that need approval fall 
 <Do title={"Remove what it must not have"}>
 
 ```python
-ClaudeAgentOptions(allowed_tools=["Read", "Grep"], disallowed_tools=["Bash", "Edit", "Write"])
+ClaudeAgentOptions(tools=["Read", "Grep"], allowed_tools=["Read", "Grep"])   # no other built-in tools
 ```
 
-A bare name in `disallowed_tools` removes the tool definition from the request; deny rules hold in every permission mode. <Cite id="cc-agent-sdk-permissions" />
+`tools` keeps only the listed built-in tools in Claude’s context; MCP tools are unaffected. <Cite id="cc-agent-sdk-custom-tools" /> To remove single tools, list bare names in `disallowed_tools`: that takes the definition out of the request, and deny rules hold in every permission mode. <Cite id="cc-agent-sdk-permissions" />
 
 </Do>
 </DoDont>
@@ -159,7 +159,7 @@ Calls auto-approved by an allow rule, `acceptEdits` or `bypassPermissions` never
 ClaudeAgentOptions(hooks={"PreToolUse": [HookMatcher(matcher="Edit|Write", hooks=[block_secret_files])]})
 ```
 
-A `PreToolUse` hook runs for those calls too, and a hook deny applies even in `bypassPermissions` mode. <Cite id="cc-agent-sdk-permissions" /> <Cite id="cc-agent-sdk-hooks" />
+A `PreToolUse` hook runs for those calls too, and a hook deny applies even in `bypassPermissions` mode. This matcher covers only Edit and Write: a Bash command that writes the file doesn’t trigger it. A callback that crashes lets the call through unless the matcher sets `on_failure="block"`. <Cite id="cc-agent-sdk-permissions" /> <Cite id="cc-agent-sdk-hooks" />
 
 </Do>
 </DoDont>
@@ -223,7 +223,7 @@ Example 15 with the mock: review the shop’s money code against the team’s ch
 <Steps>
 
 1. **Python:** `pip install claude-agent-sdk` (Python 3.10+). **JavaScript/TypeScript:** `npm install @anthropic-ai/claude-agent-sdk` (Node.js 18.14+). <Cite id="cc-agent-sdk-quickstart" />
-2. <b>No separate Claude Code needed:</b> both SDKs bundle a native Claude Code binary. Without a platform wheel (for example on ARM64 Windows) or with npm optional dependencies skipped, install Claude Code yourself. <Cite id="cc-agent-sdk-quickstart" />
+2. <b>No separate Claude Code needed:</b> both SDKs bundle a native Claude Code binary. Without a platform wheel (for example on ARM64 Windows) or with npm optional dependencies skipped, install Claude Code yourself; in JS also set `pathToClaudeCodeExecutable` to its path. <Cite id="cc-agent-sdk-quickstart" />
 3. <b>The key:</b> `$env:ANTHROPIC_API_KEY = "…"` in PowerShell. <Cite id="cc-agent-sdk-quickstart" />
 
 </Steps>
@@ -261,7 +261,7 @@ In the experiment the Python SDK 0.2.190 contained Claude Code 2.1.337 and the J
 | `allowed_tools` / `allowedTools` | tools approved without asking (it doesn’t limit Claude to them) |
 | `disallowed_tools` / `disallowedTools` | a bare name takes the tool away; `"Bash(rm *)"` denies matching calls in every mode |
 | `permission_mode` / `permissionMode` | `default`, `acceptEdits`, `plan`, `dontAsk`, `bypassPermissions`, `auto` |
-| `setting_sources` / `settingSources` | which settings files to load; `[]` loads none |
+| `setting_sources` / `settingSources` | which of the user, project and local settings to load; `[]` loads none of the three |
 | `mcp_servers` / `mcpServers` | MCP servers, including in-process ones |
 | `hooks` | callbacks per event |
 | `agents` | subagents defined in code |
@@ -278,7 +278,7 @@ In the experiment the Python SDK 0.2.190 contained Claude Code 2.1.337 and the J
 
 <Callout>
 
-<b>Settings come from disk unless you say otherwise.</b> With `setting_sources` unset, `query()` loads the user, project and local settings, the same as the CLI: your `~/.claude` hooks, permissions, CLAUDE.md and skills reach the agent. `setting_sources=[]` makes the run depend only on your code; `["project"]` loads only the project’s `.claude/`. <Cite id="cc-agent-sdk-python" />
+<b>Settings come from disk unless you say otherwise.</b> With `setting_sources` unset, `query()` loads the user, project and local settings, the same as the CLI: your `~/.claude` hooks, permissions, CLAUDE.md and skills reach the agent. `setting_sources=[]` turns these three off, but managed policy, `~/.claude.json` and auto memory are still read: when one host serves several tenants, also set `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in `env` and give each tenant its own filesystem. `["project"]` loads only the project’s CLAUDE.md and `.claude/`. <Cite id="cc-agent-sdk-python" />
 
 </Callout>
 
@@ -299,7 +299,7 @@ Each tool call goes through six steps; a step can decide, pass the call on, or s
 
 <Note>
 
-Example 15 uses this order: the hook allows writing only `REVIEW.md`, Bash and the web are taken away by `disallowed_tools`, the needed tools are in `allowed_tools`, and `dontAsk` denies everything else without asking. In TypeScript, a `canUseTool` callback that earlier steps make unreachable triggers a `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED` warning. <Cite id="cc-agent-sdk-permissions" />
+Example 15 uses this order: the hook allows writing only `REVIEW.md`, Bash and the web are taken away by `disallowed_tools`, the needed tools are in `allowed_tools`, and `dontAsk` denies every other call that would need approval (reads inside the folder, read-only Bash and `Agent` don’t need it). In TypeScript, a `canUseTool` callback that earlier steps make unreachable triggers a `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED` warning. <Cite id="cc-agent-sdk-permissions" />
 
 </Note>
 
@@ -319,7 +319,7 @@ TEAM = create_sdk_mcp_server(name="team", version="1.0.0", tools=[get_checklist]
 
 <Note>
 
-**Tool search is on by default** and defers SDK MCP tools: Claude sees the name in a compact list and loads the schema on demand. In the experiment the first request had no `mcp__team__get_checklist`; Claude called `ToolSearch` first, and from the next request on the tool was in the list. `ENABLE_TOOL_SEARCH=false` in `env` loads every definition up front; in TypeScript `alwaysLoad: true` keeps one tool loaded. <Cite id="cc-agent-sdk-tool-search" /> <Cite id="cc-agent-sdk-custom-tools" />
+**Tool search is on by default** and defers SDK MCP tools: Claude sees the name in a compact list and loads the schema on demand. In the experiment the first request had no `mcp__team__get_checklist`; Claude called `ToolSearch` first, and from the next request on the tool was in the list. `ENABLE_TOOL_SEARCH=false` in `env` loads every definition up front (in TypeScript `env` replaces the inherited environment, so spread `...process.env` into it); in TypeScript `alwaysLoad: true` keeps one tool loaded. <Cite id="cc-agent-sdk-tool-search" /> <Cite id="cc-agent-sdk-custom-tools" />
 
 </Note>
 
@@ -342,13 +342,13 @@ async def only_review_md(input_data, tool_use_id, context):
 ## Sessions [#sessions]
 
 - **Every query has a `session_id`;** the result message carries it. `resume=session_id` continues that session with its history; `fork_session=True` branches into a new ID instead. In Python, `ClaudeSDKClient` keeps one session across exchanges. <Cite id="cc-agent-sdk-sessions" /> <Cite id="cc-agent-sdk-python" />
-- <b>The transcripts are files.</b> The `claude` subprocess writes JSONL transcripts to local disk; in the experiment they landed in `~/.claude/projects/<the folder’s name>/<session_id>.jsonl`. Another machine can resume a session only if it has the file, or through `session_store`. <Cite id="cc-agent-sdk-hosting" /> <Cite id="cc-agent-sdk-python" />
+- <b>The transcripts are files.</b> The `claude` subprocess writes JSONL transcripts to local disk; in the experiment they landed in `~/.claude/projects/<encoded cwd>/<session_id>.jsonl` (the full path of `cwd`, with every non-alphanumeric character replaced by `-`). Another machine can resume a session only if it has the file, or through `session_store`. <Cite id="cc-agent-sdk-hosting" /> <Cite id="cc-agent-sdk-python" />
 - **The system prompt of a resumed session** is the one recorded on its first request: a different `append` on `resume` doesn’t reach Claude until the session is compacted. <Cite id="cc-agent-sdk-modifying-system-prompts" />
 
 ## Cost [#cost]
 
 - **`total_cost_usd` is a client-side estimate,** computed from a price table bundled with the SDK. It can drift from what you are billed when prices change or the SDK doesn’t know the model. <Cite id="cc-agent-sdk-cost-tracking" />
-- <b>Per step and in total:</b> each assistant message carries that step’s usage; the result carries the total of the call. A resumed call reports the whole session’s spend — in the experiment the follow-up showed $0.1401 after $0.1202. <Cite id="cc-agent-sdk-cost-tracking" />
+- <b>Per step and in total:</b> each assistant message carries that step’s input and cache tokens (count each message ID once; its `output_tokens` is only a placeholder); the result carries the total of the call. A resumed call reports the whole session’s spend — in the experiment the follow-up showed $0.1401 after $0.1202. <Cite id="cc-agent-sdk-cost-tracking" />
 - **`max_budget_usd`** stops the query when the estimate reaches the value, but the estimate can pass it: leave headroom. <Cite id="cc-agent-sdk-python" />
 
 ## Hosting [#hosting]
@@ -376,8 +376,8 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
         mcp_servers={"team": TEAM},
         allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
-        permission_mode="dontAsk",  # anything not allowed is denied without asking
-        setting_sources=[],  # no ~/.claude, no project .claude: only what this script sets
+        permission_mode="dontAsk",  # a call that would need approval is denied without asking
+        setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
         max_turns=12,
         max_budget_usd=0.50,
@@ -422,8 +422,8 @@ const options = (cwd, resume) => ({
   mcpServers: { team: TEAM },
   allowedTools: ["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
-  permissionMode: "dontAsk", // anything not allowed is denied without asking
-  settingSources: [], // no ~/.claude, no project .claude: only what this script sets
+  permissionMode: "dontAsk", // a call that would need approval is denied without asking
+  settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
   maxTurns: 12,
   maxBudgetUsd: 0.5,
@@ -510,17 +510,23 @@ one prompt it should complete and one it must refuse.
 
 </Recipe>
 
-## The course: where the Agent SDK fits [#course]
+<Note>
 
-`part_8` of the course is a Claude Code project: its `CLAUDE.md` says how to run the tests and that a tool is exposed only when `main.py` registers it, and that `tools/document.py` isn’t registered yet. With the Agent SDK, a script can run the same agent over the project — for example in CI — with only the project’s settings and read-only tools.
+**The folder isn’t a wall by itself.** A bare `Read`, `Edit` or `Write` in `allowed_tools` also approves paths outside the agent’s folder. <Cite id="cc-permissions" /> If it must not leave the folder, check the path in a `PreToolUse` hook as [example 15](#code) does for `REVIEW.md`, or run the agent in a container.
 
-```python file="part_8 check with the Agent SDK — a proposal" notab
+</Note>
+
+## In a project: a read-only check from a script [#project]
+
+The sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)) is a Claude Code project: its `CLAUDE.md` says how to run the tests and that a tool is exposed only when `main.py` registers it, and that `tools/document.py` isn’t registered yet. With the Agent SDK, a script can run the same agent over the project — for example in CI — with only the project’s settings and read-only tools.
+
+```python file="a docs-server check with the Agent SDK" notab
 async for message in query(
     prompt="List the functions in tools/ that main.py does not register. Answer as path — function.",
     options=ClaudeAgentOptions(
-        cwd="part_8",
+        cwd="docs-server",
         system_prompt={"type": "preset", "preset": "claude_code"},
-        setting_sources=["project"],  # loads part_8/CLAUDE.md and part_8/.claude/, nothing from ~/.claude
+        setting_sources=["project"],  # loads docs-server/CLAUDE.md and docs-server/.claude/, no user settings
         allowed_tools=["Read", "Grep", "Glob"],
         permission_mode="dontAsk",
         max_turns=8,
@@ -532,7 +538,7 @@ async for message in query(
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. The course itself builds the loop by hand in `part_4`; the Agent SDK is that loop, with Claude Code’s tools, ready-made.
+You can also build the loop by hand ([The agent loop](/learn/agent-loop)); the Agent SDK is that loop, with Claude Code’s tools, ready-made.
 
 </Note>
 
@@ -578,19 +584,11 @@ About an hour. Steps 1–4 are free (the mock); steps 5–6 use an API key.
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. Example 15 ran with `claude-agent-sdk` 0.2.190 (Claude Code 2.1.337) and `@anthropic-ai/claude-agent-sdk` 0.3.341 (Claude Code 2.1.341) on Windows against a mock API that logged requests: the tool list, tool search, the in-process tool, the hook, `dontAsk`, `resume` and the transcripts were seen in those runs. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). Example 15 ran with `claude-agent-sdk` 0.2.190 (Claude Code 2.1.337) and `@anthropic-ai/claude-agent-sdk` 0.3.341 (Claude Code 2.1.341) on Windows against a mock API that logged requests: the tool list, tool search, the in-process tool, the hook, `dontAsk`, `resume` and the transcripts were seen in those runs.
 
 </Note>
 
@@ -604,4 +602,3 @@ All opened and checked on 2026-12-10. Example 15 ran with `claude-agent-sdk` 0.2
 - [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions) · [Modify system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) — resume, fork, the preset and its default
 - [Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking) — the estimate, per-step and total usage, resumed sessions
 - [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) — the subprocess model, scaling, isolation
-- The course: `part_4`, `part_8` (read only)

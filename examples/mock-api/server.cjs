@@ -1005,7 +1005,7 @@ function checkThinking(history) {
 // --- Claude Code (example 09) ---
 // `claude -p` sends the x-app: cli header and asks for a stream (stream: true). The history can have messages
 // with role “system” (turn settings); the scenario skips them.
-// The standard as in DOCS_STANDARD.md of example 09 and in the course CLAUDE.md: parameters are described in the docstring Args:
+// The standard as in DOCS_STANDARD.md of example 09: parameters are described in the docstring Args:
 // or with Field(description=...) in the signature; there is a “When to use” section and an example.
 const DOC_PARTS = [
   [(doc, sig) => /\(\s*\)/.test(sig) || /Field\(\s*description=/.test(sig) || /Args:|Параметры:/.test(doc), "parameters not described (Args: or Field)"],

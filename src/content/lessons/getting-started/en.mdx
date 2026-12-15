@@ -20,18 +20,20 @@ To call Claude from code you need three things: a Claude Console account, a cred
 import anthropic
 
 client = anthropic.Anthropic()  # finds `ant auth login` or ANTHROPIC_API_KEY
-r = client.messages.create(model="claude-opus-5-5", max_tokens=300,
+r = client.messages.create(model="claude-opus-5-5", max_tokens=1000,
                            messages=[{"role": "user", "content": "Say hello in one sentence."}])
-print(r.content[0].text)
+for block in r.content:
+    if block.type == "text":  # a thinking block can come first
+        print(block.text)
 ```
 
 ```javascript file="first.mjs" code=js notab
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic(); // finds `ant auth login` or ANTHROPIC_API_KEY
-const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 300,
+const r = await client.messages.create({ model: "claude-opus-5-5", max_tokens: 1000,
   messages: [{ role: "user", content: "Say hello in one sentence." }] });
-console.log(r.content[0].text);
+for (const block of r.content) if (block.type === "text") console.log(block.text); // a thinking block can come first
 ```
 
 </InShort>
@@ -147,7 +149,7 @@ In CI or on a server with an identity provider, WIF lets the code call the API a
 <DoDont>
 <Dont title={"A forgotten variable"}>
 
-```powershell
+```bash
 ant auth login      # signed in…
 python first.py     # …but an old ANTHROPIC_API_KEY is still set
 ```
@@ -157,8 +159,8 @@ When `ANTHROPIC_API_KEY` is set, the SDK and the CLI use it and don’t look for
 </Dont>
 <Do title={"Unset it and check"}>
 
-```powershell
-Remove-Item Env:ANTHROPIC_API_KEY
+```bash
+unset ANTHROPIC_API_KEY      # PowerShell: Remove-Item Env:ANTHROPIC_API_KEY
 ant auth status
 ```
 
@@ -240,9 +242,9 @@ Why a loop over blocks: a reply is an array of `content` blocks, and with thinki
 
 </Note>
 
-## The course setup: a .env file [#course]
+## The key in a .env file [#env-file]
 
-The course notebooks keep the key in a `.env` file and load it with `python-dotenv` (`pip install "anthropic<1" python-dotenv`, then `load_dotenv()`). That still works for the key. The `<1` pin matters: the newer SDKs (Python 2.x, JS 1.x) use API version `2026-10-21`, where some old parameters are an error, for example `temperature` in the course’s `chat()` ([Thinking and effort](/learn/thinking#course)). If you keep a `.env`, add it to `.gitignore`.
+Older code may keep the key in a `.env` file and load it with `python-dotenv` (`pip install "anthropic<1" python-dotenv`, then `load_dotenv()`). That still works for the key. The `<1` pin matters for older code: the newer SDKs (Python 2.x, JS 1.x) use API version `2026-10-21`, where some old parameters are an error, for example `temperature` ([Thinking and effort](/learn/thinking#older-code)). If you keep a `.env`, add it to `.gitignore`.
 
 ## Run the examples without a key [#mock]
 

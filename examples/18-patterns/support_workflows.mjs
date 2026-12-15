@@ -69,13 +69,15 @@ const words = (t) => t.split(/\s+/).filter(Boolean).length;
 // One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
 // (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either.
 async function call(model, system, prompt, { tool, schema } = {}) {
-  const params = { model, max_tokens: 1000, system, messages: [{ role: "user", content: prompt }] };
+  const params = { model, max_tokens: 4000, system, messages: [{ role: "user", content: prompt }] };
   if (tool) Object.assign(params, { tools: [tool], tool_choice: { type: "tool", name: tool.name } });
   if (schema) params.output_config = { format: { type: "json_schema", schema } };
   const r = await client.messages.create(params);
   stats.requests += 1;
   stats.input_tokens += r.usage.input_tokens;
   stats.output_tokens += r.usage.output_tokens;
+  if (!["end_turn", "tool_use"].includes(r.stop_reason)) // cut off at max_tokens or refused: no half answers
+    throw new Error(`The step did not finish: ${r.stop_reason}`);
   if (tool) return r.content.find((b) => b.type === "tool_use").input;
   const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   return schema ? JSON.parse(text) : text;

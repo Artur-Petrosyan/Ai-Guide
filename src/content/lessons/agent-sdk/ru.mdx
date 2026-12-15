@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Claude Agent SDK даёт вашей программе на Python или TypeScript тот же цикл агента, встроенные инструменты и управление контекстом, на которых работает Claude Code. Вы вызываете `query()`; SDK запускает Claude Code подпроцессом на вашей машине, и Claude читает, ищет и правит там файлы, вызывает ваши инструменты и останавливается, когда работа сделана. В уроке: как это устроено, важные опции, разрешения, свои инструменты, hooks, сессии, цена и размещение. Пример 15 запускался на настоящих SDK — Python 0.2.190 (внутри Claude Code 2.1.337) и JS 0.3.341 (Claude Code 2.1.341) — с заглушкой вместо модели.
 
-<Pill kind="cc">Agent SDK · Python 0.2.190 · JS 0.3.341</Pill> <Pill>проверено 2026-12-10</Pill>
+<Pill kind="cc">Agent SDK · Python 0.2.190 · JS 0.3.341</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -109,8 +109,8 @@ ClaudeAgentOptions(allowed_tools=["Read"])   # on a CI runner with someone's ~/.
 <Do title={"Явный список"}>
 
 ```python
-ClaudeAgentOptions(setting_sources=[])            # nothing from disk
-ClaudeAgentOptions(setting_sources=["project"])   # only the repo's .claude/
+ClaudeAgentOptions(setting_sources=[])            # no user, project or local settings
+ClaudeAgentOptions(setting_sources=["project"])   # only the repo's CLAUDE.md and .claude/
 ```
 
 Передайте `[]`, чтобы отключить настройки user, project и local, или перечислите ровно нужные источники. <Cite id="cc-agent-sdk-python" />
@@ -133,10 +133,10 @@ ClaudeAgentOptions(allowed_tools=["Read", "Grep"])   # "so it can only read"
 <Do title={"Убрать то, чего у него быть не должно"}>
 
 ```python
-ClaudeAgentOptions(allowed_tools=["Read", "Grep"], disallowed_tools=["Bash", "Edit", "Write"])
+ClaudeAgentOptions(tools=["Read", "Grep"], allowed_tools=["Read", "Grep"])   # no other built-in tools
 ```
 
-Голое имя в `disallowed_tools` убирает описание инструмента из запроса; правила deny действуют в любом режиме разрешений. <Cite id="cc-agent-sdk-permissions" />
+`tools` оставляет Claude только перечисленные встроенные инструменты; MCP-инструментов это не касается. <Cite id="cc-agent-sdk-custom-tools" /> Чтобы убрать отдельные инструменты, перечислите голые имена в `disallowed_tools`: описание исчезнет из запроса, а правила deny действуют в любом режиме разрешений. <Cite id="cc-agent-sdk-permissions" />
 
 </Do>
 </DoDont>
@@ -159,7 +159,7 @@ ClaudeAgentOptions(permission_mode="acceptEdits", can_use_tool=block_secret_file
 ClaudeAgentOptions(hooks={"PreToolUse": [HookMatcher(matcher="Edit|Write", hooks=[block_secret_files])]})
 ```
 
-Хук `PreToolUse` срабатывает и на такие вызовы, а запрет хука действует даже в режиме `bypassPermissions`. <Cite id="cc-agent-sdk-permissions" /> <Cite id="cc-agent-sdk-hooks" />
+Хук `PreToolUse` срабатывает и на такие вызовы, а запрет хука действует даже в режиме `bypassPermissions`. Этот matcher ловит только Edit и Write: команда Bash, которая пишет в файл, хук не запустит. Если функция упадёт, вызов пройдёт, пока в matcher не задано `on_failure="block"`. <Cite id="cc-agent-sdk-permissions" /> <Cite id="cc-agent-sdk-hooks" />
 
 </Do>
 </DoDont>
@@ -223,7 +223,7 @@ query(prompt=p, options=ClaudeAgentOptions(cwd=f"/work/session-{i}"))
 <Steps>
 
 1. **Python:** `pip install claude-agent-sdk` (Python 3.10+). **JavaScript/TypeScript:** `npm install @anthropic-ai/claude-agent-sdk` (Node.js 18.14+). <Cite id="cc-agent-sdk-quickstart" />
-2. <b>Отдельный Claude Code не нужен:</b> оба SDK несут внутри готовую программу Claude Code. Если для платформы нет готового wheel (например, на ARM64 Windows) или npm пропустил необязательные зависимости, установите Claude Code сами. <Cite id="cc-agent-sdk-quickstart" />
+2. <b>Отдельный Claude Code не нужен:</b> оба SDK несут внутри готовую программу Claude Code. Если для платформы нет готового wheel (например, на ARM64 Windows) или npm пропустил необязательные зависимости, установите Claude Code сами; в JS ещё укажите путь к нему в `pathToClaudeCodeExecutable`. <Cite id="cc-agent-sdk-quickstart" />
 3. <b>Ключ:</b> `$env:ANTHROPIC_API_KEY = "…"` в PowerShell. <Cite id="cc-agent-sdk-quickstart" />
 
 </Steps>
@@ -261,7 +261,7 @@ query(prompt=p, options=ClaudeAgentOptions(cwd=f"/work/session-{i}"))
 | `allowed_tools` / `allowedTools` | инструменты, разрешённые без вопросов (Claude ими не ограничен) |
 | `disallowed_tools` / `disallowedTools` | голое имя убирает инструмент; `"Bash(rm *)"` запрещает подходящие вызовы в любом режиме |
 | `permission_mode` / `permissionMode` | `default`, `acceptEdits`, `plan`, `dontAsk`, `bypassPermissions`, `auto` |
-| `setting_sources` / `settingSources` | какие файлы настроек загружать; `[]` — никаких |
+| `setting_sources` / `settingSources` | какие из настроек user, project и local загружать; `[]` — ни одни из трёх |
 | `mcp_servers` / `mcpServers` | MCP-серверы, в том числе в вашем процессе |
 | `hooks` | функции на события |
 | `agents` | subagents, заданные в коде |
@@ -278,7 +278,7 @@ query(prompt=p, options=ClaudeAgentOptions(cwd=f"/work/session-{i}"))
 
 <Callout>
 
-<b>Настройки берутся с диска, если не сказать иначе.</b> Без `setting_sources` `query()` загружает настройки пользователя, проекта и локальные — как CLI: ваши hooks, разрешения, CLAUDE.md и skills из `~/.claude` попадают к агенту. `setting_sources=[]` делает запуск зависимым только от вашего кода; `["project"]` загружает только `.claude/` проекта. <Cite id="cc-agent-sdk-python" />
+<b>Настройки берутся с диска, если не сказать иначе.</b> Без `setting_sources` `query()` загружает настройки пользователя, проекта и локальные — как CLI: ваши hooks, разрешения, CLAUDE.md и skills из `~/.claude` попадают к агенту. `setting_sources=[]` отключает эти три источника, но политика организации (managed), `~/.claude.json` и автопамять читаются всё равно: если одна машина обслуживает нескольких клиентов, задайте ещё `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` в `env` и дайте каждому клиенту свою файловую систему. `["project"]` загружает только CLAUDE.md и `.claude/` проекта. <Cite id="cc-agent-sdk-python" />
 
 </Callout>
 
@@ -299,7 +299,7 @@ query(prompt=p, options=ClaudeAgentOptions(cwd=f"/work/session-{i}"))
 
 <Note>
 
-Пример 15 опирается на этот порядок: hook разрешает писать только `REVIEW.md`, Bash и интернет убраны через `disallowed_tools`, нужные инструменты — в `allowed_tools`, а `dontAsk` без вопросов запрещает всё остальное. В TypeScript функция `canUseTool`, до которой из-за предыдущих шагов не дойдёт ни один вызов, вызывает предупреждение `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED`. <Cite id="cc-agent-sdk-permissions" />
+Пример 15 опирается на этот порядок: hook разрешает писать только `REVIEW.md`, Bash и интернет убраны через `disallowed_tools`, нужные инструменты — в `allowed_tools`, а `dontAsk` без вопросов запрещает остальные вызовы, которым нужно одобрение (чтению внутри папки, Bash только на чтение и `Agent` оно не нужно). В TypeScript функция `canUseTool`, до которой из-за предыдущих шагов не дойдёт ни один вызов, вызывает предупреждение `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED`. <Cite id="cc-agent-sdk-permissions" />
 
 </Note>
 
@@ -319,7 +319,7 @@ TEAM = create_sdk_mcp_server(name="team", version="1.0.0", tools=[get_checklist]
 
 <Note>
 
-**Поиск инструментов включён по умолчанию** и откладывает MCP-инструменты SDK: Claude видит имя в коротком списке и подгружает схему по требованию. В опыте в первом запросе `mcp__team__get_checklist` не было; Claude сначала вызвал `ToolSearch`, а со следующего запроса инструмент появился в списке. `ENABLE_TOOL_SEARCH=false` в `env` загружает все описания сразу; в TypeScript `alwaysLoad: true` держит загруженным один инструмент. <Cite id="cc-agent-sdk-tool-search" /> <Cite id="cc-agent-sdk-custom-tools" />
+**Поиск инструментов включён по умолчанию** и откладывает MCP-инструменты SDK: Claude видит имя в коротком списке и подгружает схему по требованию. В опыте в первом запросе `mcp__team__get_checklist` не было; Claude сначала вызвал `ToolSearch`, а со следующего запроса инструмент появился в списке. `ENABLE_TOOL_SEARCH=false` в `env` загружает все описания сразу (в TypeScript `env` заменяет унаследованное окружение, поэтому добавьте в него `...process.env`); в TypeScript `alwaysLoad: true` держит загруженным один инструмент. <Cite id="cc-agent-sdk-tool-search" /> <Cite id="cc-agent-sdk-custom-tools" />
 
 </Note>
 
@@ -342,13 +342,13 @@ async def only_review_md(input_data, tool_use_id, context):
 ## Сессии [#sessions]
 
 - **У каждого запроса есть `session_id`;** он приходит в итоговом сообщении. `resume=session_id` продолжает эту сессию с её историей; `fork_session=True` вместо этого ответвляет новый ID. В Python `ClaudeSDKClient` держит одну сессию на несколько обменов. <Cite id="cc-agent-sdk-sessions" /> <Cite id="cc-agent-sdk-python" />
-- <b>Переписка — это файлы.</b> Подпроцесс `claude` пишет переписку в JSONL на локальный диск; в опыте она оказалась в `~/.claude/projects/<имя папки>/<session_id>.jsonl`. Другая машина может продолжить сессию, только если у неё есть этот файл, или через `session_store`. <Cite id="cc-agent-sdk-hosting" /> <Cite id="cc-agent-sdk-python" />
+- <b>Переписка — это файлы.</b> Подпроцесс `claude` пишет переписку в JSONL на локальный диск; в опыте она оказалась в `~/.claude/projects/<encoded cwd>/<session_id>.jsonl` (полный путь `cwd`, где всё, кроме букв и цифр, заменено на `-`). Другая машина может продолжить сессию, только если у неё есть этот файл, или через `session_store`. <Cite id="cc-agent-sdk-hosting" /> <Cite id="cc-agent-sdk-python" />
 - **System prompt продолженной сессии** — тот, что записан в её первом запросе: другой `append` при `resume` не дойдёт до Claude, пока сессию не сожмут. <Cite id="cc-agent-sdk-modifying-system-prompts" />
 
 ## Цена [#cost]
 
 - **`total_cost_usd` — оценка на стороне клиента** по таблице цен, встроенной в SDK. Она может разойтись с реальным счётом, если цены изменились или SDK не знает модель. <Cite id="cc-agent-sdk-cost-tracking" />
-- <b>По шагам и итогом:</b> в каждом сообщении ассистента — расход этого шага; в итоге — сумма за вызов. Продолженный вызов показывает расход всей сессии: в опыте уточняющий вопрос дал $0.1401 после $0.1202. <Cite id="cc-agent-sdk-cost-tracking" />
+- <b>По шагам и итогом:</b> в каждом сообщении ассистента — входные токены и токены кеша этого шага (каждый ID сообщения считайте один раз; `output_tokens` там — лишь заглушка); в итоге — сумма за вызов. Продолженный вызов показывает расход всей сессии: в опыте уточняющий вопрос дал $0.1401 после $0.1202. <Cite id="cc-agent-sdk-cost-tracking" />
 - **`max_budget_usd`** останавливает запрос, когда оценка дойдёт до значения, но оценка может его перескочить: оставляйте запас. <Cite id="cc-agent-sdk-python" />
 
 ## Размещение [#hosting]
@@ -376,8 +376,8 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
         mcp_servers={"team": TEAM},
         allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
-        permission_mode="dontAsk",  # anything not allowed is denied without asking
-        setting_sources=[],  # no ~/.claude, no project .claude: only what this script sets
+        permission_mode="dontAsk",  # a call that would need approval is denied without asking
+        setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
         max_turns=12,
         max_budget_usd=0.50,
@@ -422,8 +422,8 @@ const options = (cwd, resume) => ({
   mcpServers: { team: TEAM },
   allowedTools: ["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
-  permissionMode: "dontAsk", // anything not allowed is denied without asking
-  settingSources: [], // no ~/.claude, no project .claude: only what this script sets
+  permissionMode: "dontAsk", // a call that would need approval is denied without asking
+  settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
   maxTurns: 12,
   maxBudgetUsd: 0.5,
@@ -511,17 +511,23 @@ for await (const message of query({ prompt, options: options(cwd, resume) })) {
 
 </Recipe>
 
-## Курс: где здесь Agent SDK [#course]
+<Note>
 
-`part_8` курса — проект Claude Code: его `CLAUDE.md` говорит, как запускать тесты, что инструмент доступен, только когда его регистрирует `main.py`, и что `tools/document.py` пока не зарегистрирован. С Agent SDK скрипт может запускать того же агента над проектом — например, в CI — только с настройками проекта и инструментами для чтения.
+**Сама по себе папка — не стена.** Голое имя `Read`, `Edit` или `Write` в `allowed_tools` разрешает и пути вне папки агента. <Cite id="cc-permissions" /> Если выходить из неё нельзя, проверяйте путь в hook `PreToolUse`, как [пример 15](#code) проверяет `REVIEW.md`, или запускайте агента в контейнере.
 
-```python file="проверка part_8 через Agent SDK — предложение" notab
+</Note>
+
+## В проекте: проверка из скрипта, только чтение [#project]
+
+Проект-пример `docs-server` ([Claude Code в работе](/learn/claude-code#project)) — это проект Claude Code: его `CLAUDE.md` говорит, как запускать тесты, что инструмент доступен, только когда его регистрирует `main.py`, и что `tools/document.py` пока не зарегистрирован. С Agent SDK скрипт может запускать того же агента над проектом — например, в CI — только с настройками проекта и инструментами для чтения.
+
+```python file="проверка docs-server через Agent SDK" notab
 async for message in query(
     prompt="List the functions in tools/ that main.py does not register. Answer as path — function.",
     options=ClaudeAgentOptions(
-        cwd="part_8",
+        cwd="docs-server",
         system_prompt={"type": "preset", "preset": "claude_code"},
-        setting_sources=["project"],  # loads part_8/CLAUDE.md and part_8/.claude/, nothing from ~/.claude
+        setting_sources=["project"],  # loads docs-server/CLAUDE.md and docs-server/.claude/, no user settings
         allowed_tools=["Read", "Grep", "Glob"],
         permission_mode="dontAsk",
         max_turns=8,
@@ -533,7 +539,7 @@ async for message in query(
 
 <Note>
 
-Это предложение, а не правка курса: файлы курса остаются как есть. Сам курс собирает цикл вручную в `part_4`; Agent SDK — это тот же цикл, уже готовый и с инструментами Claude Code.
+Цикл можно собрать и вручную ([Агентный цикл](/learn/agent-loop)); Agent SDK — это тот же цикл, уже готовый и с инструментами Claude Code.
 
 </Note>
 
@@ -579,19 +585,11 @@ async for message in query(
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-10. Пример 15 запускался с `claude-agent-sdk` 0.2.190 (Claude Code 2.1.337) и `@anthropic-ai/claude-agent-sdk` 0.3.341 (Claude Code 2.1.341) под Windows с заглушкой API, которая записывала запросы: список инструментов, поиск инструментов, инструмент в процессе, hook, `dontAsk`, `resume` и файлы переписки видны в этих запусках. Курс только читался.
+Всё открыто и проверено 2026-12-10 (урок сверен с ними ещё раз 2026-12-15). Пример 15 запускался с `claude-agent-sdk` 0.2.190 (Claude Code 2.1.337) и `@anthropic-ai/claude-agent-sdk` 0.3.341 (Claude Code 2.1.341) под Windows с заглушкой API, которая записывала запросы: список инструментов, поиск инструментов, инструмент в процессе, hook, `dontAsk`, `resume` и файлы переписки видны в этих запусках.
 
 </Note>
 
@@ -605,4 +603,3 @@ async for message in query(
 - [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions) · [Modify system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) — resume, fork, пресет и значение по умолчанию
 - [Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking) — оценка, расход по шагам и итогом, продолженные сессии
 - [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) — модель подпроцесса, масштабирование, изоляция
-- Курс: `part_4`, `part_8` (только чтение)

@@ -124,10 +124,10 @@ OpenCode показывает каждое описание модели, кот
 </Do>
 </DoDont>
 
-### 3. Поля OpenCode, а не Claude Code [#ex-format]
+### 3. Поля, которые читает OpenCode [#ex-format]
 
 <DoDont>
-<Dont title={"Файл агента Claude Code, скопированный как есть"}>
+<Dont title={"Файл из .claude/agents, скопированный как есть"}>
 
 ```yaml
 name: code-explorer
@@ -220,7 +220,7 @@ Reviewer из документации делает так же. Провере�
 ### 6. Модель под задачу [#ex-model]
 
 <DoDont>
-<Dont title={"Самая сильная модель для поиска"}>
+<Dont title={"Дорогая модель для поиска"}>
 
 ```yaml
 description: Finds files by name and content.
@@ -228,7 +228,7 @@ mode: subagent
 model: anthropic/claude-opus-5-5
 ```
 
-Поиску и рутине не нужна самая способная модель, а таких запусков набирается много. <Cite id="pricing" />
+Поиску и рутине не нужна настолько способная модель, а таких запусков набирается много. <Cite id="pricing" />
 
 </Dont>
 <Do title={"Модель подешевле для рутины"}>
@@ -409,11 +409,11 @@ Frontmatter принимает те же поля, что запись `agents` 
 
 - <b>Старые поля</b> — `temperature`, `top_p`, `prompt`, `permission`, `tools`, `disable`, `maxSteps` — в новых агентах не нужны. <Cite id="opencode-docs-agents" />
 - <b>Каждый файл читается в одном формате.</b> Файл с `permissions`, `request`, `system` или `disabled` читается как V2, и поля V1 в нём пропускаются с предупреждением; любой другой файл с полями V1 читается как V1 и переводится. <Cite id="opencode-docs-migrate-v1" />
-- **Проверено:** файл V2 с `tools:` загрузился с «ignored unsupported agent fields» в журнале; у файла V1 `maxSteps: 3` стало `steps: 3`, а `permission: { edit: deny }` — правилом deny на edit; файл Claude Code с `tools: Read, Grep, Glob` пропущен.
+- **Проверено:** файл V2 с `tools:` загрузился с «ignored unsupported agent fields» в журнале; у файла V1 `maxSteps: 3` стало `steps: 3`, а `permission: { edit: deny }` — правилом deny на edit; файл, скопированный из `.claude/agents`, с `tools: Read, Grep, Glob` пропущен.
 
 <Note>
 
-Аналога нет: у агентов OpenCode нет полей для заранее загруженных skills, своих MCP-серверов, hooks, памяти, отдельного worktree или режима на переднем плане. Skills и MCP-инструменты сужают правилами permissions ([инструменты](#tools)), hooks — это plugins ([hooks](#hooks)), а каждый subagent работает в фоне. Ближе всего к настройке effort — вариант модели вроде `#high`.
+У агентов OpenCode нет полей для заранее загруженных skills, своих MCP-серверов, hooks, памяти, отдельного worktree или режима на переднем плане. Skills и MCP-инструменты сужают правилами permissions ([инструменты](#tools)), hooks — это plugins ([hooks](#hooks)), а каждый subagent работает в фоне. Ближе всего к настройке effort — вариант модели вроде `#high`.
 
 </Note>
 
@@ -681,7 +681,7 @@ permissions:
 
 ## Hooks и subagents <Pill kind="oc">OpenCode</Pill> [#hooks]
 
-В OpenCode нет hooks во frontmatter агента и нет событий вроде SubagentStart или SubagentStop. Их работу делают две вещи. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
+В OpenCode нет hooks во frontmatter агента и нет отдельного hook на старт или остановку subagent. Их работу делают две вещи. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
 
 - <b>Правила агента</b> — запрет, а не просьба. «Только SELECT» в теле агента — пожелание; запретить всё и разрешить один шаблон команды — предел.
 - <b>Plugins</b> — их hooks получают ID агента. `permission.hook("evaluate")` получает `agent`, `sessionID`, `action` и `resources` и может поменять решение; он срабатывает для allow и ask, а deny из настроек окончателен. `tool.hook("execute.before")` видит каждый вызов с `tool` и `input` (и `agent` — видно на запуске). `session.hook("context")` срабатывает перед каждым запросом к модели в цикле агента с `agent`, `system`, `messages` и `tools`. <Cite id="opencode-docs-plugins-server" />
@@ -739,8 +739,8 @@ Hooks plugin сработали внутри дочерней сессии: `ses
 
 <Steps>
 
-1. **Инструмент для поручений** (`delegate`, `subagent` — имя любое): поля «кому» и «задача», в описании — кто есть и когда кого звать. <Cite id="cc-agent-sdk-subagents" />
-2. <b>Цикл subagent:</b> `messages = [задача]`, свои `system`, `tools` и `model`, предел ходов. Его история не смешивается с основной. <Cite id="cc-agent-sdk-subagents" />
+1. **Инструмент для поручений** (`delegate`, `subagent` — имя любое): поля «кому» и «задача», в описании — кто есть и когда кого звать. <Cite id="api-mid-conversation-effort-example" />
+2. <b>Цикл subagent:</b> `messages = [задача]`, свои `system`, `tools` и `model`, предел ходов. Его история не смешивается с основной. <Cite id="api-mid-conversation-effort-example" />
 3. <b>Отчёт структурой:</b> инструмент `report_findings` (итог + находки с доказательством) — проще разбирать и сверять, чем прозу.
 4. <b>Независимые поручения — параллельно,</b> с потолком одновременных; сбой одного subagent превращается в строку ошибки, а не роняет весь ответ.
 5. <b>Пределы:</b> ходы subagent, число запусков на вопрос, без инструмента поручений у самих subagents — так нет вложенности.
@@ -948,14 +948,14 @@ You are a helpful assistant.
 </Do>
 </DoDont>
 
-## Курс: где здесь subagents [#course]
+## В проекте: запуск тестов и проверка инструментов [#project]
 
-В курсе subagents нет, но `part_8` — подходящее место для двух. Тесты MCP-сервера (`uv run pytest`) дают длинный вывод, нужный только при ошибке, — классический случай «изолировать объёмную операцию». А проверка инструментов по стандарту из `part_8/CLAUDE.md` — работа только на чтение со своим чек-листом. OpenCode читает `part_8/CLAUDE.md` там, где в папке нет AGENTS.md, а subagent получает те же файлы инструкций, что и основная сессия ([контекст](#context)). <Cite id="opencode-docs-instructions" />
+Проект-пример `docs-server` ([OpenCode в работе](/learn/claude-code#project)) — подходящее место для двух subagents. Тесты MCP-сервера (`uv run pytest`) дают длинный вывод, нужный только при ошибке, — классический случай «изолировать объёмную операцию». А проверка инструментов по стандарту из `docs-server/CLAUDE.md` — работа только на чтение со своим чек-листом. OpenCode читает `docs-server/CLAUDE.md` там, где в папке нет AGENTS.md, а subagent получает те же файлы инструкций, что и основная сессия ([контекст](#context)). <Cite id="opencode-docs-instructions" />
 
-- **test-runner** — справа: Haiku, shell, которому можно запускать только `uv run pytest`, отчёт только об упавших тестах.
-- **Стандарт инструментов** уже есть в виде skill `register-mcp-tool` из [урока «Skills»](/learn/skills#course); OpenCode читает skills и из `.claude/skills`. Subagent с запретом edit и shell загрузит его инструментом `skill`, проверит все файлы `tools/` и вернёт список, не засоряя основную сессию. <Cite id="opencode-docs-skills" />
+- **test-runner** — ниже: Haiku, shell, которому можно запускать только `uv run pytest`, отчёт только об упавших тестах.
+- **Стандарт инструментов** уже есть в виде skill `register-mcp-tool` из [урока «Skills»](/learn/skills#project); OpenCode читает skills и из `.claude/skills`. Subagent с запретом edit и shell загрузит его инструментом `skill`, проверит все файлы `tools/` и вернёт список, не засоряя основную сессию. <Cite id="opencode-docs-skills" />
 
-```markdown file="part_8/.opencode/agents/test-runner.md — предложение" notab
+```markdown file="docs-server/.opencode/agents/test-runner.md" notab
 ---
 description: Runs the project's pytest suite and reports only the failing tests with their errors. Use after code changes or when asked to run the tests.
 mode: subagent
@@ -981,7 +981,7 @@ If everything passes, say so in one line. Do not edit files.
 
 <Note>
 
-Это пример, а не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. Здесь правки и другие команды останавливают правила, а не текст, — но pytest запускает код проекта, а тот может сделать всё, что делают тесты.
+Это пример: пробуйте в копии проекта. Здесь правки и другие команды останавливают правила, а не текст, — но pytest запускает код проекта, а тот может сделать всё, что делают тесты.
 
 </Note>
 
@@ -1003,7 +1003,7 @@ If everything passes, say so in one line. Do not edit files.
 <Dont title={"Не так"}>
 
 - Звать subagent ради того, что делается за пару вызовов.
-- Копировать файл агента Claude Code как есть: из-за `tools:` его пропустят.
+- Копировать файл из `.claude/agents` как есть: из-за `tools:` его пропустят.
 - Писать в задаче «как обсуждали» — дочерняя сессия не видела обсуждения.
 - Оставлять без `permissions` агента, которому нужно только читать.
 - Считать `hidden: true` замком.
@@ -1030,19 +1030,11 @@ If everything passes, say so in one line. Do not edit files.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 12.12.2026. Инструмент `subagent` и его список, system prompt, первое сообщение и инструменты дочерней сессии, отчёт и добавка к нему, отказы, `hidden`, `mode`, вложенность, `steps`, порядок выбора модели, `opencode debug agents`, поля V1 и Claude Code, правила shell для одного агента и hooks plugin внутри дочерней сессии проверены на OpenCode 2.5.1 в Windows с локальной заглушкой вместо модели, которая записывала каждый запрос. Пример 12 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только прочитан.
+Все открыты и сверены 12.12.2026. Инструмент `subagent` и его список, system prompt, первое сообщение и инструменты дочерней сессии, отчёт и добавка к нему, отказы, `hidden`, `mode`, вложенность, `steps`, порядок выбора модели, `opencode debug agents`, поля V1 и `.claude/agents`, правила shell для одного агента и hooks plugin внутри дочерней сессии проверены на OpenCode 2.5.1 в Windows с локальной заглушкой вместо модели, которая записывала каждый запрос. Пример 12 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0.
 
 </Note>
 
@@ -1057,4 +1049,3 @@ If everything passes, say so in one line. Do not edit files.
 - [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) · [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example) · [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) — subagents в своём агенте, когда делегировать
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) — цены, нет fallback у Haiku 5.5
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — гайд Anthropic (PDF)
-- Курс: `part_8` (только чтение)

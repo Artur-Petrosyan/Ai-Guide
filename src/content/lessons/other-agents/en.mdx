@@ -1,19 +1,18 @@
 ---
 title: "What carries over to other agents"
-source: "Claude AI System Guide/source/g10_harnesses.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"The same ideas in Claude Code and OpenCode"}>
 
-The course teaches building everything yourself on the API. Coding agents (Claude Code, OpenCode) are a ready-made harness: the loop, tools and context are already written. The principles hold; what changes is where you apply them.
+On the API you build everything yourself. Coding agents (Claude Code, OpenCode) are a ready-made harness: the loop, tools and context are already written. The principles hold; what changes is where you apply them.
 
 </Intro>
 
 <InShort>
 
-**In one sentence:** a coding agent such as Claude Code or OpenCode is a ready-made harness — the loop, the tools and context management from the course are already written — so the principles carry over and move from your code into configuration: instruction files, agent definitions, MCP servers. <Cite id="cc-how-claude-code-works" />
+**In one sentence:** a coding agent such as Claude Code or OpenCode is a ready-made harness — the loop, the tools and context management you would write by hand on the API are already there — so the principles carry over and move from your code into configuration: instruction files, agent definitions, MCP servers. <Cite id="cc-how-claude-code-works" />
 
 **Use it** when you switch from building on the API to working in a harness, or use several agents on one project. **Not** a reason to rebuild in a harness what it already does — the loop, history, compaction.
 
@@ -38,7 +37,7 @@ The course teaches building everything yourself on the API. Coding agents (Claud
 
 ## Where each idea goes [#where-each-idea-goes]
 
-Every part of the course has a counterpart in a harness.
+What you build by hand on the API has a counterpart in a harness.
 
 <Note>
 
@@ -48,6 +47,8 @@ OpenCode changes fast: check file and field names against the docs at opencode.a
 
 <Html tree={B["where-each-idea-goes:html1"]} />
 
+Permission modes, hooks, agents and plugins of the two, side by side: [From Claude Code to OpenCode](#claude-code-opencode).
+
 ## What carries over [#what-carries-over]
 
 Knowing how the loop works helps you see why an agent behaves as it does, and fix it through configuration.
@@ -56,7 +57,7 @@ Knowing how the loop works helps you see why an agent behaves as it does, and fi
 <Do title={"Carries over as is"}>
 
 - Tool descriptions: in MCP they still decide whether the agent calls a tool
-- Prompt techniques: CLAUDE.md / AGENTS.md is the project’s system prompt
+- Prompt techniques: they work the same in CLAUDE.md / AGENTS.md, the project’s standing instructions
 - Editing files by replacing a unique string
 - Evals: a task dataset + grader, now for the whole agent
 - Returning tool errors, checking paths
@@ -68,14 +69,14 @@ Knowing how the loop works helps you see why an agent behaves as it does, and fi
 - Manual message history — the harness compacts context itself
 - Per-request `temperature` and prefill
 - Vector RAG over code — grep and file reads are often enough
-- Permissions: a harness asks before acting; in your own code that is on you
+- Permissions: a harness has them built in, but check its defaults: OpenCode allows nearly everything until you add rules <Cite id="opencode-docs-permissions" />; in your own code all of it is on you
 
 </Dont>
 </DoDont>
 
 ## Examples: how to and how not to [#examples]
 
-Six ways to carry the course over to a harness, each next to what the docs say.
+Six ways to carry what you built by hand on the API over to a ready-made harness, each next to what the docs say.
 
 ### 1. The harness already has the loop [#ex-loop]
 
@@ -94,10 +95,10 @@ You rebuild the history and the loop the harness already runs — and lose its c
 <Do title={"One call; the harness runs the loop"}>
 
 ```bash
-claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --output-format json
+claude --bare -p "Fix the failing tests in src/parser; done when npm test passes" --allowedTools "Read,Edit,Bash(npm test *)" --output-format json
 ```
 
-From a script, call the CLI with `-p`; from Python or TypeScript, the Agent SDK gives you the same loop as a library. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
+From a script, call the CLI with `-p` and pre-approve the tools it needs: an edit or command nobody approved is denied. `--bare` doesn’t use your claude.ai login, so set `ANTHROPIC_API_KEY`. From Python or TypeScript, the Agent SDK gives you the same loop as a library. <Cite id="cc-headless" /> <Cite id="cc-agent-sdk-overview" />
 
 </Do>
 </DoDont>
@@ -123,7 +124,7 @@ Two copies drift apart, and each agent follows a different version of the rules.
 - Claude-only lines go here.
 ```
 
-OpenCode reads AGENTS.md as project guidance; Claude Code reads it through the import (or directly, when there’s no CLAUDE.md). <Cite id="opencode-docs-rules" /> <Cite id="cc-memory" />
+OpenCode reads AGENTS.md as project guidance; Claude Code reads it through the import (or directly, when there’s no CLAUDE.md). <Cite id="opencode-docs-instructions" /> <Cite id="cc-memory" />
 
 </Do>
 </DoDont>
@@ -147,7 +148,7 @@ claude mcp add --transport stdio db -- python db_server.py
 opencode mcp add db …        # the same server, in OpenCode's configuration
 ```
 
-MCP is a shared protocol: one server serves every host that speaks it. Both docs advise adding only the servers you need — their tools cost context. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
+MCP is a shared protocol: one server serves every host that speaks it. OpenCode’s docs advise adding only the servers you need, because MCP tools consume context; Claude Code loads only tool names and server instructions at the start, so one more server costs little context. <Cite id="cc-mcp" /> <Cite id="opencode-docs-mcp-servers" />
 
 </Do>
 </DoDont>
@@ -161,7 +162,7 @@ MCP is a shared protocol: one server serves every host that speaks it. Both docs
 chunk every file → embeddings → vector DB → re-index on every commit
 ```
 
-The index goes stale with every change, and code chunks lose their structure. <Cite id="art-effective-context-engineering-for-ai-agents" />
+The index goes stale with every change. <Cite id="art-effective-context-engineering-for-ai-agents" />
 
 </Dont>
 <Do title={"Let the agent search when it needs to"}>
@@ -184,7 +185,7 @@ Anthropic’s description of Claude Code: glob and grep retrieve files just in t
 "set temperature to 0.2 and think step by step"
 ```
 
-In a harness you don’t set sampling per request; such phrases are ordinary prompt text. <Cite id="cc-best-practices" />
+Such phrases are ordinary prompt text. <Cite id="cc-best-practices" /> In OpenCode, `temperature` goes on a model variant in the config, not into the prompt. <Cite id="opencode-docs-migrate-v1" />
 
 </Dont>
 <Do title={"Scope in the prompt, depth through effort"}>
@@ -217,16 +218,100 @@ One success says nothing about the next twenty tasks. <Cite id="api-develop-test
 20 real tasks × (old AGENTS.md, new AGENTS.md) → tests pass? diff size? → compare the numbers
 ```
 
-The course’s eval method carries over: a fixed task set, an automatic grader, a number per version. <Cite id="api-develop-tests" />
+The eval method from [Prompt evaluation](/learn/prompt-evals) carries over: a fixed task set, an automatic grader, a number per version. <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
+
+## From Claude Code to OpenCode [#claude-code-opencode]
+
+If you know Claude Code, these tables show the nearest thing in OpenCode. “None” means that the OpenCode V2 docs describe nothing like it.
+
+### Permission modes [#cc-oc-modes]
+
+| Claude Code mode | The nearest in OpenCode |
+| --- | --- |
+| `default` (Manual) | `ask` rules: `shell` and `edit` set to `ask`, with allows for what is safe |
+| `acceptEdits` | `edit` allowed, `shell` asks |
+| `plan` | the Plan agent: it explores and plans without editing project files |
+| `auto` with its classifier | none: the V2 docs describe no classifier that reviews actions |
+| `dontAsk` | `opencode run` without `--auto`: every `ask` is rejected (tested) |
+| `bypassPermissions` | `--auto` or `autoaccept`; `deny` rules and policies still hold |
+
+<Cite id="cc-permission-modes" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-policies" />
+
+### Hooks [#cc-oc-hooks]
+
+| Claude Code hook | In OpenCode |
+| --- | --- |
+| `SessionStart` (add context) | no hook; AGENTS.md, a `session.hook("context")` line, or a session instruction entry |
+| `UserPromptSubmit` | `session.hook("prompt")` |
+| `PreToolUse` | permission rules and `permission.hook("evaluate")`; `tool.hook("execute.before")` to rewrite the input |
+| `PermissionRequest` | `permission.hook("evaluate")` on an `ask` decision |
+| `PostToolUse`, `PostToolUseFailure` | `tool.hook("execute.after")` with `status` `completed` or `error` |
+| `Notification` | events; the experimental push hook for phone notifications |
+| `Stop` | none: the end of a turn is only an event. Use a line in AGENTS.md, or a plugin that sends a follow-up message after the turn |
+| `PreCompact` | `session.hook("compaction")` |
+
+<Cite id="cc-hooks" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
+
+### Several agents at once [#cc-oc-teams]
+
+|   | Claude Code agent teams | OpenCode subagents |
+| --- | --- | --- |
+| Context | their own; fully independent | fresh; the report goes to the parent |
+| Communication | message each other directly | a report to the parent; the parent sends follow-ups by `sessionID` |
+| Coordination | a shared task list, self-coordination | the main agent, turn by turn |
+
+<Cite id="cc-agent-teams" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
+
+| In Claude Code | In OpenCode |
+| --- | --- |
+| Dynamic workflows <Cite id="cc-workflows" /> | none: the main agent launches the subagents itself, or your own script does it over OpenCode’s server <Cite id="opencode-docs-tools" /> <Cite id="opencode-build-sdk" /> |
+| Agent view <Cite id="cc-agent-view" /> | none; `GET /api/session/active` lists the sessions running right now <Cite id="opencode-build-api" /> |
+| Cross-session messaging <Cite id="cc-cross-session-messaging" /> | none: only a parent and its subagents exchange messages <Cite id="opencode-docs-tools" /> |
+| `/batch` <Cite id="cc-commands" /> | none |
+| `.worktreeinclude` <Cite id="cc-worktrees" /> | none: a new worktree doesn’t have the ignored files (tested) |
+| Agent fields for tools, skills, MCP servers, hooks, memory, a worktree <Cite id="cc-sub-agents" /> | `permissions` rules narrow tools, skills and MCP; hooks are plugins; no fields for memory or a worktree; every subagent runs in the background <Cite id="opencode-docs-agents" /> |
+
+### Plugins [#cc-oc-plugins]
+
+|   | Claude Code | OpenCode |
+| --- | --- | --- |
+| What it is | a folder of components (skills, agents, hooks, MCP servers), usually with a manifest | code: its `setup` calls the API for each thing it adds |
+| Where it comes from | a marketplace, or straight from a folder | an npm package, a git repository or a local folder; no marketplace |
+| Names | with the plugin’s prefix: `money-tools:money-checklist` | no prefix: `money-checklist`; tools can sit in a namespace |
+| Hooks | handlers such as a shell command | functions that run in the server and change the event they receive |
+| In a project’s settings | turned on; each person still installs it | OpenCode installs missing packages itself, in the background |
+
+<Cite id="cc-plugins-overview" /> <Cite id="cc-plugins-create" /> <Cite id="cc-plugins-install" /> <Cite id="cc-hooks" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-plugins" />
+
+### Instructions, context and commands [#cc-oc-rest]
+
+| In Claude Code | In OpenCode |
+| --- | --- |
+| CLAUDE.md, sent in the conversation as a system reminder <Cite id="cc-glossary" /> | AGENTS.md, in the system prompt itself; files from subfolders join the conversation later <Cite id="opencode-docs-instructions" /> |
+| `@path` imports in CLAUDE.md <Cite id="cc-memory" /> | none: the line reaches the model as text (tested); list the file in `instructions` <Cite id="opencode-docs-instructions" /> |
+| Rules with `paths` in `.claude/rules/` <Cite id="cc-memory" /> | no path filter: the folder is the scope, with its own AGENTS.md <Cite id="opencode-docs-instructions" /> |
+| `CLAUDE.local.md` <Cite id="cc-memory" /> | no such file; list a gitignored file in `instructions` (a missing one is skipped), or use `~/.config/opencode/AGENTS.md` for all projects <Cite id="opencode-docs-instructions" /> |
+| Auto memory <Cite id="cc-memory" /> | none; keep a notes file listed in `instructions` <Cite id="opencode-docs-instructions" /> |
+| Output styles <Cite id="cc-features-overview" /> | none; make a primary agent whose body replaces the base prompt <Cite id="opencode-docs-agents" /> |
+| Arguments and shell output in a skill <Cite id="cc-skills" /> | not in skills; commands have both <Cite id="opencode-docs-commands" /> |
+| Checkpoints, `/rewind` <Cite id="cc-checkpointing" /> | snapshots, `/undo` and `/redo`; a “checkpoint” in OpenCode is the point compaction has summarized up to <Cite id="opencode-docs-snapshots" /> <Cite id="opencode-docs-compaction" /> |
+| `/context` <Cite id="cc-context-window" /> | none in the TUI; the API has an experimental `GET /api/experimental/session/<id>/context/usage` <Cite id="opencode-build-api" /> |
+| `/init` | ships in 2.5.1, but the docs don’t describe it <Cite id="opencode-docs-commands" /> |
+| `/goal`, `/code-review`, `/verify` | none built in; a command in `.opencode/commands/` fills most of the gap <Cite id="opencode-docs-commands" /> |
+| `/usage` | `opencode stats` in the shell; `--cost` adds cost and tokens <Cite id="opencode-cli-commands" /> |
+| The sandbox for shell commands <Cite id="cc-sandboxing" /> | none: `shell` runs with your user’s file, process and network rights; narrow `shell` rules are the guard <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" /> |
+| Language servers (from a plugin) <Cite id="cc-plugins-components" /> | V2 accepts `lsp` settings but runs no language server; use the project’s lint, typecheck or compiler <Cite id="opencode-docs-migrate-v1" /> |
 
 ## Sources [#sources]
 
 - [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) · [Run Claude Code programmatically](https://code.claude.com/docs/en/headless) — the harness and its loop; `claude -p`
 - [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) — the same loop as a library
 - [How Claude remembers your project](https://code.claude.com/docs/en/memory) · [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp) — AGENTS.md imports; MCP servers
-- [OpenCode: Rules](https://opencode.ai/docs/rules/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, the CLAUDE.md fallback; MCP configuration
+- [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) — AGENTS.md, the CLAUDE.md fallback; MCP configuration
+- [Permission modes](https://code.claude.com/docs/en/permission-modes) · [Hooks reference](https://code.claude.com/docs/en/hooks) · [Orchestrate teams of Claude Code sessions](https://code.claude.com/docs/en/agent-teams) · [Plugins overview](https://code.claude.com/docs/en/plugins/overview) — the Claude Code side of the tables
+- [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) · [Agents](https://opencode.ai/docs/agents/) · [Plugins](https://opencode.ai/docs/plugins/) · [Instructions](https://opencode.ai/docs/instructions/) — the OpenCode side of the tables
 - [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — just-in-time retrieval with glob and grep
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — effort and scope; evals

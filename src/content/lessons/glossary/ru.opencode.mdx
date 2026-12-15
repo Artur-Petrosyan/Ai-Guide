@@ -72,7 +72,7 @@ Which is smarter, OpenCode or Claude Opus?
 OpenCode (tools, context, permissions, the loop)  +  a model you choose (/models, anthropic/claude-sonnet-5-5#high)
 ```
 
-Базовый промпт OpenCode называет его «a coding agent harness» (видно в тестовом прогоне); документация тем же словом называет Claude Code и Codex. Модель приходит от провайдера, которого вы подключаете через `/connect`, и пишется как `provider/model`, можно с `#variant`. <Cite id="opencode-console-harnesses" /> <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-providers" />
+Базовый промпт OpenCode называет его «a coding agent harness» (видно в тестовом прогоне); документация тем же словом называет и другие агенты для кода, например Codex. Модель приходит от провайдера, которого вы подключаете через `/connect`, и пишется как `provider/model`, можно с `#variant`. <Cite id="opencode-console-harnesses" /> <Cite id="opencode-docs-models" /> <Cite id="opencode-docs-providers" />
 
 </Do>
 </DoDont>
@@ -99,7 +99,7 @@ I'll write "You are a senior engineer…" in AGENTS.md to replace OpenCode's sys
 5. date and environment
 ```
 
-Непустой `system` заменяет базовый промпт для этого агента; `AGENTS.md`, skills и остальные источники всё равно добавляются. В отличие от Claude Code, который передаёт CLAUDE.md как system reminder, OpenCode кладёт `AGENTS.md` в сам system prompt: в тестовом прогоне каждый файл пришёл как `Instructions from: <path>` после списка skills. `AGENTS.md` из подпапки, найденный позже, приходит уже в разговор. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
+Непустой `system` заменяет базовый промпт для этого агента; `AGENTS.md`, skills и остальные источники всё равно добавляются. OpenCode кладёт `AGENTS.md` в сам system prompt: в тестовом прогоне каждый файл пришёл как `Instructions from: <path>` после списка skills. `AGENTS.md` из подпапки, найденный позже, приходит уже в разговор. <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-agents" />
 
 </Do>
 </DoDont>
@@ -146,7 +146,7 @@ assert ask(q, temperature=0) == ask(q, temperature=0)   # can fail
 the same 20 cases → a grader → a score you compare between versions
 ```
 
-Судите об ответах по критериям, а не по точному повтору ([Оценка промптов](/learn/prompt-evals)). С версией API `2026-10-21` `temperature`, `top_p` и `top_k` отклоняются на любой модели; модели Claude 5 отклоняют нестандартные значения и на старых версиях ([Thinking и effort](/learn/thinking)). <Cite id="api-develop-tests" /> В OpenCode `temperature` агента (V1) или его `request.body` вообще не отправляются модели: настройки выборки задают в варианте модели. <Cite id="opencode-docs-migrate-v1" /> <Cite id="opencode-docs-agents" />
+Судите об ответах по критериям, а не по точному повтору ([Оценка промптов](/learn/prompt-evals)). С версией API `2026-10-21` `temperature`, `top_p` и `top_k` отклоняются на любой модели; Claude 4.7 и более новые модели отклоняют нестандартные значения и на старых версиях ([Thinking и effort](/learn/thinking)). <Cite id="api-working-with-messages" /> <Cite id="api-develop-tests" /> В OpenCode `temperature` агента (V1) или его `request.body` вообще не отправляются модели: настройки выборки задают в варианте модели. <Cite id="opencode-docs-migrate-v1" /> <Cite id="opencode-docs-agents" />
 
 </Do>
 </DoDont>
@@ -211,7 +211,7 @@ OpenCode 1 и 2 пользуются одной командой `opencode`, а 
 | Background result | Сообщение с ролью user, которое родитель получает каждый раз, когда субагент затихает: `<background-result kind="subagent" … state="completed">` с отчётом дочерней сессии. Страница Tools называет его сообщением `<subagent>`; 2.5.1 прислал `<background-result>`. Фоновые команды shell тоже сообщают, когда закончат <Cite id="opencode-docs-tools" /> | [Субагенты](/learn/subagents) |
 | Base policy (базовые правила) | Правила, с которыми начинает каждый агент: разрешено всё, перед чтением файлов `.env` — вопрос; встроенные агенты добавляют свои, потом идут ваши глобальные правила и правила агента. Это не policy в смысле ниже <Cite id="opencode-docs-permissions" /> | [Hooks](/learn/hooks) |
 | Build, Plan | Встроенные основные агенты. Build (`build`) — агент для кода по умолчанию; Plan (`plan`) изучает и планирует, не правя файлы проекта (только свои файлы планов). Переключение — Shift+Tab или `/agents` <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-permissions" /> <Cite id="opencode-cli-tui" /> | [Субагенты](/learn/subagents) |
-| Checkpoint | В OpenCode — точка, до которой сжатие пересказало разговор; следующие сжатия обновляют пересказ от неё. В 2.5.1 следующий запрос начался с одного сообщения `<conversation-checkpoint>` с пересказом. Checkpoint из Claude Code, точка восстановления, здесь называется snapshot <Cite id="opencode-docs-compaction" /> | [Контекстное окно](/learn/context-window) |
+| Checkpoint | В OpenCode — точка, до которой сжатие пересказало разговор; следующие сжатия обновляют пересказ от неё. В 2.5.1 следующий запрос начался с одного сообщения `<conversation-checkpoint>` с пересказом. Точка восстановления файлов — это snapshot <Cite id="opencode-docs-compaction" /> | [Контекстное окно](/learn/context-window) |
 | Child session (дочерняя сессия) | Сессия, в которой работает субагент: свежий контекст и собственные разрешения субагента <Cite id="opencode-docs-agents" /> | [Субагенты](/learn/subagents) |
 | Запасной `CLAUDE.md` | В папке без `AGENTS.md` OpenCode читает `CLAUDE.md`; `~/.claude/CLAUDE.md` заменяет отсутствующий глобальный файл; `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` отключает их все <Cite id="opencode-docs-instructions" /> | [AGENTS.md и инструкции](/learn/memory) |
 | Code Mode | Способ по умолчанию добраться до инструментов MCP: их нет в списке инструментов; модель вызывает их кодом JavaScript внутри `execute`, как `tools.<server>.<tool>(…)`. В 2.5.1 каталог в system prompt был неполным, а остальное находил `search("…")`. `codemode: false` показывает инструменты сервера напрямую <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-mcp-servers" /> | [MCP](/learn/mcp) |
@@ -224,7 +224,7 @@ OpenCode 1 и 2 пользуются одной командой `opencode`, а 
 | Fork | Новая сессия с копией истории, созданная от сообщения <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-keybinds" /> | — |
 | Formatter | Форматтер кода, который OpenCode запускает после `write`, `edit` или `patch`; по умолчанию выключен <Cite id="opencode-docs-formatters" /> | — |
 | General, Explore | Встроенные субагенты: General — для исследований и многошаговой работы (не может запускать субагентов), Explore — читать и искать без правок <Cite id="opencode-docs-agents" /> | [Субагенты](/learn/subagents) |
-| Harness (обвязка) | Программа вокруг модели: инструменты, контекст, разрешения, цикл. OpenCode — одна из них; документация называет так и Claude Code, и Codex <Cite id="opencode-console-harnesses" /> | [Карта системы](/learn/system-map) |
+| Harness (обвязка) | Программа вокруг модели: инструменты, контекст, разрешения, цикл. OpenCode — одна из них; документация называет так и другие агенты для кода, например Codex <Cite id="opencode-console-harnesses" /> | [Карта системы](/learn/system-map) |
 | Hidden agent (скрытый агент) | `hidden: true` убирает агента из списков и из каталога субагентов; это видимость, а не защита. Встроенные `compaction`, `title` и `summary` скрыты и делают служебную работу <Cite id="opencode-docs-agents" /> | [Субагенты](/learn/subagents) |
 | Hook | Функция, которую plugin регистрирует в своей области: `ctx.session.hook("prompt")` или `("context")`, `ctx.permission.hook("evaluate")`, `ctx.shell.hook("create.before")`, `ctx.tool.hook("execute.before")` и `("execute.after")`. Hooks выполняются в порядке плагинов; раздела hooks в config нет <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-config" /> | [Hooks](/learn/hooks) |
 | `instructions` | Список в `opencode.json`: ещё файлы, glob-шаблоны или URL; грузятся после файлов `AGENTS.md` <Cite id="opencode-docs-instructions" /> | [AGENTS.md и инструкции](/learn/memory) |
@@ -256,16 +256,16 @@ OpenCode 1 и 2 пользуются одной командой `opencode`, а 
 | Tools (инструменты) | Встроенные: `read`, `glob`, `grep`, `edit`, `write`, `patch` (для моделей GPT), `shell`, `webfetch`, `websearch`, `question`, `skill`, `subagent`, `execute` <Cite id="opencode-docs-tools" /> | [MCP](/learn/mcp) |
 | TUI | Полноэкранный интерфейс в терминале (`opencode`); `opencode mini` — минимальный. Его настройки живут в `~/.config/opencode/cli.json`, отдельно от `opencode.json` <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-config" /> | — |
 | Variant (вариант) | Именованные настройки одной модели, часто effort рассуждения или бюджет токенов: `anthropic/claude-sonnet-5-5#high`; Ctrl+T перебирает их. Названия зависят от модели <Cite id="opencode-docs-models" /> <Cite id="opencode-cli-keybinds" /> | [Thinking и effort](/learn/thinking) |
-| Проверка результата | Stop hook нет, поэтому проверку пишут в `AGENTS.md` («прогони тесты, прежде чем сказать, что готово»), и агент её выполняет, или в plugin, который после хода отправляет продолжение <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-plugins-server" /> | [Hooks](/learn/hooks) |
+| Проверка результата | Ни один hook не задерживает конец хода, поэтому проверку пишут в `AGENTS.md` («прогони тесты, прежде чем сказать, что готово»), и агент её выполняет, или в plugin, который после хода отправляет продолжение <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-plugins-server" /> | [Hooks](/learn/hooks) |
 | Warming | Запросы, которые OpenCode отправляет, пока вы молчите, чтобы кеш промпта у провайдера не истёк; по умолчанию выключено <Cite id="opencode-docs-warming" /> | [Контекстное окно](/learn/context-window) |
 | Worktree | Git worktree проекта: Ctrl+O, затем стрелка вправо на проекте показывает их, Ctrl+N создаёт; у агента в Code Mode есть `worktree_create`, `worktree_list` и `worktree_remove`; `worktree.directory` задаёт, где они лежат <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-config" /> | — |
 
 <Note>
 
 **Чего в OpenCode нет:**
-- **Auto memory:** нет; держите файл заметок в списке `instructions` ([как](/learn/memory#auto-memory)). <Cite id="opencode-docs-instructions" />
+- **Автоматическая память:** нет; держите файл заметок в списке `instructions` ([как](/learn/memory#auto-memory)). <Cite id="opencode-docs-instructions" />
 - **Output styles:** нет; сделайте основного агента, чьё тело заменяет базовый промпт. <Cite id="opencode-docs-agents" />
-- **Stop hook:** нет; см. «Проверка результата» выше. <Cite id="opencode-docs-plugins-server" />
+- **Hook, который задерживает конец хода:** нет; см. «Проверка результата» выше. <Cite id="opencode-docs-plugins-server" />
 - **Песочница:** `shell` работает с правами вашего пользователя на файлы, процессы и сеть; защита — узкие правила `shell`. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-permissions" />
 - **Языковые серверы:** V2 принимает настройки `lsp`, но не запускает ни одного языкового сервера; пользуйтесь линтером, проверкой типов или компилятором проекта. <Cite id="opencode-docs-migrate-v1" />
 
@@ -380,14 +380,6 @@ Config и файлы V1 по-прежнему загружаются в V2, но
 <Note>
 
 **Изменилось, но не переименовано:** V2 больше не спрашивает перед доступом к путям вне проекта (`external_directory` по умолчанию разрешён), а todos выключены, пока не включён `experimental.todo`. <Cite id="opencode-docs-migrate-v1" />
-
-</Note>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Термин, который вы не нашли, или непонятное значение попадут сюда — со ссылкой на источник.
 
 </Note>
 

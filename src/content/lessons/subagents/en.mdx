@@ -1,6 +1,5 @@
 ---
 title: "Subagents"
-source: "Claude AI System Guide/agents/source/pages/subagents.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 A subagent is a helper with its own context window, its own system prompt and its own tools. The main conversation hands it a task; the subagent reads files and runs commands on its side, and only a report comes back. This lesson covers how it works in Claude Code, what exactly the model receives, how to configure subagents and when not to call them, and how to do the same in your own agent on the Claude API. Formats were tested on Claude Code 2.1.340 with a mock in place of the model; example 12 on the mock and six SDK versions.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -57,7 +56,7 @@ For a question about what’s already in the conversation, use `/btw`, not a sub
 
 <Callout>
 
-<b>A subagent costs more than it looks.</b> It knows only what the task says, and you see only its report: detail is lost at both handoffs. Each subagent spends its own tokens. Claude Opus 5 delegates more readily than earlier models, so Anthropic advises spelling out when to delegate — only large independent pieces, not work that takes a few calls, and not re-checking your own work — and setting hard limits ([below](#run)). <Cite id="cc-sub-agents" />
+<b>A subagent costs more than it looks.</b> It knows only what the task says, and you see only its report: detail is lost at both handoffs. Each subagent spends its own tokens. Claude Opus 5 delegates more readily than earlier models, so Anthropic advises spelling out when to delegate — only large independent pieces, not work that takes a few calls, and not re-checking your own work — and setting hard limits ([below](#run)). <Cite id="api-prompt-engineering-prompting-claude-opus-5" />
 
 </Callout>
 
@@ -177,14 +176,14 @@ The docs: limit tool access — grant only what’s needed, for security and foc
 ### 5. A model to match the job [#ex-model]
 
 <DoDont>
-<Dont title={"The strongest model for a search"}>
+<Dont title={"An expensive model for a search"}>
 
 ```yaml
 name: file-finder
 model: opus
 ```
 
-Searching and routine runs don’t need the most capable model, and many of them add up.
+Searching and routine runs don’t need a model this capable, and many of them add up.
 
 </Dont>
 <Do title={"A cheaper model for routine"}>
@@ -290,7 +289,7 @@ Tested: the agent listing shows “- money-reviewer: … (Tools: Read, Grep, Glo
 - <b>Subfolders are fine:</b> `agents/review/`. An agent’s identity is only its `name`, not the path; in a plugin the subfolder becomes part of the name: `my-plugin:review:security`.
 - <b>Edits on the fly:</b> changes in `.claude/agents/` and `~/.claude/agents/` are picked up within seconds. Folders from `--add-dir` aren’t watched — restart for those.
 - **Plugin agents** ignore `hooks`, `mcpServers` and `permissionMode`, for security.
-- **A file is skipped** with no `name` or `description`, `---` not on the first line, YAML that doesn’t parse, or a name starting with `-`, containing `:` or over 256 characters. The reason is in `--debug`; check ahead with `claude plugin validate .claude/agents`. <Cite id="cc-sub-agents" />
+- **A file is skipped** with no `name` or `description`, `---` not on the first line, YAML that doesn’t parse, or a name starting with `-`, containing `:` or over 256 characters. The reason is in `--debug`, but a file with no `name` or no `---` on the first line is simply treated as documentation. `claude plugin validate .claude/agents` finds YAML that doesn’t parse ahead of time, but not a missing `name`. <Cite id="cc-sub-agents" />
 
 ```powershell file="PowerShell: a subagent for this session only" notab
 claude --agents @'
@@ -326,7 +325,7 @@ Only `name` and `description` are required. Multi-word fields are camelCase (`ma
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan` ([when it applies](#permissions)) |
 | `maxTurns` | a turn cap; at the cap the output is marked partial, and the work can be resumed |
 | `skills` | skills whose full content is injected at startup (first 32 names) |
-| `mcpServers` | MCP servers for this agent only: by name or defined inline |
+| `mcpServers` | MCP servers to add to the ones the agent inherits: by name (already configured) or defined inline (only this agent has it) |
 | `hooks` | hooks while the agent runs ([below](#hooks)) |
 | `memory` | `user`, `project`, `local` — its own memory across sessions ([below](#memory)) |
 | `background` | `true` — always in the background, even when Claude asks to wait |
@@ -451,7 +450,7 @@ mcpServers:
 Use the Playwright tools to navigate, screenshot, and interact with pages.
 ```
 
-- <b>`mcpServers` keeps tool descriptions out of the main conversation:</b> the server connects when the agent starts and disconnects when the last agent using it finishes.
+- <b>An inline server in `mcpServers` keeps its tool descriptions out of the main conversation:</b> it connects when the agent starts and disconnects when the last agent using it finishes.
 - **An inline server** from a project’s `.claude/agents/` loads only after you trust the folder (2.1.238+); a parent folder’s trust and `-p` don’t count. From `~/.claude/agents/` and `--agents` there’s no such check.
 - <b>Whom a session agent may call:</b> with `claude --agent coordinator`, `tools: Agent(worker, researcher), Read` limits the types. In an ordinary subagent the list in parentheses is ignored — `Agent` only allows nesting.
 
@@ -617,7 +616,7 @@ You are a database analyst with read-only access. Execute SELECT queries to answ
 
 <Note>
 
-An example from the docs: the script reads the call’s JSON from stdin and exits with 2 if the command contains INSERT, UPDATE, DELETE and the like. Hooks themselves are [Hooks](/learn/hooks). <Cite id="cc-sub-agents" />
+An example from the docs: the script reads the call’s JSON from stdin and exits with 2 if the command contains INSERT, UPDATE, DELETE and the like. Other writes get through, so connect with a read-only database user; on macOS and Linux make the script executable (`chmod +x`), or it blocks nothing. Hooks themselves are [Hooks](/learn/hooks). <Cite id="cc-sub-agents" />
 
 </Note>
 
@@ -627,8 +626,8 @@ The Messages API has no “subagent” parameter: it’s a technique, not a feat
 
 <Steps>
 
-1. **A delegation tool** (`delegate`, `Workflow` — any name): “to whom” and “task” fields; the description says who exists and when to call whom. <Cite id="cc-agent-sdk-subagents" />
-2. <b>The subagent loop:</b> `messages = [task]`, its own `system`, `tools` and `model`, a turn cap. Its history never mixes with the main one. <Cite id="cc-agent-sdk-subagents" />
+1. **A delegation tool** (`delegate`, `Workflow` — any name): “to whom” and “task” fields; the description says who exists and when to call whom. <Cite id="api-mid-conversation-effort-example" />
+2. <b>The subagent loop:</b> `messages = [task]`, its own `system`, `tools` and `model`, a turn cap. Its history never mixes with the main one. <Cite id="api-mid-conversation-effort-example" />
 3. <b>A structured report:</b> a `report_findings` tool (summary + findings with evidence) — easier to parse and check than prose.
 4. <b>Independent assignments run in parallel,</b> with a concurrency cap; one subagent failing becomes an error string instead of ending the whole answer.
 5. <b>Limits:</b> subagent turns, runs per question, and no delegation tool for subagents themselves — so no nesting.
@@ -828,14 +827,14 @@ You are a helpful assistant.
 </Do>
 </DoDont>
 
-## The course: where subagents fit [#course]
+## In a project: running the tests and checking the tools [#project]
 
-The course has no subagents, but `part_8` is a good place for two. The MCP server’s tests (`uv run pytest`) produce long output that matters only on failure — the classic “isolate a high-volume operation” case. And checking tools against the standard in `part_8/CLAUDE.md` is read-only work with its own checklist.
+The sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)) is a good place for two subagents. The MCP server’s tests (`uv run pytest`) produce long output that matters only on failure — the classic “isolate a high-volume operation” case. And checking tools against the standard in `docs-server/CLAUDE.md` is read-only work with its own checklist.
 
-- **test-runner** — on the right: Haiku, Bash to run things, a report of failing tests only.
-- **The tool standard** already exists as the `register-mcp-tool` skill from [Skills](/learn/skills#course). A subagent with `skills: [register-mcp-tool]` and `tools: Read, Grep, Glob` can check every file in `tools/` against it and return a list, keeping the main conversation clean.
+- **test-runner** — below: Haiku, Bash to run things, a report of failing tests only.
+- **The tool standard** already exists as the `register-mcp-tool` skill from [Skills](/learn/skills#project). A subagent with `skills: [register-mcp-tool]` and `tools: Read, Grep, Glob` can check every file in `tools/` against it and return a list, keeping the main conversation clean.
 
-```markdown file="part_8/.claude/agents/test-runner.md — a proposal" notab
+```markdown file="docs-server/.claude/agents/test-runner.md" notab
 ---
 name: test-runner
 description: Runs the project's pytest suite and reports only the failing tests with their errors. Use after code changes or when asked to run the tests.
@@ -852,7 +851,7 @@ If everything passes, say so in one line. Do not edit files.
 
 <Note>
 
-This is an example, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. Bash can technically change files, so “do not edit” is a request here; a hook or a `deny` rule enforces it.
+This is an example: try it in a copy of the project. Bash can technically change files, so “do not edit” is a request here; a hook or a `deny` rule enforces it.
 
 </Note>
 
@@ -901,19 +900,11 @@ About an hour. Steps 1–5 in Claude Code on your subscription; step 6 is free (
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. The Agent tool, the agent listing, the subagent request, parallel calls, the report frame, report scanning, background launch and notification, forks, `omitClaudeMd`, `skills`, `memory`, `maxTurns`, `--agents`, deny rules and `money-reviewer` were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 12 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). The Agent tool, the agent listing, the subagent request, parallel calls, the report frame, report scanning, background launch and notification, forks, `omitClaudeMd`, `skills`, `memory`, `maxTurns`, `--agents`, deny rules and `money-reviewer` were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 12 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0.
 
 </Note>
 
@@ -923,5 +914,4 @@ All opened and checked on 2026-12-10. The Agent tool, the agent listing, the sub
 - [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example) — a subagent as a loop with report\_findings, fan-out, journaling, a verification wave
 - [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) — controlling subagent spawning
 - [Models overview](https://platform.claude.com/docs/en/models/overview) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) — model ids, prices, no fallback on Haiku 5.5
-- The course: `part_8` (read only)
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — an Anthropic guide (PDF)

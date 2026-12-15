@@ -6,7 +6,7 @@ title: "Glossary"
 
 The words this guide uses, each with a short meaning in plain language and the lesson where it’s explained. Terms of Claude Code and of the Claude API are in separate tables, followed by the commands you’ll type most, and the old names you’ll still meet in blog posts.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Claude API</Pill> <Pill>checked 2026-12-11</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -48,7 +48,7 @@ A new session starts with an empty context window; what Claude saw yesterday isn
 CLAUDE.md (you write) · auto memory (Claude writes) · the memory tool (your agent)
 ```
 
-CLAUDE.md loads at the start of every session; auto memory holds Claude’s own notes per repository; on the API every request carries the whole conversation. <Cite id="cc-glossary" /> <Cite id="api-working-with-messages" />
+CLAUDE.md loads at the start of every session; auto memory holds Claude’s own notes per repository; on the API, by default, every request carries the whole conversation. <Cite id="cc-glossary" /> <Cite id="api-working-with-messages" />
 
 </Do>
 </DoDont>
@@ -141,7 +141,7 @@ Even at temperature 0, identical inputs can give different outputs across API ca
 the same 20 cases → a grader → a score you compare between versions
 ```
 
-Judge outputs by criteria, not by exact repetition ([Prompt evaluation](/learn/prompt-evals)). With API version `2026-10-21`, `temperature`, `top_p` and `top_k` are rejected on every model; Claude 5 models reject non-default values on older versions too ([Thinking and effort](/learn/thinking)). <Cite id="api-develop-tests" />
+Judge outputs by criteria, not by exact repetition ([Prompt evaluation](/learn/prompt-evals)). With API version `2026-10-21`, `temperature`, `top_p` and `top_k` are rejected on every model; Claude 4.7 and later models reject non-default values on older versions too ([Thinking and effort](/learn/thinking)). <Cite id="api-working-with-messages" /> <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
@@ -206,7 +206,7 @@ See [Old names](#renamed) below. <Cite id="cc-glossary" />
 | Auto mode | A permission mode where a classifier reviews actions instead of you | [Claude Code in action](/learn/claude-code) |
 | Bare mode | `--bare`: start without hooks, skills, MCP servers, auto memory or CLAUDE.md; for scripts and CI | [Claude Code in action](/learn/claude-code) |
 | Bundled skills | Skills that ship with Claude Code, such as `/code-review`, `/batch`, `/loop` | [Skills](/learn/skills) |
-| Checkpoint | A restore point per prompt; `/rewind` restores files edited by Claude’s file tools, not Bash changes | [Claude Code in action](/learn/claude-code) |
+| Checkpoint | A restore point per prompt; `/rewind` restores files that Claude edited with its file tools; a file changed only by Bash stays as it is | [Claude Code in action](/learn/claude-code) |
 | CLAUDE.md | Instructions you write, loaded every session; the project-root file survives compaction | [CLAUDE.md and memory](/learn/memory) |
 | Compaction | Summarizing the conversation when it nears the auto-compact window; `/compact` by hand | [The context window](/learn/context-window) |
 | Connector | An MCP server added to your claude.ai account; appears in `/mcp` | [MCP](/learn/mcp) |
@@ -224,7 +224,7 @@ See [Old names](#renamed) below. <Cite id="cc-glossary" />
 | Permission rule | Allow, ask or deny for a tool and argument pattern; evaluated deny → ask → allow | [Claude Code in action](/learn/claude-code) |
 | Plan mode | Claude reads and proposes a plan before changing anything; `/plan` or `Shift+Tab` | [Claude Code in action](/learn/claude-code) |
 | Plugin | Skills, hooks, subagents and MCP servers packed as one installable unit | [Plugins](/learn/plugins) |
-| Project trust | Your approval of a folder; until then some repository-supplied content is held back | [Plugins](/learn/plugins) |
+| Workspace trust | Your approval of a folder; until then some repository-supplied content is held back | [Plugins](/learn/plugins) |
 | Prompt injection | Hostile instructions inside a file, page or tool result | [MCP](/learn/mcp) |
 | Rules | Instruction files in `.claude/rules/`; with `paths` they load only for matching files | [CLAUDE.md and memory](/learn/memory) |
 | Sandboxing | OS-level file and network isolation for Bash commands; separate from permission rules | [Claude Code in action](/learn/claude-code) |
@@ -281,8 +281,8 @@ From the full list of Claude Code commands: <Cite id="cc-commands" />
 | `/rewind` | Restore code and/or conversation to an earlier point |
 | `/resume`, `/branch`, `/fork` | Return to a session; branch the conversation; copy it into a background session |
 | `/btw [question]` | A side question that isn’t added to the conversation |
-| `/mcp`, `/hooks`, `/skills`, `/plugin` | View and manage MCP servers, hooks, skills, plugins |
-| `/tasks`, `/workflows` | Background work in this session; running and saved workflows |
+| `/mcp`, `/hooks`, `/skills`, `/plugin` | Manage MCP servers, skills and plugins; view hooks (read-only) |
+| `/tasks`, `/workflows` | Background work in this session; running and completed workflows |
 | `/diff` | Review the changes in your working tree |
 | `/code-review`, `/security-review` | Review the current changes; check the branch for vulnerabilities |
 | `/doctor [prompt-audit]` | Check the setup; audit instruction files |
@@ -299,19 +299,11 @@ From the full list of Claude Code commands: <Cite id="cc-commands" />
 
 <Cite id="cc-glossary" />
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. A term you couldn’t find, or a meaning that wasn’t clear, goes here with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-11.
+All opened and checked on 2026-12-11 (the lesson was checked against them again on 2026-12-15).
 
 </Note>
 

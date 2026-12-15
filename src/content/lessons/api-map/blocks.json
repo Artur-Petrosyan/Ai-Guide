@@ -88,7 +88,7 @@
           "lang": "ru"
          },
          "c": [
-          "ЧАСТИ 2–3"
+          "ИЗМЕРИТЬ КАЧЕСТВО"
          ]
         },
         {
@@ -100,7 +100,7 @@
           "lang": "en"
          },
          "c": [
-          "PARTS 2–3"
+          "MEASURE QUALITY"
          ]
         },
         {
@@ -158,7 +158,7 @@
           "lang": "ru"
          },
          "c": [
-          "ЧАСТИ 1, 3"
+          "СФОРМУЛИРОВАТЬ ТОЧНЕЕ"
          ]
         },
         {
@@ -170,7 +170,7 @@
           "lang": "en"
          },
          "c": [
-          "PARTS 1, 3"
+          "PHRASE IT BETTER"
          ]
         },
         {
@@ -443,7 +443,7 @@
           "lang": "ru"
          },
          "c": [
-          "ЧАСТЬ 1"
+          "ОДИН ЗАПРОС"
          ]
         },
         {
@@ -455,7 +455,7 @@
           "lang": "en"
          },
          "c": [
-          "PART 1"
+          "ONE REQUEST"
          ]
         },
         {
@@ -592,7 +592,7 @@
           "lang": "ru"
          },
          "c": [
-          "ЧАСТЬ 4"
+          "ИНСТРУМЕНТЫ"
          ]
         },
         {
@@ -604,7 +604,7 @@
           "lang": "en"
          },
          "c": [
-          "PART 4"
+          "TOOLS"
          ]
         },
         {
@@ -719,7 +719,7 @@
           "lang": "ru"
          },
          "c": [
-          "ЧАСТЬ 5"
+          "ПОДЛОЖИТЬ ДОКУМЕНТЫ"
          ]
         },
         {
@@ -731,7 +731,7 @@
           "lang": "en"
          },
          "c": [
-          "PART 5"
+          "SUPPLY DOCUMENTS"
          ]
         },
         {
@@ -882,7 +882,7 @@
         "lang": "ru"
        },
        "c": [
-        "Карта курса. Синие стрелки — единственное, что идёт по сети к Claude; всё остальное живёт в вашем коде."
+        "Всё на одной карте. Синие стрелки — единственное, что идёт по сети к Claude; всё остальное живёт в вашем коде, а эмбеддинги считает отдельный поставщик."
        ]
       },
       {
@@ -891,7 +891,7 @@
         "lang": "en"
        },
        "c": [
-        "The course on one map. Blue arrows are the only traffic to Claude; everything else lives in your code."
+        "Everything on one map. Blue arrows are the only traffic to Claude; everything else lives in your code, and embeddings come from a separate provider."
        ]
       }
      ]
@@ -992,7 +992,7 @@
           "lang": "ru"
          },
          "c": [
-          "Python из ноутбуков курса (сокращено)"
+          "Python (сокращено)"
          ]
         },
         {
@@ -1001,7 +1001,7 @@
           "lang": "en"
          },
          "c": [
-          "Python from the course notebooks (shortened)"
+          "Python (shortened)"
          ]
         }
        ]
@@ -1018,7 +1018,7 @@
           "lang": "ru"
          },
          "c": [
-          "JavaScript из JS-версии курса (сокращено)"
+          "JavaScript (сокращено)"
          ]
         },
         {
@@ -1027,7 +1027,7 @@
           "lang": "en"
          },
          "c": [
-          "JavaScript from the JS port of the course (shortened)"
+          "JavaScript (shortened)"
          ]
         }
        ]
@@ -1114,7 +1114,7 @@
         "lang": "ru"
        },
        "c": [
-        "best и bad practices, в том числе найденные в этом коде"
+        "best и bad practices"
        ]
       },
       {
@@ -1123,7 +1123,7 @@
         "lang": "en"
        },
        "c": [
-        "best and bad practices, including ones found in this code"
+        "best and bad practices"
        ]
       }
      ]

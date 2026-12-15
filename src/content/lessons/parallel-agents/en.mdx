@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Several agents at once can cover more ground than one: more files, more sources, more hypotheses, in less time. They also cost many times more and can repeat each other or drift. This lesson covers when parallel work pays, the five ways Claude Code runs it — subagents, agent view, agent teams, dynamic workflows, projects — with worktrees to keep edits apart, and how to build the same thing in your own code: a plan in code, workers in parallel, and an independent cross-check before anything is reported. A dynamic workflow and a worktree session were run in Claude Code 2.1.340 with a mock in place of the model; example 17 on the mock.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agents on the Claude API</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agents on the Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -29,7 +29,7 @@ find uses of the deprecated `fetchUser()`; report each as `file:line`. Don't edi
 
 ## When several agents pay off [#what]
 
-Anthropic’s research system is the clearest case: a lead agent on Claude Opus 4 with Claude Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on an internal research eval, mostly on breadth-first questions with many independent directions. The price is tokens: agents use about 4× the tokens of a chat, multi-agent systems about 15×. In that analysis token usage alone explained 80% of the difference in performance. <Cite id="art-multi-agent-research-system" />
+Anthropic’s research system is the clearest case: a lead agent on Claude Opus 4 with Claude Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on an internal research eval, mostly on breadth-first questions with many independent directions. The price is tokens: agents use about 4× the tokens of a chat, multi-agent systems about 15×. On a separate test, BrowseComp, token usage alone explained 80% of the variance in performance. <Cite id="art-multi-agent-research-system" />
 
 - <b>It pays</b> when the work splits into independent pieces: many files, many sources, competing hypotheses, a review from several angles. <Cite id="art-multi-agent-research-system" /> <Cite id="cc-agent-teams" />
 - <b>It doesn’t</b> for sequential work, edits to the same file, or tasks with many dependencies: one session or one subagent does better. <Cite id="cc-agent-teams" />
@@ -63,7 +63,7 @@ Anthropic’s early research agents made exactly this error — spawning 50 suba
 fact-finding → 1 agent, 3–10 tool calls · comparison → 2–4 subagents · broad research → more
 ```
 
-Their fix: scaling rules in the prompt. Start with a small slice and look at the tokens before going wide. <Cite id="art-multi-agent-research-system" />
+Their fix: scaling rules in the prompt. <Cite id="art-multi-agent-research-system" /> Start with a small slice and look at the tokens before going wide. <Cite id="cc-workflows" />
 
 </Do>
 </DoDont>
@@ -242,11 +242,11 @@ const audits = await pipeline(found.files, file =>
 return audits.filter(Boolean)
 ```
 
-- **`agent()`** starts one subagent; with a `schema` it returns JSON instead of prose. **`pipeline()`** runs one per item, **`parallel()`** runs a set at once. An agent that is stopped or fails resolves to `null` — hence `filter(Boolean)`. <Cite id="cc-workflows" />
-- **You must ask for it.** In the experiment the Workflow tool’s description told Claude to run it only on an explicit opt-in — “ultracode”, “use a workflow”, a named workflow — and otherwise to describe the plan and its rough cost and ask.
+- **`agent()`** starts one subagent; with a `schema` it returns JSON instead of prose. **`pipeline()`** runs one per item, **`parallel()`** runs a set at once. An agent you stop, or one that hits an unrecoverable API error, resolves to `null` — hence `filter(Boolean)`. One that stalls on every attempt or never matches its `schema` fails with an error, which can end the run if you await `agent()` directly. <Cite id="cc-workflows" />
+- **You must ask for it.** In the experiment the Workflow tool’s description told Claude to run it only on an explicit opt-in — “ultracode”, “use a workflow”, a named workflow — and otherwise to describe the plan and its rough cost and ask. With `/effort ultracode` on, Claude plans workflows without being asked. On the Pro plan workflows are off until you turn on Dynamic workflows in `/config`. <Cite id="cc-workflows" />
 - **What the run looked like:** the tool returned at once with a task ID and the path of the saved script; the three reviewers started within 0.15 s; each verifier started as soon as its review returned; the result came back as a task notification with the script’s return value.
 - **A workflow agent** got a system prompt saying it was spawned by an orchestration script and that its final text is returned verbatim to the script. It had no Agent or Workflow tool.
-- **Save and reuse:** saved workflows live in `.claude/workflows/` and become commands; `/deep-research` is a bundled one; `/workflows` shows runs, phases and each agent’s tokens. <Cite id="cc-workflows" />
+- **Save and reuse:** saved workflows live in `.claude/workflows/` and become commands; `/deep-research` is a bundled one; `/workflows` shows runs, their phases, and each agent’s prompt, tool calls and result. <Cite id="cc-workflows" />
 
 | Limit | Value |
 | --- | --- |
@@ -260,19 +260,19 @@ return audits.filter(Boolean)
 
 <Note>
 
-**Cost:** a run with more than 25 agents or more than 1.5 million projected tokens shows a `Large workflow` warning; it doesn’t stop the run. Agents with the same model, tools and prompt prefix share the prompt cache: Claude Code holds the others for up to 5 seconds so they read the prefix the first one cached. Try a small slice first. <Cite id="cc-workflows" />
+**Cost:** a run with more than 25 agents or more than 1.5 million projected tokens shows a `Large workflow` warning; it doesn’t stop the run. Agents with the same model, effort level, agent type, tools, output schema and working directory share the prompt cache: Claude Code holds the others for up to 5 seconds so they read the prefix the first one cached. Try a small slice first. <Cite id="cc-workflows" />
 
 </Note>
 
 ## Agent teams [#teams]
 
-A team is a lead session that spawns teammates, a shared task list they claim work from, and mailboxes for messages between them. Each teammate is a separate Claude Code instance with its own context; they talk to each other directly, and you can talk to any of them. It’s experimental and off by default: turn it on with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the environment or in `env` of `settings.json`. <Cite id="cc-agent-teams" />
+A team is a lead session that spawns teammates, a shared task list they claim work from, and mailboxes for messages between them. The task list needs the Task tools, which by default exist only on Opus 4.7, Sonnet 4.6, Haiku 4.5 and older models; on newer ones teammates coordinate through messages unless you start Claude Code with `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`. <Cite id="cc-tools-reference" /> Each teammate is a separate Claude Code instance with its own context; they talk to each other directly, and you can talk to any of them. It’s experimental and off by default: turn it on with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in the environment or in `env` of `settings.json`. <Cite id="cc-agent-teams" />
 
 |   | Subagents | Agent teams |
 | --- | --- | --- |
 | Context | their own; results go back to the caller | their own; fully independent |
 | Communication | report to the caller | message each other directly |
-| Coordination | the main agent manages the work | a shared task list, self-coordination |
+| Coordination | the main agent manages the work | self-coordination through messages, plus a shared task list where the Task tools are on |
 | Token cost | lower: summaries come back | higher: every teammate is a full instance |
 
 <Cite id="cc-agent-teams" />
@@ -288,7 +288,7 @@ A team is a lead session that spawns teammates, a shared task list they claim wo
 
 - <b>Isolation is enforced.</b> In an isolated session Claude Code blocks edits to the main checkout, commands that run there, and git redirected into it. In the experiment a Write to the main copy came back as an error: “This session is isolated in the worktree … Edit the worktree copy of this file instead of the shared-checkout path.” The file didn’t change. Shell commands that write there without git, such as `cp`, aren’t caught. <Cite id="cc-worktrees" />
 - **Subagents in worktrees:** ask Claude to “use worktrees for your agents”, or put `isolation: worktree` in a subagent’s frontmatter. <Cite id="cc-worktrees" />
-- **`.worktreeinclude`** copies gitignored files such as `.env` into each new worktree; a fresh worktree doesn’t have them. <Cite id="cc-worktrees" />
+- **`.worktreeinclude`** lists, in `.gitignore` syntax, which gitignored files (such as `.env`) to copy into each new worktree; a fresh worktree doesn’t have them. <Cite id="cc-worktrees" />
 - **Cleanup:** on exit Claude removes a clean worktree or asks about one with work in it; gitignored files don’t count and can be lost. `-p` runs leave their worktrees; in the experiment it stayed, locked, on its branch. <Cite id="cc-worktrees" />
 
 ## Agent view, background sessions and messages [#agent-view]
@@ -441,11 +441,11 @@ Before running, show me the plan and a rough cost.
 
 </Recipe>
 
-## The course: where parallel agents fit [#course]
+## In a project: a docstring check, one agent per file [#project]
 
-The course has no parallel agents, but `part_8` gives a natural job for a workflow: its `CLAUDE.md` sets a standard for tool docstrings, `tools/math.py` is the reference, and the tools live as separate files in `tools/`. One reviewer per file against the standard, then an independent check of each finding, is exactly the review-and-verify shape.
+The sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)) gives a natural job for a workflow: its `CLAUDE.md` sets a standard for tool docstrings, `tools/math.py` is the reference, and the tools live as separate files in `tools/`. One reviewer per file against the standard, then an independent check of each finding, is exactly the review-and-verify shape.
 
-```text file="prompt for part_8 — a proposal" notab
+```text file="prompt for docs-server" notab
 Use a workflow: for every function in tools/, check its docstring against the
 standard in CLAUDE.md (tools/math.py is the reference). One agent per file,
 then a separate agent verifies each finding against the code. Agents only
@@ -454,7 +454,7 @@ read. Return confirmed findings as path:line — what is missing.
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`, with only a few files at first.
+Try it in a copy of the project, with only a few files at first.
 
 </Note>
 
@@ -493,26 +493,18 @@ About an hour. Steps 1–3 in Claude Code on your subscription; step 4 is free (
 <Steps>
 
 1. In a copy of `examples/17-parallel-agents/sample`, ask Claude Code: “Use a workflow to review the money code in shop/ and verify each finding.” Open the script it saved. What phases did it make?
-2. Run `/workflows` while it runs: how many agents, how many tokens each?
+2. Run `/workflows` while it runs: how many agents, how many tokens?
 3. Start `claude -w try-1` in a git repository and ask Claude to edit a file of the main checkout by its full path. What did it get back? Where is the worktree?
 4. Example 17 on the mock: `python parallel_review.py`. Which finding did the cross-check reject, and why?
 5. Against the API: did the real reviewers produce any finding the verifiers rejected? How many tokens did the Opus verifiers use compared with the Haiku reviewers?
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. A dynamic workflow (the Workflow tool’s description, the launch, the agents’ requests and system prompt, the pipeline timing, the completion notice) and a `--worktree` session (the folder, the branch, the blocked edit, the lock after `-p`) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API. Agent teams and agent view were not run. Example 17 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). A dynamic workflow (the Workflow tool’s description, the launch, the agents’ requests and system prompt, the pipeline timing, the completion notice) and a `--worktree` session (the folder, the branch, the blocked edit, the lock after `-p`) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API. Agent teams and agent view were not run. Example 17 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0.
 
 </Note>
 
@@ -524,5 +516,4 @@ All opened and checked on 2026-12-10. A dynamic workflow (the Workflow tool’s 
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — results, token cost, delegation, effort scaling
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — start with one agent
 - [Commands](https://code.claude.com/docs/en/commands) — `/batch` · [Costs](https://code.claude.com/docs/en/costs)
-- The course: `part_8` (read only)
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — results as JSON; which models reject a forced tool

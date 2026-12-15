@@ -1,6 +1,5 @@
 ---
 title: "The context window"
-source: "Claude AI System Guide/agents/source/pages/context.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 The model has no memory between requests. Everything it knows about the session sits in the context window: instructions, files it read, its own replies, and text you never see in the terminal. The window has a size limit, and quality drops well before it is full. So the key skill with agents is deciding what goes into the context, and when.
 
-<Pill kind="gen">the principles are common to all agents</Pill> <Pill kind="cc">commands and numbers are Claude Code’s</Pill> <Pill>checked 2026-12-09</Pill>
+<Pill kind="gen">the principles are common to all agents</Pill> <Pill kind="cc">commands and numbers are Claude Code’s</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -37,7 +36,7 @@ hooks and a subagent, and shows what each step adds to the window.
 
 ## What context is <Pill kind="gen">common</Pill> [#what]
 
-Anthropic defines context as the set of tokens included when sampling from the model. In an agent it is everything sent in the next request: the system prompt, the tool definitions and the whole message history with tool results (see [the loop in API requests](/learn/agent-loop#api)). <Cite id="cc-context-window" />
+Anthropic defines context as the set of tokens included when sampling from the model. In an agent it is everything sent in the next request: the system prompt, the tool definitions and the whole message history with tool results (see [the loop in API requests](/learn/agent-loop#api)). <Cite id="art-effective-context-engineering-for-ai-agents" />
 
 In Claude Code the context holds the conversation history, file contents, command output, CLAUDE.md, auto memory, loaded skills and system instructions. It fills as you work, and Claude Code compacts it automatically.
 
@@ -239,9 +238,9 @@ The same session from the docs, step by step: a task about token refresh in auth
 
 ## What survives compaction <Pill kind="cc">Claude Code</Pill> [#compact]
 
-Compaction replaces the conversation history with a structured summary. The summary keeps requests and key code, but detailed instructions from early in the conversation can be lost. Keep rules you always need in CLAUDE.md, not in the chat. <Cite id="cc-context-window" />
+Compaction replaces the conversation history with a structured summary. The summary keeps requests and key code, but detailed instructions from early in the conversation can be lost. Keep rules you always need in CLAUDE.md, not in the chat. <Cite id="cc-context-window" /> <Cite id="cc-how-claude-code-works" />
 
-- A file over 5,000 tokens comes back as a path reference (`Referenced file`), not its content. <Cite id="cc-context-window" />
+- A file can come back as just its path (`Referenced file`), not its content. <Cite id="cc-context-window" />
 - A rule with `paths:` and a nested CLAUDE.md enter the history, so they go into the summary. If a rule must survive compaction, drop `paths:` or move it to the project-root CLAUDE.md.
 - A long skill is cut to the cap, keeping the start of the file. Put what matters most at the top of `SKILL.md`.
 
@@ -313,11 +312,11 @@ Extra context doesn’t just use up the window; it adds noise: a skill may fail 
 
 ## The same in the API: counting tokens <Pill kind="gen">API</Pill> [#api]
 
-In your own agent you decide what goes into a request and can learn its cost in advance. `messages.count_tokens` takes the same fields as a normal request (system, tools, messages, images and PDFs) and returns the input token count. Counting is free, with a requests-per-minute limit; the number is an estimate and can differ slightly. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+In your own agent you decide what goes into a request and can learn its cost in advance. `messages.count_tokens` takes the same fields as a normal request (system, tools, messages, images and PDFs as base64; server tools except the advisor tool, the MCP connector and files by URL or `file_id` return an error) and returns the input token count. Counting is free, with a requests-per-minute limit; the number is an estimate and can differ slightly. <Cite id="api-token-counting" />
 
 Models from Claude 4.7 on use a newer tokenizer: the same text yields about 30% more tokens than on earlier models. Recount prompts against the model you will use. <Cite id="api-token-counting" />
 
-The example in [examples/02-context](/examples/02-context/count_tokens.py) measures what your CLAUDE.md costs in one request and over 20 agent requests. Context management in the API itself — server-side compaction and clearing old tool results (both in beta) — gets its own lesson later; for saving on a repeated prefix see [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+The example in [examples/02-context](/examples/02-context/count_tokens.py) measures what your CLAUDE.md costs in one request and over 20 agent requests. Context management in the API itself — server-side compaction and clearing old tool results (both in beta) — gets its own lesson later; for saving on a repeated prefix see [Prompt caching](/learn/caching). <Cite id="api-compaction" /> <Cite id="api-context-editing" />
 
 <CodeTabs>
 
@@ -388,19 +387,11 @@ About 15 minutes. Step 4 calls the API, but token counting is free.
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-09.
+All opened and checked on 2026-12-09 (the lesson was checked against them again on 2026-12-15).
 
 </Note>
 

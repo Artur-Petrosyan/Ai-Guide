@@ -42,7 +42,7 @@ const stage = [
       row("user", { lit: 1 }, [blk("", "Use a workflow to review the money code in shop/ and verify each finding.",
         "Используй workflow: проверь код с деньгами в shop/ и перепроверь каждую находку.")],
       sr("the explicit opt-in the tool asks for", "явная просьба, которой требует инструмент")),
-      row("main", { a: true, from: 2, lit: 2 }, [blk("tu", "Workflow {script: meta + parallel(review ×3) + pipeline(verify)}")]),
+      row("main", { a: true, from: 2, lit: 2 }, [blk("tu", "Workflow {script: meta + 3 reviews, each followed by its verify}")]),
       row("script", { from: 2, lit: 2 }, [blk("sy", "Workflow launched in background. Task ID: ws0lvcccr"), blk("sy", "Script file: …/workflows/scripts/money-review-wf_….js")],
         sr("the main turn ends; the run goes on", "ход основного разговора закончен; прогон идёт дальше")),
       row("agent", { from: 3, lit: 3 }, [blk("tr", "review shop/cart.py"), blk("tr", "review shop/prices.py"), blk("tr", "review shop/tax.py")],

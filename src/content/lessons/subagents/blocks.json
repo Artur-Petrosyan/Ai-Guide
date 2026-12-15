@@ -1256,7 +1256,7 @@
       "lang": "ru"
      },
      "c": [
-      "Последний ответ subagent возвращается результатом Agent в рамке: «[Subagent hand-back] … The report follows:», строки отчёта с отступом, ",
+      "Здесь subagent работает на переднем плане; в фоне, то есть по умолчанию, отчёт приходит позже уведомлением. Последний ответ subagent возвращается результатом Agent в рамке: «[Subagent hand-back] … The report follows:», строки отчёта с отступом, ",
       {
        "t": "code",
        "c": [
@@ -1286,7 +1286,7 @@
       "lang": "en"
      },
      "c": [
-      "The subagent’s last reply comes back as the Agent result in a frame: “[Subagent hand-back] … The report follows:”, the report lines indented, an ",
+      "Here the subagent runs in the foreground; in the background, the default, the report arrives later in a notification. The subagent’s last reply comes back as the Agent result in a frame: “[Subagent hand-back] … The report follows:”, the report lines indented, an ",
       {
        "t": "code",
        "c": [

@@ -1,6 +1,5 @@
 ---
 title: "Prompt caching"
-source: "Claude AI System Guide/agents/source/pages/caching.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 At every step an agent resends everything: tools, system prompt, the whole history. Almost all of the request matches the previous one. Prompt caching lets the API resume from an already processed start (prefix): a cache read costs 10% of the input price (5% on Claude Opus 5.5 and Sonnet 5.5), and the response starts sooner. A cache write costs 25% more than ordinary input. The cache hits only on an exact prefix match, so an agent’s main rule is to only ever append to the history.
 
-<Pill kind="gen">cache\_control is a Claude API feature</Pill> <Pill kind="cc">Claude Code caches for you</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="gen">cache\_control is a Claude API feature</Pill> <OnlyAgent agent="claude"><Pill kind="cc">Claude Code caches for you</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">OpenCode places the breakpoints for you</Pill></OnlyAgent> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -17,7 +16,7 @@ At every step an agent resends everything: tools, system prompt, the whole histo
 
 **In one sentence:** prompt caching stores the unchanging beginning of a request — `tools`, then `system`, then `messages` — so the next request with the same prefix reads it at 0.1× the input price (on most models) instead of processing it again. <Cite id="api-prompt-caching" />
 
-**Use it** whenever requests repeat a long prefix: a big system prompt, documents, tool definitions, a growing conversation. **Not** for prompts below the model’s minimum (512 tokens on Claude 5 models): those are processed without caching, with no error. <Cite id="api-prompt-caching" />
+**Use it** whenever requests repeat a long prefix: a big system prompt, documents, tool definitions, a growing conversation. **Not** for prompts below the model’s minimum (512 tokens on most Claude 5 models, 1,024 on Sonnet 5): those are processed without caching, with no error. <Cite id="api-prompt-caching" />
 
 **The smallest cache:** one field at the top of the request; then check `usage`.
 
@@ -230,7 +229,7 @@ print(f"read {u.cache_read_input_tokens} of {total}")
 <Dont title={"5 minutes for a user who pauses"}>
 
 ```text
-request at 10:00 → user reads for 12 minutes → request at 10:12: full price again
+request at 10:00 → user reads for 12 minutes → request at 10:12: a new cache write at 1.25×
 ```
 
 The default cache lives 5 minutes, refreshed on each use. <Cite id="api-prompt-caching" />
@@ -249,7 +248,7 @@ The 1-hour cache costs more to write but survives longer pauses — for agents a
 
 ## The cache across a conversation, request by request <Pill kind="gen">API</Pill> [#flow]
 
-Each row is one request. Breakpoints ◆ sit on the last tool, on the system prompt and on the last block (automatic caching) — as in the course. The color shows how the API processed each block. <Cite id="api-prompt-caching" />
+Each row is one request. Breakpoints ◆ sit on the last tool, on the system prompt and on the last block (automatic caching). The color shows how the API processed each block. <Cite id="api-prompt-caching" />
 
 <Player spec={B["flow:player1"]} />
 
@@ -257,7 +256,7 @@ Each row is one request. Breakpoints ◆ sit on the last tool, on the system pro
 
 Multipliers on the ordinary input price: a 5-minute write ×1.25, a 1-hour write ×2, a read ×0.1. Read exceptions: Claude Opus 5.5 and Sonnet 5.5 ×0.05, Claude Fable 5.2 and 5.1 ×0.025. Breakpoints themselves cost nothing. The multipliers stack with others: the Batch API discount, long-context pricing and so on. <Cite id="api-prompt-caching" /> <Cite id="pricing" />
 
-Payoff: the 5-minute cache pays from the second request (1.25 + 0.1 is less than 2), the 1-hour one from the third (2 + 0.1 exceeds 2, but 2 + 0.2 is less than 3). <Cite id="api-prompt-caching" />
+Payoff: the 5-minute cache pays from the second request (1.25 + 0.1 is less than 2), the 1-hour one from the third (2 + 0.1 exceeds 2, but 2 + 0.2 is less than 3). <Cite id="pricing" />
 
 | Model, $ per million | Input | 5m write | 1h write | Read |
 | --- | --- | --- | --- | --- |
@@ -265,7 +264,7 @@ Payoff: the 5-minute cache pays from the second request (1.25 + 0.1 is less than
 | Claude Sonnet 5.5 | 2 | 2.50 | 4 | 0.10 |
 | Claude Haiku 5.5 (up to 100k tokens) | 0.10 | 0.125 | 0.20 | 0.01 |
 | Claude Fable 5.2 | 8 | 10 | 16 | 0.20 |
-| Claude Sonnet 4.6 (course) | 3 | 3.75 | 6 | 0.30 |
+| Claude Sonnet 4.6 | 3 | 3.75 | 6 | 0.30 |
 
 <Note>
 
@@ -285,7 +284,7 @@ A request’s whole input is the sum of the three fields. If both cache fields a
 
 <CodeTabs>
 
-```python file="a reply from the course notebook (Claude Sonnet 4.6)"
+```python file="a recorded reply, Claude Sonnet 4.6"
 usage=Usage(
     cache_creation=CacheCreation(ephemeral_1h_input_tokens=0,
                                  ephemeral_5m_input_tokens=6325),
@@ -296,7 +295,7 @@ usage=Usage(
 # all input: 1779 + 6325 + 329 = 8433
 ```
 
-```javascript file="a reply from the course notebook (Claude Sonnet 4.6)"
+```javascript file="a recorded reply, Claude Sonnet 4.6"
 usage: {
   cache_creation: { ephemeral_1h_input_tokens: 0,
                     ephemeral_5m_input_tokens: 6325 },
@@ -312,7 +311,7 @@ usage: {
 
 <Note>
 
-Tools were read, system was written: the course puts a breakpoint on both the last tool and the system prompt, and the tools entry was left from an earlier run. The next request within 5 minutes would read 8,104 tokens — at Sonnet 4.6 prices about $0.0034 instead of $0.025.
+Tools were read, system was written: this code puts a breakpoint on both the last tool and the system prompt, and the tools entry was left from an earlier run. The next request within 5 minutes would read 8,104 tokens — at Sonnet 4.6 prices about $0.0034 instead of $0.025.
 
 </Note>
 
@@ -353,7 +352,7 @@ A change at any level invalidates that level and everything after it: `tools` �
 - a new instruction mid-conversation — a `{"role": "system"}` message in `messages`, not an edit to the top-level `system` (Claude Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5, Fable; not Sonnet 5); <Cite id="api-prompt-caching" />
 - a new tool mid-conversation — a `tool_addition` block in such a message (beta `inline-tools-2026-09-15`), leaving `tools` alone;
 - many tools — `defer_loading` and tool search: discovered tools are appended to the history, the prefix stays put;
-- a different effort for one turn — per-message effort in a `role: "system"` message.
+- a different effort from some turn on — per-message effort in a `role: "system"` message (beta `mid-conversation-output-config-2026-07-01`); it holds until a later message changes it.
 
 <Html tree={B["invalidate:html1"]} />
 
@@ -394,7 +393,7 @@ In the SDKs the field goes through `client.beta.messages.create`. It works on th
 
 ## The cache in your own agent <Pill kind="gen">API</Pill> [#agents]
 
-- **Automatic caching** at the top level is a good start for an agent loop: the breakpoint moves to the last block by itself. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **Automatic caching** at the top level is a good start for an agent loop: the breakpoint moves to the last block by itself. <Cite id="api-prompt-caching" />
 - **Build system and tools** once per conversation (see the three habits in [Thinking and effort](/learn/thinking#preserved)): that protects both the cache and thinking blocks.
 - **Thinking blocks** from earlier turns are cached along with the history and count as input tokens when read.
 - **Server tools** (web search, web fetch, code execution): if the request has at least one breakpoint, the API puts a 5-minute breakpoint on their results inside the loop by itself. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
@@ -403,9 +402,11 @@ In the SDKs the field goes through `client.beta.messages.create`. It works on th
 
 <Callout>
 
-**Managed Agents** always cache on their own, for 5 minutes by default; reads and writes show in the session’s usage. More in [Managed Agents](/learn/managed-agents). <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+**Managed Agents** always cache on their own, for 5 minutes by default; reads and writes show in the session’s usage. More in [Managed Agents](/learn/managed-agents). <Cite id="api-prompt-caching" />
 
 </Callout>
+
+<OnlyAgent agent="claude">
 
 ## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
@@ -440,6 +441,24 @@ Claude Code caches for you and builds each request in layers, rarely changing co
 </Do>
 </DoDont>
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## In OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+With an Anthropic model OpenCode places the cache breakpoints itself. In a test run they were on the agent’s prompt, the last system block, the last tool definition and the latest user message. <Cite id="opencode-docs-models" />
+
+- **An AGENTS.md edit mid-session** arrives as a message; in the run the system prompt stayed exactly as it was. <Cite id="opencode-docs-instructions" />
+- **Compaction** asks for its summary with the same system prompt, tools and history as a usual request, so that request can reuse the cache. The next one starts with a rebuilt system prompt and the summary in place of the older conversation. <Cite id="opencode-docs-compaction" />
+- **A subagent** works in its own child session with fresh context and leaves the main session’s history alone: only its report comes back. <Cite id="opencode-docs-agents" />
+
+What fills the window, and what each part costs, is in [The context window](/learn/context-window#costs).
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
+
 ## Claude Code: cache lifetime and checks <Pill kind="cc">Claude Code</Pill> [#claude-code-ttl]
 
 By default the main conversation gets a 1-hour cache only on a Claude subscription, within the plan’s included usage. With an API key, usage credits or a cloud provider it’s 5 minutes. Subagents, compaction and other requests outside the main conversation get 5 minutes. <Cite id="cc-prompt-caching" />
@@ -455,20 +474,39 @@ The docs’ tip: pick the model and effort at the start of a session, and run `/
 | Which TTL a write used | `claude -p "hello" --output-format json` → `usage.cache_creation` |
 | Turn off (for debugging) | `DISABLE_PROMPT_CACHING=1` |
 
-## The course code and today’s API [#course]
+</OnlyAgent>
 
-The `part_6/003_caching.ipynb` notebook uses Claude Sonnet 4.6 and sets two explicit breakpoints: on a copy of the last tool and on the system prompt (\~6k tokens). That still holds. What’s new:
+<OnlyAgent agent="opencode">
+
+## OpenCode: cache lifetime and checks <Pill kind="oc">OpenCode</Pill> [#claude-code-ttl]
+
+Without a setting the provider’s default lifetime applies: 5 minutes on Anthropic. <Cite id="opencode-docs-models" />
+
+| To do | How |
+| --- | --- |
+| An hour instead of 5 minutes | `settings.cache.ttl: "1h"` on the provider; a one-hour write costs 2× the input price, a five-minute one 1.25× |
+| Keep the cache warm while you pause | `"warming": true`: a real request, paid in tokens, at 90% of `cache.ttl` (every four minutes without one), for 30 minutes after your last request; off by default |
+| See what was read and written | `opencode run --format json "hello"`: every `step_finish` event carries `tokens.cache.read` and `tokens.cache.write` |
+| See the cost | `cost` in the same event, or `opencode stats --cost` |
+
+<Cite id="opencode-docs-models" /> <Cite id="opencode-docs-warming" /> <Cite id="opencode-cli-commands" />
+
+</OnlyAgent>
+
+## Older code and today’s API [#older-code]
+
+Older code for Claude Sonnet 4.6 sets two explicit breakpoints: on a copy of the last tool and on the system prompt (\~6k tokens). That still holds. What’s new:
 
 - **Automatic caching** — one top-level `cache_control` field instead of placing breakpoints by hand for the conversation.
 - <b>A lower minimum:</b> 1,024 tokens on Sonnet 4.6, 512 on Claude Opus 5.5 and Sonnet 5.5.
 - <b>Cheaper reads:</b> 5% of the input price on Claude Opus 5.5 and Sonnet 5.5 instead of 10%.
 - **Cache diagnostics** names the cause of a miss.
-- `temperature` from the course’s `chat()` is a 400 error on the new API version ([Thinking and effort](/learn/thinking#course)).
+- Older code passes `temperature`: on the new API version that’s a 400 error ([Thinking and effort](/learn/thinking#older-code)).
 
 <CodeTabs>
 
-```python file="course → now"
-# course: breakpoints by hand on the last tool and on system
+```python file="before → after"
+# before: breakpoints by hand on the last tool and on system
 tools_clone = tools.copy()
 last_tool = tools_clone[-1].copy()          # a copy: the original list stays as it is
 last_tool["cache_control"] = {"type": "ephemeral"}
@@ -476,7 +514,7 @@ tools_clone[-1] = last_tool
 system = [{"type": "text", "text": system,
            "cache_control": {"type": "ephemeral"}}]
 
-# now: the same + automatic caching for the growing conversation
+# after: the same + automatic caching for the growing conversation
 client.messages.create(
     model="claude-opus-5-5", max_tokens=4000,
     tools=tools_clone, system=system, messages=messages,
@@ -484,8 +522,8 @@ client.messages.create(
 )
 ```
 
-```javascript file="course → now"
-// course: breakpoints by hand on the last tool and on system
+```javascript file="before → after"
+// before: breakpoints by hand on the last tool and on system
 const toolsClone = [...tools];
 toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays as it is
   ...tools[tools.length - 1],
@@ -494,7 +532,7 @@ toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays 
 const systemBlocks = [{ type: "text", text: system,
                         cache_control: { type: "ephemeral" } }];
 
-// now: the same + automatic caching for the growing conversation
+// after: the same + automatic caching for the growing conversation
 await client.messages.create({
   model: "claude-opus-5-5", max_tokens: 4000,
   tools: toolsClone, system: systemBlocks, messages,
@@ -578,36 +616,28 @@ if (reason) console.log("diagnostics:", reason.type);       // for example syste
 
 ## Practice [#practice]
 
-About 15 minutes. Steps 2–3 cost money (fractions of a cent). You can first check the code for free on the mock API — it counts the cache by the same rules; see [examples/README.md](/examples/README.md).
+About 15 minutes. Steps 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> cost money (fractions of a cent). You can first check the code for free on the mock API — it counts the cache by the same rules; see [examples/README.md](/examples/README.md).
 
 <Steps>
 
 1. In the calculator above, price your own agent: size of system + tools and requests per task. From which request does the 1-hour cache pay off?
 2. Run `examples/06-caching`. Add up the three usage fields of the second request and compare its price with the uncached price.
 3. Run it with a file under 512 tokens (such as `05-documents/sample.txt`). What do the cache fields show?
-4. In Claude Code, open `/usage` and find the `Prompt cache (main)` line. Switch models with `/model` and look again.
+4. <OnlyAgent agent="claude">In Claude Code, open `/usage` and find the `Prompt cache (main)` line. Switch models with `/model` and look again.</OnlyAgent><OnlyAgent agent="opencode">Run `opencode run --format json "hello"`, then the same with `--continue`. Compare `tokens.cache` in the `step_finish` events.</OnlyAgent>
 5. Find everything in your agent that changes in system or tools between requests.
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12; the test runs used OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mechanism, pricing, minimums, invalidation, TTL, pre-warming
 - [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics)
 - [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) — tools, defer\_loading, server tools
-- [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+- <OnlyAgent agent="claude">[How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Warming](https://opencode.ai/docs/warming/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — breakpoints and lifetime, keeping the cache warm, the events of a run</OnlyAgent>
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)

@@ -1,15 +1,14 @@
 ---
 title: "The agent loop"
-source: "Claude AI System Guide/agents/source/pages/loop.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"The agent loop: ask the model, run the tool, return the result, repeat"}>
 
-In 2025 Anthropic put the definition this way: an agent is a model autonomously using tools in a loop. The model looks at the task and decides which tool to call. The program around it runs the call and returns the result. The model decides what to do next, until the task is done. This lesson takes the loop apart at three levels: how a Claude Code user sees it, what it looks like in API requests, and what the harness does in it.
+In 2025 Anthropic put the definition this way: an agent is a model autonomously using tools in a loop. The model looks at the task and decides which tool to call. The program around it runs the call and returns the result. The model decides what to do next, until the task is done. This lesson takes the loop apart at three levels: how <OnlyAgent agent="claude">a Claude Code</OnlyAgent><OnlyAgent agent="opencode">an OpenCode</OnlyAgent> user sees it, what it looks like in API requests, and what the harness does in it.
 
-<Pill kind="gen">the loop is common to all agents</Pill> <Pill kind="cc">tools and modes are Claude Code’s</Pill> <Pill>checked 2026-12-09</Pill>
+<Pill kind="gen">the loop is common to all agents</Pill> <OnlyAgent agent="claude"><Pill kind="cc">tools and modes are Claude Code’s</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">tools and agents are OpenCode’s</Pill></OnlyAgent> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -162,6 +161,8 @@ The docs: add a continuation prompt in a new user message rather than retrying w
 
 ### 5. Full autonomy only in a sandbox [#ex-sandbox]
 
+<OnlyAgent agent="claude">
+
 <DoDont>
 <Dont title={"Skipping permissions on your laptop"}>
 
@@ -179,10 +180,42 @@ docker run --rm -v "$PWD:/work" my-agent-image claude -p "clean up the repo" --d
 claude --permission-mode auto      # on your own machine
 ```
 
-The docs: `bypassPermissions` is for isolated containers and VMs only; Anthropic recommends testing agents in sandboxed environments with guardrails. <Cite id="cc-permission-modes" /> <Cite id="art-building-effective-agents" />
+The docs: `bypassPermissions` is for isolated containers and VMs only, and as root Claude Code refuses to start in it outside a recognized sandbox, so give the image a non-root user; Anthropic recommends testing agents in sandboxed environments with guardrails. <Cite id="cc-permission-modes" /> <Cite id="art-building-effective-agents" />
 
 </Do>
 </DoDont>
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+<DoDont>
+<Dont title={"Approving everything on your laptop"}>
+
+```bash
+opencode run --auto "clean up the repo"
+```
+
+`--auto` approves every permission that no rule denies, and the `shell` tool has your user’s rights over files, processes and the network. On your own machine one wrong command reaches your real files and accounts. <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-permissions" />
+
+</Dont>
+<Do title={"Rules that ask, or an isolated container"}>
+
+```json
+{ "permissions": [
+  { "action": "shell", "resource": "*", "effect": "ask" },
+  { "action": "shell", "resource": "git status *", "effect": "allow" },
+  { "action": "shell", "resource": "git push *", "effect": "deny" } ] }
+```
+
+On your own machine, let commands ask, and deny what must never happen. Full autonomy belongs in a container or a VM: the docs describe no sandbox for commands. Anthropic recommends testing agents in sandboxed environments with guardrails. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-cli-web" /> <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Three phases: “fix the failing tests” <Pill kind="cc">Claude Code</Pill> [#phases]
 
@@ -190,13 +223,32 @@ The Claude Code docs describe work on a task as three phases: **gather context**
 
 <Player spec={B["phases:player1"]} />
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## One task, turn by turn: “fix the order total” <Pill kind="oc">OpenCode</Pill> [#phases]
+
+A test run of OpenCode 2.5.1, with a stand-in for the model. In the project, `src/total.js` ignores the quantity, a test catches it, and AGENTS.md asks for `npm test` before “done”. The agent gathers context, makes the change and checks the result. Each line is one full turn of the loop: the model asks for a tool, OpenCode runs it and returns the result. <Cite id="opencode-docs-tools" />
+
+```text file="the run, turn by turn" notab
+1  read   → Read file src/total.js, lines 1-4            gather context
+2  edit   → Edited src/total.js (1 replacement)          make the change
+3  shell  → npm test: tests 2, pass 2, fail 0            check the result
+4  answer → Fixed: total() now multiplies price by qty (src/total.js:3). npm test: 2 tests, 2 pass, 0 fail.
+```
+
+The model replies with text and no tool calls, and the loop stops. The whole run, with its prompt and events, is in [OpenCode in practice](/learn/claude-code#session).
+
+</OnlyAgent>
+
 ## The loop in API requests <Pill kind="gen">common</Pill> [#api]
 
-Inside Claude Code and any other agent built on Claude are the same Messages API requests. The model has no memory between requests: each time it is sent the `system` prompt, the `tools` list and the whole `messages` array. The loop is the code that grows that array. <Cite id="api-tool-use-handle-tool-calls" />
+Inside <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode with a Claude model</OnlyAgent> and any other agent built on Claude are the same Messages API requests. The model has no memory between requests: each time it is sent the `system` prompt, the `tools` list and the whole `messages` array. The loop is the code that grows that array. <Cite id="api-tool-use-handle-tool-calls" />
 
 <Note>
 
-Message threads (beta) let you skip resending the history: the API keeps the conversation briefly (plan for 5 minutes, at most an hour), and the client sends only new messages and the previous response’s id. The model still sees the whole context — you save the upload, not tokens in the window. <Cite id="api-tool-use-handle-tool-calls" />
+Message threads (beta) let you skip resending the history: the API keeps the conversation briefly (plan for 5 minutes, at most an hour), and the client sends only new messages and the previous response’s id. The model still sees the whole context — you save the upload, not tokens in the window. <Cite id="api-message-threads" />
 
 </Note>
 
@@ -208,7 +260,7 @@ Every Messages API response carries a `stop_reason`. The loop uses it to decide 
 
 <Callout>
 
-<b>Server-side fallback.</b> This guide’s examples pass `fallbacks: "default"` and the `server-side-fallback-2026-07-01` beta header. If the model refuses, the API retries the same request on a recommended model and returns one response. Claude Haiku 5.5 has no server-side fallback. <Cite id="api-handling-stop-reasons" />
+<b>Server-side fallback.</b> This guide’s examples pass `fallbacks: "default"` and the `server-side-fallback-2026-07-01` beta header. If the model refuses, the API retries the same request on a recommended model and returns one response. Claude Haiku 5.5 has no server-side fallback. <Cite id="api-refusals-and-fallback" />
 
 </Callout>
 
@@ -219,7 +271,7 @@ Every Messages API response carries a `stop_reason`. The loop uses it to decide 
 | `pause_turn` | server tools (web search etc.) hit the iteration limit, 10 by default | send the history with this reply again, no new user message |
 | `max_tokens` | the reply hit your `max_tokens` | raise the limit or continue; a cut-off `tool_use` needs a retry with a higher limit |
 | `model_context_window_exceeded` | the reply filled the model’s context window | treat the reply as truncated |
-| `refusal` | Claude declined to respond | read `stop_details`; retry on a fallback model |
+| `refusal` | Claude declined to respond | read `stop_details`; retry on a fallback model (for `reasoning_extraction`, change the prompt) |
 | `stop_sequence` | one of your `stop_sequences` fired | the `stop_sequence` field says which |
 
 ## A manual loop in code [#code]
@@ -299,10 +351,10 @@ The API docs recommend the SDK’s tool runner over a hand-written loop for most
 - runs your functions when the model asks;
 - sends the results and requests again;
 - keeps the message history;
-- builds the tool schema from the function and checks types;
+- builds the tool schema from the function and checks types (in JS, `betaTool` takes your schema and doesn’t validate the input at runtime);
 - turns an exception into a `tool_result` with `is_error`, so the model sees the error.
 
-In Python SDK 2.x and JS SDK 1.x the runner uses message threads (beta) by default: the API holds the history and requests carry only new messages. `thread=False` (`thread: false` in JS) goes back to sending the whole history. <Cite id="api-tool-use-tool-runner" />
+In Python SDK 2.x and JS SDK 1.x the runner uses message threads (beta) by default: the API holds the history and requests carry only new messages. `thread=False` (`thread: false` in JS) goes back to sending the whole history. <Cite id="api-message-threads" />
 
 The loop ends when the model replies without a tool call or when `max_iterations` runs out. Write the loop by hand when a person must approve a call, when you need your own logging, or when you decide whether a call runs. Full example: [examples/03-tool-runner](/examples/03-tool-runner/tool_runner.py).
 
@@ -362,19 +414,69 @@ console.log(final.content);     // await gives the last reply
 
 ## Model and harness [#harness]
 
+<OnlyAgent agent="claude">
+
 The Claude Code docs put it plainly: the loop rests on two parts — models that reason and tools that act. Claude Code is the layer around the model that provides the tools and manages the context the model sees. That layer is what the term agentic harness refers to. <Cite id="cc-how-claude-code-works" /> <Cite id="art-effective-context-engineering-for-ai-agents" />
 
 The harness also adds text to the context itself. If Claude follows a rule you didn’t write, it may have come from there: your CLAUDE.md, the output style’s instructions, a note that a file changed on disk, the commit attribution lines.
 
 <Html tree={B["harness:html1"]} />
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+The loop rests on two parts: a model that reasons and tools that act. The layer around the model, which provides the tools and manages the context the model sees, is the agentic harness. OpenCode is such a harness: the model comes from a provider you connect, and OpenCode assembles every request, checks your permission rules and runs the tools. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-providers" /> <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+The harness also adds text to the context itself. If the model follows a rule you didn’t write, it may have come from there: the current agent’s prompt, an AGENTS.md file, an MCP server’s instructions, the list of skills. <Cite id="opencode-docs-instructions" />
+
+| The model | The harness (OpenCode) |
+| --- | --- |
+| reads the context | assembles it: the agent’s prompt, the AGENTS.md files, skill descriptions, history |
+| decides which tool to call, with which arguments | checks the permission rules and runs the call |
+| writes the reply | saves the session, snapshots files, compacts the context near the limit |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-snapshots" /> <Cite id="opencode-docs-compaction" />
+
+You don’t have to write a harness: `@opencode/sdk` embeds OpenCode in your application, and Anthropic runs a ready-made harness for you, [Managed Agents](/learn/managed-agents). <Cite id="opencode-build-sdk" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
+
 ## Claude Code’s tools <Pill kind="cc">Claude Code</Pill> [#tools]
 
-Without tools Claude can only reply with text. The built-in tools fall into five groups: files, search, execution, web and code intelligence. There are also orchestration tools: start a subagent, ask a question, keep a task list. <Cite id="cc-tools-reference" />
+Without tools Claude can only reply with text. The built-in tools fall into five groups: files, search, execution, web and code intelligence. There are also orchestration tools: start a subagent, ask a question, keep a task list. <Cite id="cc-how-claude-code-works" /> <Cite id="cc-tools-reference" />
 
 A tool’s name is the exact string used in permission rules, a subagent’s `tools` list and hook matchers. Skills add no tools: they run through the `Skill` tool. New tools come from an MCP server.
 
 <Html tree={B["tools:html1"]} />
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## OpenCode’s tools <Pill kind="oc">OpenCode</Pill> [#tools]
+
+Without tools the model can only reply with text. These are the built-in tools a test run’s request listed: <Cite id="opencode-docs-tools" />
+
+| Tool | What it does |
+| --- | --- |
+| `read` | reads a file, in pages of at most 2,000 lines and 50 KiB |
+| `edit` · `write` | change files; for supported GPT models `patch` replaces both |
+| `glob` · `grep` | search the project |
+| `shell` | runs commands: tests, git, scripts |
+| `webfetch` · `websearch` | fetch a page · search the web |
+| `question` | asks you a question |
+| `skill` | loads a skill’s text |
+| `subagent` | starts a subagent in its own child session, in the background |
+| `execute` | Code Mode: JavaScript that calls MCP tools |
+
+Permission rules use the same names, and `edit` there covers `edit`, `write` and `patch`. New tools come from an MCP server or a plugin. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-build-plugins" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Permissions, interrupting, rolling back <Pill kind="cc">Claude Code</Pill> [#permissions]
 
@@ -388,10 +490,37 @@ The permission mode sets what Claude does without asking. <kbd>Shift</kbd>+<kbd>
 | --- | --- | --- |
 | `default` (Manual) | reads in working directories, starting a subagent | sensitive work, unfamiliar code |
 | `acceptEdits` | reads, edits, common filesystem commands (`mkdir`, `mv`, `cp`…) | iterating on code you review |
-| `plan` | reads; a plan before the work | exploring before changing |
+| `plan` | reads, plus commands the auto mode classifier approves; a plan before the work | exploring before changing |
 | `auto` | everything, with a background classifier blocking risky actions | long tasks |
-| `dontAsk` | only pre-approved tools; anything else is denied | CI and scripts |
-| `bypassPermissions` | everything | isolated containers and VMs only |
+| `dontAsk` | reads in working directories and pre-approved tools; anything that would ask is denied | CI and scripts |
+| `bypassPermissions` | everything, with a few exceptions | isolated containers and VMs only |
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Permissions, interrupting, undoing <Pill kind="oc">OpenCode</Pill> [#permissions]
+
+OpenCode has no permission modes. The permission rules of the current agent decide what runs without asking, and you switch agents: <kbd>Shift</kbd>+<kbd>Tab</kbd> cycles through them. Your own rules go into `opencode.json` with the effect `allow`, `ask` or `deny`; the last matching rule wins. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+
+<b>Interrupt.</b> <kbd>Esc</kbd> interrupts the session. Text and <kbd>Enter</kbd> while it works steer the running session; <kbd>Ctrl</kbd>+<kbd>X</kbd>, then <kbd>Enter</kbd> queues the prompt for later. <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-tui" />
+
+<b>Undo.</b> `/undo` reverts the latest message and the work after it, and restores the files the agent changed in the session’s folder, if that is in a Git repository. What shell commands did to databases, services or other folders stays as it is, so commit before a risky step. <Cite id="opencode-docs-snapshots" />
+
+| Agent | Runs without asking, by default |
+| --- | --- |
+| Build, the default | everything, outside the project too; asks before reading `.env` files |
+| Plan | the same, but edits are denied except plan files; shell commands run |
+| General, a subagent | like Build, but no questions and no further subagents |
+| Explore, a subagent | shell, reads, searches, the web; everything else is denied |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" />
+
+How to write the rules, and what `opencode run` does with an `ask`: [OpenCode in practice](/learn/claude-code#modes).
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Sessions <Pill kind="cc">Claude Code</Pill> [#sessions]
 
@@ -404,6 +533,25 @@ A session is tied to its directory. Switch git branches and Claude sees the new 
 | `claude --continue` · `--resume` | reopen a session under the same id; new messages are appended |
 | `--fork-session` · `/branch` | copy the history into a new session id; the original is unchanged |
 | `/resume` | a picker of this directory’s sessions |
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Sessions <Pill kind="oc">OpenCode</Pill> [#sessions]
+
+OpenCode saves sessions in an SQLite database in its data folder; `opencode debug paths db` prints where it is. A new session starts with its own history. Between sessions only files carry over: AGENTS.md and the files listed under `instructions` in `opencode.json` ([AGENTS.md and instructions](/learn/memory)). <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-instructions" />
+
+| Command | What happens |
+| --- | --- |
+| `/new` | start a separate session; the earlier ones stay available |
+| `/sessions` | switch to another session |
+| `opencode run --continue` · `--session <id>` | continue the last session · a given one |
+| `--fork` | continue in a copy of the session |
+
+<Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-tui" />
+
+</OnlyAgent>
 
 ## When you don’t need an agent <Pill kind="gen">common</Pill> [#when]
 
@@ -445,7 +593,7 @@ Anthropic’s advice: find the simplest solution and add complexity only when ne
 
 - Add text after `tool_result` blocks in the same message: the model learns that a person writes after every result and may end its turn with an empty reply.
 - Resend an empty reply unchanged — it stays empty.
-- Turn on `bypassPermissions` outside an isolated container or VM.
+- <OnlyAgent agent="claude">Turn on `bypassPermissions` outside an isolated container or VM.</OnlyAgent><OnlyAgent agent="opencode">Run with `--auto` outside an isolated container or VM.</OnlyAgent>
 - Count on rollback for outside actions: databases and deployments aren’t snapshotted.
 - Build an agent where a single request is enough.
 
@@ -461,29 +609,21 @@ About 15 minutes. Steps 1–3 need an API key and cost money (a few cents).
 1. Run `examples/01-agent-loop` on any folder of yours. See which files the agent chose to open, and in what order.
 2. Compare the “input N tokens” line at each step: it grows because the whole history is sent again.
 3. Set `MAX_TURNS = 1` and run again: the agent stops at the cap before answering.
-4. In Claude Code, ask for a fix in your project. While it works, type a correction and press Enter; then press Esc and see what was canceled.
-5. Press Shift+Tab until plan mode and give the same task: Claude shows a plan first.
+4. <OnlyAgent agent="claude">In Claude Code, ask for a fix in your project. While it works, type a correction and press Enter; then press Esc and see what was canceled.</OnlyAgent><OnlyAgent agent="opencode">In OpenCode, ask for a fix in your project. While it works, type a correction and press Enter; then press Esc and see where it stopped.</OnlyAgent>
+5. <OnlyAgent agent="claude">Press Shift+Tab until plan mode and give the same task: Claude shows a plan first.</OnlyAgent><OnlyAgent agent="opencode">Press Shift+Tab until the Plan agent and give the same task: it proposes a plan and doesn’t edit the project’s files.</OnlyAgent>
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-09.
+All opened and checked on 2026-12-09 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12; the test runs used OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
-- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — phases, harness, sessions, checkpoints
-- [Tools reference](https://code.claude.com/docs/en/tools-reference) · [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- <OnlyAgent agent="claude">[How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — phases, harness, sessions, checkpoints</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Tools](https://opencode.ai/docs/tools/) · [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Agents](https://opencode.ai/docs/agents/) — built-in tools, rules, what each agent may do</OnlyAgent>
+- <OnlyAgent agent="claude">[Tools reference](https://code.claude.com/docs/en/tools-reference) · [Permission modes](https://code.claude.com/docs/en/permission-modes)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: TUI](https://opencode.ai/docs/cli/tui/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) · [OpenCode: Snapshots](https://opencode.ai/docs/snapshots/) — sessions, interrupting, `opencode run`, undo</OnlyAgent>
 - [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback)
 - [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) · [Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads)

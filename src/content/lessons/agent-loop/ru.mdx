@@ -1,15 +1,14 @@
 ---
 title: "Агентный цикл"
-source: "Claude AI System Guide/agents/source/pages/loop.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"Агентный цикл: спросить модель, выполнить инструмент, вернуть результат, повторить"}>
 
-В 2025 году Anthropic сформулировала определение так: агент — это модель, которая сама использует инструменты в цикле. Модель смотрит на задачу и решает, какой инструмент вызвать. Программа вокруг неё выполняет вызов и возвращает результат. Модель решает, что делать дальше, и так до тех пор, пока задача не решена. Эта глава разбирает цикл на трёх уровнях: как его видит пользователь Claude Code, как он выглядит в запросах к API и что в нём делает harness.
+В 2025 году Anthropic сформулировала определение так: агент — это модель, которая сама использует инструменты в цикле. Модель смотрит на задачу и решает, какой инструмент вызвать. Программа вокруг неё выполняет вызов и возвращает результат. Модель решает, что делать дальше, и так до тех пор, пока задача не решена. Эта глава разбирает цикл на трёх уровнях: как его видит пользователь <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent>, как он выглядит в запросах к API и что в нём делает harness.
 
-<Pill kind="gen">цикл — общий для всех агентов</Pill> <Pill kind="cc">инструменты и режимы — Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+<Pill kind="gen">цикл — общий для всех агентов</Pill> <OnlyAgent agent="claude"><Pill kind="cc">инструменты и режимы — Claude Code</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">инструменты и агенты — OpenCode</Pill></OnlyAgent> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -92,7 +91,7 @@ if response.stop_reason == "tool_use": run_tools()
 else: return response.content[0].text
 ```
 
-Ответ, обрезанный по `max_tokens`, `pause_turn` или `refusal` вернётся так, будто это готовый ответ. <Cite id="api-handling-stop-reasons" />
+Ответ, обрезанный по `max_tokens`, а также ответ с `pause_turn` или `refusal` вернётся так, будто он готов. <Cite id="api-handling-stop-reasons" />
 
 </Dont>
 <Do title={"Ветка на каждую"}>
@@ -162,6 +161,8 @@ if not response.content:
 
 ### 5. Полная самостоятельность — только в песочнице [#ex-sandbox]
 
+<OnlyAgent agent="claude">
+
 <DoDont>
 <Dont title={"Отключить разрешения на своём ноутбуке"}>
 
@@ -179,10 +180,42 @@ docker run --rm -v "$PWD:/work" my-agent-image claude -p "clean up the repo" --d
 claude --permission-mode auto      # on your own machine
 ```
 
-Документация: `bypassPermissions` — только для изолированных контейнеров и ВМ; Anthropic советует испытывать агентов в песочнице и с ограничителями. <Cite id="cc-permission-modes" /> <Cite id="art-building-effective-agents" />
+Документация: `bypassPermissions` — только для изолированных контейнеров и ВМ, а под root Claude Code вне распознанной песочницы в нём не запускается, поэтому в образе нужен обычный пользователь; Anthropic советует испытывать агентов в песочнице и с ограничителями. <Cite id="cc-permission-modes" /> <Cite id="art-building-effective-agents" />
 
 </Do>
 </DoDont>
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+<DoDont>
+<Dont title={"Одобрять всё подряд на своём ноутбуке"}>
+
+```bash
+opencode run --auto "clean up the repo"
+```
+
+`--auto` одобряет всё, что не запрещено правилом, а инструмент `shell` действует с правами вашего пользователя на файлы, процессы и сеть. На вашей машине одна неверная команда дотянется до настоящих файлов и аккаунтов. <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-permissions" />
+
+</Dont>
+<Do title={"Правила с вопросом или изолированный контейнер"}>
+
+```json
+{ "permissions": [
+  { "action": "shell", "resource": "*", "effect": "ask" },
+  { "action": "shell", "resource": "git status *", "effect": "allow" },
+  { "action": "shell", "resource": "git push *", "effect": "deny" } ] }
+```
+
+На своей машине пусть команды спрашивают, а то, чего быть не должно, запретите. Полной самостоятельности место в контейнере или виртуальной машине: песочницы для команд документация не описывает. Anthropic советует испытывать агентов в песочнице и с ограничителями. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-cli-web" /> <Cite id="art-building-effective-agents" />
+
+</Do>
+</DoDont>
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Три фазы на примере «почини тесты» <Pill kind="cc">Claude Code</Pill> [#phases]
 
@@ -190,13 +223,32 @@ claude --permission-mode auto      # on your own machine
 
 <Player spec={B["phases:player1"]} />
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Одна задача по шагам: «исправь сумму заказа» <Pill kind="oc">OpenCode</Pill> [#phases]
+
+Тестовый прогон OpenCode 2.5.1 с заглушкой вместо модели. В проекте `src/total.js` не учитывает количество, тест это ловит, а AGENTS.md просит `npm test` перед «готово». Агент собирает контекст, вносит правку и проверяет результат. Каждая строка — один полный оборот цикла: модель просит инструмент, OpenCode выполняет его и возвращает результат. <Cite id="opencode-docs-tools" />
+
+```text file="прогон, шаг за шагом" notab
+1  read   → Read file src/total.js, lines 1-4            gather context
+2  edit   → Edited src/total.js (1 replacement)          make the change
+3  shell  → npm test: tests 2, pass 2, fail 0            check the result
+4  answer → Fixed: total() now multiplies price by qty (src/total.js:3). npm test: 2 tests, 2 pass, 0 fail.
+```
+
+Модель отвечает текстом без вызовов инструментов, и цикл останавливается. Весь прогон, с промптом и событиями, — в [уроке «OpenCode в работе»](/learn/claude-code#session).
+
+</OnlyAgent>
+
 ## Цикл в запросах к API <Pill kind="gen">общее</Pill> [#api]
 
-Внутри Claude Code и любого другого агента на Claude — одни и те же запросы к Messages API. У модели нет памяти между запросами: каждый раз ей отправляют `system`, список `tools` и весь массив `messages`. Цикл — это код, который растит этот массив. <Cite id="api-tool-use-handle-tool-calls" />
+Внутри <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode с моделью Claude</OnlyAgent> и любого другого агента на Claude — одни и те же запросы к Messages API. У модели нет памяти между запросами: каждый раз ей отправляют `system`, список `tools` и весь массив `messages`. Цикл — это код, который растит этот массив. <Cite id="api-tool-use-handle-tool-calls" />
 
 <Note>
 
-Message threads (beta) позволяют не пересылать историю: API ненадолго хранит разговор у себя (рассчитывать стоит на 5 минут, максимум час), а клиент шлёт только новые сообщения и id прошлого ответа. Модель при этом всё равно видит весь контекст — экономится загрузка, а не токены в окне. <Cite id="api-tool-use-handle-tool-calls" />
+Message threads (beta) позволяют не пересылать историю: API ненадолго хранит разговор у себя (рассчитывать стоит на 5 минут, максимум час), а клиент шлёт только новые сообщения и id прошлого ответа. Модель при этом всё равно видит весь контекст — экономится загрузка, а не токены в окне. <Cite id="api-message-threads" />
 
 </Note>
 
@@ -208,7 +260,7 @@ Message threads (beta) позволяют не пересылать истори
 
 <Callout>
 
-<b>Запасная модель на сервере.</b> Примеры этого сайта передают `fallbacks: "default"` и beta-заголовок `server-side-fallback-2026-07-01`. Если модель откажет, API сам повторит тот же запрос на рекомендованной модели и вернёт один ответ. У Claude Haiku 5.5 серверного fallback нет. <Cite id="api-handling-stop-reasons" />
+<b>Запасная модель на сервере.</b> Примеры этого сайта передают `fallbacks: "default"` и beta-заголовок `server-side-fallback-2026-07-01`. Если модель откажет, API сам повторит тот же запрос на рекомендованной модели и вернёт один ответ. У Claude Haiku 5.5 серверного fallback нет. <Cite id="api-refusals-and-fallback" />
 
 </Callout>
 
@@ -219,7 +271,7 @@ Message threads (beta) позволяют не пересылать истори
 | `pause_turn` | серверные инструменты (web search и др.) дошли до предела итераций, по умолчанию 10 | отправить историю с этим ответом ещё раз, без нового сообщения user |
 | `max_tokens` | ответ упёрся в ваш `max_tokens` | поднять лимит или продолжить ответ; обрезанный `tool_use` — повторить с большим лимитом |
 | `model_context_window_exceeded` | ответ заполнил контекстное окно модели | считать ответ обрезанным |
-| `refusal` | модель отказалась отвечать | смотреть `stop_details`; повторить на запасной модели |
+| `refusal` | модель отказалась отвечать | смотреть `stop_details`; повторить на запасной модели (при `reasoning_extraction` — изменить промпт) |
 | `stop_sequence` | сработала одна из ваших `stop_sequences` | поле `stop_sequence` скажет какая |
 
 ## Ручной цикл в коде [#code]
@@ -299,10 +351,10 @@ for (let turn = 0; turn < MAX_TURNS; turn++) {     // stop condition
 - вызывает ваши функции, когда модель просит;
 - отправляет результаты и повторяет запрос;
 - ведёт историю сообщений;
-- строит схему инструмента из функции и проверяет типы;
+- строит схему инструмента из функции и проверяет типы (в JS `betaTool` берёт вашу схему и не проверяет ввод во время работы);
 - превращает исключение в `tool_result` с `is_error`, и модель видит ошибку.
 
-В Python SDK 2.x и JS SDK 1.x runner по умолчанию работает через message threads (beta): историю держит API, а в запросах уходят только новые сообщения. `thread=False` (в JS `thread: false`) возвращает обычную отправку всей истории. <Cite id="api-tool-use-tool-runner" />
+В Python SDK 2.x и JS SDK 1.x runner по умолчанию работает через message threads (beta): историю держит API, а в запросах уходят только новые сообщения. `thread=False` (в JS `thread: false`) возвращает обычную отправку всей истории. <Cite id="api-message-threads" />
 
 Цикл кончается, когда модель ответит без вызова инструмента или когда исчерпан `max_iterations`. Ручной цикл нужен, если перед вызовом надо спросить человека, вести свой журнал или решать, выполнять ли вызов. Полный пример — [examples/03-tool-runner](/examples/03-tool-runner/tool_runner.py).
 
@@ -362,19 +414,69 @@ console.log(final.content);     // await gives the last reply
 
 ## Модель и harness [#harness]
 
+<OnlyAgent agent="claude">
+
 Документация Claude Code говорит прямо: цикл держится на двух частях — модели, которая рассуждает, и инструментах, которые действуют. Claude Code — слой вокруг модели: он даёт инструменты и управляет контекстом, который модель видит. Этот слой и называют agentic harness. <Cite id="cc-how-claude-code-works" /> <Cite id="art-effective-context-engineering-for-ai-agents" />
 
 Harness ещё и сам добавляет текст в контекст. Если Claude следует правилу, которого вы не писали, оно могло прийти оттуда: содержимое CLAUDE.md, инструкции стиля ответа, заметка «файл изменился на диске», строки об авторстве коммитов.
 
 <Html tree={B["harness:html1"]} />
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+Цикл держится на двух частях: модели, которая рассуждает, и инструментах, которые действуют. Слой вокруг модели, который даёт инструменты и управляет контекстом, который модель видит, называют agentic harness. OpenCode — такой harness: модель приходит от провайдера, которого вы подключаете, а OpenCode собирает каждый запрос, проверяет ваши правила разрешений и выполняет инструменты. <Cite id="opencode-docs-tools" /> <Cite id="opencode-docs-providers" /> <Cite id="art-effective-context-engineering-for-ai-agents" />
+
+Harness ещё и сам добавляет текст в контекст. Если модель следует правилу, которого вы не писали, оно могло прийти оттуда: промпт текущего агента, файл AGENTS.md, инструкции MCP-сервера, список skills. <Cite id="opencode-docs-instructions" />
+
+| Модель | Harness (OpenCode) |
+| --- | --- |
+| читает контекст | собирает контекст: промпт агента, файлы AGENTS.md, описания skills, историю |
+| решает, какой инструмент вызвать и с какими аргументами | проверяет правила разрешений и выполняет вызов |
+| пишет ответ | сохраняет сессию, делает снимки файлов, сжимает контекст у предела окна |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-snapshots" /> <Cite id="opencode-docs-compaction" />
+
+Свой harness можно не писать: `@opencode/sdk` встраивает OpenCode в ваше приложение, а Anthropic запускает готовый harness у себя — [Managed Agents](/learn/managed-agents). <Cite id="opencode-build-sdk" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
+
 ## Инструменты Claude Code <Pill kind="cc">Claude Code</Pill> [#tools]
 
-Без инструментов Claude может только отвечать текстом. Встроенные инструменты делятся на пять групп: файлы, поиск, выполнение команд, веб и анализ кода. Ещё есть служебные: запустить subagent, задать вопрос, вести список задач. <Cite id="cc-tools-reference" />
+Без инструментов Claude может только отвечать текстом. Встроенные инструменты делятся на пять групп: файлы, поиск, выполнение команд, веб и анализ кода. Ещё есть служебные: запустить subagent, задать вопрос, вести список задач. <Cite id="cc-how-claude-code-works" /> <Cite id="cc-tools-reference" />
 
 Имя инструмента — точная строка, которую пишут в правилах разрешений, в списке `tools` subagent и в фильтре hooks. Skills не добавляют инструментов: они работают через инструмент `Skill`. Новые инструменты даёт MCP-сервер.
 
 <Html tree={B["tools:html1"]} />
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Инструменты OpenCode <Pill kind="oc">OpenCode</Pill> [#tools]
+
+Без инструментов модель может только отвечать текстом. Вот встроенные инструменты из запроса тестового прогона: <Cite id="opencode-docs-tools" />
+
+| Инструмент | Что делает |
+| --- | --- |
+| `read` | читает файл страницами не больше 2000 строк и 50 KiB |
+| `edit` · `write` | меняют файлы; у поддерживаемых моделей GPT их заменяет `patch` |
+| `glob` · `grep` | ищут по проекту |
+| `shell` | запускает команды: тесты, git, скрипты |
+| `webfetch` · `websearch` | загружает страницу · ищет в вебе |
+| `question` | задаёт вам вопрос |
+| `skill` | загружает текст skill |
+| `subagent` | запускает subagent в своей дочерней сессии, в фоне |
+| `execute` | Code Mode: JavaScript, который вызывает инструменты MCP |
+
+В правилах разрешений имена те же, и `edit` там покрывает `edit`, `write` и `patch`. Новые инструменты дают MCP-сервер или плагин. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-mcp-servers" /> <Cite id="opencode-build-plugins" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Разрешения, прерывание, откат <Pill kind="cc">Claude Code</Pill> [#permissions]
 
@@ -388,10 +490,37 @@ Harness ещё и сам добавляет текст в контекст. Ес
 | --- | --- | --- |
 | `default` (Manual) | чтение в рабочих папках, запуск subagent | важная работа, незнакомый код |
 | `acceptEdits` | чтение, правки, частые команды файловой системы (`mkdir`, `mv`, `cp`…) | правки, которые вы просматриваете |
-| `plan` | чтение; сначала план, потом работа | разобраться, прежде чем менять |
+| `plan` | чтение и команды, которые одобрил классификатор режима auto; сначала план, потом работа | разобраться, прежде чем менять |
 | `auto` | всё, а классификатор в фоне блокирует рискованное | долгие задачи |
-| `dontAsk` | только заранее разрешённое; остальное запрещено | CI и скрипты |
-| `bypassPermissions` | всё | только изолированные контейнеры и VM |
+| `dontAsk` | чтение в рабочих папках и заранее разрешённое; всё, что потребовало бы вопроса, запрещено | CI и скрипты |
+| `bypassPermissions` | всё, кроме нескольких исключений | только изолированные контейнеры и VM |
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Разрешения, прерывание, откат <Pill kind="oc">OpenCode</Pill> [#permissions]
+
+Режимов разрешений в OpenCode нет. Что выполняется без вопроса, решают правила разрешений текущего агента, а переключаете вы агентов: <kbd>Shift</kbd>+<kbd>Tab</kbd> перебирает их по кругу. Свои правила пишут в `opencode.json` с эффектом `allow`, `ask` или `deny`; побеждает последнее подходящее. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" /> <Cite id="opencode-cli-tui" />
+
+<b>Прервать.</b> <kbd>Esc</kbd> прерывает сессию. Текст и <kbd>Enter</kbd> во время работы направляют идущую сессию; <kbd>Ctrl</kbd>+<kbd>X</kbd>, затем <kbd>Enter</kbd> ставит промпт в очередь. <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-tui" />
+
+<b>Откатить.</b> `/undo` отменяет последнее сообщение и работу после него и возвращает файлы, которые агент изменил в папке сессии, если она в Git-репозитории. Что команды оболочки сделали с базами данных, сервисами или другими папками, остаётся как есть, поэтому перед рискованным шагом — коммит. <Cite id="opencode-docs-snapshots" />
+
+| Агент | Без вопроса, по умолчанию |
+| --- | --- |
+| Build, агент по умолчанию | всё, в том числе вне проекта; спрашивает перед чтением файлов `.env` |
+| Plan | то же, но правки запрещены, кроме файлов плана; команды оболочки выполняются |
+| General, subagent | как Build, но без вопросов и без новых subagents |
+| Explore, subagent | оболочка, чтение, поиск, веб; остальное запрещено |
+
+<Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-agents" />
+
+Как писать правила и что `opencode run` делает с `ask` — в [уроке «OpenCode в работе»](/learn/claude-code#modes).
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
 
 ## Сессии <Pill kind="cc">Claude Code</Pill> [#sessions]
 
@@ -404,6 +533,25 @@ Harness ещё и сам добавляет текст в контекст. Ес
 | `claude --continue` · `--resume` | продолжить сессию с тем же id; новые сообщения дописываются в неё |
 | `--fork-session` · `/branch` | скопировать историю в новую сессию с новым id; исходная не меняется |
 | `/resume` | список сессий текущей папки |
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## Сессии <Pill kind="oc">OpenCode</Pill> [#sessions]
+
+OpenCode хранит сессии в SQLite-базе в своей папке данных; где она, покажет `opencode debug paths db`. Новая сессия начинается со своей историей. Между сессиями переходит только то, что лежит в файлах: AGENTS.md и файлы, перечисленные в `instructions` в `opencode.json` ([урок «AGENTS.md и инструкции»](/learn/memory)). <Cite id="opencode-docs-cli" /> <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-instructions" />
+
+| Команда | Что происходит |
+| --- | --- |
+| `/new` | начать отдельную сессию; прежние остаются доступны |
+| `/sessions` | переключиться на другую сессию |
+| `opencode run --continue` · `--session <id>` | продолжить последнюю сессию · заданную |
+| `--fork` | продолжить в копии сессии |
+
+<Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-tui" />
+
+</OnlyAgent>
 
 ## Когда агент не нужен <Pill kind="gen">общее</Pill> [#when]
 
@@ -445,7 +593,7 @@ Harness ещё и сам добавляет текст в контекст. Ес
 
 - Писать текст после `tool_result` в том же сообщении: модель привыкает, что после каждого результата пишет человек, и может закончить ход пустым ответом.
 - Повторять пустой ответ без изменений — он так и останется пустым.
-- Включать `bypassPermissions` вне изолированного контейнера или VM.
+- <OnlyAgent agent="claude">Включать `bypassPermissions` вне изолированного контейнера или VM.</OnlyAgent><OnlyAgent agent="opencode">Запускать с `--auto` вне изолированного контейнера или VM.</OnlyAgent>
 - Надеяться на откат для внешних действий: базы данных и деплой снимками не покрыты.
 - Строить агента там, где хватает одного запроса.
 
@@ -461,29 +609,21 @@ Harness ещё и сам добавляет текст в контекст. Ес
 1. Запусти `examples/01-agent-loop` на любой своей папке. Посмотри, какие файлы агент решил открыть и в каком порядке.
 2. Сравни строку «на входе N токенов» на каждом шаге: она растёт, потому что история уходит заново целиком.
 3. Поставь `MAX_TURNS = 1` и запусти снова: агент остановится на пределе, не дойдя до ответа.
-4. В Claude Code попроси что-то исправить в своём проекте. Пока он работает, напиши поправку и нажми Enter; потом нажми Esc и посмотри, что отменилось.
-5. Нажми Shift+Tab до режима plan и дай ту же задачу: Claude сначала покажет план.
+4. <OnlyAgent agent="claude">В Claude Code попроси что-то исправить в своём проекте. Пока он работает, напиши поправку и нажми Enter; потом нажми Esc и посмотри, что отменилось.</OnlyAgent><OnlyAgent agent="opencode">В OpenCode попроси что-то исправить в своём проекте. Пока он работает, напиши поправку и нажми Enter; потом нажми Esc и посмотри, на чём он остановился.</OnlyAgent>
+5. <OnlyAgent agent="claude">Нажми Shift+Tab до режима plan и дай ту же задачу: Claude сначала покажет план.</OnlyAgent><OnlyAgent agent="opencode">Нажми Shift+Tab до агента Plan и дай ту же задачу: он предложит план и не станет править файлы проекта.</OnlyAgent>
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 09.12.2026.
+Все открыты и сверены 09.12.2026 (урок сверен с ними ещё раз 15.12.2026)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 12.12.2026; тестовые прогоны — на OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
-- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — фазы, harness, сессии, чекпоинты
-- [Tools reference](https://code.claude.com/docs/en/tools-reference) · [Permission modes](https://code.claude.com/docs/en/permission-modes)
+- <OnlyAgent agent="claude">[How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) — фазы, harness, сессии, чекпоинты</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Tools](https://opencode.ai/docs/tools/) · [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Agents](https://opencode.ai/docs/agents/) — встроенные инструменты, правила, что можно каждому агенту</OnlyAgent>
+- <OnlyAgent agent="claude">[Tools reference](https://code.claude.com/docs/en/tools-reference) · [Permission modes](https://code.claude.com/docs/en/permission-modes)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: TUI](https://opencode.ai/docs/cli/tui/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) · [OpenCode: Snapshots](https://opencode.ai/docs/snapshots/) — сессии, прерывание, `opencode run`, откат</OnlyAgent>
 - [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback)
 - [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) · [Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads)

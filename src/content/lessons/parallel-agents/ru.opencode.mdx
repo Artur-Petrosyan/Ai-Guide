@@ -27,7 +27,7 @@ find uses of the deprecated `fetchUser()`; report each as `file:line`. Don't edi
 
 ## Когда несколько агентов окупаются [#what]
 
-Самый наглядный случай — исследовательская система Anthropic: ведущий агент на Claude Opus 4 с subagents на Claude Sonnet 4 обошёл одного агента на Opus 4 на 90,2% во внутренней оценке исследовательских задач — в основном на вопросах «вширь», где много независимых направлений. Цена — токены: агенты тратят примерно в 4 раза больше токенов, чем чат, многоагентные системы — примерно в 15 раз. В том же анализе одно только число потраченных токенов объясняло 80% разницы в результатах. <Cite id="art-multi-agent-research-system" />
+Самый наглядный случай — исследовательская система Anthropic: ведущий агент на Claude Opus 4 с subagents на Claude Sonnet 4 обошёл одного агента на Opus 4 на 90,2% во внутренней оценке исследовательских задач — в основном на вопросах «вширь», где много независимых направлений. Цена — токены: агенты тратят примерно в 4 раза больше токенов, чем чат, многоагентные системы — примерно в 15 раз. На другом тесте, BrowseComp, одно только число потраченных токенов объясняло 80% разброса результатов. <Cite id="art-multi-agent-research-system" />
 
 - <b>Окупается,</b> когда работа делится на независимые части: много файлов, много источников, конкурирующие гипотезы, проверка с разных сторон. <Cite id="art-multi-agent-research-system" />
 - <b>Не окупается</b> там, где всем агентам нужен общий контекст или они сильно зависят друг от друга. В большинстве задач программирования по-настоящему параллельных частей меньше, чем в исследованиях; такую работу держите в одной сессии. <Cite id="art-multi-agent-research-system" />
@@ -61,7 +61,7 @@ Spin up 10 agents to find which version of Node this repo uses.
 fact-finding → 1 agent, 3–10 tool calls · comparison → 2–4 subagents · broad research → more
 ```
 
-Их решение: правила масштабирования прямо в промпте. Начните с небольшого среза и посмотрите на токены, прежде чем расширяться. <Cite id="art-multi-agent-research-system" />
+Их решение: правила масштабирования прямо в промпте. <Cite id="art-multi-agent-research-system" /> Начните с небольшого среза и посмотрите на токены, прежде чем расширяться. <Cite id="cc-workflows" />
 
 </Do>
 </DoDont>
@@ -99,7 +99,7 @@ Output: 5 bullet facts with links. Don't cover 2025 supply chains — agent 2 ha
 Subagent A: add logging to src/server.ts.   Subagent B: refactor error handling in src/server.ts.
 ```
 
-Оба правят одну и ту же копию, и один затирает правки другого. Документация Claude Code предупреждает о том же для команд агентов. <Cite id="cc-agent-teams" />
+Оба правят одну и ту же копию, и один затирает правки другого.
 
 </Dont>
 <Do title={"Разделить файлы или отдельные worktree"}>
@@ -132,7 +132,7 @@ Session 2: Create a worktree named "error-handling" and move this session into i
 8 agents find issues → independent agents try to refute each one → only survivors go in the report
 ```
 
-Встроенного этапа перекрёстной проверки в OpenCode нет, поэтому попросите его: отдельный subagent видит файл и утверждение, но не рассуждения ревьюера ([рецепт](#recipe)). Проверено на заглушке, которая играла модель: такой проверяющий отклонил «возможное деление на ноль» в строке, где делят на 100. В Claude Code dynamic workflows могут включать этот шаг. <Cite id="cc-workflows" />
+Встроенного этапа перекрёстной проверки в OpenCode нет, поэтому попросите его: отдельный subagent видит файл и утверждение, но не рассуждения ревьюера ([рецепт](#recipe)). Проверено на заглушке, которая играла модель: такой проверяющий отклонил «возможное деление на ноль» в строке, где делят на 100.
 
 </Do>
 </DoDont>
@@ -222,7 +222,7 @@ Launch the three reviewers in one turn and end your turn. Merge when all three r
 
 <Note>
 
-<b>Аналога в OpenCode нет:</b> команды агентов, dynamic workflows, agent view, cross-session messaging и `/batch` — возможности Claude Code; документация OpenCode V2 не описывает ничего подобного. Чем их заменить — в разделах про [workflows](#workflows), [команды](#teams) и [сессии](#agent-view).
+<b>Чего в OpenCode нет:</b> документация V2 не описывает ни команд из агентов, которые пишут друг другу, ни инструмента, который выполняет скрипт из subagents, ни единого экрана для фоновых сессий, ни сообщений между сессиями. Чем это заменить — в разделах [кто держит план](#workflows), [команда](#teams) и [сессии](#agent-view).
 
 </Note>
 
@@ -330,9 +330,9 @@ user       <background-result kind="subagent" sessionID="ses_…BSfG" state="com
 - <b>Дочерние сессии — это сессии.</b> Проверено: в записи дочерней сессии основная сессия стояла как `parentID`, были свой агент и своя модель, свои `tokens` и `cost`. Удаление сессии удаляет и её дочерние. <Cite id="opencode-build-api" />
 - <b>Работа на ходу:</b> `GET /api/experimental/job` перечисляет активные фоновые задачи — среди них subagents, — при желании с фильтром по сессии-владельцу, и задачу можно отменить. Экспериментально. <Cite id="opencode-build-api" />
 
-## Dynamic workflows нет: что вместо [#workflows]
+## Кто держит план: основной агент или скрипт [#workflows]
 
-В OpenCode нет dynamic workflows: нет инструмента, который выполняет скрипт из subagents, нет `agent()`, `pipeline()` и `parallel()`, нет сохранённых workflows. Эту работу делают две вещи. <Cite id="opencode-docs-tools" />
+В OpenCode нет инструмента, который выполняет скрипт из subagents, и нет сохранённых workflows. Эту работу делают две вещи. <Cite id="opencode-docs-tools" />
 
 <b>Основной агент как оркестратор.</b> Он запускает несколько subagents за один ход и начинает следующую фазу по мере прихода отчётов. Проверено на [рецепте](#recipe): три ревьюера стартовали в пределах 73 мс; два проверяющих для `cart.py` стартовали, пока два других ревьюера ещё работали; слияние пришло после последнего проверяющего. План и все отчёты живут в контексте основного агента, так что держите отчёты короткими.
 
@@ -366,18 +366,13 @@ for await (const event of opencode.events.subscribe()) {
 
 <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-agents" />
 
-## Команд агентов нет [#teams]
+## Основной агент и его subagents как команда [#teams]
 
-В OpenCode нет команд агентов: нет ведущего, который запускает участников, нет общего списка задач, нет почтовых ящиков, через которые агенты пишут друг другу. Ближе всего — основной агент с subagents, и различия важны: <Cite id="opencode-docs-agents" /> <Cite id="cc-agent-teams" />
+В OpenCode нет ведущего, который запускает участников, нет общего списка задач и нет почтовых ящиков, через которые агенты пишут друг другу. Ближе всего — основной агент со своими subagents: <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
 
-|   | Subagents в OpenCode | Команды агентов в Claude Code |
-| --- | --- | --- |
-| Контекст | чистый; отчёт уходит родителю | свой; полностью независимы |
-| Общение | отчёт родителю; родитель шлёт продолжения по `sessionID` | пишут друг другу напрямую |
-| Координация | основной агент, ход за ходом | общий список задач, самоорганизация |
-
-<Cite id="opencode-docs-tools" /> <Cite id="cc-agent-teams" />
-
+- <b>Контекст:</b> у каждого subagent чистый; отчёт уходит родителю.
+- <b>Общение:</b> отчёт родителю; родитель шлёт продолжения по `sessionID`.
+- <b>Координация:</b> основной агент, ход за ходом.
 - <b>Встроенный General</b> предлагается модели как «Use this agent to execute multiple units of work in parallel.» (проверено); запускать новых subagents он не может. <Cite id="opencode-docs-agents" />
 - <b>Проект, разбитый на части с владельцами:</b> по сессии на часть, каждая в своём worktree, а ведущий — вы.
 
@@ -429,7 +424,7 @@ git worktree list
 ```
 
 - <b>Правило широкое:</b> оно действует на все сессии проекта и на любой путь вне папки сессии, а не только на основную копию. <Cite id="opencode-docs-permissions" />
-- <b>Игнорируемые файлы остаются в основной копии.</b> Свежий worktree — это выгрузка git: проверено, `.env` из `.gitignore` в нём не было. Аналога `.worktreeinclude` из Claude Code документация не описывает.
+- <b>Игнорируемые файлы остаются в основной копии.</b> Свежий worktree — это выгрузка git: проверено, `.env` из `.gitignore` в нём не было. Настройки, которая копирует такие файлы, документация не описывает.
 - <b>Уборка — на вас.</b> Worktrees остались после окончания прогонов (проверено). `worktree_remove` удаляет worktree, который OpenCode записал за проектом; `force` выбрасывает незакоммиченные изменения, и инструмент велит модели ставить его, только когда пользователь подтвердил. Удаление идёт через право `edit`, ресурс — папка worktree. <Cite id="opencode-docs-tools" />
 - <b>В TUI</b> worktrees одного репозитория относятся к одному проекту: Ctrl+O, затем Right на проекте показывает его worktrees, а Ctrl+N там создаёт новый. <Cite id="opencode-cli-tui" />
 - <b>Другие стратегии:</b> плагин может зарегистрировать свою; стратегией по умолчанию становится последняя активная регистрация. <Cite id="opencode-docs-plugins-server" />
@@ -440,7 +435,7 @@ git worktree list
 - <b>Вкладки</b> включены по умолчанию, так что открыто может быть несколько сессий сразу: Ctrl+Tab и Ctrl+Shift+Tab переключают их, Ctrl+X, затем W закрывает, Ctrl+Shift+T открывает последнюю закрытую. Ctrl+X, затем L или `/sessions` возвращает к прежней сессии; Ctrl+A в этом списке переключает между текущей папкой и всеми проектами. <Cite id="opencode-cli-tui" />
 - <b>За ними один сервер:</b> по умолчанию OpenCode находит или запускает один общий фоновый сервер для вашей учётной записи, и он выполняет сессии и их инструменты. <Cite id="opencode-docs-cli" />
 - <b>Что работает сейчас:</b> `GET /api/session/active` перечисляет сессии, чей агент работает прямо сейчас. <Cite id="opencode-build-api" />
-- <b>Ни agent view, ни cross-session messaging:</b> документация не описывает ни единого экрана, чтобы раздавать фоновые сессии и следить за ними, ни способа одной сессии написать другой.
+- <b>Ни общего экрана, ни сообщений между сессиями:</b> документация не описывает ни единого экрана, чтобы раздавать фоновые сессии и следить за ними, ни способа одной сессии написать другой.
 
 ## Форки [#fork]
 
@@ -653,11 +648,11 @@ anthropic/claude-sonnet-5-5 для проверяющих]
 
 </Note>
 
-## Курс: где здесь параллельные агенты [#course]
+## В проекте: проверка docstring, по агенту на файл [#project]
 
-В курсе параллельных агентов нет, но `part_8` даёт для них естественную работу: его `CLAUDE.md` задаёт стандарт docstring для инструментов, образец — `tools/math.py`, а инструменты лежат отдельными файлами в `tools/`. OpenCode читает `part_8/CLAUDE.md`, если в папке нет AGENTS.md, и каждая дочерняя сессия получает те же файлы инструкций. Один ревьюер только для чтения на файл, все за один ход, затем независимая проверка каждой находки — ровно форма «проверить и перепроверить». <Cite id="opencode-docs-instructions" />
+Проект-пример `docs-server` ([OpenCode в работе](/learn/claude-code#project)) даёт естественную работу для параллельных агентов: его `CLAUDE.md` задаёт стандарт docstring для инструментов, образец — `tools/math.py`, а инструменты лежат отдельными файлами в `tools/`. OpenCode читает `docs-server/CLAUDE.md`, если в папке нет AGENTS.md, и каждая дочерняя сессия получает те же файлы инструкций. Один ревьюер только для чтения на файл, все за один ход, затем независимая проверка каждой находки — ровно форма «проверить и перепроверить». <Cite id="opencode-docs-instructions" />
 
-```text file="промпт для part_8 — предложение" notab
+```text file="промпт для docs-server" notab
 In parallel, one read-only subagent per file in tools/: check every
 function's docstring against the standard in CLAUDE.md (tools/math.py is
 the reference). Then a separate subagent verifies each finding against
@@ -666,7 +661,7 @@ the code. Return confirmed findings as path:line — what is missing.
 
 <Note>
 
-Это предложение, а не правка курса: файлы курса остаются как есть. Пробуйте в копии `part_8`, сначала на нескольких файлах и с subagent, который запрещает edit и shell, например [`reviewer`](#flow) выше: встроенные General и Explore могут выполнять команды оболочки.
+Пробуйте в копии проекта, сначала на нескольких файлах и с subagent, который запрещает edit и shell, например [`reviewer`](#flow) выше: встроенные General и Explore могут выполнять команды оболочки.
 
 </Note>
 
@@ -714,19 +709,11 @@ the code. Return confirmed findings as path:line — what is missing.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-12. Проверено на OpenCode 2.5.1 под Windows с локальной заглушкой вместо модели, которая записывала каждый запрос: два subagents, запущенных за один ход, их фоновые результаты и продолжение; инструменты worktree и `session.move`; `--worktree` (имя, место, detached HEAD, запись в основную копию с правилом `external_directory` и без него, игнорируемый `.env`); два standalone-запуска одновременно; форк; создание и список автоматизации; рецепт. Скрипт на SDK и TUI не запускались, срабатывание автоматизации не наблюдалось. Пример 17 запускался на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только читался.
+Всё открыто и проверено 2026-12-12. Проверено на OpenCode 2.5.1 под Windows с локальной заглушкой вместо модели, которая записывала каждый запрос: два subagents, запущенных за один ход, их фоновые результаты и продолжение; инструменты worktree и `session.move`; `--worktree` (имя, место, detached HEAD, запись в основную копию с правилом `external_directory` и без него, игнорируемый `.env`); два standalone-запуска одновременно; форк; создание и список автоматизации; рецепт. Скрипт на SDK и TUI не запускались, срабатывание автоматизации не наблюдалось. Пример 17 запускался на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0.
 
 </Note>
 
@@ -741,6 +728,5 @@ the code. Return confirmed findings as path:line — what is missing.
 - [OpenCode: SDK](https://opencode.ai/docs/build/sdk/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — сессии и события из кода, стратегии worktree, хук `fork`
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — результаты, расход токенов, делегирование, подбор усилия, что подходит
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — начинать с одного агента
-- [Claude Code: dynamic workflows](https://code.claude.com/docs/en/workflows) · [agent teams](https://code.claude.com/docs/en/agent-teams) — для сравнения: чему в OpenCode нет аналога
-- Курс: `part_8` (только чтение)
+- [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows) — план в коде, независимая перепроверка
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — результат как JSON; какие модели отклоняют принудительный инструмент

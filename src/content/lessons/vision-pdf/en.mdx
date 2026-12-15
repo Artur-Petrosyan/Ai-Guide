@@ -1,6 +1,5 @@
 ---
 title: "Images, PDF, citations"
-source: "Claude AI System Guide/agents/source/pages/vision-pdf.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Images and PDFs go into a message as separate blocks next to the text. Claude sees an image as 28×28-pixel patches, and gets every PDF page both as an image and as extracted text. For documents you can turn on citations: the answer then comes in pieces, and each claim carries an exact quote and its place in the document. For an agent this means three things: screenshots and files in tool results, documents in RAG, and answers you can check.
 
-<Pill kind="gen">image and document blocks are Claude API features</Pill> <Pill kind="cc">images and PDFs work in Claude Code too</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="gen">image and document blocks are Claude API features</Pill> <OnlyAgent agent="claude"><Pill kind="cc">images and PDFs work in Claude Code too</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">images and files work in OpenCode too</Pill></OnlyAgent> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -222,14 +221,15 @@ output_config={"format": {"type": "json_schema", "schema": schema}}
 Citations and structured outputs are incompatible: citations interleave with the text, which strict JSON can’t do. <Cite id="api-citations" />
 
 </Dont>
-<Do title={"One request cites, the next one structures"}>
+<Do title={"One line per field with citations, parsed in your code"}>
 
 ```python
-cited = ask_with_citations(pdf, question)          # text + citations
-data = ask_structured(cited_text_of(cited), schema)  # output_config.format, no citations
+# the prompt asks for one line per field, "field: value", each with a citation
+message = ask_with_citations(pdf, prompt)   # no output_config.format
+data = parse_lines(message.content)         # your code: field → value and its citations
 ```
 
-Pick per request: checkable quotes, or a guaranteed schema. The lesson’s “Citations and structured data” section shows the two-step way. <Cite id="api-citations" />
+Pick per request: checkable quotes, or a guaranteed schema. The “Citations and structured data” section shows how to parse the lines. <Cite id="api-citations" />
 
 </Do>
 </DoDont>
@@ -278,7 +278,7 @@ The API shrinks a large image, keeping its proportions, until it fits both of th
 | Tier | Models | Long edge | Max tokens |
 | --- | --- | --- | --- |
 | high-res | Claude 4.7 and later (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable…) | 2,576 px | 4,784 |
-| standard | the rest, such as the course’s Claude Haiku 4.5 | 1,568 px | 1,568 |
+| standard | the rest, such as Claude Haiku 4.5 | 1,568 px | 1,568 |
 
 <Note>
 
@@ -314,7 +314,7 @@ In an agent, images pile up: screenshots in tool results and earlier images you 
 - **Text in the image** must be legible. But don’t crop away key context just to enlarge the text.
 - <b>Size.</b> A large image will be shrunk, and small text may become unreadable. Resize or crop to the region you need yourself.
 - <b>Compression.</b> Heavy JPEG compression, especially repeated, damages text. Look at the image you actually send.
-- <b>A step-by-step prompt.</b> As in the course notebook: listing what to look for and in what order works for images too.
+- <b>A step-by-step prompt.</b> Listing what to look for and in what order works for images too.
 
 <Callout>
 
@@ -437,7 +437,7 @@ When your own retrieval finds the documents, you want control over what can be c
 
 ## Images and documents in the agent loop <Pill kind="gen">API</Pill> [#agents]
 
-A tool result isn’t just a string. `tool_result.content` can hold a list of `text`, `image`, `document` and `search_result` blocks. That’s how a “take a screenshot” tool returns an image and a “read file” tool returns a PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
+A tool result isn’t just a string. `tool_result.content` can hold a list of `text`, `image` and `document` blocks, or a list of only `search_result` blocks. That’s how a “take a screenshot” tool returns an image and a “read file” tool returns a PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
 
 - Screenshots in results count toward the request’s image limits.
 - For computer use and browser use, an oversized screenshot is rejected, not downscaled — resize it in your code.
@@ -472,6 +472,8 @@ A tool result isn’t just a string. `tool_result.content` can hold a list of `t
 
 </CodeTabs>
 
+<OnlyAgent agent="claude">
+
 ## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code builds the `image` and `document` blocks for you. Three ways to give it an image: <Cite id="cc-common-workflows" />
@@ -487,13 +489,29 @@ A reference like `[Image #1]` in a reply opens with <kbd>Ctrl</kbd>+click (<kbd>
 | PNG, JPEG, GIF, WebP | as an image. Claude Code shrinks and recompresses a large one itself, so fine detail can be lost: ask Claude to crop the region (say, with ImageMagick) and read the crop. Read refuses an image over 128 MB |
 | PDF | a short one whole; one over 10 pages in ranges via the `pages` parameter (such as `"1-5"`), up to 20 pages at a time. Page-range reads need `pdftoppm` from poppler; on Windows install a poppler build and put it on `PATH`, or you get “pdftoppm is not installed” |
 
-## The course code and today’s API [#course]
+</OnlyAgent>
 
-The `part_6/002_images.ipynb` and `004_pdf.ipynb` notebooks build the blocks the same way as today: a base64 image before the prompt, a PDF as a `document` block with a `title` and citations on. What changed around them:
+<OnlyAgent agent="opencode">
 
-- The course model is Claude Haiku 4.5, the standard image tier. The `prop7.png` shot (934×1256) costs 1,530 tokens on either tier, while `prop4.png` (1256×1790) is shrunk to 923×1316 on Haiku 4.5 (1,551 tokens) but not on Claude Opus 5.5 (2,880 tokens). Check it in the calculator above.
-- The course’s `chat()` passes `temperature`: with API version `2026-10-21` (SDK Python 2.x, JS 1.x) that’s a 400 error (see [Thinking and effort](/learn/thinking#course)).
-- `text_from_message` joins the text blocks and drops `citations`. It turns a cited answer into plain text with no sources. For footnotes, walk the blocks as in the example below.
+## In OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+In OpenCode you attach images and files to the prompt. An image needs a model with image input. <Cite id="opencode-docs-attachments" />
+
+- In the desktop and web clients choose Attach file, paste or drag. <Cite id="opencode-docs-attachments" />
+- In the terminal type `@` and pick a file: `@path` attaches it to the prompt. <Cite id="opencode-cli-tui" />
+- From a script: `opencode run --file path "…"`; the flag can be repeated. <Cite id="opencode-cli-commands" />
+
+After compaction, attachments from the kept part of the conversation are replaced by a short description. <Cite id="opencode-docs-compaction" />
+
+</OnlyAgent>
+
+## Older code and today’s API [#older-code]
+
+Older code builds the blocks the same way as today: a base64 image before the prompt, a PDF as a `document` block with a `title` and citations on. What changed around them:
+
+- Code for Claude Haiku 4.5 runs on the standard image tier. A 934×1256 image costs 1,530 tokens on either tier, while a 1256×1790 one is shrunk to 923×1316 on Haiku 4.5 (1,551 tokens) but not on Claude Opus 5.5 (2,880 tokens). Check it in the calculator above.
+- Older code passes `temperature`: with API version `2026-10-21` (SDK Python 2.x, JS 1.x) that’s a 400 error (see [Thinking and effort](/learn/thinking#older-code)).
+- A `text_from_message` helper that joins the text blocks drops `citations`. It turns a cited answer into plain text with no sources. For footnotes, walk the blocks as in the example below.
 
 <CodeTabs>
 
@@ -620,25 +638,17 @@ About 15 minutes. Steps 2–4 cost money (cents). You can first check the code f
 
 1. Enter your monitor’s size in the calculator above. What does one full-screen screenshot cost on Claude Opus 5.5?
 2. Run `examples/05-documents` with no arguments. Find the footnoted characters in `sample.txt` — do they match the quote?
-3. Run it with the course’s `earth.pdf` (`part_6/documents`). Which pages do the citations point to? Compare the token count with the estimate above.
-4. Give the script an image from `part_6/images` with the course notebook’s question. Does the answer have citations?
-5. In Claude Code, paste a screenshot of an error (<kbd>Alt</kbd>+<kbd>V</kbd> on Windows) and ask what caused it.
+3. Run it with a PDF of your own, a few pages long. Which pages do the citations point to? Compare the token count with the estimate above.
+4. Give the script an image of your own and a question about it. Does the answer have citations?
+5. <OnlyAgent agent="claude">In Claude Code, paste a screenshot of an error (<kbd>Alt</kbd>+<kbd>V</kbd> on Windows) and ask what caused it.</OnlyAgent><OnlyAgent agent="opencode">In OpenCode’s desktop app or web client, paste a screenshot of an error and ask what caused it.</OnlyAgent>
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12</OnlyAgent>.
 
 </Note>
 
@@ -649,4 +659,4 @@ All opened and checked on 2026-12-10.
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files) · [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
 - [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) — clearing old tool results
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) — images and documents in tool\_result
-- [Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)
+- <OnlyAgent agent="claude">[Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Attachments](https://opencode.ai/docs/attachments/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — files and images in a prompt, `--file`</OnlyAgent>

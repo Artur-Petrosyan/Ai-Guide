@@ -4,7 +4,7 @@ title: "Skills в OpenCode"
 
 <Intro title={"Skills в OpenCode: инструкции, которые загружаются, когда нужны"}>
 
-Skill — папка с файлом `SKILL.md` и, по желанию, скриптами и справкой. OpenCode показывает модели только id, имя и описание каждого skill; остальное модель загружает инструментом `skill`, когда задача подходит, а вы можете загрузить skill сами через `@skill-id`. Глава о том, где OpenCode находит skills, что именно получает модель, кто может загрузить skill, как писать skills, чтобы агент их находил и выполнял, и как их проверять. Стандарт Agent Skills и skills в своём агенте на Claude API от агента для кода не зависят и такие же, как в версии для Claude Code. Каждый факт об OpenCode сверен с opencode.ai/docs (V2) или с запуском; форматы взяты из запусков OpenCode 2.5.1 с локальной заглушкой вместо API модели, которая записывала каждый запрос. Пример 11 — свой skill в Claude API — проверен на заглушке API с шестью версиями SDK.
+Skill — папка с файлом `SKILL.md` и, по желанию, скриптами и справкой. OpenCode показывает модели только id, имя и описание каждого skill; остальное модель загружает инструментом `skill`, когда задача подходит, а вы можете загрузить skill сами через `@skill-id`. Глава о том, где OpenCode находит skills, что именно получает модель, кто может загрузить skill, как писать skills, чтобы агент их находил и выполнял, и как их проверять. Стандарт Agent Skills и skills в своём агенте на Claude API от агента для кода не зависят. Каждый факт об OpenCode сверен с opencode.ai/docs (V2) или с запуском; форматы взяты из запусков OpenCode 2.5.1 с локальной заглушкой вместо API модели, которая записывала каждый запрос. Пример 11 — свой skill в Claude API — проверен на заглушке API с шестью версиями SDK.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">Agent Skills — открытый стандарт</Pill> <Pill>проверено 12.12.2026</Pill>
 
@@ -415,7 +415,7 @@ OpenCode читает четыре поля, и при работе любое �
 
 <Callout>
 
-<b>Одна папка для нескольких агентов.</b> Держитесь полей стандарта — `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` — а ключ OpenCode кладите внутрь `metadata`. Стандарт ждёт в `metadata` строки, поэтому пишите `opencode/autoinvoke: "false"`. Такая папка подходит и для Claude Code, и для Skills API Claude. <Cite id="agent-skills-spec" /> <Cite id="api-agent-skills-overview" />
+<b>Одна папка для нескольких агентов.</b> Держитесь полей стандарта — `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` — а ключ OpenCode кладите внутрь `metadata`. Стандарт ждёт в `metadata` строки, поэтому пишите `opencode/autoinvoke: "false"`. Такая папка подходит и для Skills API Claude, и для других агентов, которые следуют стандарту. <Cite id="agent-skills-spec" /> <Cite id="api-agent-skills-overview" />
 
 </Callout>
 
@@ -491,7 +491,7 @@ user message
 
 ## Аргументы и живые данные: в командах, не в skills [#args]
 
-У skills здесь аналога нет: инструмент `skill` принимает только id, а тело приходит как написано. Это есть у **команд** OpenCode — и аргументы, и вывод shell. <Cite id="opencode-docs-commands" />
+Аргументов у skill нет: инструмент `skill` принимает только id, а тело приходит как написано. И аргументы, и вывод shell есть у **команд** OpenCode. <Cite id="opencode-docs-commands" />
 
 | В команде | Становится |
 | --- | --- |
@@ -562,9 +562,9 @@ Write one commit message in the same style. Ask before committing.
 
 ## Skill в subagent [#fork]
 
-`context: fork` в OpenCode нет: skill всегда загружается в тот разговор, который его вызвал (проверено: skill с `context: fork` и `agent: Explore` загрузился в основной разговор, как любой другой). Ближе всего к этому две вещи. <Cite id="opencode-docs-skills" />
+Skill всегда загружается в тот разговор, который его вызвал (проверено: skill с `context: fork` и `agent: Explore` во frontmatter загрузился в основной разговор, как любой другой). Дать его работе отдельный контекст можно двумя способами. <Cite id="opencode-docs-skills" />
 
-- <b>Команда с `subagent: true`</b> выполняет свой шаблон в фоновой дочерней сессии — ближайшее к skill в отдельном контексте. При запуске команда ниже запустила дочернюю сессию агента `general`. В её system prompt был список skills, среди них `csv-insights`. Первым сообщением шло «You are a subagent spawned by another session.» и шаблон с подставленным `$ARGUMENTS`. Родитель получил ответ дочерней сессии в сообщении `<background-result kind="subagent" … state="completed">`. <Cite id="opencode-docs-commands" />
+- <b>Команда с `subagent: true`</b> выполняет свой шаблон в фоновой дочерней сессии. При запуске команда ниже запустила дочернюю сессию агента `general`. В её system prompt был список skills, среди них `csv-insights`. Первым сообщением шло «You are a subagent spawned by another session.» и шаблон с подставленным `$ARGUMENTS`. Родитель получил ответ дочерней сессии в сообщении `<background-result kind="subagent" … state="completed">`. <Cite id="opencode-docs-commands" />
 - <b>[Subagent](/learn/subagents)</b> (`.opencode/agents/имя.md`, `mode: subagent`) тоже получает список skills OpenCode и загружает их по своим правилам `skill`. Он начинает с чистого контекста, а его текст заменяет базовый промпт OpenCode. <Cite id="opencode-docs-agents" />
 
 ```markdown file=".opencode/commands/revenue-report.md — запуск: /revenue-report data/orders.csv" notab
@@ -589,11 +589,11 @@ Load the csv-insights skill and write the revenue report for $ARGUMENTS.
 - <b>Сжатие контекста:</b> OpenCode пересказывает старую часть разговора и оставляет рядом со сводкой примерно последние 15 000 токенов, укорачивая длинный вывод инструментов. При запуске тело skill не уцелело: следующий запрос содержал system prompt — со списком skills — и одно сообщение `<conversation-checkpoint>` со сводкой. Если после сжатия агент перестал следовать skill, попросите загрузить его снова или напишите `@id`. <Cite id="opencode-docs-compaction" />
 - <b>Список собирается заново на каждом шаге,</b> поэтому после сжатия он на месте (проверено), а skill, который агенту загружать нельзя, в нём не появляется. <Cite id="opencode-docs-skills" />
 - <b>Правка файла</b> посреди сессии не меняет тело, которое уже в разговоре. Как скоро OpenCode заметит изменённый `SKILL.md`, в документации не сказано; plugin может перезагрузить skills через `ctx.skill.reload()`. <Cite id="opencode-docs-plugins-server" />
-- <b>Истекать нечему:</b> без `allowed-tools` всю сессию действуют одни и те же правила.
+- <b>Разрешения не меняются:</b> skill ничего не разрешает, поэтому всю сессию действуют одни и те же правила.
 
-### Бюджет списка [#budget]
+### Сколько стоит список [#budget]
 
-Бюджета списка документация не описывает и описания не ограничивает; при запуске описание в 3 235 символов пришло целиком, в списке примерно из 15 400 символов. Каждый skill в списке стоит своей строки целиком в каждом запросе, даже если его ни разу не загрузят. <Cite id="opencode-docs-skills" />
+Ни список, ни описания документация не ограничивает; при запуске описание в 3 235 символов пришло целиком, в списке примерно из 15 400 символов. Каждый skill в списке стоит своей строки целиком в каждом запросе, даже если его ни разу не загрузят. <Cite id="opencode-docs-skills" />
 
 - <b>Освободить место:</b> главный сценарий — в начало, описание — коротким; редким skills — `opencode/autoinvoke: "false"` (у вас остаётся `@id`); правило `deny` для агента, которому skill не нужен; неиспользуемые — удалить.
 - <b>Проверьте, откуда список:</b> skills из `.claude/skills` родительской папки тоже считаются; `OPENCODE_DISABLE_CLAUDE_CODE=1` убирает те, что из `.claude`.
@@ -728,7 +728,7 @@ I can help you process PDF files
 
 </Steps>
 
-- **Своего средства оценки нет.** Plugin skill-creator и `claude plugin eval` из Claude Code аналога в OpenCode не имеют: сравнивайте вручную или гоняйте `opencode run` скриптом с теми же запросами и читайте результаты.
+- **Своего средства оценки в OpenCode нет:** сравнивайте вручную или гоняйте `opencode run` скриптом с теми же запросами и читайте результаты.
 
 | Симптом | Что проверить |
 | --- | --- |
@@ -882,16 +882,18 @@ Read C:\data\orders.csv and calculate the totals.
 from anthropic.lib import files_from_dir
 
 def upload():
+    state = load_state()  # .skill.json, or None the first time
     files = [f for f in files_from_dir(SKILL_DIR) if "__pycache__" not in f[0]]
     if state:  # the skill exists: a new version is a full snapshot of the folder
         version = client.skills.versions.create(state["skill_id"], files=files)
         state["version"] = version.id
     else:
-        skill = client.skills.create(files=files, display_name="CSV insights (AI Guide example)")
+        skill = client.skills.create(files=files, display_name="CSV insights (AI Handbook example)")
         state = {"skill_id": skill.id, "version": skill.latest_version_id}
     save_state(state)  # run takes this version, not "latest"
 
 def run(csv_path):
+    state = load_state()
     uploaded = client.files.upload(file=csv_path, expires_in_seconds=3600)
     messages = [{"role": "user", "content": [
         {"type": "text", "text": "The orders are attached. Who leads in revenue …? I need a report."},
@@ -913,7 +915,7 @@ def run(csv_path):
 
 # python skills_agent.py upload
 # Skill files: csv-insights/references/columns.md, csv-insights/scripts/summarize.py, csv-insights/SKILL.md
-# Created skill skill_mock_4 “CSV insights (AI Guide example)”, version skver_mock_5
+# Created skill skill_mock_4 “CSV insights (AI Handbook example)”, version skver_mock_5
 # python skills_agent.py run
 # In container container_mock_3: skill_mock_4@skver_mock_5
 #   ▶ text_editor_code_execution: view /skills/csv-insights/SKILL.md
@@ -943,7 +945,7 @@ async function skillFiles(dir = SKILL_DIR) { // like files_from_dir: paths such 
   return files;
 }
 
-const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+const skill = await client.skills.create({ files, display_name: "CSV insights (AI Handbook example)" });
 const version = await client.skills.versions.create(state.skill_id, { files }); // a repeated upload
 
 const container = { skills: [{ type: "custom", skill_id: state.skill_id, version: state.version }] };
@@ -961,17 +963,17 @@ await client.skills.delete(state.skill_id); // with all its versions
 // node skills_agent.mjs upload
 // New version skver_mock_6 of skill csv-insights: Summarizes a CSV of orders or sales …
 // node skills_agent.mjs list
-// skill_mock_4  CSV insights (AI Guide example)  latest version skver_mock_6  ← this example
+// skill_mock_4  CSV insights (AI Handbook example)  latest version skver_mock_6  ← this example
 ```
 
 </CodeTabs>
 
-## Курс: где здесь skills [#course]
+## В проекте: где пригодятся skills [#project]
 
-Skills в курсе нет, но два места прямо к ним ведут.
+Две задачи прямо ведут к skill.
 
-- <b>`part_6/005_code_execution.ipynb`</b> загружает `streaming.csv` через Files API, передаёт его блоком `container_upload` и просит найти причины оттока клиентов, а в промпте объясняет, что каждый запуск кода начинается с чистого листа. Skill — следующий шаг того же пути: тот же контейнер и тот же инструмент, но порядок анализа и скрипт лежат в skill, промпт короткий, а скрипт не пишется заново каждый раз. Это и делает пример 11.
-- <b>`part_8/CLAUDE.md`</b>: раздел «Defining MCP tools» — около 60 строк из 90 — процедура, а не факт. OpenCode читает этот файл, когда в папке нет AGENTS.md, так что он целиком идёт в каждый запрос (см. также [урок «AGENTS.md и инструкции»](/learn/memory#course)). Skill — один из способов его вынести: загружается, только когда нужен, и вы можете загрузить его сами через `@register-mcp-tool`. <Cite id="opencode-docs-instructions" />
+- <b>Анализ оттока:</b> загрузить `streaming.csv` через Files API, передать его блоком `container_upload`, спросить о главных причинах оттока клиентов и объяснить в промпте, что каждый запуск кода начинается с чистого листа. Skill — следующий шаг того же пути: тот же контейнер и тот же инструмент, но порядок анализа и скрипт лежат в skill, промпт короткий, а скрипт не пишется заново каждый раз. Это и делает пример 11.
+- <b>Процедура в CLAUDE.md.</b> В проекте-примере `docs-server` ([урок «OpenCode в работе»](/learn/claude-code#project)) раздел «Defining MCP tools» из CLAUDE.md — около 60 строк из 90 — процедура, а не факт. OpenCode читает этот файл, когда в папке нет AGENTS.md, так что он целиком идёт в каждый запрос (см. также [урок «AGENTS.md и инструкции»](/learn/memory#project)). Skill — один из способов его вынести: загружается, только когда нужен, и вы можете загрузить его сами через `@register-mcp-tool`. <Cite id="opencode-docs-instructions" />
 
 |   | `tools/AGENTS.md` | Skill |
 | --- | --- | --- |
@@ -979,7 +981,7 @@ Skills в курсе нет, но два места прямо к ним вед�
 | После сжатия | пропадает; следующее чтение в `tools/` загружает снова | пропадает; загрузить снова |
 | Лучше для | правил, которые действуют при любой правке там | процедуры «сделай X по шагам» |
 
-```markdown file="part_8/.opencode/skills/register-mcp-tool/SKILL.md — если вынести процедуру" notab
+```markdown file="docs-server/.opencode/skills/register-mcp-tool/SKILL.md — если вынести процедуру" notab
 ---
 name: register-mcp-tool
 description: Brings a function in tools/ up to the project's MCP tool standard (type hints, Field descriptions, docstring) and registers it in main.py. Use when adding an MCP tool or exposing an existing function such as tools/document.py.
@@ -1001,7 +1003,7 @@ Ask which file and function to register if the user hasn't named them.
 
 <Note>
 
-Пример — не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. `$ARGUMENTS` в skills нет, так что цель берётся из вашего сообщения: «@register-mcp-tool для summarize в tools/document.py». Правила OpenCode по умолчанию дают `uv run pytest` запуститься без вопроса; при строгих правилах разрешите эту команду ([выше](#permissions)). <Cite id="opencode-docs-permissions" />
+Аргументов у skill нет, так что цель берётся из вашего сообщения: «@register-mcp-tool для summarize в tools/document.py». Правила OpenCode по умолчанию дают `uv run pytest` запуститься без вопроса; при строгих правилах разрешите эту команду ([выше](#permissions)). <Cite id="opencode-docs-permissions" />
 
 </Note>
 
@@ -1050,19 +1052,11 @@ Ask which file and function to register if the user hasn't named them.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Страницы OpenCode (V2) и спецификация Agent Skills открыты и сверены 12.12.2026; страницы Claude API и Anthropic — те, что сверены для версии этого урока о Claude Code 10.12.2026. Список skills, инструмент `skill` и его результат, вложения `@`, id, приоритет, поля frontmatter, правила разрешений и политики, правило `ask` в `opencode run`, правило shell для скрипта skill, команда с `subagent: true` и сжатие контекста проверены на OpenCode 2.5.1 в Windows с локальной заглушкой вместо API модели, которая записывала каждый запрос; HTTP-каталоги и skills из MCP не запускались. Пример 11 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только прочитан.
+Страницы OpenCode (V2) и спецификация Agent Skills открыты и сверены 12.12.2026; страницы Claude API и Anthropic — 10.12.2026. Список skills, инструмент `skill` и его результат, вложения `@`, id, приоритет, поля frontmatter, правила разрешений и политики, правило `ask` в `opencode run`, правило shell для скрипта skill, команда с `subagent: true` и сжатие контекста проверены на OpenCode 2.5.1 в Windows с локальной заглушкой вместо API модели, которая записывала каждый запрос; HTTP-каталоги и skills из MCP не запускались. Пример 11 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0.
 
 </Note>
 
@@ -1082,4 +1076,3 @@ Ask which file and function to register if the user hasn't named them.
 - [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (гайд Anthropic, PDF, январь 2026) — планирование, правила frontmatter, проверка срабатывания и результата, критерии успеха, паттерны, разбор проблем
 - [Agent Skills specification](https://agentskills.io/specification) — шесть полей, папки, progressive disclosure, проверка
 - [anthropics/skills](https://github.com/anthropics/skills)
-- Курс: `part_6/005_code_execution.ipynb`, `part_8/CLAUDE.md` (только чтение)

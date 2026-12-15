@@ -1,6 +1,5 @@
 ---
 title: "Шпаргалка"
-source: "Claude AI System Guide/source/g07_cheatsheet.html"
 ---
 
 import B from "./blocks.json";
@@ -39,42 +38,39 @@ import B from "./blocks.json";
 
 </OnlyCode>
 
-### Модели и temperature
+### Модели
 
 <Html tree={B["python-sdk:html3"]} />
 
 <Note>
 
-Перед переходом на новую модель прогоните свой eval: правила параметров меняются (на 4.6+ нет prefill, на новых версиях API другие правила для `temperature`). Поэтому SDK здесь закреплён `<1.0`.
+Для чего каждая модель — по обзору в документации. <Cite id="api-overview" /> Перед переходом на другую модель прогоните свой eval: меняется и то, что модель принимает. `temperature`, `top_p`, `top_k` и prefill на современных моделях — ошибка 400; чем их заменить — в разделе [В старом коде](/learn/messages-api#older-code).
 
 </Note>
 
 <OnlyCode code="py">
 
-### Запуск Python-проекта
+### Подготовка Python-проекта
 
 ```text notab
 python -m venv .venv
 .venv\Scripts\activate
-pip install "anthropic<1" python-dotenv voyageai ipykernel
-# ключи — в .env: ANTHROPIC_API_KEY, VOYAGE_API_KEY
-# затем откройте .ipynb в VS Code или Jupyter, ядро — .venv
+pip install -U anthropic voyageai
+# вход: переменная ANTHROPIC_API_KEY или ant auth login (в Windows — в WSL, и код запускайте там же)
+# эмбеддинги: переменная VOYAGE_API_KEY
 ```
 
 </OnlyCode>
 
 <OnlyCode code="js">
 
-### Команды JS-проекта
+### Подготовка JS-проекта
 
 ```text notab
-npm install                      # Node 22.12+
-npm run p1:requests              # любой урок: p1:… p5:…
-npm run p2:evals -- generate     # generate | eval
-npm run p4:tool-streaming -- fine  # fine | forced
-npm run p5:chunking -- section   # char | section | sentence
-npm test                         # сверка с Python, без API
-npm run test:mock                # мок API: запросы Python = JS
+npm init -y                      # на поддерживаемой Node.js LTS
+npm install @anthropic-ai/sdk voyageai
+# вход: переменная ANTHROPIC_API_KEY или ant auth login (в Windows — в WSL, и код запускайте там же)
+# эмбеддинги: переменная VOYAGE_API_KEY
 ```
 
 </OnlyCode>

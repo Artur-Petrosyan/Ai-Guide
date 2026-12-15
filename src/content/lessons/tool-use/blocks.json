@@ -556,14 +556,7 @@
               "lang": "ru"
              },
              "c": [
-              "обязательно этот инструмент (в part_4/003 — ",
-              {
-               "t": "code",
-               "c": [
-                "save_article"
-               ]
-              },
-              ")"
+              "обязательно этот инструмент"
              ]
             },
             {
@@ -572,14 +565,7 @@
               "lang": "en"
              },
              "c": [
-              "must use this tool (",
-              {
-               "t": "code",
-               "c": [
-                "save_article"
-               ]
-              },
-              " in part_4/003)"
+              "must use this tool"
              ]
             }
            ]
@@ -1367,7 +1353,7 @@
         "lang": "ru"
        },
        "c": [
-        "Схематично: fine-grained начинает раньше и идёт мелкими кусками."
+        "Схематично: fine-grained начинает раньше, куски идут по мере того, как Claude их пишет."
        ]
       },
       {
@@ -1376,7 +1362,7 @@
         "lang": "en"
        },
        "c": [
-        "Schematic: fine-grained starts sooner and comes in small pieces."
+        "Schematic: fine-grained starts sooner, and the pieces come as Claude writes them."
        ]
       }
      ]
@@ -1628,7 +1614,7 @@
           {
            "t": "td",
            "c": [
-            "path, insert_line, new_str"
+            "path, insert_line, insert_text"
            ]
           },
           {
@@ -1650,65 +1636,6 @@
              },
              "c": [
               "insert after a line"
-             ]
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "code",
-             "c": [
-              "undo_edit"
-             ]
-            }
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            "path"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "откат из ",
-              {
-               "t": "code",
-               "c": [
-                ".backups"
-               ]
-              },
-              "; в версии 20250728 Claude её не вызывает"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "restore from ",
-              {
-               "t": "code",
-               "c": [
-                ".backups"
-               ]
-              },
-              "; Claude doesn’t call it in the 20250728 version"
              ]
             }
            ]

@@ -1,15 +1,14 @@
 ---
 title: "Thinking and effort"
-source: "Claude AI System Guide/agents/source/pages/thinking.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"Thinking: the model reasons before answering, effort sets the depth"}>
 
-With thinking, Claude first works through the problem in its own words: restates the question, tries approaches, checks intermediate results, drops paths that don’t hold up. That reasoning arrives in separate `thinking` blocks before the answer. The course (part 6) called this extended thinking and set it with a `budget_tokens` budget. The budget is now a legacy mode: models 4.7 and later reject it with a 400 error. The current way is adaptive thinking: the model decides whether and how much to think, and you set the `effort` level.
+With thinking, Claude first works through the problem in its own words: restates the question, tries approaches, checks intermediate results, drops paths that don’t hold up. That reasoning arrives in separate `thinking` blocks before the answer. This used to be called extended thinking and was set with a `budget_tokens` budget. The budget is now a legacy mode: models 4.7 and later reject it with a 400 error. The current way is adaptive thinking: the model decides whether and how much to think, and you set the `effort` level.
 
-<Pill kind="gen">thinking and effort are Claude API features</Pill> <Pill kind="cc">/effort and ultrathink are Claude Code’s</Pill> <Pill>checked 2026-12-09</Pill>
+<Pill kind="gen">thinking and effort are Claude API features</Pill> <OnlyAgent agent="claude"><Pill kind="cc">/effort and ultrathink are Claude Code’s</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">model variants are OpenCode’s</Pill></OnlyAgent> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -220,7 +219,7 @@ The docs’ example: a `get_weather` tool and two questions in a row. Dashed blo
 
 ## Modes by model <Pill kind="gen">API</Pill> [#modes]
 
-The `thinking` parameter takes four values. What each model does with each one, per the docs’ table (current models and the course’s model). “400” means the API rejects the request. <Cite id="api-thinking" />
+The `thinking` parameter takes four values. What each model does with each one, per the docs’ table (current models and Claude Haiku 4.5). “400” means the API rejects the request. <Cite id="api-thinking" />
 
 - `{"type": "adaptive"}` — the model decides whether and how much to think. The current mode.
 - `{"type": "enabled", "budget_tokens": N}` — a manual budget (extended thinking). Legacy.
@@ -233,7 +232,7 @@ The `thinking` parameter takes four values. What each model does with each one, 
 
 `thinking` decides whether the model thinks in thinking blocks. `effort` decides how much work the model puts into the whole response: reasoning, text and tool calls. It’s set at `output_config.effort`, not inside `thinking`. `adaptive` is a thinking mode, not an effort level. <Cite id="api-effort" />
 
-The default is `high`; on Claude Opus 5.5 and Claude Haiku 5.5 it’s `medium`. Passing the default explicitly is the same as passing nothing. No level guarantees a thinking block on every request: in a tool loop the model usually thinks most on the first request after new user input. <Cite id="api-effort" />
+The default is `high`; on Claude Opus 5.5 and Claude Haiku 5.5 it’s `medium`. Passing the default explicitly is the same as passing nothing. No level guarantees a thinking block on every request: in a tool loop the model usually thinks most on the first request after new user input. <Cite id="api-effort" /> <Cite id="api-thinking-steering-and-cost" />
 
 Lower effort means fewer, terser tool calls and less preamble. Higher effort means more tool calls, plans before acting and detailed summaries.
 
@@ -313,12 +312,12 @@ Sometimes a `redacted_thinking` block arrives: part of the reasoning was safety-
 - <b>One thinking setting per turn.</b> A tool loop is one assistant turn. If you toggle thinking mid-turn, the API doesn’t error; it silently turns thinking off for that request.
 - **Interleaved thinking** (reasoning between calls) is on by itself in adaptive mode; no header needed.
 - **Forced tool use** (`tool_choice` `any` or a named tool) is a 400 error on Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and 5.1, Mythos 5.2 and 5.1. Use `auto` and say in the prompt when to call the tool; for exact arguments, strict tool use. <Cite id="api-thinking-tool-workflows" />
-- <b>Progress updates.</b> Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and others can write a short note for a person between calls: what they found and what comes next. It arrives as its own thinking block right before the `tool_use`. <Cite id="api-thinking-tool-workflows" />
+- <b>Progress updates.</b> Claude Opus 5.5, Sonnet 5.5, Fable 5.2 and others can write a short note for a person between calls: what they found and what comes next. It arrives as its own thinking block right before the `tool_use`. <Cite id="api-thinking" />
 - <b>Switching models.</b> Keep sending the whole history. Blocks the new model can’t read are dropped by the API, unbilled. Don’t strip them.
 
 <Callout>
 
-<b>The course code gets this right.</b> The course notebook’s `add_messages` appends the whole `message.content`. The mistake is rebuilding the assistant message from just `text` and `tool_use`: the thinking blocks get lost.
+<b>Append the whole reply.</b> An `add_messages` helper gets this right when it appends the whole `message.content`. The mistake is rebuilding the assistant message from just `text` and `tool_use`: the thinking blocks get lost.
 
 </Callout>
 
@@ -334,7 +333,7 @@ Three habits from the docs:
 
 <Note>
 
-The docs’ example: an app puts today’s date in its system prompt. At midnight the date changes, and so does the prefix of all earlier reasoning. The fix: keep the system prompt as it was and state the new date in a message at the end. Claude Code, Managed Agents and the Agent SDK (with an unchanged system prompt) keep history this way for you.
+The docs’ example: an app puts today’s date in its system prompt. At midnight the date changes, and so does the prefix of all earlier reasoning. The fix: keep the system prompt as it was and state the new date in a message at the end. <OnlyAgent agent="claude">Claude Code, Managed Agents and the Agent SDK (with an unchanged system prompt) keep history this way for you.</OnlyAgent><OnlyAgent agent="opencode">Managed Agents and the Agent SDK (with an unchanged system prompt) keep history this way for you. In OpenCode, an AGENTS.md edited mid-session arrives as a message too; in a test run the system prompt stayed as it was. <Cite id="opencode-docs-instructions" /></OnlyAgent>
 
 </Note>
 
@@ -352,6 +351,8 @@ When thinking is on, the API adds a specialized system prompt to the request by 
 
 <Html tree={B["cost:html1"]} />
 
+<OnlyAgent agent="claude">
+
 ## In Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code sends thinking and effort for you. On Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models thinking can’t be turned off: the model decides per step how much to think, from the effort level. Claude Code’s default effort is `medium` on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, `xhigh` on Opus 4.7 and `high` on the rest. <Cite id="cc-model-config" />
@@ -360,9 +361,28 @@ The word `ultrathink` in a prompt asks for deeper reasoning on that turn without
 
 <Html tree={B["claude-code:html1"]} />
 
-## The course code and today’s API [#course]
+</OnlyAgent>
 
-The `part_6/001_thinking.ipynb` notebook uses `claude-haiku-4-5` and passes `thinking={"type": "enabled", "budget_tokens": 1024}` and `temperature`. Where that stands now:
+<OnlyAgent agent="opencode">
+
+## In OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+OpenCode sends the thinking settings for you: in a test run the request for Claude Opus 5.5 carried `thinking: {"type": "adaptive"}` and `max_tokens: 128000`. The depth is a model **variant**: named options for one model, often an effort level or a token budget. The names come from the model’s entry in the catalog; an unknown one is an error. “Think step by step” in a prompt is ordinary text. <Cite id="opencode-docs-models" />
+
+| To do | How |
+| --- | --- |
+| Switch to the next variant | <kbd>Ctrl</kbd>+<kbd>T</kbd> |
+| A variant for one run | `opencode run --model anthropic/claude-sonnet-5-5#high "…"` |
+| A subagent’s own variant | `model: anthropic/claude-sonnet-5-5#high` in the agent’s file — see [Subagents](/learn/subagents) |
+| See the reasoning in a run | `opencode run --thinking "…"` (the flag is in `--help`) |
+
+<Cite id="opencode-docs-models" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-agents" />
+
+</OnlyAgent>
+
+## Older code and today’s API [#older-code]
+
+Older code for `claude-haiku-4-5` passes `thinking={"type": "enabled", "budget_tokens": 1024}` and `temperature`. Where that stands now:
 
 - Claude Haiku 4.5 knows only the manual budget: `adaptive` on it is a 400 error. The budget is at least 1,024 tokens and less than `max_tokens`; it’s a target, not a strict cap.
 - With API version `2026-10-21` (SDK Python 2.x, JS 1.x), any `temperature`, `top_p` or `top_k` is a 400 error on every model. Claude 5 models, Opus 4.8 and 4.7 reject non-default values on older API versions too.
@@ -371,7 +391,7 @@ The `part_6/001_thinking.ipynb` notebook uses `claude-haiku-4-5` and passes `thi
 <CodeTabs>
 
 ```python file="before → after"
-# before (the course, Claude Haiku 4.5)
+# before (Claude Haiku 4.5)
 client.messages.create(
     model="claude-haiku-4-5",
     max_tokens=4000,
@@ -391,7 +411,7 @@ client.messages.create(
 ```
 
 ```javascript file="before → after"
-// before (the course, Claude Haiku 4.5)
+// before (Claude Haiku 4.5)
 await client.messages.create({
   model: "claude-haiku-4-5",
   max_tokens: 4000,
@@ -496,24 +516,16 @@ About 15 minutes. Steps 1–3 cost money (a few cents). You can first check the 
 1. Run `examples/04-thinking` with a simple question at `low,high`. Was there a thinking block at `low`?
 2. Ask a hard problem (a logic puzzle, say) at `low,medium,high,xhigh`. Compare the “reasoning” line and the answer quality.
 3. Remove `"display": "summarized"` and run again: the block stays, the text goes empty, the bill stays the same.
-4. In Claude Code, type `/effort` and see your model’s levels. Give a task with the word `ultrathink` and open the reasoning with <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+4. <OnlyAgent agent="claude">In Claude Code, type `/effort` and see your model’s levels. Give a task with the word `ultrathink` and open the reasoning with <kbd>Ctrl</kbd>+<kbd>O</kbd>.</OnlyAgent><OnlyAgent agent="opencode">In OpenCode, press <kbd>Ctrl</kbd>+<kbd>T</kbd> and see your model’s variants. Give the same task with two of them and compare the answers.</OnlyAgent>
 5. Find where your agent builds `system`. Is there a date, a time or anything that changes mid-conversation?
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-09.
+All opened and checked on 2026-12-09 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12; the test run used OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
@@ -522,5 +534,5 @@ All opened and checked on 2026-12-09.
 - [Thinking in tool and multi-turn workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows) · [Troubleshooting thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting)
 - [Preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) · [Prefix checks on thinking blocks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks)
 - [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) — budget\_tokens and migrating to adaptive
-- [Claude Code: model configuration](https://code.claude.com/docs/en/model-config) — effort, ultrathink, thinking display
+- <OnlyAgent agent="claude">[Claude Code: model configuration](https://code.claude.com/docs/en/model-config) — effort, ultrathink, thinking display</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Keybinds](https://opencode.ai/docs/cli/keybinds/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — variants, the key that cycles them, `opencode run`</OnlyAgent>
 - [Errors](https://platform.claude.com/docs/en/api/errors) — long requests and timeouts: stream them

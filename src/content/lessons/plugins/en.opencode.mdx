@@ -49,11 +49,11 @@ In the lab the server log said `loading plugin` for the file, the system prompt'
 
 A plugin is one package, or one file, with up to four parts, each an export of the package: the server part (`.` or `./server`) runs in the OpenCode server and adds tools, hooks, integrations, commands and agents; `./tui` runs in the terminal UI; `./gui-experimental` in OpenCode Desktop; `./rpc` is a typed contract the other parts call. This lesson is about the server part, the one that changes what the agent can do. <Cite id="opencode-build-plugins" />
 
-Where it differs from a Claude Code plugin:
+What to know about how it is built:
 
-- <b>Code, not a folder of components.</b> A Claude Code plugin is a folder of components (skills, agents, hooks, MCP servers), usually with a manifest. An OpenCode plugin has no list of components: its `setup` calls the API for each thing it adds (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
+- <b>Code, not a folder of components.</b> A plugin has no list of components: its `setup` calls the API for each thing it adds (`ctx.tool.transform`, `ctx.skill.transform`, `ctx.agent.transform`…). <Cite id="opencode-docs-plugins-server" />
 - <b>No marketplace.</b> Plugins are npm packages, git repositories or local folders, listed in `plugins` or installed with `opencode plugin add`. <Cite id="opencode-docs-plugins" />
-- <b>No name prefix.</b> A plugin's skill `money-checklist` is `money-checklist`, not `money-tools:money-checklist`; tools can sit in a namespace. <Cite id="opencode-docs-plugins-server" />
+- <b>No name prefix.</b> The skill `money-checklist` of the plugin `money-tools` is just `money-checklist`; tools can sit in a namespace. <Cite id="opencode-docs-plugins-server" />
 - <b>Hooks are functions,</b> not shell commands: they run in the server and change the event they receive (`event.effect = "deny"`). <Cite id="opencode-docs-plugins-server" />
 
 When to make one:
@@ -154,7 +154,7 @@ The path follows the plugin wherever it is installed. The skill registered with 
 editor.add({ name: "search", … })   // another plugin's "search" can replace it, or be replaced
 ```
 
-OpenCode doesn't put a plugin's id in front of its tools, skills or agents, as Claude Code does (in the lab: `refund_limit`, `money-checklist`, `money-reviewer`): a later valid registration overrides a tool with the same effective name, and skills are selected by id. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
+OpenCode doesn't put a plugin's id in front of its tools, skills or agents (in the lab: `refund_limit`, `money-checklist`, `money-reviewer`): a later valid registration overrides a tool with the same effective name, and skills are selected by id. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-skills" />
 
 </Dont>
 <Do title={"A namespace for tools, specific ids for the rest"}>
@@ -416,7 +416,7 @@ OpenCode has no marketplace: a plugin is an npm package, a git repository or a l
 <Cite id="opencode-docs-plugins" /> <Cite id="opencode-docs-config" /> <Cite id="opencode-cli-plugins" />
 
 - **Lists add up:** the `plugins` arrays of all applicable config files are applied from lowest to highest precedence instead of replacing one another. Relative paths resolve from the config file that holds them. <Cite id="opencode-docs-plugins" />
-- <b>A project's packages are installed by OpenCode,</b> unlike Claude Code's project scope, which only turns a plugin on: server startup loads cached package plugins and installs missing ones in the background. <Cite id="opencode-docs-plugins" />
+- <b>A project's packages are installed by OpenCode:</b> server startup loads cached package plugins and installs missing ones in the background. <Cite id="opencode-docs-plugins" />
 - **The command** manages global package plugins: `opencode plugin add <package>` installs a package and adds it to the global config; `list` (with `--builtin` for the built-in ones), `check`, `update` and `remove`. In the lab, with only local plugins, `opencode plugin check` printed `No package plugins found`. <Cite id="opencode-docs-plugins" />
 - **Updates:** a package that names what to follow — `@latest`, a range such as `@^1.2.0`, a git branch — is checked on startup and every 24 hours, installed and reloaded; if the new version fails to load, the previous one keeps running. A bare name, a repository without a branch and other tags stay on the version they installed; `plugin check` reports their updates and `plugin update` installs them. Exact versions and commit hashes are pinned: both commands skip them. <Cite id="opencode-docs-plugins" />
 - **Sources:** npm names with versions, tags or ranges, and git repositories by hosted shortcut, HTTPS or SSH, private ones through your own git credentials, with `::path:` for a subfolder. Local paths go straight into `plugins`; `plugin add` doesn't take tarballs or npm aliases. <Cite id="opencode-docs-plugins" />
@@ -706,11 +706,11 @@ an exact version with opencode plugin add.
 
 </Recipe>
 
-## The course: where plugins fit [#course]
+## In a project: one plugin for MCP servers [#project]
 
-The course has no plugins, but the earlier lessons proposed pieces for `part_8`: the `register-mcp-tool` skill ([Skills](/learn/skills#course)), the `test-runner` subagent ([Subagents](/learn/subagents#course)) and a check that runs the tests before the agent finishes ([Hooks](/learn/hooks#course)). In OpenCode the first two fit one plugin for MCP server projects like `part_7` and `part_8`. The third has no counterpart: OpenCode has no Stop hook (the plugin hooks are listed [above](#api)), so the test rule goes into AGENTS.md. A plugin could watch the `session.idle` event instead; this lesson didn't try it. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-plugins-migrate-v1" />
+The earlier lessons propose three pieces for the sample project `docs-server` ([OpenCode in practice](/learn/claude-code#project)): the `register-mcp-tool` skill ([Skills](/learn/skills#project)), the `test-runner` subagent ([Subagents](/learn/subagents#project)) and a check that runs the tests before the agent finishes ([Hooks](/learn/hooks#project)). In OpenCode the first two fit one plugin for MCP server projects like `docs-server` and [`docs-chat`](/learn/mcp#older-code). The third can’t be a hook: OpenCode has none that holds back the end of a turn (the plugin hooks are listed [above](#api)), so the test rule goes into AGENTS.md. A plugin could watch the `session.idle` event instead; this lesson didn't try it. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-plugins-migrate-v1" />
 
-```text file="mcp-server-dev/ — a proposal" notab
+```text file="mcp-server-dev/" notab
 mcp-server-dev/
 ├── package.json                      exports "." → ./src/index.ts
 ├── src/index.ts                      Plugin.define({ id: "mcp-server-dev", setup }):
@@ -721,7 +721,7 @@ AGENTS.md (in the project)            run uv run pytest before you finish
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Load it with `"plugins": ["./mcp-server-dev"]` in a copy of `part_8`; the skill keeps its id `register-mcp-tool`, with no prefix.
+This is a layout, not a ready plugin. With the files in place, load it with `"plugins": ["./mcp-server-dev"]` in a copy of the project; the skill keeps its id `register-mcp-tool`, with no prefix.
 
 </Note>
 
@@ -765,19 +765,11 @@ About an hour. Steps 1–4 need no model; step 5 needs a model and an account wi
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-12. Run in OpenCode 2.5.1 (`@opencode/cli`) on Windows, each test with its own home folder, against a local stand-in for the model API that recorded every request: local plugins found in `.opencode/plugins/` (a folder and a file) and `~/.config/opencode/plugins/`, a package folder listed in `plugins` with options, `-<id>` in `plugins`, a broken plugin saved while the server ran, `opencode plugin list` (with and without `--builtin`) and `plugin check`, a plugin command run through the server API. `plugin add`, `update` and `remove`, MCP servers and providers from a plugin, the TUI and Desktop parts and the SDK were not run. The course was only read.
+All opened and checked on 2026-12-12. Run in OpenCode 2.5.1 (`@opencode/cli`) on Windows, each test with its own home folder, against a local stand-in for the model API that recorded every request: local plugins found in `.opencode/plugins/` (a folder and a file) and `~/.config/opencode/plugins/`, a package folder listed in `plugins` with options, `-<id>` in `plugins`, a broken plugin saved while the server ran, `opencode plugin list` (with and without `--builtin`) and `plugin check`, a plugin command run through the server API. `plugin add`, `update` and `remove`, MCP servers and providers from a plugin, the TUI and Desktop parts and the SDK were not run.
 
 </Note>
 
@@ -794,4 +786,3 @@ All opened and checked on 2026-12-12. Run in OpenCode 2.5.1 (`@opencode/cli`) on
 - [CLI](https://opencode.ai/docs/cli/) — the shared background server
 - [Troubleshooting](https://opencode.ai/docs/troubleshooting/) — the log and `role=server`
 - [SDK](https://opencode.ai/docs/build/sdk/) — plugins in `OpenCode.create()`
-- The course: `part_7`, `part_8` (read only)

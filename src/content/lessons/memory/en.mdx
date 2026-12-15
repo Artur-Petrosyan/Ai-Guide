@@ -1,15 +1,14 @@
 ---
 title: "CLAUDE.md and memory"
-source: "Claude AI System Guide/agents/source/pages/memory.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"CLAUDE.md and memory: what Claude knows when a session starts"}>
 
-Every session starts with an empty context. Files carry knowledge between sessions: you write CLAUDE.md, Claude writes auto memory itself. This lesson covers where those files live, when each one enters the context, and how to write them so Claude follows them. Then `AGENTS.md`, rules in `.claude/rules/`, and the Claude API memory tool — the same idea for your own agent. The load order was tested on Claude Code 2.1.340 with a mock in place of the model; example 10 on the mock and four SDK versions.
+Every session starts with an empty context. Files carry knowledge between sessions: you write CLAUDE.md, Claude writes auto memory itself. This lesson covers where those files live, when each one enters the context, and how to write them so Claude follows them. Then `AGENTS.md`, rules in `.claude/rules/`, and the Claude API memory tool — the same idea for your own agent. The load order was tested on Claude Code 2.1.340 with a mock in place of the model; example 10 on the mock and six SDK versions.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">the memory tool is a Claude API feature</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">the memory tool is a Claude API feature</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -255,7 +254,7 @@ This is how the first message looked in the experiment: the mock API logged a `c
 - An HTML comment like `<!-- … -->` was stripped, while the same comment inside a code block stayed.
 - `@docs/extra.md` loaded right after the file that imports it. A path in backticks wasn’t imported.
 - Files loaded on demand arrive as a separate `<system-reminder>` in the same message as the Read result.
-- Claude Code shows the lines of `MEMORY.md` with a `> ` prefix and warns that these are notes from past sessions and grant no permissions.
+- Claude Code shows the lines of `MEMORY.md` with a `> ` prefix and warns that these are notes from past sessions and grant no permissions. That was 2.1.340: since 2.1.345 Claude can again act on a go-ahead you asked it to remember, such as “always push after you commit”. <Cite id="cc-changelog" />
 
 ````text file="the first user message, shortened" notab
 <system-reminder>
@@ -449,9 +448,9 @@ Use plan mode for changes under `src/billing/`.
 
 - **In a settings file** the value goes under the built-in plugin `cc-plugin-agents-md@builtin` — in `~/.claude/settings.json`, a `--settings` file or managed settings; project and local settings ignore it. Before 2.1.285 the plugin was `agents-md@builtin`. <Cite id="cc-memory" />
 - **One file for every agent** — import `@AGENTS.md` from a CLAUDE.md and put the Claude-specific lines below. On Windows use the import, not a symlink: a symlink needs administrator rights or Developer Mode, and git without `core.symlinks` checks it out as a one-line text file.
-- **Differences** for an AGENTS.md read this way: `InstructionsLoaded` hooks don’t fire for it; it doesn’t load from `--add-dir` folders; external imports in it work only if already approved.
+- **Differences** for an AGENTS.md read this way: `InstructionsLoaded` hooks fire for it only since 2.1.346 <Cite id="cc-hooks" />; it doesn’t load from `--add-dir` folders; external imports in it work only if already approved.
 - <b>Moving from other agents:</b> `/init` brings over Cursor rules (`.cursor/rules/`, `.cursorrules`) and Copilot’s (`.github/copilot-instructions.md`), and with `CLAUDE_CODE_NEW_INIT=1` also AGENTS.md and Devin, Windsurf and Cline rules; `/import` appends a one-time copy of another agent’s instructions to CLAUDE.md and carries over its MCP servers, commands, subagents and skills.
-- <b>A new project from scratch:</b> the recipe [set up a new project in one pass](/learn/choosing#setup) writes AGENTS.md, a CLAUDE.md where one is needed, rules, skills and subagents in one session.
+- <b>A whole project at once:</b> the recipe [set up an existing project in one pass](/learn/choosing#setup) (a new one works too) writes AGENTS.md, a CLAUDE.md where one is needed, rules, skills and subagents in one session.
 
 ## Auto memory: what Claude writes itself <Pill kind="cc">Claude Code</Pill> [#auto-memory]
 
@@ -497,7 +496,7 @@ the integration tests failed twice without it.
 
 ## Limits and sizes <Pill kind="cc">Claude Code</Pill> [#limits]
 
-Numbers from the Claude Code docs. A warning about a file over the recommended length appears at launch and in `/status`, and also when files each within the length add up past a combined limit. Each CLAUDE.md, rule and import counts as a separate file. <Cite id="cc-memory" />
+Numbers from the Claude Code docs. A warning about a file that’s too large (from 40,000 characters with a 200K window, not from 200 lines) appears at launch and in `/status`, and also when files under that size add up past a combined limit. Each CLAUDE.md, rule and import counts as a separate file. <Cite id="cc-memory" />
 
 | What | Limit |
 | --- | --- |
@@ -578,7 +577,7 @@ Anthropic’s *Scaling Agentic Coding Across Your Organization* treats the proje
 
 The Claude API has the same idea — Anthropic’s `memory` tool. Claude keeps knowledge in files under `/memories` and reads them back in later conversations without holding everything in context. The tool is client-side: Claude only requests an operation, and your application runs it — against your storage. <Cite id="api-tool-use-memory-tool" />
 
-- **The definition** is `{"type": "memory_20250818", "name": "memory"}`, nothing more: the name must be `memory`, no schema. No beta header. It works on every Claude 4 model and later and is eligible for zero data retention. <Cite id="api-tool-use-memory-tool" />
+- **The definition** is `{"type": "memory_20250818", "name": "memory"}`, nothing more: the name must be `memory`, no schema. No beta header. It works on every Claude 4 model and later and is eligible for zero data retention, except on Covered Models (Fable and Mythos). <Cite id="api-tool-use-memory-tool" />
 - <b>`/memories` is a prefix</b> your handler maps onto real storage: a per-user folder, keys in a database. Same `tools` entry, same store — and the next conversation continues with the same memory.
 - **The protocol** is added to the system prompt by the API: “view your memory directory first, record progress, your context may be reset at any moment”. No need to repeat it. You can steer what gets written: “only write down information relevant to \<topic\>”.
 - **An error** goes back as a `tool_result` with `is_error: true` and the message in `content`.
@@ -604,7 +603,7 @@ The model’s tool description says `view` shows images (`.jpg`, `.jpeg`, `.png`
 
 </Note>
 
-- <b>With compaction and context editing:</b> [compaction](/learn/context-window#api) keeps the context small, and memory keeps what must survive the summary. Context editing clears old tool results on the client.
+- <b>With compaction and context editing:</b> [compaction](/learn/context-window#api) keeps the context small, and memory keeps what must survive the summary. Context editing clears old tool results on the API side, before the prompt reaches Claude; your own copy of the history stays whole. <Cite id="api-context-editing" />
 - **Work across sessions** — the “structured note-taking” technique from [The context window](/learn/context-window#engineering). The first session does no real work; it sets up memory files: a progress log, a feature list, a startup script. Every later session starts by reading them and updates the log before it ends. One feature at a time, marked done only after end-to-end verification.
 - <b>SDK helpers:</b> `BetaLocalFilesystemMemoryTool` in Python (`anthropic.tools`) and JS (`@anthropic-ai/sdk/tools/memory/node`) keeps memory in a folder and checks paths itself. On Windows the Python one (tested on 2.18.0 and 2.19.0) writes `\r\n` but reads bytes as they are: the model sees `\r` at line ends, and each edit adds another. 0.125.0 and the JS one don’t do this. That’s why example 10 uses its own handler.
 
@@ -683,9 +682,9 @@ const runner = client.beta.messages.toolRunner({
 
 </CodeTabs>
 
-## The course’s CLAUDE.md against the docs <Pill kind="cc">Claude Code</Pill> [#course]
+## The sample project’s CLAUDE.md against the docs <Pill kind="cc">Claude Code</Pill> [#project]
 
-`part_8/CLAUDE.md` from [Claude Code in action](/learn/claude-code#course) is 90 lines and 3,343 characters: under half the recommended size. What it does well:
+The sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)) is a small Python MCP server. Its CLAUDE.md is 90 lines and 3,343 characters: under half the recommended size. What it does well:
 
 - commands that run as written, including a single test;
 - a pitfall the code doesn’t show: `pyproject.toml` allows Python 3.10+, but on 3.15 the dependencies don’t install on Windows — use 3.13;
@@ -695,10 +694,10 @@ const runner = client.beta.messages.toolRunner({
 What could improve as the file grows:
 
 - <b>The tool standard (≈60 of 90 lines)</b> only matters when working in `tools/` and `main.py` — a candidate for a rule with `paths`. The catch: after compaction the rule is gone until such a file is read again.
-- <b>The line “`document.py` is not yet registered”</b> is state, not a rule. Once the course task is done it becomes false and contradicts the code. Update such lines right after the work; `/doctor prompt-audit` looks for exactly these.
+- <b>The line “`document.py` is not yet registered”</b> is state, not a rule. Once the tool is registered it becomes false and contradicts the code. Update such lines right after the work; `/doctor prompt-audit` looks for exactly these.
 - <b>The file list under “Architecture”</b> is something Claude reads itself; `/doctor` would propose trimming it. Keep the lines that give reasons.
 
-```markdown file="part_8/.claude/rules/mcp-tools.md — if you move the standard out" notab
+```markdown file="docs-server/.claude/rules/mcp-tools.md — if you move the standard out" notab
 ---
 paths:
   - "tools/**/*.py"
@@ -717,7 +716,7 @@ so they are part of the interface. `tools/math.py` is the reference.
 
 <Note>
 
-This is an example, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. After the move, `/context all` shows CLAUDE.md but not the rule — it arrives once Claude opens a file in `tools/`.
+After the move, `/context all` shows CLAUDE.md but not the rule — it arrives once Claude opens a file in `tools/`.
 
 </Note>
 
@@ -837,7 +836,7 @@ The [example in What to write and how](#write): the exact build and test command
 
 ## Practice [#practice]
 
-About an hour. Steps 1–5 in your own project or a copy of `part_8`, on your subscription; step 6 is free (the mock); step 7 uses an API key.
+About an hour. Steps 1–5 in your own project, on your subscription; step 6 is free (the mock); step 7 uses an API key.
 
 <Steps>
 
@@ -851,19 +850,11 @@ About an hour. Steps 1–5 in your own project or a copy of `part_8`, on your su
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. The load order, the injected format, imports, HTML comments, rules with `paths`, AGENTS.md and the `MEMORY.md` limit were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 10 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0 (memory written by the Python version is read by the JS one); the SDK helpers were tested on 2.18.0, 2.19.0 and 1.18.0. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). The load order, the injected format, imports, HTML comments, rules with `paths`, AGENTS.md and the `MEMORY.md` limit were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 10 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0 (memory written by the Python version is read by the JS one); the SDK helpers were tested on 2.18.0, 2.19.0 and 1.18.0.
 
 </Note>
 
@@ -876,5 +867,4 @@ All opened and checked on 2026-12-10. The load order, the injected format, impor
 - [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) — commands, the protocol, security, SDK helpers, multi-session work
 - [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) · [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction)
 - [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) — the progress log and the initializer session
-- The course: `part_8/CLAUDE.md` (read only)
 - [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) — an Anthropic guide (PDF)

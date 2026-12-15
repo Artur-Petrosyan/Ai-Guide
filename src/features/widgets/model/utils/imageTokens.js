@@ -34,7 +34,7 @@ export const PRESETS = [
   ["3840x2160", "4K"],
   ["1000x1000", "1000×1000"],
   ["1075x1520", { ru: "скан A4", en: "A4 scan" }],
-  ["934x1256", { ru: "prop7 из курса", en: "course prop7" }],
+  ["934x1256", "934×1256"],
 ];
 
 // One panel of the drawing: the image resized to scale k inside a 230×230 box at x0, and its 28×28 patch grid.

@@ -1,6 +1,5 @@
 ---
 title: "MCP: server and client"
-source: "Claude AI System Guide/agents/source/pages/mcp.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 The Model Context Protocol is an open protocol through which an application with a model gets tools, data and prompt templates from external programs, MCP servers. You write a server once, and Claude Code, Claude Desktop, your own API agent and other applications all use it. This lesson covers the current protocol revision 2026-07-28, your own server and client on the 2.x SDKs (Python and JS), the MCP connector in the Claude API, and MCP in Claude Code.
 
-<Pill kind="gen">open standard</Pill> <Pill>protocol 2026-07-28</Pill> <Pill kind="cc">Claude Code and the Claude API</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="gen">open standard</Pill> <Pill>protocol 2026-07-28</Pill> <Pill kind="cc">Claude Code and the Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -24,6 +23,7 @@ The Model Context Protocol is an open protocol through which an application with
 ```python file="notes_server.py" code=py notab
 from mcp.server import MCPServer
 
+NOTES = {"release": "Release 2.4 is set for December 18."}
 mcp = MCPServer("notes", version="1.0.0")
 
 @mcp.tool()
@@ -119,7 +119,7 @@ def read_note(note_id: str) -> str:
     return NOTES[note_id]
 ```
 
-A stdio server talks JSON-RPC over stdout; anything else written there corrupts the messages and breaks the server. <Cite id="mcp-develop-build-server" />
+A stdio server talks JSON-RPC over stdout; anything else written there corrupts the messages and breaks the server. <Cite id="mcp-develop-build-server" /> The Python SDK 2.x diverts flushed output to stderr while it serves, but a `print()` still in the buffer reaches stdout at exit. <Cite id="modelcontextprotocol-home" />
 
 </Dont>
 <Do title={"Logging to stderr"}>
@@ -194,7 +194,7 @@ Claude Code expands `${VAR}` and `${VAR:-default}` in `.mcp.json`, so teams shar
 claude mcp add --transport http cool-tools https://random-site.example/mcp
 ```
 
-Its tools run with your access, and a server that fetches outside content can carry prompt injection into your session. <Cite id="cc-mcp" />
+The model reads its tool descriptions as instructions, <Cite id="mcp-tutorials-security-local-server-security" /> and a server that fetches outside content can carry prompt injection into your session. <Cite id="cc-mcp" />
 
 </Dont>
 <Do title={"A known publisher; tools reviewed"}>
@@ -259,13 +259,13 @@ The guide: binding to 127.0.0.1 is not an authentication boundary on its own —
 
 ## The server’s three primitives: who picks them <Pill kind="gen">MCP</Pill> [#primitives]
 
-A server offers three kinds of thing. What separates them is who decides to use them. If you’ve built a web API: a resource is like a `GET` (reads, changes nothing) and a tool is like a `POST` (does work and may change things). <Cite id="mcp-learn-architecture" />
+A server offers three kinds of thing. What separates them is who decides to use them. If you’ve built a web API: a resource is like a `GET` (reads, changes nothing) and a tool is like a `POST` (does work and may change things). <Cite id="modelcontextprotocol-home" />
 
 The client also offers the server a feature — **elicitation**: the server asks the user to enter or confirm something. In revision 2026-07-28 such requests travel through Multi Round-Trip Requests ([below](#protocol)). <Cite id="mcp-learn-architecture" />
 
 <Callout>
 
-<b>Deprecated in 2026-07-28:</b> roots, sampling and protocol logging. They work until removal — no earlier than the first protocol revision released on or after 2027-07-28 — but new code shouldn’t adopt them. Replacements: pass directories and files as tool parameters or server configuration; call the model provider’s API directly instead of sampling; log to stderr or use OpenTelemetry. <Cite id="mcp-learn-architecture" />
+<b>Deprecated in 2026-07-28:</b> roots, sampling and protocol logging. They work until removal — no earlier than the first protocol revision released on or after 2027-07-28 — but new code shouldn’t adopt them. Replacements: pass directories and files as tool parameters or server configuration; call the model provider’s API directly instead of sampling; log to stderr or use OpenTelemetry. <Cite id="mcp-deprecated" />
 
 </Callout>
 
@@ -281,17 +281,17 @@ Your application is the host: it holds the agent loop and the MCP client. Claude
 
 - <b>stdio.</b> The host launches the server as a child process, writes requests to its stdin and reads responses from its stdout. For local servers: files, your own scripts, programs on your machine. The server runs with your rights. <Cite id="mcp-learn-architecture" /> <Cite id="modelcontextprotocol-v2" />
 - <b>Streamable HTTP.</b> The server listens at a URL (for example `http://127.0.0.1:8000/mcp`) and many clients connect to it. For anything you deploy; authorization through headers or OAuth.
-- **HTTP+SSE** is the old transport, deprecated since revision 2025-03-26. Don’t build new things on it. <Cite id="mcp-learn-architecture" />
+- **HTTP+SSE** is the old transport, deprecated since revision 2025-03-26. Don’t build new things on it. <Cite id="mcp-deprecated" />
 
 <Callout>
 
-<b>A stdio server’s stdout is the protocol channel.</b> One `print()` or `console.log()` lands in the stream the host parses as JSON-RPC and breaks it. Log to stderr only: `logging` in Python, `console.error` in JS. An HTTP server may write to stdout.
+<b>A stdio server’s stdout is the protocol channel.</b> One `console.log()` lands in the stream the host parses as JSON-RPC and breaks it; so does a `print()` that runs before the server starts or is still buffered at exit. Log to stderr only: `logging` in Python, `console.error` in JS. An HTTP server may write to stdout.
 
 </Callout>
 
 <Note>
 
-Bind a local HTTP server to `127.0.0.1` only and check the Host and Origin headers: on localhost the Host check stops DNS rebinding — a page in the browser pointing its own domain at 127.0.0.1. In TS SDK v2 the handler checks neither header itself; the Express, Hono and Fastify adapters turn the checks on for localhost binds by default. <Cite id="mcp-learn-architecture" />
+Bind a local HTTP server to `127.0.0.1` only and check the Host and Origin headers: on localhost the Host check stops DNS rebinding — a page in the browser pointing its own domain at 127.0.0.1. In TS SDK v2 the handler checks neither header itself; the Express, Hono and Fastify adapters turn the checks on for localhost binds by default. <Cite id="modelcontextprotocol-v2" />
 
 </Note>
 
@@ -326,20 +326,20 @@ const handler = createMcpHandler(createServer);
 
 <Note>
 
-Both `serveStdio` and `createMcpHandler` call the factory with a request context, so its first parameter is never yours: `createServer(kb = loadKb())` gets the context instead of `kb`. A test that calls `createServer()` itself won’t see this; in the recipe lab such a server passed its in-memory tests and failed in Claude Code with `sections.map is not a function`. The factory runs once per connection (and once more for a discarded `server/discover` probe), so load data once above it and close over it, and test once through the real stdio or HTTP entry. <Cite id="modelcontextprotocol-v2-factory" />
+Both `serveStdio` and `createMcpHandler` call the factory with a request context, so its first parameter is never yours: `createServer(kb = loadKb())` gets the context instead of `kb`. A test that calls `createServer()` itself won’t see this; in the recipe lab such a server passed its in-memory tests and failed in Claude Code with `sections.map is not a function`. `serveStdio` runs the factory once per connection (and once more for a discarded `server/discover` probe), `createMcpHandler` once per HTTP request, so load data once above it and close over it, and test once through the real stdio or HTTP entry. <Cite id="modelcontextprotocol-v2-factory" />
 
 </Note>
 
 ## Revision 2026-07-28: what changed <Pill kind="gen">MCP</Pill> [#protocol]
 
-A protocol revision is a `YYYY-MM-DD` date: the last day backward-incompatible changes were made. The current one is **2026-07-28**. The headline: the protocol became stateless. The course (and many articles) describe the earlier design with a handshake and a session. <Cite id="mcp-changelog" /> <Cite id="mcp-deprecated" />
+A protocol revision is a `YYYY-MM-DD` date: the last day backward-incompatible changes were made. The current one is **2026-07-28**. The headline: the protocol became stateless. Many articles describe the earlier design with a handshake and a session. <Cite id="mcp-changelog" /> <Cite id="mcp-deprecated" />
 
 <Html tree={B["protocol:html1"]} />
 
 #### SDKs and compatibility
 
-- <b>Python:</b> the `mcp` package 2.x (2.3.0 on 2026-12-10). Version 1.x moves to maintenance: critical fixes and security patches. If you aren’t ready to migrate, cap the version, for example `mcp>=1.28,<2`. <Cite id="mcp-changelog" />
-- <b>TypeScript/JS:</b> the single v1 package `@modelcontextprotocol/sdk` is replaced by `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.x (2.5.0). <Cite id="mcp-changelog" />
+- <b>Python:</b> the `mcp` package 2.x (2.3.0 on 2026-12-10). Version 1.x moves to maintenance: critical fixes and security patches. If you aren’t ready to migrate, cap the version, for example `mcp>=1.28,<2`. <Cite id="modelcontextprotocol-home" />
+- <b>TypeScript/JS:</b> the single v1 package `@modelcontextprotocol/sdk` is replaced by `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.x (2.5.0). <Cite id="modelcontextprotocol-v2" />
 - <b>Both eras at once.</b> SDK 2.x servers answer both 2026-07-28 clients and older clients that send `initialize`. The Python `Client` first asks `server/discover` by default and falls back to `initialize`. The TS `Client` does the old handshake by default; `versionNegotiation: { mode: "auto" }` turns the probe on.
 - Tier 1 SDKs: TypeScript, Python, C\#, Go, Rust and Ruby.
 
@@ -436,7 +436,7 @@ In the Python SDK the model sees the error text only when the tool raises `ToolE
 
 1. <b>Connect.</b> Python: `async with Client(…)` is the whole connection lifecycle; the argument is a `StdioServerParameters` (launch a process), a URL string (HTTP) or the server object itself (an in-memory test). JS: `new Client(…)`, a transport and `connect()`, then `close()`. <Cite id="mcp-develop-build-client" />
 2. <b>Tools.</b> `list_tools()` → `{name, description, input_schema}` for Claude. MCP calls the field `inputSchema`; in Python SDK 2.x every attribute is snake\_case: `tool.input_schema`, `result.is_error`. <Cite id="mcp-develop-build-client" />
-3. <b>Context.</b> The server’s `instructions` and any resources you need go into the system prompt. <Cite id="mcp-develop-build-client" />
+3. <b>Context.</b> The server’s `instructions` and any resources you need go into the system prompt. <Cite id="modelcontextprotocol-v2" />
 4. **The loop** from [The agent loop](/learn/agent-loop): for each `tool_use`, `call_tool`, then the `content` text and `is_error` go into a `tool_result`. Put Claude’s response into the history whole, thinking blocks included ([Thinking and effort](/learn/thinking)).
 
 **Several servers** means several clients. Keep a map from tool name to client. If two servers have tools with the same name, prefix the name with the server — Claude Code, for instance, names them `mcp__server__tool`.
@@ -637,7 +637,7 @@ Claude Code is a ready-made host. You add a server with one `claude mcp add` com
 - <b>Context:</b> tool search is on by default — only tool names and server `instructions` load at session start, schemas on demand ([The context window](/learn/context-window)). The `ENABLE_TOOL_SEARCH` variable changes this.
 - <b>Large outputs:</b> a warning from 10,000 tokens; the limit is 25,000 (`MAX_MCP_OUTPUT_TOKENS`); text over 50,000 characters is saved to a file and Claude gets the path. A server can raise one tool’s threshold with `_meta["anthropic/maxResultSizeChars"]` (up to 500,000). <Cite id="cc-mcp" />
 - <b>Time:</b> `timeout` in the server entry (ms) or `MCP_TOOL_TIMEOUT` for all.
-- Claude Code gives a stdio server `CLAUDE_PROJECT_DIR` — the project root; the server reads it from its own environment. `${…}` inside `.mcp.json` doesn’t see the variable, so it needs a fallback there: `${CLAUDE_PROJECT_DIR:-.}`. On Windows, when stopping a server, Claude Code closes its stdin and ends its process tree 300 ms later. <Cite id="cc-mcp" />
+- Claude Code gives a stdio server `CLAUDE_PROJECT_DIR` — the project root; the server reads it from its own environment. `${…}` inside `.mcp.json` doesn’t see the variable, so it needs a fallback there: `${CLAUDE_PROJECT_DIR:-.}`. On Windows, when stopping a server, Claude Code closes its stdin and, if it is still running 300 ms later, ends its process tree. <Cite id="cc-mcp" />
 
 <CodeTabs>
 
@@ -687,7 +687,7 @@ claude mcp list          # the status of every server
 
 <Callout>
 
-**In Claude Code** local MCP servers run outside the Bash sandbox ([Code execution and Files API](/learn/code-execution#claude-code)). A server can mark a tool with `_meta["anthropic/requiresUserInteraction"]: true` — then Claude Code asks for approval on every call in every permission mode, and allow rules don’t skip the prompt.
+**In Claude Code** local MCP servers run outside the Bash sandbox ([Code execution and Files API](/learn/code-execution#claude-code)). A server can mark a tool with `_meta["anthropic/requiresUserInteraction"]: true` — then Claude Code asks for approval on every call, even in `bypassPermissions`, and allow rules don’t skip the prompt; in `dontAsk` mode, or in `claude -p` with nobody to answer, it denies the call. <Cite id="cc-mcp" />
 
 </Callout>
 
@@ -701,7 +701,7 @@ The **MCP Inspector** launches your server itself and opens Tools, Resources and
 
 By default the Inspector exercises the legacy protocol era (`initialize`); the new one needs `--protocol-era modern`. Check both: that shows the server answers old and new clients alike.
 
-<b>In-memory tests.</b> Python: `Client(mcp)` — the server in the same process, no stdio and no port. JS: `InMemoryTransport.createLinkedPair()`.
+<b>In-memory tests.</b> Python: `Client(mcp)` — the server in the same process, no stdio and no port. JS: `InMemoryTransport.createLinkedPair()` covers the 2025 era only; for 2026-07-28 pass `createMcpHandler(createServer).fetch` as the `fetch` option of `StreamableHTTPClientTransport`. <Cite id="modelcontextprotocol-v2" />
 
 <CodeTabs>
 
@@ -712,9 +712,15 @@ By default the Inspector exercises the legacy protocol era (`initialize`); the n
 #   npx @modelcontextprotocol/inspector --cli python notes_server.py --protocol-era modern --method tools/list
 
 # test_notes.py: the server in memory (tested on mcp 2.3.0)
+import pytest
 from mcp import Client
 from notes_server import mcp
 
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+@pytest.mark.anyio
 async def test_read_note():
     async with Client(mcp) as client:
         ok = await client.call_tool("read_note", {"note_id": "release"})
@@ -731,26 +737,27 @@ async def test_read_note():
 //   npx @modelcontextprotocol/inspector --cli node notes_server.mjs --protocol-era legacy --method tools/list
 
 // A test in memory: InMemoryTransport.createLinkedPair() connects
-// Client and McpServer in one process, with no network and no child process.
+// Client and McpServer in one process, with no network and no child process
+// (2025 era only; for 2026-07-28 use createMcpHandler(createServer).fetch).
 ```
 
 </CodeTabs>
 
-## The course code and today’s MCP [#course]
+## Older code and today’s MCP [#older-code]
 
-Course part 7 is an MCP chat in `part_7`: a document server (`mcp_server.py`: tools `read_doc_contents` and `edit_document`, resources `docs://documents` and `docs://documents/{doc_id}`, a `format` prompt), the `mcp_client.py` client, and a CLI where `@document` attaches a resource and `/format document` runs a prompt. The ideas still hold — Claude Code’s `@` and `/` work the same way. What changed and what to fix:
+Here is an older MCP app, `docs-chat`: a small command-line chat that talks to a document server over MCP. It has the server (`mcp_server.py`: tools `read_doc_contents` and `edit_document`, resources `docs://documents` and `docs://documents/{doc_id}`, a `format` prompt), the `mcp_client.py` client, and a CLI where `@document` attaches a resource and `/format document` runs a prompt. The ideas still hold — Claude Code’s `@` and `/` work the same way. What changed and what to fix:
 
-- <b>SDK 1.x.</b> `pyproject.toml` pins `mcp[cli]>=1.8.0,<2`, so the course runs on 1.x. In 2.x: `FastMCP` → `MCPServer` (imported from `mcp.server`), `ClientSession` + `initialize()` + `AsyncExitStack` → a single `async with Client(…)`, snake\_case attributes (`inputSchema` → `input_schema`, `isError` → `is_error`).
+- <b>SDK 1.x.</b> `pyproject.toml` pins `mcp[cli]>=1.8.0,<2`, so the app runs on 1.x. In 2.x: `FastMCP` → `MCPServer` (imported from `mcp.server`), `ClientSession` + `initialize()` + `AsyncExitStack` → a single `async with Client(…)`, snake\_case attributes (`inputSchema` → `input_schema`, `isError` → `is_error`).
 - <b>A bug in `core/tools.py`.</b> If `call_tool` raises, the `except` branch reads `tool_output`, which this call never assigned: on the first tool that’s an `UnboundLocalError`, on later ones it’s the previous tool’s result, and the error’s status comes from it: usually `"success"`. It should always be `is_error: true`.
 - <b>Server errors.</b> A `raise ValueError` in a tool reaches the model on SDK 2.x only as “Error executing tool …”. For text that helps the model recover, use `ToolError`.
 - <b>Extra round trips.</b> `_find_client_with_tool` asks the servers for `list_tools` one by one on every call until it finds the tool. Build a name → client map once.
 - <b>`edit_document` returns nothing</b> — the model can’t tell whether the edit worked. Return a short summary, or an error when `old_str` isn’t found.
-- `temperature` in `core/claude.py` is a 400 error on API version `2026-10-21` ([Thinking and effort](/learn/thinking#course)).
+- `temperature` in `core/claude.py` is a 400 error on API version `2026-10-21` ([Thinking and effort](/learn/thinking#older-code)).
 
 <CodeTabs>
 
-```python file="course → now"
-# course (core/tools.py): an error is marked success, tool_output may be unset
+```python file="older code → now"
+# before (core/tools.py): an error is marked success, tool_output may be unset
 except Exception as e:
     tool_result_part = cls._build_tool_result_part(
         tool_use_id, json.dumps({"error": error_message}),
@@ -761,13 +768,13 @@ except MCPError as e:
     return {"type": "tool_result", "tool_use_id": block.id,
             "content": f"MCP error: {e}", "is_error": True}
 
-# course (mcp_server.py) → mcp 2.x
+# mcp 1.x (mcp_server.py) → mcp 2.x
 from mcp.server.fastmcp import FastMCP   →   from mcp.server import MCPServer
 mcp = FastMCP("DocumentMCP")             →   mcp = MCPServer("DocumentMCP")
 raise ValueError("…not found")           →   raise ToolError("…not found")
 ```
 
-```javascript file="course → now (JS SDK v2)"
+```javascript file="older code → now (JS SDK v2)"
 // v1: one package and wiring the transport by hand
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -784,14 +791,14 @@ serveStdio(createServer);
 
 </CodeTabs>
 
-### How the course chat uses resources and prompts [#course-chat]
+### How a chat app uses resources and prompts [#chat-app]
 
-The course CLI (`core/cli_chat.py`) shows the two primitives that the app and the user pick, not the model:
+The `docs-chat` CLI (`core/cli_chat.py`) shows the two primitives that the app and the user pick, not the model:
 
 - **`@document` attaches a resource.** The chat takes the words of the question that start with `@`, reads the list of documents from `docs://documents`, and for each one mentioned reads `docs://documents/{doc_id}`. The texts go into the prompt inside `<document id="…">` tags. The model never asks for them: the app decided.
 - **`/format doc_id` runs a prompt.** A query that starts with `/` becomes `get_prompt(command, {"doc_id": …})`; the prompt’s messages are converted to Messages API messages and appended to the history. `list_prompts()` fills the command list for autocomplete.
 
-```python file="part_7/core/cli_chat.py (excerpt)" notab
+```python file="docs-chat/core/cli_chat.py (excerpt)" notab
 mentions = [word[1:] for word in query.split() if word.startswith("@")]
 for doc_id in await self.list_docs_ids():          # read_resource("docs://documents")
     if doc_id in mentions:
@@ -932,7 +939,7 @@ def run(q: str) -> str:
 
 - the name and description don’t say what it returns or when to call it;
 - the model writes raw SQL, with write access;
-- `print()` in a stdio server breaks the protocol;
+- `print()` in a stdio server can break the protocol;
 - the error comes back as a plain string, so the model takes it for a result.
 
 </Dont>
@@ -985,19 +992,11 @@ About 30 minutes. Steps 1–5 are free: the server runs on your machine and the 
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. Code tested on `mcp` 2.3.0, `@modelcontextprotocol/server` and `/client` 2.5.0.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). Code tested on `mcp` 2.3.0, `@modelcontextprotocol/server` and `/client` 2.5.0.
 
 </Note>
 

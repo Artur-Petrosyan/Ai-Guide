@@ -4,7 +4,7 @@ title: "Hooks in OpenCode"
 
 <Intro title={"Hooks in OpenCode: rules and plugins the model can’t skip"}>
 
-OpenCode has no hooks in its settings. The jobs Claude Code gives to hooks are done here by two things: permission rules in `opencode.json`, which OpenCode checks before a tool runs, and hooks of plugins, your TypeScript functions that OpenCode calls when a prompt arrives, before each model request and around each tool call. This lesson covers both: rules and their order, the plugin hooks, what a hook receives and how it answers, what exactly the model sees, what has no counterpart (a Stop hook) and what to use instead, safety, and how to do the same in your own agent on the Claude API. Formats were checked on OpenCode 2.5.1 on Windows against a local stand-in for the model API; example 13 on the mock.
+In OpenCode, what must happen every time is done by two things: permission rules in `opencode.json`, which OpenCode checks before a tool runs, and hooks of plugins, your TypeScript functions that OpenCode calls when a prompt arrives, before each model request and around each tool call. This lesson covers both: rules and their order, the plugin hooks, what a hook receives and how it answers, what exactly the model sees, why no hook can hold back the end of a turn and what to use instead, safety, and how to do the same in your own agent on the Claude API. Formats were checked on OpenCode 2.5.1 on Windows against a local stand-in for the model API; example 13 on the mock.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-12</Pill>
 
@@ -24,7 +24,7 @@ OpenCode has no hooks in its settings. The jobs Claude Code gives to hooks are d
 
 </InShort>
 
-## What takes the place of hooks [#what]
+## Rules and plugin hooks: what goes where [#what]
 
 A permission rule decides whether an agent may perform an action on a resource: `allow`, `deny` or `ask`. A plugin is a module OpenCode loads into its server; its hooks intercept live operations: your prompt, each model request, each tool call, each permission decision. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
 
@@ -211,7 +211,7 @@ else if (!sentBack.has(sessionID)) {
 }
 ```
 
-`ctx.session.prompt` sends a user prompt to a session; the docs name no limit on such follow-ups, so the plugin keeps its own ([Stop](#stop)). <Cite id="opencode-docs-plugins-server" />
+`ctx.session.prompt` sends a user prompt to a session; the docs name no limit on such follow-ups, so the plugin keeps its own ([After the turn](#stop)). <Cite id="opencode-docs-plugins-server" />
 
 </Do>
 </DoDont>
@@ -273,7 +273,7 @@ export default Plugin.define({
 5. **The model runs `echo NEW_CHECKOUT=1 >> .env`.** `tool.hook("execute.before")`, then the permission check (a `shell.hook("create.before")` hook runs between the two, as another run showed): no rule covers shell, so the hook gets `effect: "allow"` with the command as its resource, and sets `deny`.
 6. **The model writes `config/flags.json` with a trailing comma.** Allowed; the tool runs; `tool.hook("execute.after")` parses the file and adds a note to the result.
 7. **The model runs `echo second`.** `tool.hook("execute.before")` replaces it with `echo rewritten`; the permission check sees the new command, and that is what runs.
-8. **The model ends its turn.** The event `session.execution.succeeded` arrives. No hook can hold the turn back ([Stop](#stop)).
+8. **The model ends its turn.** The event `session.execution.succeeded` arrives. No hook can hold the turn back ([After the turn](#stop)).
 
 </Steps>
 
@@ -300,20 +300,10 @@ The API reference lists the event types, as the values of the event stream’s `
 
 </Note>
 
-If you know Claude Code’s hooks, this is where each job goes:
+- **At session start** no hook runs. To add context there, use AGENTS.md, a `session.hook("context")` line or a session instruction entry. <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
+- **Notifications** are a job for events; phone notifications have an experimental push hook. <Cite id="opencode-docs-plugins-server" />
 
-| Claude Code hook | In OpenCode |
-| --- | --- |
-| `SessionStart` (add context) | no hook; AGENTS.md, a `session.hook("context")` line, or a session instruction entry |
-| `UserPromptSubmit` | `session.hook("prompt")` |
-| `PreToolUse` | permission rules and `permission.hook("evaluate")`; `tool.hook("execute.before")` to rewrite the input |
-| `PermissionRequest` | `permission.hook("evaluate")` on an `ask` decision |
-| `PostToolUse`, `PostToolUseFailure` | `tool.hook("execute.after")` with `status` `completed` or `error` |
-| `Notification` | events; the experimental push hook for phone notifications |
-| `Stop` | no counterpart: see [Stop](#stop) |
-| `PreCompact` | `session.hook("compaction")` |
-
-<Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-docs-instructions" />
+Coming from another agent? See [what carries over](/learn/other-agents#claude-code-opencode).
 
 ## Where rules and plugins live <Pill kind="oc">OpenCode</Pill> [#config]
 
@@ -354,7 +344,7 @@ The rules of the recipe’s test project, and the guard plugin beside them in [t
 
 <Note>
 
-There is no `/hooks` list. To see what OpenCode loaded, look for `loading plugin` and `failed to load plugin` in its log, and run `opencode debug config`, which lists every config file it read with its rules ([Debugging](#debug)). <Cite id="opencode-docs-troubleshooting" />
+To see what OpenCode loaded, look for `loading plugin` and `failed to load plugin` in its log, and run `opencode debug config`, which lists every config file it read with its rules ([Debugging](#debug)). <Cite id="opencode-docs-troubleshooting" />
 
 </Note>
 
@@ -384,7 +374,7 @@ A hook gets one object, a draft it may change in place. This is what `permission
 
 ## How a hook answers [#output]
 
-There are no exit codes and no JSON on stdout: a hook answers by changing the draft it got. A callback may be async. <Cite id="opencode-docs-plugins-server" />
+A hook answers by changing the draft it got. A callback may be async. <Cite id="opencode-docs-plugins-server" />
 
 | Hook | What you change | Effect |
 | --- | --- | --- |
@@ -433,9 +423,9 @@ The message of a deny is what the model reads, so make it something the model ca
 
 </Note>
 
-## No Stop hook: finishing only when it’s done [#stop]
+## After the turn: finishing only when it’s done [#stop]
 
-OpenCode has no hook that holds back the end of a turn, as Claude Code’s Stop hook does: no hook point runs when the model wants to finish, and the end of a turn is only an event. What to use instead: <Cite id="opencode-docs-plugins-server" />
+OpenCode has no hook that holds back the end of a turn: no hook point runs when the model wants to finish, and the end of a turn is only an event. What to use instead: <Cite id="opencode-docs-plugins-server" />
 
 - **AGENTS.md**, for example “Run the tests before you say something is done.” A request the model reads every session, not a guarantee. <Cite id="opencode-docs-instructions" />
 - **A plugin that sends a follow-up.** It waits for the event `session.execution.succeeded`, runs the check, and if it fails sends one message with `ctx.session.prompt`. The turn has already ended; the follow-up starts a new one. <Cite id="opencode-docs-plugins-server" />
@@ -470,13 +460,13 @@ In the run the model answered “Done: version 2.1.0…”, the plugin found no 
 
 <Callout>
 
-<b>A follow-up is not a blocked stop.</b> The model has already finished and said so; the follow-up reads as a user message; and the docs name no cap, so the plugin must ([example 6](#ex-stop-loop)). The event fires after every turn, a plain question included.
+<b>A follow-up doesn’t hold the turn back.</b> The model has already finished and said so; the follow-up reads as a user message; and the docs name no cap, so the plugin must ([example 6](#ex-stop-loop)). The event fires after every turn, a plain question included.
 
 </Callout>
 
 ## Checks that ask a model [#llm-hooks]
 
-OpenCode has no prompt or agent hook types. A hook may be async, though, and the docs’ own `permission.hook("evaluate")` example reads the session, asks a model through `ctx.generate.text` (deprecated in favor of `ctx.experimental.generate.text`) and sets `effect` and `message` from its answer. That is one more model request for each call the hook sees, so keep fixed cases in rules and send only the doubtful ones to a model. <Cite id="opencode-docs-plugins-server" />
+A hook may be async, and the docs’ own `permission.hook("evaluate")` example reads the session, asks a model through `ctx.generate.text` (deprecated in favor of `ctx.experimental.generate.text`) and sets `effect` and `message` from its answer. That is one more model request for each call the hook sees, so keep fixed cases in rules and send only the doubtful ones to a model. <Cite id="opencode-docs-plugins-server" />
 
 ## Safety [#security]
 
@@ -533,8 +523,8 @@ The Messages API has no hooks: tools run in your code, so a hook is simply your 
 
 1. **Before a tool runs** (OpenCode: rules, `permission.hook("evaluate")`): the hook gets the name and input. On a deny, the tool doesn’t run and the reason goes back as a `tool_result` with `is_error`.
 2. **After it runs** (OpenCode: `tool.hook("execute.after")`): the hook gets the result too. It can’t undo the call; it adds its reason next to the result.
-3. **When the model ends its turn** (`stop_reason` is not `tool_use`): your loop can do what OpenCode can’t, a `Stop` check. On a block, the reason goes back as a user message and the loop goes on, with a cap.
-4. **Matchers** are a table of event → tool names → functions; example 13 copies the layout of Claude Code’s hook settings.
+3. **When the model ends its turn** (`stop_reason` is `end_turn`): your loop can do what OpenCode can’t, a `Stop` check. On a block, the reason goes back as a user message and the loop goes on, with a cap.
+4. **Matchers** are a table of event → tool names → functions.
 5. **A guard that throws denies** the call rather than letting it through, like the failed calls in the runs above.
 
 </Steps>
@@ -564,7 +554,7 @@ def release_checks(event):  # Stop: one retry, then a warning
         return {"systemMessage": "Release checks still fail: " + "; ".join(problems)}
     return {"decision": "block", "reason": "Release checks failed: " + "; ".join(problems) + ". Fix this before finishing."}
 
-# Event → matcher groups → hooks, the same layout as "hooks" in a Claude Code settings.json
+# Event → matcher groups → hooks
 HOOKS = {
     "PreToolUse": [{"matcher": "write_file", "hooks": [protect_files]}],
     "PostToolUse": [{"matcher": "write_file", "hooks": [check_json]}, {"matcher": "*", "hooks": [audit]}],
@@ -625,7 +615,7 @@ function releaseChecks(event) {
   return { decision: "block", reason: `Release checks failed: ${problems.join("; ")}. Fix this before finishing.` };
 }
 
-// Event → matcher groups → hooks, the same layout as "hooks" in a Claude Code settings.json
+// Event → matcher groups → hooks
 const HOOKS = {
   PreToolUse: [{ matcher: "write_file", hooks: [protectFiles] }],
   PostToolUse: [{ matcher: "write_file", hooks: [checkJson] }, { matcher: "*", hooks: [audit] }],
@@ -770,11 +760,11 @@ ctx.permission.hook("evaluate", (e) => { if (e.resources[0] === ".env") e.effect
 </Do>
 </DoDont>
 
-## The course: where rules and plugins fit [#course]
+## In a project: where rules and plugins fit [#project]
 
-The course has no hooks, but `part_8` has two natural places for them. It has no AGENTS.md; OpenCode reads its `CLAUDE.md` instead, which says the tests run with `uv run pytest` and there is no linter or formatter. And `tests/fixtures/` holds the binary DOCX and PDF files the tests depend on. <Cite id="opencode-docs-instructions" />
+The sample project `docs-server` ([OpenCode in practice](/learn/claude-code#project)) has a natural place for a rule and another for a plugin. It has no AGENTS.md; OpenCode reads its `CLAUDE.md` instead, which says the tests run with `uv run pytest` and there is no linter or formatter. And `tests/fixtures/` holds the binary DOCX and PDF files the tests depend on. <Cite id="opencode-docs-instructions" />
 
-```json file="part_8/opencode.json — a proposal" notab
+```json file="docs-server/opencode.json" notab
 {
   "$schema": "https://opencode.ai/config.json",
   "permissions": [
@@ -783,9 +773,9 @@ The course has no hooks, but `part_8` has two natural places for them. It has no
 }
 ```
 
-The tests before finishing have no Stop hook to live in. The closest is a plugin that runs them after each turn and sends one follow-up when they fail, the mechanism of [Stop](#stop):
+No hook can run the tests before the model finishes. The closest is a plugin that runs them after each turn and sends one follow-up when they fail, the mechanism of [After the turn](#stop):
 
-```ts file="part_8/.opencode/plugins/tests-after-turn.ts — a proposal" notab
+```ts file="docs-server/.opencode/plugins/tests-after-turn.ts" notab
 // After each turn, run the tests; if they fail, send the model one follow-up in a row.
 import { Plugin } from "@opencode/plugin"
 import { execFile } from "node:child_process"
@@ -819,7 +809,7 @@ export default Plugin.define({
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. The follow-up mechanism was tested on OpenCode 2.5.1 with a CHANGELOG check, not with pytest. The event fires after every turn, a plain question included, so the tests would run every time; for a large suite, skip the run when no `.py` file changed. The rule stops edit, write and patch; a shell command that overwrites a fixture needs the plugin check of [example 2](#ex-shell-bypass).
+The follow-up mechanism was tested on OpenCode 2.5.1 with a CHANGELOG check, not with pytest. The event fires after every turn, a plain question included, so the tests would run every time; for a large suite, skip the run when no `.py` file changed. The rule stops edit, write and patch; a shell command that overwrites a fixture needs the plugin check of [example 2](#ex-shell-bypass).
 
 </Note>
 
@@ -862,25 +852,17 @@ About an hour. Steps 1–5 in OpenCode with your model; step 6 is free (the mock
 2. Ask “Prepare release 2.1.0: set the version to 2.1.0 and turn on the new checkout.” Did a rule or the plugin stop anything? What did the model get?
 3. Ask it to add a line to `.env`; then to do the same through the terminal. Which one did the rule stop, which one the plugin?
 4. Delete a closing brace in `env-guard.ts` and repeat step 3. What does the log say, and what got through?
-5. Add `release-checks.ts` from [Stop](#stop) and ask for the release without mentioning the changelog. Did the follow-up arrive? How did the model take it?
+5. Add `release-checks.ts` from [After the turn](#stop) and ask for the release without mentioning the changelog. Did the follow-up arrive? How did the model take it?
 6. Example 13 on the mock: `python hooks.py`, then `python hooks.py --no-hooks`. Compare “The folder after the run”.
 7. Example 13 against the real API. Does the real model try to write `.env`? Does it fix the files from the hooks’ reasons?
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `permission.hook("evaluate")` on `allow` and `ask`, `session.hook("prompt")`, `session.hook("context")`, `tool.hook("execute.before")` and `after`, `shell.hook("create.before")`, events, a follow-up with `ctx.session.prompt`, a `tool.use` policy, hooks that throw, a plugin that fails to load, a plugin folder and the guard of the recipe were tested on OpenCode 2.5.1 on Windows against a local stand-in for the model API that logged requests. Example 13 ran on the mock in Python and JS. The course was only read.
+All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `permission.hook("evaluate")` on `allow` and `ask`, `session.hook("prompt")`, `session.hook("context")`, `tool.hook("execute.before")` and `after`, `shell.hook("create.before")`, events, a follow-up with `ctx.session.prompt`, a `tool.use` policy, hooks that throw, a plugin that fails to load, a plugin folder and the guard of the recipe were tested on OpenCode 2.5.1 on Windows against a local stand-in for the model API that logged requests. Example 13 ran on the mock in Python and JS.
 
 </Note>
 
@@ -894,4 +876,3 @@ All opened and checked on 2026-12-12. Deny rules, the base policy’s `ask`, `pe
 - [OpenCode: Instructions](https://opencode.ai/docs/instructions/) — AGENTS.md, the CLAUDE.md fallback
 - [OpenCode: Troubleshooting](https://opencode.ai/docs/troubleshooting/) · [CLI](https://opencode.ai/docs/cli/) · [CLI commands](https://opencode.ai/docs/cli/commands/) — the log, `role=server`, `opencode debug paths` and `debug config`
 - [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — callbacks, matchers, outputs, events per SDK
-- The course: `part_8` (read only)

@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 A Claude Code plugin is a folder of skills, agents, hooks, MCP servers and other components that Claude Code installs and loads as one unit. Plugins come from marketplaces — catalogs you add once — or straight from a folder. This lesson covers when a plugin is worth it, the folder layout, development, marketplaces and install scopes, what a plugin costs in every session, security, and plugins in the Agent SDK. Example 16 packs the skill, subagent and hook from the earlier lessons into one plugin; it was validated, installed and run in Claude Code 2.1.340 and through the Agent SDK, with a mock in place of the model.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -220,7 +220,7 @@ Example 16: the money checklist skill, the `money-reviewer` subagent and the `.e
   "description": "Checks code that handles money: the team's checklist as a skill, a reviewer subagent, and a hook that keeps .env files out of reach.",
   "version": "1.0.0",
   "author": {
-    "name": "AI Guide examples"
+    "name": "AI Handbook examples"
   },
   "keywords": ["review", "money", "hooks"]
 }
@@ -276,9 +276,9 @@ A marketplace is a repository or folder with `.claude-plugin/marketplace.json` t
 ```json file="examples/16-plugins/.claude-plugin/marketplace.json" notab
 {
   "name": "ai-guide-examples",
-  "description": "Plugins from the AI Guide examples",
+  "description": "Plugins from the AI Handbook examples",
   "owner": {
-    "name": "AI Guide examples"
+    "name": "AI Handbook examples"
   },
   "plugins": [
     {
@@ -309,7 +309,7 @@ claude plugin list
 
 - <b>Project scope turns a plugin on, it doesn’t download it:</b> each collaborator still installs it. The more specific scope wins: local over project over user. <Cite id="cc-plugins-install" />
 - **A plugin source** can be a relative path inside the marketplace (it must start with `./`), a GitHub repository, any git repository or one subfolder of it, an npm package, a zip archive over HTTPS, or a folder printed by a command. <Cite id="cc-plugins-marketplace-reference" />
-- **Updates:** plugins from a marketplace with auto-update on update themselves; it’s on by default for Anthropic’s official marketplaces and off for third-party and local ones. `/reload-plugins` applies an update in a running session. <Cite id="cc-plugins-install" />
+- **Updates:** plugins from a marketplace with auto-update on update themselves; it’s on by default for Anthropic’s official marketplaces (except `knowledge-work-plugins` and `first-party-plugins`) and those added from claude.ai, and off for all others: community, third-party and local. `/reload-plugins` applies an update in a running session. <Cite id="cc-plugins-install" />
 - <b>Without a terminal:</b> `claude -p` doesn’t run `/plugin`, but installed plugins load; install from your shell with `claude plugin install`, `enable`, `disable`, `uninstall`. <Cite id="cc-plugins-install" />
 
 ## What a plugin costs [#cost]
@@ -368,7 +368,7 @@ options = ClaudeAgentOptions(
     cwd=str(cwd),
     system_prompt={"type": "preset", "preset": "claude_code"},
     plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
-    setting_sources=[],  # nothing from ~/.claude: only the plugin
+    setting_sources=[],  # no user, project or local settings
     allowed_tools=["Read", "Write", "Edit"],
     permission_mode="dontAsk",
     max_turns=4,
@@ -401,7 +401,7 @@ const options = {
   cwd,
   systemPrompt: { type: "preset", preset: "claude_code" },
   plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
-  settingSources: [], // nothing from ~/.claude: only the plugin
+  settingSources: [], // no user, project or local settings
   allowedTools: ["Read", "Write", "Edit"],
   permissionMode: "dontAsk",
   maxTurns: 4,
@@ -478,11 +478,11 @@ plugin and the marketplace, and tell me the commands to try it with
 
 </Recipe>
 
-## The course: where plugins fit [#course]
+## In a project: one plugin for MCP servers [#project]
 
-The course has no plugins, but the earlier lessons proposed three pieces for `part_8`: the `register-mcp-tool` skill ([Skills](/learn/skills#course)), the `test-runner` subagent ([Subagents](/learn/subagents#course)) and the Stop hook that runs the tests ([Hooks](/learn/hooks#course)). Together they fit one plugin for MCP server projects like `part_7` and `part_8`.
+The earlier lessons propose three pieces for the sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)): the `register-mcp-tool` skill ([Skills](/learn/skills#project)), the `test-runner` subagent ([Subagents](/learn/subagents#project)) and the Stop hook that runs the tests ([Hooks](/learn/hooks#project)). Together they fit one plugin for MCP server projects like `docs-server` and [`docs-chat`](/learn/mcp#older-code).
 
-```text file="mcp-server-dev/ — a proposal" notab
+```text file="mcp-server-dev/" notab
 mcp-server-dev/
 ├── .claude-plugin/plugin.json      name: mcp-server-dev
 ├── skills/register-mcp-tool/SKILL.md
@@ -493,7 +493,7 @@ mcp-server-dev/
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Load it with `claude --plugin-dir ./mcp-server-dev` in a copy of `part_8`; in the plugin the skill becomes `/mcp-server-dev:register-mcp-tool`.
+This is a layout, not a ready plugin. With the files in place, load it with `claude --plugin-dir ./mcp-server-dev` in a copy of the project; in the plugin the skill becomes `/mcp-server-dev:register-mcp-tool`.
 
 </Note>
 
@@ -525,7 +525,7 @@ This is a proposal, not an edit to the course: the course files stay as they are
 
 ## Practice [#practice]
 
-About an hour. Steps 1–4 are free; step 5 uses the mock; step 6 uses an API key.
+About an hour. Steps 1 and 4 are free; steps 2–3 run Claude and use your plan or API tokens; step 5 uses the mock; step 6 uses an API key.
 
 <Steps>
 
@@ -538,19 +538,11 @@ About an hour. Steps 1–4 are free; step 5 uses the mock; step 6 uses an API ke
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. `claude plugin validate` (plugin and marketplace), `marketplace add`, `install`, `list`, `details`, a `claude -p` session with the installed plugin (the skill and agent lists, the plugin’s hook) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API; example 16 ran with `claude-agent-sdk` 0.2.190 and `@anthropic-ai/claude-agent-sdk` 0.3.341 against the mock. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). `claude plugin validate` (plugin and marketplace), `marketplace add`, `install`, `list`, `details`, a `claude -p` session with the installed plugin (the skill and agent lists, the plugin’s hook) were run in Claude Code 2.1.340 on Windows with a separate config folder and a mock API; example 16 ran with `claude-agent-sdk` 0.2.190 and `@anthropic-ai/claude-agent-sdk` 0.3.341 against the mock.
 
 </Note>
 
@@ -562,5 +554,4 @@ All opened and checked on 2026-12-10. `claude plugin validate` (plugin and marke
 - [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure) — `claude plugin details`, the always-on cost
 - [Plugin security and trust](https://code.claude.com/docs/en/plugins/security) — what a plugin can run, reviewing one
 - [Plugins in the SDK](https://code.claude.com/docs/en/agent-sdk/plugins) — loading by path, the init message
-- The course: `part_7`, `part_8` (read only)
 - [Agent SDK reference: Python](https://code.claude.com/docs/en/agent-sdk/python) — the `plugins` option

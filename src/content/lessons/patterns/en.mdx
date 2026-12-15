@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 The LLM systems that work best in production are rarely built on complex frameworks: they’re built from a few simple patterns that combine. Anthropic splits them into two kinds. In a workflow your code fixes the path and the model does each step; in an agent the model chooses the path itself. This lesson covers the building block (an LLM with retrieval, tools and memory), the five workflows — prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer — then agents, how to choose and combine them, and example 18, which sends one support ticket through three of them.
 
-<Pill kind="gen">common to every LLM application</Pill> <Pill>checked 2026-12-11</Pill>
+<Pill kind="gen">common to every LLM application</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -43,8 +43,8 @@ Anthropic calls all these systems *agentic* and draws one architectural line thr
 | --- | --- | --- |
 | Who decides the next step | your code, on a predefined path | the model, from what the tools return |
 | Good for | well-defined tasks: predictable, consistent | open-ended tasks where the number of steps can’t be known |
-| Cost and risk | known in advance | more calls, more latency, errors can compound |
-| Where you’ve seen it | example 17 (the plan is code), example 18 | [The agent loop](/learn/agent-loop), Claude Code |
+| Cost and risk | more predictable | more calls, more latency, errors can compound |
+| Where you’ve seen it | example 17 (the plan is code), example 18 | [The agent loop](/learn/agent-loop), <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> |
 
 <b>Start with the simplest thing.</b> The article’s advice: find the simplest solution that works and add complexity only when needed — which can mean no agentic system at all. For many applications, one call optimized with retrieval and in-context examples is enough. <Cite id="art-building-effective-agents" />
 
@@ -231,7 +231,7 @@ Every pattern below is built from the same brick: a model with retrieval, tools 
 
 - <b>Retrieval:</b> [RAG](/learn/rag) and [RAG for agents](/learn/rag-for-agents).
 - <b>Tools:</b> [Tool use](/learn/tool-use); one way to plug in many is [MCP](/learn/mcp).
-- <b>Memory:</b> [CLAUDE.md and memory](/learn/memory).
+- <b>Memory:</b> <OnlyAgent agent="claude">[CLAUDE.md and memory](/learn/memory)</OnlyAgent><OnlyAgent agent="opencode">[AGENTS.md and instructions](/learn/memory)</OnlyAgent>.
 
 Two things matter most: tailor these capabilities to your use case, and give the model an easy, well-documented interface to them. <Cite id="art-building-effective-agents" />
 
@@ -283,7 +283,7 @@ A central model breaks the task down as it goes, hands the parts to worker model
 - <b>When:</b> you can’t predict the subtasks — in coding, how many files change and how depends on the task.
 - <b>Examples from the article:</b> coding products that make complex changes across many files; search tasks that gather and analyze information from many sources.
 
-Anthropic’s Research feature is built this way: a lead agent coordinates and delegates to specialized subagents working in parallel. <Cite id="art-multi-agent-research-system" /> In your own code it is example 12 ([Subagents](/learn/subagents)); in Claude Code, subagents and dynamic workflows. <Cite id="cc-sub-agents" />
+Anthropic’s Research feature is built this way: a lead agent coordinates and delegates to specialized subagents working in parallel. <Cite id="art-multi-agent-research-system" /> In your own code it is example 12 ([Subagents](/learn/subagents)); <OnlyAgent agent="claude">in Claude Code, subagents and dynamic workflows. <Cite id="cc-sub-agents" /></OnlyAgent><OnlyAgent agent="opencode">in OpenCode, subagents: the main agent starts each one with the `subagent` tool. <Cite id="opencode-docs-agents" /></OnlyAgent>
 
 ## Evaluator-optimizer [#evaluator]
 
@@ -325,7 +325,7 @@ Three principles the article follows for agents: keep the design simple; make it
 
 Frameworks such as the Claude Agent SDK make it easy to start: they take care of calling models, defining and parsing tools and chaining calls. The cost: extra abstraction layers can hide the prompts and responses, make debugging harder, and tempt you to add complexity. <Cite id="art-building-effective-agents" />
 
-The article suggests starting with the API directly — many patterns take a few lines of code — and, if you do use a framework, understanding what it does underneath: wrong assumptions about that are a common source of errors. <Cite id="art-building-effective-agents" /> For the Claude Code loop as a library, see [Agent SDK](/learn/agent-sdk).
+The article suggests starting with the API directly — many patterns take a few lines of code — and, if you do use a framework, understanding what it does underneath: wrong assumptions about that are a common source of errors. <Cite id="art-building-effective-agents" /> <OnlyAgent agent="claude">For the Claude Code loop as a library, see [Agent SDK](/learn/agent-sdk).</OnlyAgent><OnlyAgent agent="opencode">To use OpenCode from your own code, `@opencode/sdk` embeds it in your application. <Cite id="opencode-build-sdk" /></OnlyAgent>
 
 ## Tools are the interface (ACI) [#aci]
 
@@ -356,7 +356,7 @@ Example 18 uses both: forced tools on the Haiku router and fact extractor, struc
 def call(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None):
     """One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
     (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either."""
-    kwargs = dict(model=model, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}])
+    kwargs = dict(model=model, max_tokens=4000, system=system, messages=[{"role": "user", "content": prompt}])
     if tool:
         kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
     if schema:
@@ -402,7 +402,7 @@ for rnd in range(1, MAX_ROUNDS + 1):
 // One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
 // (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either.
 async function call(model, system, prompt, { tool, schema } = {}) {
-  const params = { model, max_tokens: 1000, system, messages: [{ role: "user", content: prompt }] };
+  const params = { model, max_tokens: 4000, system, messages: [{ role: "user", content: prompt }] };
   if (tool) Object.assign(params, { tools: [tool], tool_choice: { type: "tool", name: tool.name } });
   if (schema) params.output_config = { format: { type: "json_schema", schema } };
   …
@@ -425,7 +425,7 @@ On the mock the writer’s first refund draft leaves out when the money arrives 
 
 ## Recipe: have Claude build a workflow [#recipe]
 
-A template for asking Claude Code to build one of these patterns in your own code. It names the pattern, the steps and what passes between them, the gates, the criteria and the limits — what keeps a workflow predictable.
+A template for asking <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> to build one of these patterns in your own code. It names the pattern, the steps and what passes between them, the gates, the criteria and the limits — what keeps a workflow predictable.
 
 <Steps>
 
@@ -512,19 +512,11 @@ About an hour. Steps 1–3 are free (the mock); step 4 uses an API key.
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-11. Example 18 was run on the mock with three SDK versions in Python and three in JavaScript.
+All opened and checked on 2026-12-11 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12</OnlyAgent>. Example 18 was run on the mock with three SDK versions in Python and three in JavaScript.
 
 </Note>
 
@@ -532,4 +524,4 @@ All opened and checked on 2026-12-11. Example 18 was run on the mock with three 
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — the orchestrator-worker architecture in production
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — JSON between steps; which models reject a forced tool
 - [Python SDK: retries](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python) — the SDK retries certain errors twice by default; `max_retries=0` turns that off
-- [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers in Claude Code
+- <OnlyAgent agent="claude">[Create custom subagents](https://code.claude.com/docs/en/sub-agents) — orchestrator-workers in Claude Code</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Agents](https://opencode.ai/docs/agents/) · [OpenCode: SDK overview](https://opencode.ai/docs/build/sdk/) — orchestrator-workers in OpenCode; OpenCode as a library</OnlyAgent>

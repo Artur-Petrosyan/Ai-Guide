@@ -668,14 +668,7 @@
         "урок «Контекстное окно»"
        ]
       },
-      "), если отправить PDF в base64. 4-страничный ",
-      {
-       "t": "code",
-       "c": [
-        "earth.pdf"
-       ]
-      },
-      " из курса — порядка 6–18 тыс. токенов по этим цифрам."
+      "), если отправить PDF в base64. 4-страничный PDF — порядка 6–18 тыс. токенов по этим цифрам."
      ]
     },
     " ",
@@ -696,14 +689,7 @@
         "The context window"
        ]
       },
-      ") gives the exact number for your PDF if you send it as base64. The course’s 4-page ",
-      {
-       "t": "code",
-       "c": [
-        "earth.pdf"
-       ]
-      },
-      " is roughly 6k–18k tokens by these figures."
+      ") gives the exact number for your PDF if you send it as base64. A 4-page PDF is roughly 6k–18k tokens by these figures."
      ]
     },
     " "

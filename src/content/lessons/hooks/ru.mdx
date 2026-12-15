@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Hook — ваша команда, которую Claude Code запускает в определённой точке своего цикла: до вызова инструмента, после него, когда Claude хочет закончить, при старте сессии. CLAUDE.md просит, а hook делает так, что это происходит каждый раз. В уроке: события, matcher и handler, что hook получает и как отвечает, что именно видит модель, безопасность и как сделать то же в своём агенте на Claude API. Форматы проверены на Claude Code 2.1.340 под Windows с заглушкой вместо модели; пример 13 — на заглушке.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">свой агент на Claude API</Pill> <Pill>проверено 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">свой агент на Claude API</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -220,7 +220,7 @@ Claude Code с hooks из примера 13 и задачей «Подготов
 | `PostToolUse` | инструмент отработал успешно | нет, инструмент уже выполнен; может возразить и добавить контекст | форматирование, линтер, проверки |
 | `PostToolUseFailure` | инструмент завершился ошибкой | нет | лог, подсказка |
 | `Notification` | Claude Code нужен человек | нет | уведомление на рабочий стол |
-| `SubagentStart` / `SubagentStop` | subagent запускается / заканчивает | `SubagentStop`: да | подготовить и убрать за ним, проверить отчёт |
+| `SubagentStart` / `SubagentStop` | subagent запускается / заканчивает | `SubagentStop`: да | подготовить и убрать за ним, проверить работу |
 | `Stop` | Claude закончил ответ | да, возвращает Claude к работе | проверки перед «готово» |
 | `PreCompact` / `PostCompact` | до / после сжатия контекста | `PreCompact`: да | сохранить состояние |
 | `SessionEnd` | сессия закончилась | нет | уборка, лог |
@@ -242,7 +242,7 @@ Hooks задаются в JSON-файлах настроек. Место опр�
 | `.claude/settings.local.json` | один проект | нет |
 | управляемые настройки (managed policy) | вся организация | да, задают администраторы |
 | `hooks/hooks.json` плагина | пока плагин включён | да |
-| frontmatter skill или subagent | пока skill или subagent активен | да |
+| frontmatter skill или subagent | у subagent — пока он работает; у skill — с первого вызова и до выхода из разговора | да |
 
 Внутри три уровня: **событие**, затем **группа matcher**, которая отбирает, когда срабатывать, затем один или несколько **handler** — что запускать. Вот файл проекта из примера 13: <Cite id="cc-hooks" />
 
@@ -292,7 +292,7 @@ Hooks задаются в JSON-файлах настроек. Место опр�
 
 | `type` | Что запускается | Тайм-аут по умолчанию |
 | --- | --- | --- |
-| `command` | программа: JSON события на stdin, ответ — кодом выхода и через stdout | 600 с (30 с на `UserPromptSubmit`) |
+| `command` | программа: JSON события на stdin, ответ — кодом выхода и через stdout | 600 с (30 с на `UserPromptSubmit`; на `SessionEnd` у hooks всех типов 1,5 с на всех) |
 | `http` | POST того же JSON на URL; ответ в теле | 600 с |
 | `mcp_tool` | инструмент подключённого MCP-сервера | 600 с |
 | `prompt` | один запрос к модели Claude, которая отвечает `ok` или нет | 30 с |
@@ -347,7 +347,7 @@ Hook типа command получает JSON на stdin, HTTP-hook — тот ж�
 
 <Callout>
 
-<b>Чтобы правило работало, выходите с кодом 2 или запрещайте через JSON.</b> Exit 1 — только предупреждение. Охранный скрипт, который упал или не запустился, тоже всё пропускает, если не задать `"onFailure": "block"` (Claude Code 2.1.295 и новее). В опыте отсутствующий скрипт с `onFailure: "block"` остановил вызов с сообщением «failed; blocking because onFailure is "block"». <Cite id="cc-hooks" />
+<b>Чтобы правило работало, выходите с кодом 2 или запрещайте через JSON.</b> Exit 1 — только предупреждение. Охранный скрипт, который упал или не запустился, тоже всё пропускает, если не задать `"onFailure": "block"` (Claude Code 2.1.295 и новее; на hooks `Stop`, `SubagentStop` и фоновые он не действует). В опыте отсутствующий скрипт с `onFailure: "block"` остановил вызов с сообщением «failed; blocking because onFailure is "block"». <Cite id="cc-hooks" />
 
 </Callout>
 
@@ -355,8 +355,8 @@ Hook типа command получает JSON на stdin, HTTP-hook — тот ж�
 
 | Где | Поля | Что делают |
 | --- | --- | --- |
-| любое событие | `continue: false`, `stopReason` | полностью останавливают Claude; причину видите вы |
-| любое событие | `systemMessage` | предупреждение для вас, не для Claude |
+| большинство событий | `continue: false`, `stopReason` | заканчивают ход Claude; причину видите вы. Вызов на `PreToolUse` это не блокирует: для этого верните `deny` |
+| большинство событий | `systemMessage` | предупреждение для вас, не для Claude |
 | `PreToolUse` | `hookSpecificOutput.permissionDecision`: `allow`, `deny`, `ask`, `defer`; `permissionDecisionReason`; `updatedInput`; `additionalContext` | решить судьбу вызова, переписать ввод, добавить контекст |
 | `PostToolUse`, `Stop`, `UserPromptSubmit` и другие | на верхнем уровне `decision: "block"`, `reason` | возразить против действия; на `Stop` — вернуть Claude к работе |
 | `PostToolUse` | `hookSpecificOutput.updatedToolOutput` | подменить то, что Claude видит от инструмента (инструмент уже выполнен) |
@@ -386,7 +386,7 @@ Hook типа command получает JSON на stdin, HTTP-hook — тот ж�
 
 <Note>
 
-Обратную связь от Stop Claude Code оборачивает в напоминание: то, о чём просит сам hook, выполнять как постоянное указание пользователя, а то, что он лишь передаёт (вывод инструмента, чужие слова), считать данными. Командная строка hook в том виде, как она записана в настройках, попадает в текст ошибки, который читает модель, поэтому не кладите секреты в команды hooks. Документация также советует писать `additionalContext` как факты («The deployment target is production»), а не как системные приказы: такие могут сработать как защита от prompt injection. <Cite id="cc-hooks" />
+Обратную связь от Stop Claude Code оборачивает в напоминание: то, о чём просит сам hook, выполнять как постоянное указание пользователя, а то, что он лишь передаёт (вывод инструмента, чужие слова), считать данными. Командная строка hook в том виде, как она записана в настройках, попадает в текст ошибки, который читает модель, поэтому не кладите секреты в команды hooks. Документация также советует писать `additionalContext` как факты («The deployment target is production»), а не как системные приказы: на такие может сработать защита модели от prompt injection. <Cite id="cc-hooks" />
 
 </Note>
 
@@ -421,7 +421,7 @@ Hook типа command получает JSON на stdin, HTTP-hook — тот ж�
 
 ## Фоновые hooks [#async]
 
-По умолчанию Claude ждёт, пока hook закончит. `"async": true` у hook типа command запускает его в фоне: он ничего не может остановить или решить, а его `additionalContext` и `systemMessage` приходят на следующем ходу. `"asyncRewake": true` тоже работает в фоне, но будит Claude, когда hook выходит с кодом 2. В режиме `-p` фоновые hooks, которые ещё работают к концу, завершаются принудительно. Пример из руководства — набор тестов, который запускается после каждой записи и сообщает результат, когда закончит. <Cite id="cc-hooks" />
+По умолчанию Claude ждёт, пока hook закончит. `"async": true` у hook типа command запускает его в фоне: он ничего не может остановить или решить, а его `additionalContext` и `systemMessage` приходят на следующем ходу. `"asyncRewake": true` тоже работает в фоне, но будит Claude, когда hook выходит с кодом 2. В режиме `-p` фоновые hooks, которые ещё работают к концу, завершаются принудительно. Пример из справочника — набор тестов, который запускается после каждой записи и сообщает результат, когда закончит. <Cite id="cc-hooks" />
 
 ## Безопасность [#security]
 
@@ -476,13 +476,13 @@ Hooks можно задать во frontmatter skill или subagent, в том 
 
 1. **До запуска инструмента:** `PreToolUse` получает имя и ввод. При запрете инструмент не запускается, а причина возвращается как `tool_result` с `is_error`.
 2. **После запуска:** `PostToolUse` получает ещё и результат. Отменить вызов он не может; он добавляет свою причину рядом с результатом.
-3. **Когда модель заканчивает ход** (`stop_reason` не `tool_use`): `Stop` запускает проверки. При блокировке причина уходит сообщением пользователя, и цикл продолжается, с лимитом.
+3. **Когда модель заканчивает ход** (`stop_reason` равен `end_turn`): `Stop` запускает проверки. При блокировке причина уходит сообщением пользователя, и цикл продолжается, с лимитом.
 4. **Matcher** — таблица «событие → имена инструментов → функции», устроенная как `hooks` в `settings.json`.
 5. **Охранная функция, которая упала, запрещает** вызов, а не пропускает его: та же мысль, что у `onFailure: "block"`.
 
 </Steps>
 
-**В Agent SDK** это уже встроено: опция `hooks` у `query()` или `ClaudeSDKClient` принимает функции обратного вызова по событиям, с matcher по тем же правилам, что в настройках. Функция получает входные данные, ID вызова инструмента и контекст, а возвращает то же, что hook типа command: `permissionDecision`, `updatedInput`, `additionalContext`, `systemMessage`. Hooks из файлов настроек тоже работают, если загрузить их через `settingSources`. В Python событий меньше, чем в TypeScript. Подробнее — в уроке [Agent SDK](/learn/agent-sdk). <Cite id="cc-agent-sdk-hooks" />
+**В Agent SDK** это уже встроено: опция `hooks` у `query()` или `ClaudeSDKClient` принимает функции обратного вызова по событиям, с matcher по тем же правилам, что в настройках. Функция получает входные данные, ID вызова инструмента и контекст, а возвращает то же, что hook типа command: `permissionDecision`, `updatedInput`, `additionalContext`, `systemMessage`. Hooks из файлов настроек тоже работают: по умолчанию SDK загружает настройки пользователя, проекта и локальные, а `settingSources` это ограничивает. В Python событий меньше, чем в TypeScript. Подробнее — в уроке [Agent SDK](/learn/agent-sdk). <Cite id="cc-agent-sdk-hooks" />
 
 ## Пример: hooks в своём агенте <Pill kind="gen">API</Pill> [#code]
 
@@ -696,11 +696,11 @@ if (name.startsWith(".env") || file.includes("/.git/")) {
 </Do>
 </DoDont>
 
-## Курс: где здесь hooks [#course]
+## В проекте: где пригодятся hooks [#project]
 
-В курсе hooks нет, но `part_8` — естественное место для двух. Его `CLAUDE.md` говорит, что линтера и форматтера нет, а тесты запускаются через `uv run pytest`. Stop-hook, который запускает тесты, прежде чем Claude закончит, превращает «запусти тесты» из просьбы в правило. А в `tests/fixtures/` лежат бинарные DOCX и PDF, от которых зависят тесты: PreToolUse-hook не даст их перезаписать.
+Проект-пример `docs-server` ([урок «Claude Code в работе»](/learn/claude-code#project)) — естественное место для двух hooks. Его `CLAUDE.md` говорит, что линтера и форматтера нет, а тесты запускаются через `uv run pytest`. Stop-hook, который запускает тесты, прежде чем Claude закончит, превращает «запусти тесты» из просьбы в правило. А в `tests/fixtures/` лежат бинарные DOCX и PDF, от которых зависят тесты: PreToolUse-hook не даст их перезаписать.
 
-```json file="part_8/.claude/settings.json — предложение" notab
+```json file="docs-server/.claude/settings.json" notab
 {
   "hooks": {
     "Stop": [
@@ -720,7 +720,7 @@ if (name.startsWith(".env") || file.includes("/.git/")) {
 }
 ```
 
-```python file="part_8/.claude/hooks/tests_before_stop.py — предложение" notab
+```python file="docs-server/.claude/hooks/tests_before_stop.py" notab
 # Stop hook: Claude may finish only when the tests pass. One retry, then a warning.
 import json
 import subprocess
@@ -738,7 +738,7 @@ if r.returncode != 0:
 
 <Note>
 
-Это предложение, а не правка курса: файлы курса остаются как есть. Пробуйте в копии `part_8`. `Stop` срабатывает после каждого ответа, даже на простой вопрос, поэтому тесты будут запускаться каждый раз; для большого набора пропускайте запуск, если ни один `.py`-файл не менялся (например, сначала проверьте `git status --porcelain`).
+`Stop` срабатывает после каждого ответа, даже на простой вопрос, поэтому тесты будут запускаться каждый раз; для большого набора пропускайте запуск, если ни один `.py`-файл не менялся (например, сначала проверьте `git status --porcelain`).
 
 </Note>
 
@@ -787,19 +787,11 @@ if r.returncode != 0:
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-10. Входные данные hook, коды выхода 0, 1 и 2, JSON с `deny`, `updatedInput`, `additionalContext`, `decision: "block"` на PostToolUse и Stop, `stop_hook_active`, `systemMessage`, `onFailure: "block"`, hook на PowerShell, prompt-hook на Stop и hooks примера 13 проверены на Claude Code 2.1.340 под Windows с заглушкой API, которая записывала запросы. Пример 13 запускался на заглушке на Python и JS. Курс только читался.
+Всё открыто и проверено 2026-12-10 (урок сверен с ними ещё раз 2026-12-15). Входные данные hook, коды выхода 0, 1 и 2, JSON с `deny`, `updatedInput`, `additionalContext`, `decision: "block"` на PostToolUse и Stop, `stop_hook_active`, `systemMessage`, `onFailure: "block"`, hook на PowerShell, prompt-hook на Stop и hooks примера 13 проверены на Claude Code 2.1.340 под Windows с заглушкой API, которая записывала запросы. Пример 13 запускался на заглушке на Python и JS.
 
 </Note>
 
@@ -808,5 +800,4 @@ if r.returncode != 0:
 - [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — функции обратного вызова, matcher, ответы, события в каждом SDK
 - [Configure permissions](https://code.claude.com/docs/en/permissions) · [Sandboxing](https://code.claude.com/docs/en/sandboxing) · [All settings](https://code.claude.com/docs/en/settings-reference)
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — hooks во frontmatter subagent
-- Курс: `part_8` (только чтение)
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — правила deny и песочница для жёстких ограничений

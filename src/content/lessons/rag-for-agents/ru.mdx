@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 В уроке [RAG](/learn/rag) ваш код находит куски и кладёт их в промпт до того, как Claude увидит вопрос. Агент может наоборот: он получает инструмент поиска и сам решает, когда искать, какими словами и хватает ли найденного. В этом уроке — три способа дать агенту знания, как спроектировать для него инструмент поиска, блоки `search_result`, благодаря которым ответ можно проверить по цитатам, стратегия поиска, от чего зависит качество индекса за инструментом (гибридный поиск, Contextual Retrieval, переранжирование), веб и как оценивать поиск. Пример 19 — агент, который ищет по небольшому справочному центру и отвечает со сносками.
 
-<Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-11</Pill>
+<Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -49,7 +49,7 @@ function searchDocs(query) {
 | Поиск до вызова | ваш код ищет один раз и добавляет куски — конвейер [RAG](/learn/rag) | один вопрос — один поиск: вопросы по документам |
 | Агент ищет сам | инструмент поиска, который агент вызывает, когда нужно, сколько нужно | много шагов, на каждом своё, вопросы заранее неизвестны <Cite id="art-effective-context-engineering-for-ai-agents" /> |
 
-Третий способ Anthropic называет контекстом *точно вовремя*: агент держит лёгкие ссылки — пути к файлам, сохранённые запросы, адреса — и подгружает данные, когда они нужны, вместо того чтобы обрабатывать всё заранее. Способы сочетаются: Claude Code кладёт CLAUDE.md в контекст сразу, а файлы находит glob и grep точно вовремя — это обходит проблему устаревших индексов. <Cite id="art-effective-context-engineering-for-ai-agents" />
+Третий способ Anthropic называет контекстом *точно вовремя*: агент держит лёгкие ссылки — пути к файлам, сохранённые запросы, адреса — и подгружает данные, когда они нужны, вместо того чтобы обрабатывать всё заранее. Способы сочетаются: <OnlyAgent agent="claude">Claude Code кладёт CLAUDE.md в контекст сразу, а файлы находит glob и grep точно вовремя — это обходит проблему устаревших индексов. <Cite id="art-effective-context-engineering-for-ai-agents" /></OnlyAgent><OnlyAgent agent="opencode">OpenCode кладёт AGENTS.md в контекст сразу, а файлы модель находит через `glob`, `grep` и `read` по ходу работы. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-tools" /></OnlyAgent>
 
 ## Примеры: как надо и как не надо [#examples]
 
@@ -193,7 +193,7 @@ hits = hits[:min(max_results, 3)]
 # description: "Returns at most 3 sections … if the results don't answer the question, search again with other words."
 ```
 
-Статья: постраничная выдача, фильтры или обрезка с разумными значениями по умолчанию и указания, которые подталкивают агента к множеству маленьких точных поисков. По словам статьи, Claude Code по умолчанию ограничивал ответы инструментов 25 000 токенами. <Cite id="art-writing-tools-for-agents" />
+Статья: постраничная выдача, фильтры или обрезка с разумными значениями по умолчанию и указания, которые подталкивают агента к множеству маленьких точных поисков. <OnlyAgent agent="claude">По словам статьи, Claude Code по умолчанию ограничивал ответы инструментов 25 000 токенами. <Cite id="art-writing-tools-for-agents" /></OnlyAgent><OnlyAgent agent="opencode"><Cite id="art-writing-tools-for-agents" /> Так устроен `read` в OpenCode: он возвращает страницы не больше 2000 строк и 50 KiB, а дальше модель листает через `offset` и `limit`. <Cite id="opencode-docs-tools" /></OnlyAgent>
 
 </Do>
 </DoDont>
@@ -461,24 +461,16 @@ and show the output.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-11. Пример 19 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
+Всё открыто и проверено 2026-12-11 (урок сверен с ними ещё раз 2026-12-15)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 2026-12-12</OnlyAgent>. Пример 19 прогнан на заглушке с тремя версиями SDK на Python и тремя на JavaScript.
 
 </Note>
 
 - [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results) — блок, два способа, цитаты, ограничения, best practices
-- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — контекст точно вовремя, гибридная стратегия Claude Code
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — контекст точно вовремя, гибридная стратегия<OnlyAgent agent="claude"> Claude Code</OnlyAgent><OnlyAgent agent="opencode"> · [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [OpenCode: Tools](https://opencode.ai/docs/tools/) — та же стратегия в OpenCode</OnlyAgent>
 - [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) — инструменты поиска, экономия токенов, осмысленные id, полезные ошибки, описания
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — сначала широкие запросы, потом уже
 - [Introducing Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval) — контекстные эмбеддинги и BM25, промпт для контекста, цена, переранжирование, оценка

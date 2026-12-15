@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 Плагин Claude Code — папка со skills, агентами, hooks, MCP-серверами и другими компонентами, которую Claude Code устанавливает и загружает целиком. Плагины берут из marketplace — каталогов, которые добавляют один раз, — или прямо из папки. В уроке: когда плагин нужен, устройство папки, разработка, marketplace и уровни установки, сколько плагин стоит в каждой сессии, безопасность и плагины в Agent SDK. Пример 16 упаковывает skill, subagent и hook из прошлых уроков в один плагин; его проверили, установили и запустили в Claude Code 2.1.340 и через Agent SDK, с заглушкой вместо модели.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>проверено 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Agent SDK</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -220,7 +220,7 @@ claude plugin details formatter     # Always-on: ~146 tok added to every session
   "description": "Checks code that handles money: the team's checklist as a skill, a reviewer subagent, and a hook that keeps .env files out of reach.",
   "version": "1.0.0",
   "author": {
-    "name": "AI Guide examples"
+    "name": "AI Handbook examples"
   },
   "keywords": ["review", "money", "hooks"]
 }
@@ -276,9 +276,9 @@ Marketplace — репозиторий или папка с `.claude-plugin/mark
 ```json file="examples/16-plugins/.claude-plugin/marketplace.json" notab
 {
   "name": "ai-guide-examples",
-  "description": "Plugins from the AI Guide examples",
+  "description": "Plugins from the AI Handbook examples",
   "owner": {
-    "name": "AI Guide examples"
+    "name": "AI Handbook examples"
   },
   "plugins": [
     {
@@ -309,7 +309,7 @@ claude plugin list
 
 - <b>Уровень project включает плагин, но не скачивает его:</b> каждому участнику всё равно нужно его установить. Побеждает более узкий уровень: local важнее project, project важнее user. <Cite id="cc-plugins-install" />
 - **Источник плагина** — относительный путь внутри marketplace (он должен начинаться с `./`), репозиторий GitHub, любой git-репозиторий или одна его подпапка, пакет npm, zip-архив по HTTPS или папка, которую печатает команда. <Cite id="cc-plugins-marketplace-reference" />
-- **Обновления:** плагины из marketplace с включённым автообновлением обновляются сами; по умолчанию оно включено у официальных marketplace Anthropic и выключено у сторонних и локальных. `/reload-plugins` применяет обновление в открытой сессии. <Cite id="cc-plugins-install" />
+- **Обновления:** плагины из marketplace с включённым автообновлением обновляются сами; по умолчанию оно включено у официальных marketplace Anthropic (кроме `knowledge-work-plugins` и `first-party-plugins`) и у добавленных из claude.ai, а у всех остальных — community, сторонних и локальных — выключено. `/reload-plugins` применяет обновление в открытой сессии. <Cite id="cc-plugins-install" />
 - <b>Без терминала:</b> `claude -p` не запускает `/plugin`, но установленные плагины загружаются; ставьте их из оболочки командами `claude plugin install`, `enable`, `disable`, `uninstall`. <Cite id="cc-plugins-install" />
 
 ## Сколько стоит плагин [#cost]
@@ -368,7 +368,7 @@ options = ClaudeAgentOptions(
     cwd=str(cwd),
     system_prompt={"type": "preset", "preset": "claude_code"},
     plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
-    setting_sources=[],  # nothing from ~/.claude: only the plugin
+    setting_sources=[],  # no user, project or local settings
     allowed_tools=["Read", "Write", "Edit"],
     permission_mode="dontAsk",
     max_turns=4,
@@ -401,7 +401,7 @@ const options = {
   cwd,
   systemPrompt: { type: "preset", preset: "claude_code" },
   plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
-  settingSources: [], // nothing from ~/.claude: only the plugin
+  settingSources: [], // no user, project or local settings
   allowedTools: ["Read", "Write", "Edit"],
   permissionMode: "dontAsk",
   maxTurns: 4,
@@ -478,11 +478,11 @@ for await (const message of query({ prompt, options })) {
 
 </Recipe>
 
-## Курс: где здесь плагины [#course]
+## В проекте: один плагин для MCP-серверов [#project]
 
-В курсе плагинов нет, но прошлые уроки предложили для `part_8` три части: skill `register-mcp-tool` ([Skills](/learn/skills#course)), subagent `test-runner` ([Subagents](/learn/subagents#course)) и Stop-hook, который запускает тесты ([Hooks](/learn/hooks#course)). Вместе они складываются в один плагин для проектов с MCP-серверами вроде `part_7` и `part_8`.
+Прошлые уроки предлагают для проекта-примера `docs-server` ([Claude Code в работе](/learn/claude-code#project)) три части: skill `register-mcp-tool` ([Skills](/learn/skills#project)), subagent `test-runner` ([Subagents](/learn/subagents#project)) и Stop-hook, который запускает тесты ([Hooks](/learn/hooks#project)). Вместе они складываются в один плагин для проектов с MCP-серверами вроде `docs-server` и [`docs-chat`](/learn/mcp#older-code).
 
-```text file="mcp-server-dev/ — предложение" notab
+```text file="mcp-server-dev/" notab
 mcp-server-dev/
 ├── .claude-plugin/plugin.json      name: mcp-server-dev
 ├── skills/register-mcp-tool/SKILL.md
@@ -493,7 +493,7 @@ mcp-server-dev/
 
 <Note>
 
-Это предложение, а не правка курса: файлы курса остаются как есть. Загрузите его через `claude --plugin-dir ./mcp-server-dev` в копии `part_8`; в плагине skill станет `/mcp-server-dev:register-mcp-tool`.
+Это раскладка, а не готовый плагин. Когда файлы на месте, загрузите его через `claude --plugin-dir ./mcp-server-dev` в копии проекта; в плагине skill станет `/mcp-server-dev:register-mcp-tool`.
 
 </Note>
 
@@ -525,7 +525,7 @@ mcp-server-dev/
 
 ## Практика [#practice]
 
-Около часа. Шаги 1–4 бесплатные; шаг 5 — на заглушке; шагу 6 нужен API-ключ.
+Около часа. Шаги 1 и 4 бесплатные; шаги 2–3 запускают Claude и расходуют тариф или токены API; шаг 5 — на заглушке; шагу 6 нужен API-ключ.
 
 <Steps>
 
@@ -538,19 +538,11 @@ mcp-server-dev/
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, у каждого — источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-10. `claude plugin validate` (плагина и marketplace), `marketplace add`, `install`, `list`, `details` и сессия `claude -p` с установленным плагином (списки skills и агентов, hook плагина) выполнены в Claude Code 2.1.340 под Windows с отдельной папкой настроек и заглушкой API; пример 16 запускался с `claude-agent-sdk` 0.2.190 и `@anthropic-ai/claude-agent-sdk` 0.3.341 против заглушки. Курс только читался.
+Всё открыто и проверено 2026-12-10 (урок сверен с ними ещё раз 2026-12-15). `claude plugin validate` (плагина и marketplace), `marketplace add`, `install`, `list`, `details` и сессия `claude -p` с установленным плагином (списки skills и агентов, hook плагина) выполнены в Claude Code 2.1.340 под Windows с отдельной папкой настроек и заглушкой API; пример 16 запускался с `claude-agent-sdk` 0.2.190 и `@anthropic-ai/claude-agent-sdk` 0.3.341 против заглушки.
 
 </Note>
 
@@ -562,5 +554,4 @@ mcp-server-dev/
 - [Measure plugin cost and usage](https://code.claude.com/docs/en/plugins/measure) — `claude plugin details`, постоянная стоимость
 - [Plugin security and trust](https://code.claude.com/docs/en/plugins/security) — что может запустить плагин, как его проверить
 - [Plugins in the SDK](https://code.claude.com/docs/en/agent-sdk/plugins) — загрузка по пути, начальное сообщение
-- Курс: `part_7`, `part_8` (только чтение)
 - [Agent SDK reference: Python](https://code.claude.com/docs/en/agent-sdk/python) — параметр `plugins`

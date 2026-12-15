@@ -12,7 +12,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeSanitize from "rehype-sanitize";
 import { toString } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
-import { headingText, lessonSections, markdownSections } from "../../src/features/search/model/utils/searchSections.js";
+import { agentView, headingText, lessonSections, markdownSections } from "../../src/features/search/model/utils/searchSections.js";
 
 const pipeline = unified().use(remarkParse).use(remarkGfm).use(remarkRehype).use(rehypeSlug).use(rehypeSanitize);
 
@@ -105,4 +105,17 @@ test("the guide's own lessons still use [#id] and ## only", () => {
   const s = lessonSections("Intro\n\n## How it works [#flow]\n\nText\n\n### Detail\n\n## Second\n");
   assert.deepEqual(s.map((x) => x.anchor), ["", "flow", "second"]);
   assert.match(s[1].text, /Detail/);
+});
+
+test("a shared lesson shows each agent's reader only their own parts", () => {
+  const src = 'Both\n\n<OnlyAgent agent="claude">\n\n## In Claude Code [#in-agent]\n\nHooks\n\n</OnlyAgent>\n<OnlyAgent agent="opencode">\n\n## In OpenCode [#in-agent]\n\nPlugins\n\n</OnlyAgent>\n\n## After [#after]\n\n```mdx\n<OnlyAgent agent="claude">kept</OnlyAgent>\n```\n';
+  const titles = (agent) => lessonSections(agentView(src, agent)).map((s) => s.title);
+  assert.deepEqual(titles("claude"), ["", "In Claude Code", "After"]);
+  assert.deepEqual(titles("opencode"), ["", "In OpenCode", "After"]);
+  assert.match(agentView(src, "opencode"), /agent="claude">kept</); // code fences stay as written
+});
+
+test("a code fence ends only at a line of as many backticks, so the sections after it are found", () => {
+  const src = "## One [#one]\n\n```markdown\n---\nname: x\n---\n## Not a section\n```!\ngit status\n```\n\n## Two [#two]\n\n````text\n```js\n## Not a section either\n```\n````\n\n## Three [#three]\n";
+  assert.deepEqual(lessonSections(src).map((x) => x.anchor), ["one", "two", "three"]);
 });

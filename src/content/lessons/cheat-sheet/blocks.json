@@ -111,7 +111,7 @@
           {
            "t": "td",
            "c": [
-            "\"claude-haiku-4-5\"…"
+            "\"claude-opus-5-5\"…"
            ]
           },
           {
@@ -317,7 +317,7 @@
             {
              "t": "code",
              "c": [
-              "temperature"
+              "thinking"
              ]
             }
            ]
@@ -325,7 +325,7 @@
           {
            "t": "td",
            "c": [
-            "0…1"
+            "{type: \"adaptive\"}"
            ]
           },
           {
@@ -337,7 +337,7 @@
               "lang": "ru"
              },
              "c": [
-              "0 — стабильно, 1 — разнообразно"
+              "Claude сам решает, сколько думать; у Opus 5.5 включено всегда"
              ]
             },
             {
@@ -346,7 +346,7 @@
               "lang": "en"
              },
              "c": [
-              "0 stable, 1 varied"
+              "Claude decides how much to think; always on for Opus 5.5"
              ]
             }
            ]
@@ -370,7 +370,7 @@
           {
            "t": "td",
            "c": [
-            "[\"```\"]"
+            "[\"</answer>\"]"
            ]
           },
           {
@@ -382,7 +382,7 @@
               "lang": "ru"
              },
              "c": [
-              "в паре с prefill"
+              "остановиться на этой строке"
              ]
             },
             {
@@ -391,7 +391,7 @@
               "lang": "en"
              },
              "c": [
-              "paired with prefill"
+              "stop at this string"
              ]
             }
            ]
@@ -599,6 +599,51 @@
              },
              "c": [
               "structured outputs"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "output_config"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "{effort: \"low\" … \"max\"}"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "сколько работы вложить в ответ"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "how much work goes into the reply"
              ]
             }
            ]
@@ -959,6 +1004,68 @@
             {
              "t": "code",
              "c": [
+              "model_context_window_exceeded"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "контекстное окно заполнено"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the context window is full"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "ответ обрезан: сократить историю"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "reply is cut: shorten the history"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
               "stop_sequence"
              ]
             }
@@ -996,7 +1103,7 @@
               "lang": "ru"
              },
              "c": [
-              "ожидаемо при prefill"
+              "ожидаемо: строка из stop_sequences"
              ]
             },
             {
@@ -1005,7 +1112,7 @@
               "lang": "en"
              },
              "c": [
-              "expected with prefill"
+              "expected: a string from stop_sequences"
              ]
             }
            ]
@@ -1120,7 +1227,7 @@
               "lang": "ru"
              },
              "c": [
-              "не повторять тот же запрос"
+              "повторить на другой модели или изменить промпт"
              ]
             },
             {
@@ -1129,7 +1236,7 @@
               "lang": "en"
              },
              "c": [
-              "don’t resend as is"
+              "retry on another model, or change the prompt"
              ]
             }
            ]
@@ -1221,6 +1328,51 @@
       {
        "t": "tbody",
        "c": [
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "code",
+             "c": [
+              "thinking"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            "Claude"
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "thinking, signature; вернуть без изменений"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "thinking, signature; send back unchanged"
+             ]
+            }
+           ]
+          }
+         ]
+        },
         {
          "t": "tr",
          "c": [
@@ -1584,7 +1736,7 @@
             {
              "t": "code",
              "c": [
-              "message.content[0].text"
+              "\"\".join(b.text for b in message.content if b.type == \"text\")"
              ]
             }
            ]
@@ -1984,7 +2136,7 @@
             {
              "t": "code",
              "c": [
-              "message.content[0].text"
+              "message.content.filter((b) => b.type === \"text\").map((b) => b.text).join(\"\")"
              ]
             }
            ]
@@ -2230,7 +2382,7 @@
               "lang": "ru"
              },
              "c": [
-              "Где"
+              "Для чего"
              ]
             },
             {
@@ -2239,7 +2391,7 @@
               "lang": "en"
              },
              "c": [
-              "Where"
+              "What for"
              ]
             }
            ]
@@ -2280,30 +2432,25 @@
           {
            "t": "td",
            "c": [
-            "part_1"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
             {
-             "t": "code",
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
              "c": [
-              "claude-sonnet-4-6"
+              "большинство задач: начните с неё"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "most workloads: start here"
              ]
             }
            ]
-          }
-         ]
-        },
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
-            "part_2 – part_4"
-           ]
           },
           {
            "t": "td",
@@ -2311,7 +2458,7 @@
             {
              "t": "code",
              "c": [
-              "claude-haiku-4-5"
+              "claude-opus-5-5"
              ]
             }
            ]
@@ -2330,7 +2477,7 @@
               "lang": "ru"
              },
              "c": [
-              "новые проекты, декабрь 2026"
+              "самые трудные рассуждения и долгие агентские задачи"
              ]
             },
             {
@@ -2339,7 +2486,7 @@
               "lang": "en"
              },
              "c": [
-              "new projects, December 2026"
+              "demanding reasoning and long agentic work"
              ]
             }
            ]
@@ -2350,17 +2497,81 @@
             {
              "t": "code",
              "c": [
-              "claude-opus-5-5"
+              "claude-fable-5-2"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "лучшее сочетание скорости и ума"
              ]
             },
-            " · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "the best combination of speed and intelligence"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
             {
              "t": "code",
              "c": [
               "claude-sonnet-5-5"
              ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tr",
+         "c": [
+          {
+           "t": "td",
+           "c": [
+            {
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
+             "c": [
+              "много запросов и важна задержка: классификация, извлечение, маршрутизация"
+             ]
             },
-            " · ",
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              "high volume, low latency: classification, extraction, routing"
+             ]
+            }
+           ]
+          },
+          {
+           "t": "td",
+           "c": [
             {
              "t": "code",
              "c": [
@@ -2377,7 +2588,6 @@
           {
            "t": "td",
            "c": [
-            "part_5 ",
             {
              "t": "span",
              "a": {

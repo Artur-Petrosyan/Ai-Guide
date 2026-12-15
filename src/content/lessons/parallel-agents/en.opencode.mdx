@@ -27,7 +27,7 @@ find uses of the deprecated `fetchUser()`; report each as `file:line`. Don't edi
 
 ## When several agents pay off [#what]
 
-Anthropic’s research system is the clearest case: a lead agent on Claude Opus 4 with Claude Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on an internal research eval, mostly on breadth-first questions with many independent directions. The price is tokens: agents use about 4× the tokens of a chat, multi-agent systems about 15×. In that analysis token usage alone explained 80% of the difference in performance. <Cite id="art-multi-agent-research-system" />
+Anthropic’s research system is the clearest case: a lead agent on Claude Opus 4 with Claude Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on an internal research eval, mostly on breadth-first questions with many independent directions. The price is tokens: agents use about 4× the tokens of a chat, multi-agent systems about 15×. On a separate test, BrowseComp, token usage alone explained 80% of the variance in performance. <Cite id="art-multi-agent-research-system" />
 
 - <b>It pays</b> when the work splits into independent pieces: many files, many sources, competing hypotheses, a review from several angles. <Cite id="art-multi-agent-research-system" />
 - <b>It doesn’t</b> where all agents need the same context or depend on each other a lot. Most coding tasks have fewer truly parallel pieces than research; keep such work in one session. <Cite id="art-multi-agent-research-system" />
@@ -61,7 +61,7 @@ Anthropic’s early research agents made exactly this error — spawning 50 suba
 fact-finding → 1 agent, 3–10 tool calls · comparison → 2–4 subagents · broad research → more
 ```
 
-Their fix: scaling rules in the prompt. Start with a small slice and look at the tokens before going wide. <Cite id="art-multi-agent-research-system" />
+Their fix: scaling rules in the prompt. <Cite id="art-multi-agent-research-system" /> Start with a small slice and look at the tokens before going wide. <Cite id="cc-workflows" />
 
 </Do>
 </DoDont>
@@ -99,7 +99,7 @@ The article: each subagent needs an objective, an output format, guidance on too
 Subagent A: add logging to src/server.ts.   Subagent B: refactor error handling in src/server.ts.
 ```
 
-Both edit the same checkout, so one overwrites the other. Claude Code’s docs warn about the same thing with agent teams. <Cite id="cc-agent-teams" />
+Both edit the same checkout, so one overwrites the other.
 
 </Dont>
 <Do title={"Split files, or separate worktrees"}>
@@ -132,7 +132,7 @@ Parallel agents produce more claims, including wrong ones; nothing in the merge 
 8 agents find issues → independent agents try to refute each one → only survivors go in the report
 ```
 
-OpenCode has no built-in cross-check stage, so ask for one: a separate subagent that sees the file and the claim, not the reviewer’s reasoning ([recipe](#recipe)). Tested on the stub, which played the model: such a verifier rejected “possible division by zero” on a line that divides by 100. Claude Code’s dynamic workflows can build the same step in. <Cite id="cc-workflows" />
+OpenCode has no built-in cross-check stage, so ask for one: a separate subagent that sees the file and the claim, not the reviewer’s reasoning ([recipe](#recipe)). Tested on the stub, which played the model: such a verifier rejected “possible division by zero” on a line that divides by 100.
 
 </Do>
 </DoDont>
@@ -222,7 +222,7 @@ The parent gets a report when each child goes idle, so it can keep working or en
 
 <Note>
 
-<b>No counterpart in OpenCode:</b> agent teams, dynamic workflows, agent view, cross-session messaging and `/batch` are Claude Code features; the OpenCode V2 docs describe nothing like them. What to use instead is under [workflows](#workflows), [teams](#teams) and [sessions](#agent-view).
+<b>Not in OpenCode:</b> the V2 docs describe no teams of agents that message each other, no tool that runs a script of subagents, no single screen for background sessions and no messages between sessions. What to use instead is under [who holds the plan](#workflows), [the team](#teams) and [sessions](#agent-view).
 
 </Note>
 
@@ -330,9 +330,9 @@ user       <background-result kind="subagent" sessionID="ses_…BSfG" state="com
 - <b>Children are sessions.</b> Tested: a child’s session record had the main session as `parentID`, its own agent and model, and its own `tokens` and `cost`. Deleting a session deletes its children. <Cite id="opencode-build-api" />
 - <b>Running work:</b> `GET /api/experimental/job` lists active background jobs — subagents among them — filtered by owning session if you like, and a job can be cancelled. Experimental. <Cite id="opencode-build-api" />
 
-## No dynamic workflows: what instead [#workflows]
+## Who holds the plan: the main agent or a script [#workflows]
 
-OpenCode has no dynamic workflows: no tool that runs a script of subagents, no `agent()`, `pipeline()` or `parallel()`, no saved workflows. Two things do that job. <Cite id="opencode-docs-tools" />
+OpenCode has no tool that runs a script of subagents, and no saved workflows. Two things do that job. <Cite id="opencode-docs-tools" />
 
 <b>The main agent as the orchestrator.</b> It launches several subagents in one turn and starts the next phase as each report arrives. Tested with the [recipe](#recipe): three reviewers started within 73 ms; the two verifiers for `cart.py` started while the other two reviewers were still running; the merge came after the last verifier. The plan and every report live in the main agent’s context, so keep the reports short.
 
@@ -366,18 +366,13 @@ for await (const event of opencode.events.subscribe()) {
 
 <Cite id="opencode-docs-config" /> <Cite id="opencode-docs-agents" />
 
-## No agent teams [#teams]
+## The main agent and its subagents as a team [#teams]
 
-OpenCode has no agent teams: no lead that spawns teammates, no shared task list, no mailboxes for agents to message each other. The nearest thing is the main agent with subagents, and the differences matter: <Cite id="opencode-docs-agents" /> <Cite id="cc-agent-teams" />
+OpenCode has no lead that spawns teammates, no shared task list and no mailboxes for agents to message each other. The nearest thing is the main agent with its subagents: <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-tools" />
 
-|   | OpenCode subagents | Claude Code agent teams |
-| --- | --- | --- |
-| Context | fresh; the report goes to the parent | their own; fully independent |
-| Communication | a report to the parent; the parent sends follow-ups by `sessionID` | message each other directly |
-| Coordination | the main agent, turn by turn | a shared task list, self-coordination |
-
-<Cite id="opencode-docs-tools" /> <Cite id="cc-agent-teams" />
-
+- <b>Context:</b> fresh for each subagent; its report goes to the parent.
+- <b>Communication:</b> a report to the parent; the parent sends follow-ups by `sessionID`.
+- <b>Coordination:</b> the main agent, turn by turn.
 - <b>Built-in General</b> is offered to the model as “Use this agent to execute multiple units of work in parallel.” (tested); it can’t launch more subagents. <Cite id="opencode-docs-agents" />
 - <b>A project split into parts with owners:</b> one session per part, each in its own worktree, with you as the lead.
 
@@ -429,7 +424,7 @@ git worktree list
 ```
 
 - <b>That rule is broad:</b> it applies to every session of the project and to every path outside the session’s folder, not just the main checkout. <Cite id="opencode-docs-permissions" />
-- <b>Ignored files stay behind.</b> A fresh worktree is a git checkout: tested, a `.env` listed in `.gitignore` wasn’t in it. The docs describe no counterpart to Claude Code’s `.worktreeinclude`.
+- <b>Ignored files stay behind.</b> A fresh worktree is a git checkout: tested, a `.env` listed in `.gitignore` wasn’t in it. The docs describe no setting that copies such files over.
 - <b>Cleanup is yours.</b> Worktrees stayed after the runs ended (tested). `worktree_remove` removes one OpenCode recorded; `force` discards uncommitted changes, and the tool tells the model to set it only when the user has confirmed. Removal uses the `edit` permission with the worktree directory as its resource. <Cite id="opencode-docs-tools" />
 - <b>In the TUI</b> worktrees of one repository belong to one project: Ctrl+O, then Right on a project lists its worktrees, and Ctrl+N there creates one. <Cite id="opencode-cli-tui" />
 - <b>Other strategies:</b> a plugin can register its own; the last active registration becomes the default. <Cite id="opencode-docs-plugins-server" />
@@ -440,7 +435,7 @@ git worktree list
 - <b>Tabs</b> are on by default, so several sessions can be open at once: Ctrl+Tab and Ctrl+Shift+Tab move between them, Ctrl+X then W closes one, Ctrl+Shift+T reopens the last closed. Ctrl+X then L, or `/sessions`, returns to an earlier session; Ctrl+A in that list switches between this directory and all projects. <Cite id="opencode-cli-tui" />
 - <b>One server behind them:</b> by default OpenCode discovers or starts one shared background server for your user account, which runs the sessions and their tools. <Cite id="opencode-docs-cli" />
 - <b>What is running now:</b> `GET /api/session/active` lists the sessions whose agent is running right now. <Cite id="opencode-build-api" />
-- <b>No agent view, no cross-session messaging:</b> the docs describe no single screen for dispatching and watching background sessions and no way for one session to message another.
+- <b>No shared screen, no messages between sessions:</b> the docs describe no single screen for dispatching and watching background sessions and no way for one session to message another.
 
 ## Forks [#fork]
 
@@ -651,11 +646,11 @@ my go.
 
 </Note>
 
-## The course: where parallel agents fit [#course]
+## In a project: a docstring check, one agent per file [#project]
 
-The course has no parallel agents, but `part_8` gives a natural job for them: its `CLAUDE.md` sets a standard for tool docstrings, `tools/math.py` is the reference, and the tools live as separate files in `tools/`. OpenCode reads `part_8/CLAUDE.md` where a folder has no AGENTS.md, and each child gets the same instruction files. One read-only reviewer per file, launched in one turn, then an independent check of each finding is exactly the review-and-verify shape. <Cite id="opencode-docs-instructions" />
+The sample project `docs-server` ([OpenCode in practice](/learn/claude-code#project)) gives a natural job for parallel agents: its `CLAUDE.md` sets a standard for tool docstrings, `tools/math.py` is the reference, and the tools live as separate files in `tools/`. OpenCode reads `docs-server/CLAUDE.md` where a folder has no AGENTS.md, and each child gets the same instruction files. One read-only reviewer per file, launched in one turn, then an independent check of each finding is exactly the review-and-verify shape. <Cite id="opencode-docs-instructions" />
 
-```text file="prompt for part_8 — a proposal" notab
+```text file="prompt for docs-server" notab
 In parallel, one read-only subagent per file in tools/: check every
 function's docstring against the standard in CLAUDE.md (tools/math.py is
 the reference). Then a separate subagent verifies each finding against
@@ -664,7 +659,7 @@ the code. Return confirmed findings as path:line — what is missing.
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`, with only a few files at first, and with a subagent that denies edit and shell, such as the [`reviewer`](#flow) above: built-in General and Explore can run shell commands.
+Try it in a copy of the project, with only a few files at first, and with a subagent that denies edit and shell, such as the [`reviewer`](#flow) above: built-in General and Explore can run shell commands.
 
 </Note>
 
@@ -712,19 +707,11 @@ About an hour. Steps 1–4 in OpenCode with your own provider; step 5 is free (t
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-12. Tested on OpenCode 2.5.1 on Windows, with a local stub in place of the model that logged every request: two subagents launched in one turn, their background results and a follow-up; the worktree tools and `session.move`; `--worktree` (naming, location, detached HEAD, writes to the main checkout with and without an `external_directory` rule, an ignored `.env`); two standalone runs at once; a fork; creating and listing an automation; and the recipe. The SDK script and the TUI were not run, and no automation was seen firing. Example 17 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read.
+All opened and checked on 2026-12-12. Tested on OpenCode 2.5.1 on Windows, with a local stub in place of the model that logged every request: two subagents launched in one turn, their background results and a follow-up; the worktree tools and `session.move`; `--worktree` (naming, location, detached HEAD, writes to the main checkout with and without an `external_directory` rule, an ignored `.env`); two standalone runs at once; a fork; creating and listing an automation; and the recipe. The SDK script and the TUI were not run, and no automation was seen firing. Example 17 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0.
 
 </Note>
 
@@ -739,6 +726,5 @@ All opened and checked on 2026-12-12. Tested on OpenCode 2.5.1 on Windows, with 
 - [OpenCode: SDK](https://opencode.ai/docs/build/sdk/) · [Plugins, server](https://opencode.ai/docs/build/plugins/server/) — sessions and events from code, worktree strategies, the `fork` hook
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — results, token cost, delegation, effort scaling, what fits
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — start with one agent
-- [Claude Code: dynamic workflows](https://code.claude.com/docs/en/workflows) · [agent teams](https://code.claude.com/docs/en/agent-teams) — for comparison: what OpenCode has no counterpart to
-- The course: `part_8` (read only)
+- [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows) — a plan in code, an independent cross-check
 - [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Thinking: forced tool use](https://platform.claude.com/docs/en/build-with-claude/thinking) — results as JSON; which models reject a forced tool

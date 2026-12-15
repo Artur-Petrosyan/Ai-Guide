@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 In the [RAG](/learn/rag) lesson your code finds the chunks and puts them into the prompt before Claude sees the question. An agent can do it the other way around: it gets a search tool and decides itself when to search, with which words and whether the results are enough. This lesson covers the three ways to give an agent knowledge, how to design a search tool for it, the `search_result` blocks that make answers citable, the search strategy, what makes the index behind the tool good (hybrid search, Contextual Retrieval, reranking), the web, and how to evaluate retrieval. Example 19 is an agent that searches a small help center and answers with footnotes.
 
-<Pill kind="gen">Claude API</Pill> <Pill>checked 2026-12-11</Pill>
+<Pill kind="gen">Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -49,7 +49,7 @@ function searchDocs(query) {
 | Retrieve before the call | your code searches once and adds the chunks — the [RAG](/learn/rag) pipeline | one question, one retrieval: Q&A over documents |
 | The agent searches | a search tool the agent calls when it needs to, as many times as it needs | many steps, different needs at each step, unknown questions <Cite id="art-effective-context-engineering-for-ai-agents" /> |
 
-Anthropic calls the third way *just-in-time* context: the agent keeps lightweight references — file paths, stored queries, links — and loads data when it needs it, instead of processing everything up front. The two combine: Claude Code puts CLAUDE.md into the context up front and uses glob and grep to find files just in time, which sidesteps stale indexes. <Cite id="art-effective-context-engineering-for-ai-agents" />
+Anthropic calls the third way *just-in-time* context: the agent keeps lightweight references — file paths, stored queries, links — and loads data when it needs it, instead of processing everything up front. The two combine: <OnlyAgent agent="claude">Claude Code puts CLAUDE.md into the context up front and uses glob and grep to find files just in time, which sidesteps stale indexes. <Cite id="art-effective-context-engineering-for-ai-agents" /></OnlyAgent><OnlyAgent agent="opencode">OpenCode puts AGENTS.md into the context up front, and the model finds files with `glob`, `grep` and `read` as it works. <Cite id="art-effective-context-engineering-for-ai-agents" /> <Cite id="opencode-docs-instructions" /> <Cite id="opencode-docs-tools" /></OnlyAgent>
 
 ## Examples: how to and how not to [#examples]
 
@@ -193,7 +193,7 @@ hits = hits[:min(max_results, 3)]
 # description: "Returns at most 3 sections … if the results don't answer the question, search again with other words."
 ```
 
-The article: pagination, filtering or truncation with sensible defaults, and instructions that steer the agent toward many small, targeted searches. The article notes that Claude Code limited tool responses to 25,000 tokens by default. <Cite id="art-writing-tools-for-agents" />
+The article: pagination, filtering or truncation with sensible defaults, and instructions that steer the agent toward many small, targeted searches. <OnlyAgent agent="claude">The article notes that Claude Code limited tool responses to 25,000 tokens by default. <Cite id="art-writing-tools-for-agents" /></OnlyAgent><OnlyAgent agent="opencode"><Cite id="art-writing-tools-for-agents" /> OpenCode’s `read` works this way: it returns pages of at most 2,000 lines and 50 KiB, and the model pages on with `offset` and `limit`. <Cite id="opencode-docs-tools" /></OnlyAgent>
 
 </Do>
 </DoDont>
@@ -461,24 +461,16 @@ About an hour. Steps 1–3 are free (the mock); step 4 uses an API key.
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-11. Example 19 was run on the mock with three SDK versions in Python and three in JavaScript.
+All opened and checked on 2026-12-11 (the lesson was checked against them again on 2026-12-15)<OnlyAgent agent="opencode">, the OpenCode pages (V2 docs) on 2026-12-12</OnlyAgent>. Example 19 was run on the mock with three SDK versions in Python and three in JavaScript.
 
 </Note>
 
 - [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results) — the block, the two methods, citations, limits, best practices
-- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — just-in-time context, the hybrid strategy in Claude Code
+- [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — just-in-time context, the hybrid strategy<OnlyAgent agent="claude"> in Claude Code</OnlyAgent><OnlyAgent agent="opencode"> · [OpenCode: Instructions](https://opencode.ai/docs/instructions/) · [OpenCode: Tools](https://opencode.ai/docs/tools/) — the same strategy in OpenCode</OnlyAgent>
 - [Writing effective tools for AI agents](https://www.anthropic.com/research/writing-tools-for-agents) — search tools, token efficiency, meaningful ids, helpful errors, descriptions
 - [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) — broad queries first, then narrower
 - [Introducing Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval) — contextual embeddings and BM25, the context prompt, cost, reranking, evaluation

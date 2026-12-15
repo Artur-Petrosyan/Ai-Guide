@@ -67,7 +67,7 @@ async function upload() {
     state.version = version.id;
     console.log(`New version ${version.id} skill ${version.name}: ${version.description.slice(0, 80)}…`);
   } else {
-    const skill = await client.skills.create({ files, display_name: "CSV insights (AI Guide example)" });
+    const skill = await client.skills.create({ files, display_name: "CSV insights (AI Handbook example)" });
     state = { skill_id: skill.id, version: skill.latest_version_id };
     console.log(`Created skill ${skill.id} “${skill.display_name}”, version ${skill.latest_version_id}`);
   }

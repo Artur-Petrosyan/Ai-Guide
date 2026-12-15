@@ -124,10 +124,10 @@ The description is the agent’s line under “Available subagents:” in the `s
 </Do>
 </DoDont>
 
-### 3. OpenCode’s own fields, not Claude Code’s [#ex-format]
+### 3. The fields OpenCode reads [#ex-format]
 
 <DoDont>
-<Dont title={"A Claude Code agent file copied as is"}>
+<Dont title={"A .claude/agents file copied as is"}>
 
 ```yaml
 name: code-explorer
@@ -220,7 +220,7 @@ The docs’ reviewer does the same. Tested: the child got no edit, write or shel
 ### 6. A model to match the job [#ex-model]
 
 <DoDont>
-<Dont title={"The strongest model for a search"}>
+<Dont title={"An expensive model for a search"}>
 
 ```yaml
 description: Finds files by name and content.
@@ -228,7 +228,7 @@ mode: subagent
 model: anthropic/claude-opus-5-5
 ```
 
-Searching and routine runs don’t need the most capable model, and many of them add up. <Cite id="pricing" />
+Searching and routine runs don’t need a model this capable, and many of them add up. <Cite id="pricing" />
 
 </Dont>
 <Do title={"A cheaper model for routine"}>
@@ -409,11 +409,11 @@ The frontmatter takes the same fields as an `agents` entry in the config, plus `
 
 - <b>Legacy fields</b> — `temperature`, `top_p`, `prompt`, `permission`, `tools`, `disable`, `maxSteps` — don’t belong in new agents. <Cite id="opencode-docs-agents" />
 - <b>Each file is read in one format.</b> A file with `permissions`, `request`, `system` or `disabled` is read as V2, and V1 fields in it are ignored with a warning; any other file with V1 fields is read as V1 and translated. <Cite id="opencode-docs-migrate-v1" />
-- **Tested:** a V2 file with `tools:` loaded with “ignored unsupported agent fields” in the log; a V1 file got `maxSteps: 3` as `steps: 3` and `permission: { edit: deny }` as an edit deny rule; a Claude Code file with `tools: Read, Grep, Glob` was skipped.
+- **Tested:** a V2 file with `tools:` loaded with “ignored unsupported agent fields” in the log; a V1 file got `maxSteps: 3` as `steps: 3` and `permission: { edit: deny }` as an edit deny rule; a file copied from `.claude/agents` with `tools: Read, Grep, Glob` was skipped.
 
 <Note>
 
-No counterpart: OpenCode agents have no fields for preloaded skills, their own MCP servers, hooks, memory, a worktree or a foreground mode. Skills and MCP tools are narrowed with permission rules ([tools](#tools)), hooks are plugins ([hooks](#hooks)), and every subagent runs in the background. The nearest thing to an effort setting is a model variant such as `#high`.
+OpenCode agents have no fields for preloaded skills, their own MCP servers, hooks, memory, a worktree or a foreground mode. Skills and MCP tools are narrowed with permission rules ([tools](#tools)), hooks are plugins ([hooks](#hooks)), and every subagent runs in the background. The nearest thing to an effort setting is a model variant such as `#high`.
 
 </Note>
 
@@ -681,7 +681,7 @@ permissions:
 
 ## Hooks and subagents <Pill kind="oc">OpenCode</Pill> [#hooks]
 
-OpenCode has no hooks in an agent’s frontmatter and no events like SubagentStart or SubagentStop. Two things do the job instead. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
+OpenCode has no hooks in an agent’s frontmatter and no separate hook for a subagent’s start or stop. Two things do the job instead. <Cite id="opencode-docs-agents" /> <Cite id="opencode-docs-plugins-server" />
 
 - <b>The agent’s rules</b> — enforcement, not a request. “SELECT only” in the body is a wish; denying everything and allowing one command pattern is a limit.
 - <b>Plugins</b> — their hooks receive the agent’s ID. `permission.hook("evaluate")` gets `agent`, `sessionID`, `action` and `resources` and may change the effect; it runs for allow and ask, while a configured deny is final. `tool.hook("execute.before")` sees each call with `tool` and `input` (and `agent`, seen on a run). `session.hook("context")` runs before each model request of the agent loop with `agent`, `system`, `messages` and `tools`. <Cite id="opencode-docs-plugins-server" />
@@ -739,8 +739,8 @@ The Messages API has no “subagent” parameter: it’s a technique, not a feat
 
 <Steps>
 
-1. **A delegation tool** (`delegate`, `subagent` — any name): “to whom” and “task” fields; the description says who exists and when to call whom. <Cite id="cc-agent-sdk-subagents" />
-2. <b>The subagent loop:</b> `messages = [task]`, its own `system`, `tools` and `model`, a turn cap. Its history never mixes with the main one. <Cite id="cc-agent-sdk-subagents" />
+1. **A delegation tool** (`delegate`, `subagent` — any name): “to whom” and “task” fields; the description says who exists and when to call whom. <Cite id="api-mid-conversation-effort-example" />
+2. <b>The subagent loop:</b> `messages = [task]`, its own `system`, `tools` and `model`, a turn cap. Its history never mixes with the main one. <Cite id="api-mid-conversation-effort-example" />
 3. <b>A structured report:</b> a `report_findings` tool (summary + findings with evidence) — easier to parse and check than prose.
 4. <b>Independent assignments run in parallel,</b> with a concurrency cap; one subagent failing becomes an error string instead of ending the whole answer.
 5. <b>Limits:</b> subagent turns, runs per question, and no delegation tool for subagents themselves — so no nesting.
@@ -947,14 +947,14 @@ You are a helpful assistant.
 </Do>
 </DoDont>
 
-## The course: where subagents fit [#course]
+## In a project: running the tests and checking the tools [#project]
 
-The course has no subagents, but `part_8` is a good place for two. The MCP server’s tests (`uv run pytest`) produce long output that matters only on failure — the classic “isolate a high-volume operation” case. And checking tools against the standard in `part_8/CLAUDE.md` is read-only work with its own checklist. OpenCode reads `part_8/CLAUDE.md` where a folder has no AGENTS.md, and a subagent gets the same instruction files as the main session ([context](#context)). <Cite id="opencode-docs-instructions" />
+The sample project `docs-server` ([OpenCode in practice](/learn/claude-code#project)) is a good place for two subagents. The MCP server’s tests (`uv run pytest`) produce long output that matters only on failure — the classic “isolate a high-volume operation” case. And checking tools against the standard in `docs-server/CLAUDE.md` is read-only work with its own checklist. OpenCode reads `docs-server/CLAUDE.md` where a folder has no AGENTS.md, and a subagent gets the same instruction files as the main session ([context](#context)). <Cite id="opencode-docs-instructions" />
 
-- **test-runner** — on the right: Haiku, a shell that may run only `uv run pytest`, a report of failing tests only.
-- **The tool standard** already exists as the `register-mcp-tool` skill from [Skills](/learn/skills#course); OpenCode also reads skills from `.claude/skills`. A subagent with edit and shell denied can load it with the `skill` tool, check every file in `tools/` and return a list, keeping the main session clean. <Cite id="opencode-docs-skills" />
+- **test-runner** — below: Haiku, a shell that may run only `uv run pytest`, a report of failing tests only.
+- **The tool standard** already exists as the `register-mcp-tool` skill from [Skills](/learn/skills#project); OpenCode also reads skills from `.claude/skills`. A subagent with edit and shell denied can load it with the `skill` tool, check every file in `tools/` and return a list, keeping the main session clean. <Cite id="opencode-docs-skills" />
 
-```markdown file="part_8/.opencode/agents/test-runner.md — a proposal" notab
+```markdown file="docs-server/.opencode/agents/test-runner.md" notab
 ---
 description: Runs the project's pytest suite and reports only the failing tests with their errors. Use after code changes or when asked to run the tests.
 mode: subagent
@@ -980,7 +980,7 @@ If everything passes, say so in one line. Do not edit files.
 
 <Note>
 
-This is an example, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. Here the rules, not the text, stop edits and other commands — but pytest runs the project’s code, and that code can do whatever the tests do.
+This is an example: try it in a copy of the project. Here the rules, not the text, stop edits and other commands — but pytest runs the project’s code, and that code can do whatever the tests do.
 
 </Note>
 
@@ -1002,7 +1002,7 @@ This is an example, not an edit to the course: the course files stay as they are
 <Dont title={"Don’t"}>
 
 - Calling a subagent for something a couple of calls would do.
-- Copying a Claude Code agent file as is: `tools:` gets it skipped.
+- Copying a `.claude/agents` file as is: `tools:` gets it skipped.
 - Writing “as discussed” in a task — the child never saw the discussion.
 - Leaving out `permissions` on an agent that only needs to read.
 - Treating `hidden: true` as a lock.
@@ -1029,19 +1029,11 @@ About an hour. Steps 1–5 in OpenCode with your own provider; step 6 is free (t
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-12. The `subagent` tool and its list, the child’s system prompt, first message and tools, the report and its follow-up, refusals, `hidden`, `mode`, nesting, `steps`, the model order, `opencode debug agents`, V1 and Claude Code fields, per-agent shell rules and plugin hooks inside a child were tested on OpenCode 2.5.1 on Windows with a local stub in place of the model that logged every request. Example 12 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0. The course was only read.
+All opened and checked on 2026-12-12. The `subagent` tool and its list, the child’s system prompt, first message and tools, the report and its follow-up, refusals, `hidden`, `mode`, nesting, `steps`, the model order, `opencode debug agents`, V1 and `.claude/agents` fields, per-agent shell rules and plugin hooks inside a child were tested on OpenCode 2.5.1 on Windows with a local stub in place of the model that logged every request. Example 12 ran on the mock with Python SDK 0.125.0, 2.18.0 and 2.19.0 and JS SDK 0.137.0, 1.18.0 and 1.19.0.
 
 </Note>
 
@@ -1056,4 +1048,3 @@ All opened and checked on 2026-12-12. The `subagent` tool and its list, the chil
 - [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents) · [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example) · [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) — subagents in your own agent, when to delegate
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) — prices, no fallback on Haiku 5.5
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — an Anthropic guide (PDF)
-- The course: `part_8` (read only)

@@ -6,7 +6,7 @@
 // - a custom tool in an in-process MCP server: tool() with a zod shape and createSdkMcpServer(). Claude sees it as
 //   mcp__team__get_checklist; it returns the team's money-handling checklist from "your system";
 // - permissions: allowedTools approves what's needed, Bash and the web are taken away, permissionMode "dontAsk"
-//   denies anything else without asking; settingSources: [] keeps your ~/.claude and the project's .claude out;
+//   denies any other call that would need approval; settingSources: [] leaves out user, project and local settings;
 // - the system prompt: the claude_code preset plus our role (without it the SDK uses a minimal prompt that leaves out
 //   the preset's safety instructions);
 // - a hook as a JavaScript function: PreToolUse on Write|Edit lets the agent write only REVIEW.md, so it reviews the
@@ -60,8 +60,8 @@ const options = (cwd, resume) => ({
   mcpServers: { team: TEAM },
   allowedTools: ["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
   disallowedTools: ["Bash", "WebFetch", "WebSearch"], // a bare name removes the tool from Claude's context
-  permissionMode: "dontAsk", // anything not allowed is denied without asking
-  settingSources: [], // no ~/.claude, no project .claude: only what this script sets
+  permissionMode: "dontAsk", // a call that would need approval is denied without asking
+  settingSources: [], // no user, project or local settings
   hooks: { PreToolUse: [{ matcher: "Write|Edit", hooks: [onlyReviewMd] }] },
   maxTurns: 12,
   maxBudgetUsd: 0.5,

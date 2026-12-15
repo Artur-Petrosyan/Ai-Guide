@@ -121,7 +121,8 @@ Every AGENTS.md from the workspace up goes into the system prompt of every reque
 # .opencode/skills/deploy/SKILL.md
 ---
 name: Deploy
-description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+description: Deploys to staging, then production, with the team's checks.
+disable-model-invocation: true
 ---
 - [ ] …
 ```
@@ -150,7 +151,7 @@ Configured instructions load right after AGENTS.md at the start of every session
 All API handlers must validate input with Zod before processing.
 ```
 
-AGENTS.md files below the workspace load as the agent explores: reading a file or listing a directory loads the ones between that target and the workspace. The instructions docs describe no path filter like Claude Code's `paths`; the folder is the scope. On the test run, reading `src/billing/refund.js` added the billing AGENTS.md as a message. <Cite id="opencode-docs-instructions" />
+AGENTS.md files below the workspace load as the agent explores: reading a file or listing a directory loads the ones between that target and the workspace. The instructions docs describe no path filter; the folder is the scope. On the test run, reading `src/billing/refund.js` added the billing AGENTS.md as a message. <Cite id="opencode-docs-instructions" />
 
 </Do>
 </DoDont>
@@ -311,7 +312,7 @@ The same mechanism can exist in several places. What OpenCode uses depends on th
 - <b>Permission rules:</b> lower-priority config first, then global rules, then the agent's rules; the last matching rule wins. <Cite id="opencode-docs-permissions" />
 - <b>Organization:</b> policies in global or Console-managed config override the project, which is how an organization blocks a command a repository would allow. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
 
-Personal preferences go to `~/.config/opencode/AGENTS.md`, not to the project's AGENTS.md. The docs describe no personal file for one project only, like Claude Code's `CLAUDE.local.md`. <Cite id="opencode-docs-instructions" />
+Personal preferences go to `~/.config/opencode/AGENTS.md`, not to the project's AGENTS.md. The docs describe no personal file for one project only. <Cite id="opencode-docs-instructions" />
 
 ## Combine them [#combine]
 
@@ -520,14 +521,6 @@ About 40 minutes, in OpenCode.
 4. Run the recipe's audit and compare its table with your own sorting.
 
 </Steps>
-
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
 
 ## Sources [#sources]
 

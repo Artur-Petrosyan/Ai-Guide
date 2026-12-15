@@ -4,7 +4,7 @@ title: "Официальные гайды и документация"
 
 <Intro title={"Откуда берётся каждый факт на этом сайте"}>
 
-Официальные источники уроков по темам: страницы документации (справочник, всегда актуальный), гайды Anthropic (большие PDF с паттернами и чек-листами) и статьи Anthropic (как строят свои команды Anthropic). Каждая ссылка открыта 10.12.2026. Если гайд и документация расходятся, верна документация: у гайдов своя дата.
+Официальные источники уроков по темам: страницы документации (справочник, всегда актуальный), гайды Anthropic (большие PDF с паттернами и чек-листами) и статьи Anthropic (как строят свои команды Anthropic). Каждая ссылка открыта 10.12.2026<OnlyAgent agent="opencode">, страницы OpenCode — 12.12.2026</OnlyAgent>. Если гайд и документация расходятся, верна документация: у гайдов своя дата.
 
 </Intro>
 
@@ -14,7 +14,7 @@ title: "Официальные гайды и документация"
 | --- | --- | --- |
 | [Get started with Claude](https://platform.claude.com/docs/en/get-started) | аккаунт, вход, первый запрос на каждом языке | [С чего начать](/learn/getting-started) |
 | [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication) | вход через CLI, Workload Identity Federation, ключи API, какие учётные данные главнее | [С чего начать](/learn/getting-started) |
-| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | курс, по которому построен сайт | [Claude API с высоты](/learn/api-map) |
+| [Build with Claude](https://academy.claude.com/collections/build-with-claude) (Claude Academy) | курс Anthropic по Claude API; из него взяты некоторые короткие фрагменты кода и пример проекта `docs-server` в уроках | [Claude API с высоты](/learn/api-map) |
 
 ## Сообщения, промпты, оценка [#messages]
 
@@ -22,7 +22,7 @@ title: "Официальные гайды и документация"
 | --- | --- | --- |
 | [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | диалоги, system prompt, основные приёмы | [Messages API](/learn/messages-api) |
 | [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming) | события потока и помощники SDK | [Messages API](/learn/messages-api) |
-| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON, который всегда соответствует схеме | [Messages API](/learn/messages-api) |
+| [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | JSON по схеме и случаи, когда он может ей не соответствовать | [Messages API](/learn/messages-api) |
 | [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) | каждый `stop_reason` и что делать | [Агентный цикл](/learn/agent-loop) |
 | [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) | как писать промпты для современных моделей | [Промпт-инжиниринг](/learn/prompt-engineering) |
 | [Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) | критерии успеха, наборы тестов, оценщики | [Оценка промптов](/learn/prompt-evals) |
@@ -41,7 +41,7 @@ title: "Официальные гайды и документация"
 
 | Источник | Что там | Урок |
 | --- | --- | --- |
-| [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) | thinking-блоки, режимы, effort | [Thinking и effort](/learn/thinking) |
+| [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) · [Effort](https://platform.claude.com/docs/en/build-with-claude/effort) | thinking-блоки, режимы, effort | [Thinking и effort](/learn/thinking) |
 | [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) · [Citations](https://platform.claude.com/docs/en/build-with-claude/citations) | картинки, PDF, ответы со ссылкой на источник | [Изображения, PDF, цитаты](/learn/vision-pdf) |
 | [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | точки кеша, время жизни, цены, диагностика | [Prompt caching](/learn/caching) |
 | [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool) · [Files API](https://platform.claude.com/docs/en/build-with-claude/files) | Claude запускает код в песочнице; файлы по ссылке | [Code execution и Files API](/learn/code-execution) |
@@ -54,8 +54,10 @@ title: "Официальные гайды и документация"
 | [Building Effective AI Agents: Architecture Patterns](https://claude.com/resources/guides/building-effective-ai-agents) (гайд, PDF) | один агент или несколько, иерархия, параллельность, evaluator-optimizer, как выбрать | [Subagents](/learn/subagents) |
 | [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) (статья) | как держать контекст маленьким и полезным | [Контекстное окно](/learn/context-window) |
 | [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (статья) | оркестратор с параллельными subagents в продакшене | [Subagents](/learn/subagents) |
-| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (статья) | работа на много сессий | [CLAUDE.md и память](/learn/memory) |
-| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (гайд, PDF) | минимум полномочий, права, prompt injection, доступ к инструментам, учётные данные | [Claude Code в работе](/learn/claude-code), [MCP: сервер и клиент](/learn/mcp) |
+| [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) (статья) | работа на много сессий | <OnlyAgent agent="claude">[CLAUDE.md и память](/learn/memory)</OnlyAgent><OnlyAgent agent="opencode">[AGENTS.md и инструкции](/learn/memory)</OnlyAgent> |
+| [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) (гайд, PDF) | минимум полномочий, права, prompt injection, доступ к инструментам, учётные данные | <OnlyAgent agent="claude">[Claude Code в работе](/learn/claude-code)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode в работе](/learn/claude-code)</OnlyAgent>, [MCP: сервер и клиент](/learn/mcp) |
+
+<OnlyAgent agent="claude">
 
 ## Claude Code [#claude-code]
 
@@ -68,11 +70,34 @@ title: "Официальные гайды и документация"
 | [Plugins overview](https://code.claude.com/docs/en/plugins/overview) | упаковка skills, subagents, хуков и MCP | [Plugins](/learn/plugins) |
 | [Scaling Agentic Coding Across Your Organization](https://claude.com/resources/guides/scaling-agentic-coding-across-your-organization) (гайд, PDF) | внедрение, общий CLAUDE.md, безопасность, управляемые настройки | [CLAUDE.md и память](/learn/memory) |
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## OpenCode [#claude-code]
+
+Страницы документации V2. Документация V1 лежит по адресу `/v1/docs/`, и часть настроек в ней называется иначе. <Cite id="opencode-docs-migrate-v1" />
+
+| Источник | Что там | Урок |
+| --- | --- | --- |
+| [OpenCode: Intro](https://opencode.ai/docs/) · [OpenCode: CLI intro](https://opencode.ai/docs/cli/) · [OpenCode: TUI](https://opencode.ai/docs/cli/tui/) | что такое OpenCode, установка, интерфейс в терминале | [OpenCode в работе](/learn/claude-code) |
+| [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) · [OpenCode: Keybinds](https://opencode.ai/docs/cli/keybinds/) | `opencode run` и его флаги, CI, сессии, расход; клавиши | [OpenCode в работе](/learn/claude-code) |
+| [OpenCode: Instructions](https://opencode.ai/docs/instructions/) | AGENTS.md, запасной CLAUDE.md, `instructions` | [AGENTS.md и инструкции](/learn/memory) |
+| [OpenCode: Config](https://opencode.ai/docs/config/) · [OpenCode: Permissions](https://opencode.ai/docs/permissions/) · [OpenCode: Policies](https://opencode.ai/docs/policies/) | файлы настроек и какой главнее; allow, ask, deny; запреты, которые проект не снимет | [OpenCode в работе](/learn/claude-code), [Hooks в OpenCode](/learn/hooks) |
+| [OpenCode: Agents](https://opencode.ai/docs/agents/) | Build, Plan, General, Explore; файлы агентов и их разрешения | [Subagents](/learn/subagents) |
+| [OpenCode: Commands](https://opencode.ai/docs/commands/) | файлы команд, аргументы, вставки из оболочки | [OpenCode в работе](/learn/claude-code) |
+| [OpenCode: Tools](https://opencode.ai/docs/tools/) · [OpenCode: MCP servers](https://opencode.ai/docs/mcp-servers/) | встроенные инструменты, Code Mode; подключение серверов | [MCP: сервер и клиент](/learn/mcp) |
+| [OpenCode: Compaction](https://opencode.ai/docs/compaction/) · [OpenCode: Snapshots](https://opencode.ai/docs/snapshots/) | что остаётся после сжатия; отмена и повтор | [Контекстное окно](/learn/context-window), [OpenCode в работе](/learn/claude-code) |
+| [OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Providers](https://opencode.ai/docs/providers/) | выбор модели, варианты, prompt caching; подключение провайдера | [OpenCode в работе](/learn/claude-code) |
+| [OpenCode: Plugins](https://opencode.ai/docs/plugins/) · [Building plugins](https://opencode.ai/docs/build/plugins/) · [OpenCode: Plugins, server](https://opencode.ai/docs/build/plugins/server/) | загрузка плагинов; инструменты, агенты, команды и hooks в коде | [Plugins](/learn/plugins), [Hooks в OpenCode](/learn/hooks) |
+
+</OnlyAgent>
+
 ## Skills [#skills]
 
 | Источник | Что там | Урок |
 | --- | --- | --- |
-| [Extend Claude with skills](https://code.claude.com/docs/en/skills) | skills в Claude Code: где лежат, frontmatter, вызов | [Skills](/learn/skills) |
+| <OnlyAgent agent="claude">[Extend Claude with skills](https://code.claude.com/docs/en/skills)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Skills](https://opencode.ai/docs/skills/)</OnlyAgent> | <OnlyAgent agent="claude">skills в Claude Code: где лежат, frontmatter, вызов</OnlyAgent><OnlyAgent agent="opencode">skills в OpenCode: где он их ищет, frontmatter, инструмент `skill`, разрешения</OnlyAgent> | [Skills](/learn/skills) |
 | [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) · [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | уровни загрузки, правила, как писать skills | [Skills](/learn/skills) |
 | [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) | загрузка, версии, `container.skills` | [Skills](/learn/skills) |
 | [The Complete Guide to Building Skills for Claude](https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude) (гайд, PDF, январь 2026) | планирование, тесты, критерии успеха, паттерны, разбор проблем, распространение | [Skills](/learn/skills) |
@@ -90,7 +115,7 @@ title: "Официальные гайды и документация"
 
 | Источник | Что там | Урок |
 | --- | --- | --- |
-| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (статья) | harness Claude Code как библиотека | [Agent SDK](/learn/agent-sdk) |
+| [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk) (статья) | <OnlyAgent agent="claude">harness Claude Code как библиотека</OnlyAgent><OnlyAgent agent="opencode">готовый harness агента как библиотека</OnlyAgent> | [Agent SDK](/learn/agent-sdk) |
 | [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview) | готовый harness Anthropic: агент, окружение, сессия | [Managed Agents](/learn/managed-agents) |
 
 <Note>

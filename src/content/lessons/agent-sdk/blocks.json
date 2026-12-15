@@ -1014,7 +1014,7 @@
         "Write"
        ]
       },
-      " в списке. Всё остальное было бы запрещено без вопросов: режим — ",
+      " в списке. Любой другой вызов, которому нужно одобрение, был бы запрещён без вопросов: режим — ",
       {
        "t": "code",
        "c": [
@@ -1037,7 +1037,7 @@
         "Write"
        ]
       },
-      " is on the list. Anything else would be denied without asking: the mode is ",
+      " is on the list. Any other call that needs approval would be denied without asking: the mode is ",
       {
        "t": "code",
        "c": [

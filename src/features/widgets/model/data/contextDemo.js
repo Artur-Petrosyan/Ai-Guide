@@ -170,8 +170,8 @@ export const STEPS = [
       b("hook-deny", "hook", 40, "/learn/hooks#seen", "PreToolUse denied: .env.local", "PreToolUse запретил: .env.local"),
     ],
     href: "/learn/hooks#examples",
-    en: ["A rule and a hook say no", "Claude wants to keep the limit in .env. The deny rule Edit(./.env) in settings.json refuses it before any hook runs. Claude tries .env.local, which that rule doesn't cover; the PreToolUse guard matches every .env file and denies it. Both refusals come back to Claude as errors, and it uses config/refunds.json."],
-    ru: ["Правило и hook говорят «нет»", "Claude хочет записать лимит в .env. Правило deny Edit(./.env) в settings.json отклоняет правку ещё до любого hook. Claude пробует .env.local, которого это правило не касается; охранный PreToolUse ловит любой файл .env и запрещает. Оба отказа возвращаются Claude как ошибки, и Claude берёт config/refunds.json."],
+    en: ["A rule and a hook say no", "Claude wants to keep the limit in .env. The deny rule Edit(./.env) in settings.json refuses it, whatever a hook says. Claude tries .env.local, which that rule doesn't cover; the PreToolUse guard matches every .env file and denies it. Both refusals come back to Claude as errors, and it uses config/refunds.json."],
+    ru: ["Правило и hook говорят «нет»", "Claude хочет записать лимит в .env. Правило deny Edit(./.env) в settings.json отклоняет правку, что бы ни сказал hook. Claude пробует .env.local, которого это правило не касается; охранный PreToolUse ловит любой файл .env и запрещает. Оба отказа возвращаются Claude как ошибки, и Claude берёт config/refunds.json."],
   },
   {
     id: "edit", phase: "edit", actors: ["model", "hooks", "harness", "files"], parts: { hooks: ["PreToolUse", "PostToolUse"] }, path: ["model", "hooks", "harness", "files"],

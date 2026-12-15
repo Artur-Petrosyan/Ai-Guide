@@ -1,21 +1,20 @@
 ---
 title: "Best and bad practices"
-source: "Claude AI System Guide/source/g08_practices.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"Best and bad practices"}>
 
-A summary across all parts: ten principles, and the mistakes found in the course code itself while porting it to JS.
+A summary across all lessons: ten principles, and six bugs to look for in your own code.
 
 </Intro>
 
 <InShort>
 
-**In one sentence:** this page is the guide’s checklist — ten principles that hold in every lesson, and the bugs found in the course code itself, each shown as a pair you can copy.
+**In one sentence:** this page is a checklist — ten principles that hold in every lesson, and six bugs to look for in your code, each shown as a pair you can copy.
 
-**Use it** before you ship anything built from the guide: go down the list. **Not** a replacement for the lessons — each principle has its own lesson with examples and sources ([evals](/learn/prompt-evals#examples), [tool use](/learn/tool-use#examples), [the agent loop](/learn/agent-loop#examples)).
+**Use it** before you ship: go down the list. **Not** a replacement for the lessons — each principle has its own lesson with examples and sources ([evals](/learn/prompt-evals#examples), [tool use](/learn/tool-use#examples), [the agent loop](/learn/agent-loop#examples)).
 
 **The smallest check:** three questions before shipping.
 
@@ -34,19 +33,9 @@ If you remember one page, make it this one.
 
 <Html tree={B["ten-principles:html1"]} />
 
-## Mistakes in the course code [#mistakes-in-the-course-code]
+## Six bugs to look for in your code [#common-bugs]
 
-<OnlyCode code="py">
-
-Found while porting the course to JS and testing it. The notebooks still contain them: fix them before reusing the code.
-
-</OnlyCode>
-
-<OnlyCode code="js">
-
-Found while porting and testing. The JS version keeps most of them for exact parity with Python and marks them in code; only the encoding and the path check are fixed.
-
-</OnlyCode>
+Found by testing real code. Look for them before you reuse a piece of code or ship your own. The table has two more: the wrong `input_type` for embeddings and a typo in a name.
 
 <Note>
 
@@ -54,11 +43,11 @@ Learn from them: each one is a common bug in real projects.
 
 </Note>
 
-<Html tree={B["mistakes-in-the-course-code:html1"]} />
+<Html tree={B["common-bugs:html1"]} />
 
 ## Examples: how to and how not to [#examples]
 
-The six bugs from the course code, as pairs. Each one is a common bug in real projects.
+The six bugs, as pairs. Each one is a common bug in real projects.
 
 ### 1. A template must fail on an empty slot [#ex-placeholders]
 
@@ -69,7 +58,7 @@ The six bugs from the course code, as pairs. Each one is a common bug in real pr
 prompt = template.replace("{prompt_inputs}", spec)   # the template says {prompt_inputs_spec}
 ```
 
-The course bug: Claude received the literal `{prompt_inputs_spec}` instead of the input description, and nothing complained.
+Claude receives the literal `{prompt_inputs_spec}` instead of the input description, and nothing complains.
 
 </Dont>
 <Do title={"Check that every slot was filled"}>
@@ -119,7 +108,7 @@ if abs_path.startswith(base_dir):   # base_dir = "/srv/app"
     return open(abs_path).read()
 ```
 
-`/srv/app-old/secrets.txt` starts with `/srv/app` too: the course’s text editor tool could read the sibling folder.
+`/srv/app-old/secrets.txt` starts with `/srv/app` too: a text editor tool with this check can read the sibling folder.
 
 </Dont>
 <Do title={"Resolve, then is_relative_to"}>
@@ -146,7 +135,7 @@ while True:
     if response.stop_reason != "tool_use": break
 ```
 
-The course’s `run_conversation`: one tool that keeps failing means endless paid requests.
+In a loop like this, one tool that keeps failing means endless paid requests.
 
 </Dont>
 <Do title={"A maximum number of steps"}>

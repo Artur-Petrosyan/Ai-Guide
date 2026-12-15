@@ -140,7 +140,7 @@ scripts/
                             edited on the site now, and it would overwrite them.
 ```
 
-Every block is shown live, with its source, in the lesson **How lessons are built** (`/learn/authoring`).
+Every block is described, with its source, in `docs/authoring/en.mdx`.
 
 ## Add a lesson
 

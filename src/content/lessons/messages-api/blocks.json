@@ -223,7 +223,7 @@
           "y": "120"
          },
          "c": [
-          "temperature 0…1"
+          "thinking"
          ]
         },
         {
@@ -952,224 +952,7 @@
    ]
   }
  ],
- "system-prompt-and-temperature:html1": [
-  {
-   "t": "div",
-   "a": {
-    "class": "tbl"
-   },
-   "c": [
-    {
-     "t": "table",
-     "a": {
-      "class": "stack"
-     },
-     "c": [
-      {
-       "t": "thead",
-       "c": [
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "th",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "Задача"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "Task"
-             ]
-            }
-           ]
-          },
-          {
-           "t": "th",
-           "a": {
-            "class": "n"
-           },
-           "c": [
-            "temperature"
-           ]
-          },
-          {
-           "t": "th",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "Где в курсе"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "Where in the course"
-             ]
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "t": "tbody",
-       "c": [
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "оценка, извлечение данных, код"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "grading, extraction, code"
-             ]
-            }
-           ]
-          },
-          {
-           "t": "td",
-           "a": {
-            "class": "n"
-           },
-           "c": [
-            "0.0"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            "part_3 grade_output"
-           ]
-          }
-         ]
-        },
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "тестовые данные"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "test data"
-             ]
-            }
-           ]
-          },
-          {
-           "t": "td",
-           "a": {
-            "class": "n"
-           },
-           "c": [
-            "0.7"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            "part_3 generate_test_case"
-           ]
-          }
-         ]
-        },
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "идеи, мозговой штурм"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "ideas, brainstorming"
-             ]
-            }
-           ]
-          },
-          {
-           "t": "td",
-           "a": {
-            "class": "n"
-           },
-           "c": [
-            "1.0"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            "part_3 generate_unique_ideas"
-           ]
-          }
-         ]
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  }
- ],
- "system-prompt-and-temperature:html2": [
+ "older-code:html1": [
   {
    "t": "div",
    "a": {
@@ -1186,7 +969,7 @@
         "lang": "ru"
        },
        "c": [
-        "Как temperature меняет выбор слова после «The sky is…»"
+        "Как temperature меняла выбор слова после «The sky is…»"
        ]
       },
       {
@@ -1195,7 +978,7 @@
         "lang": "en"
        },
        "c": [
-        "How temperature changes the next word after “The sky is…”"
+        "How temperature changed the next word after “The sky is…”"
        ]
       }
      ]
@@ -1980,89 +1763,6 @@
           {
            "t": "td",
            "c": [
-            "Prefill + stop"
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "последнее сообщение ",
-              {
-               "t": "code",
-               "c": [
-                "assistant: \"```json\""
-               ]
-              },
-              ", ",
-              {
-               "t": "code",
-               "c": [
-                "stop_sequences=[\"```\"]"
-               ]
-              }
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "last message ",
-              {
-               "t": "code",
-               "c": [
-                "assistant: \"```json\""
-               ]
-              },
-              ", ",
-              {
-               "t": "code",
-               "c": [
-                "stop_sequences=[\"```\"]"
-               ]
-              }
-             ]
-            }
-           ]
-          },
-          {
-           "t": "td",
-           "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "на практике высокая; модели до 4.6"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "high in practice; models before 4.6"
-             ]
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "t": "tr",
-         "c": [
-          {
-           "t": "td",
-           "c": [
             "Structured outputs"
            ]
           },
@@ -2109,24 +1809,7 @@
           {
            "t": "td",
            "c": [
-            {
-             "t": "span",
-             "a": {
-              "lang": "ru"
-             },
-             "c": [
-              "Принудительный инструмент"
-             ]
-            },
-            {
-             "t": "span",
-             "a": {
-              "lang": "en"
-             },
-             "c": [
-              "Forced tool"
-             ]
-            }
+            "Strict tool use"
            ]
           },
           {
@@ -2135,14 +1818,25 @@
             {
              "t": "code",
              "c": [
-              "tools"
+              "strict: true"
              ]
             },
-            " + ",
             {
-             "t": "code",
+             "t": "span",
+             "a": {
+              "lang": "ru"
+             },
              "c": [
-              "tool_choice: {type: \"tool\"}"
+              " у инструмента"
+             ]
+            },
+            {
+             "t": "span",
+             "a": {
+              "lang": "en"
+             },
+             "c": [
+              " on the tool"
              ]
             }
            ]

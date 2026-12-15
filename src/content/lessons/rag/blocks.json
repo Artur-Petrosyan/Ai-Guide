@@ -1379,7 +1379,7 @@
         "lang": "ru"
        },
        "c": [
-        "Посчитано на report.md из курса. Чем меньше кусков, тем они крупнее."
+        "Посчитано на report.md — документе для примера. Чем меньше кусков, тем они крупнее."
        ]
       },
       {
@@ -1388,7 +1388,7 @@
         "lang": "en"
        },
        "c": [
-        "Measured on the course’s report.md. Fewer chunks means bigger chunks."
+        "Measured on the sample document, report.md. Fewer chunks means bigger chunks."
        ]
       }
      ]
@@ -1618,7 +1618,7 @@
         "lang": "ru"
        },
        "c": [
-        "Двумерная иллюстрация (настоящие векторы — тысячи измерений). Кусок A ближе к вопросу."
+        "Двумерная иллюстрация (настоящие векторы намного длиннее: voyage-4-large по умолчанию даёт 1024 числа). Кусок A ближе к вопросу."
        ]
       },
       {
@@ -1627,7 +1627,7 @@
         "lang": "en"
        },
        "c": [
-        "A 2-D illustration (real vectors have thousands of dimensions). Chunk A is closer to the question."
+        "A 2-D illustration (real vectors are much longer: voyage-4-large gives 1,024 numbers by default). Chunk A is closer to the question."
        ]
       }
      ]
@@ -2350,7 +2350,7 @@
         "lang": "ru"
        },
        "c": [
-        "Вопрос «What happend with INC-2023-Q4-011?», числа из урока. Места #13 и #5 в векторном индексе восстановлены по их баллам RRF."
+        "Вопрос «What happend with INC-2023-Q4-011?», числа для отчёта report.md. Места #13 и #5 в векторном индексе восстановлены по их баллам RRF."
        ]
       },
       {
@@ -2359,7 +2359,7 @@
         "lang": "en"
        },
        "c": [
-        "The question “What happend with INC-2023-Q4-011?”, numbers from the lesson. The vector ranks of #13 and #5 are worked back from their RRF scores."
+        "The question “What happend with INC-2023-Q4-011?”, numbers for the sample report. The vector ranks of #13 and #5 are worked back from their RRF scores."
        ]
       }
      ]

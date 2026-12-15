@@ -387,7 +387,7 @@ OpenCode сжимает контекст сам, когда тот подход�
 | Посмотреть, что в окне | `opencode api get /api/session/<id>/context`: сообщения после последнего сжатия; `"debug": { "turn_tokens": true }` в `cli.json` показывает расход токенов за каждый ход |
 | Свои правила | hook `context` у plugin может менять system prompt, сообщения и инструменты каждого вызова модели в цикле агента (сохранённую историю — нет); hook `compaction` может написать сводку сам |
 
-Команды и клавиши описаны в документации по TUI и клавишам; API, `cli.json` и hooks у plugins — в своих справочниках. `opencode session list` выводит id сессий. Разбивки окна по категориям, как `/context` в Claude Code, документация не описывает. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
+Команды и клавиши описаны в документации по TUI и клавишам; API, `cli.json` и hooks у plugins — в своих справочниках. `opencode session list` выводит id сессий. Разбивки окна по категориям документация не описывает. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-build-api" /> <Cite id="opencode-cli-config" /> <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-cli-commands" />
 
 ## Context engineering: четыре приёма <Pill kind="gen">общее</Pill> [#engineering]
 
@@ -429,11 +429,11 @@ OpenCode сжимает контекст сам, когда тот подход�
 
 ## То же в API: считать токены <Pill kind="gen">API</Pill> [#api]
 
-В своём агенте вы сами решаете, что уходит в запрос, и можете заранее узнать цену. `messages.count_tokens` принимает те же поля, что и обычный запрос (system, tools, messages, изображения и PDF), и возвращает число входных токенов. Подсчёт бесплатный, с лимитом запросов в минуту; число — оценка и может немного отличаться от реального. <Cite id="api-token-counting" /> <Cite id="api-compaction" />
+В своём агенте вы сами решаете, что уходит в запрос, и можете заранее узнать цену. `messages.count_tokens` принимает те же поля, что и обычный запрос (system, tools, messages, изображения и PDF в base64; серверные инструменты, кроме advisor, MCP connector и файлы по URL или `file_id` дают ошибку), и возвращает число входных токенов. Подсчёт бесплатный, с лимитом запросов в минуту; число — оценка и может немного отличаться от реального. <Cite id="api-token-counting" />
 
 Модели начиная с Claude 4.7 считают токены новым токенизатором: тот же текст даёт примерно на 30% больше токенов, чем на старых моделях. Пересчитывайте промпты под модель, которую будете использовать. <Cite id="api-token-counting" />
 
-Пример в [examples/02-context](/examples/02-context/count_tokens.py) берёт файл как system prompt, так что дайте ему свой AGENTS.md: он покажет, сколько файл стоит в одном запросе и за 20 запросов агента. Сжатие контекста в самом API — серверная компактизация и очистка старых результатов инструментов (обе в beta) — будет в отдельной главе; про экономию на повторяющемся префиксе — [Prompt caching](/learn/caching). <Cite id="api-token-counting" />
+Пример в [examples/02-context](/examples/02-context/count_tokens.py) берёт файл как system prompt, так что дайте ему свой AGENTS.md: он покажет, сколько файл стоит в одном запросе и за 20 запросов агента. Сжатие контекста в самом API — серверная компактизация и очистка старых результатов инструментов (обе в beta) — будет в отдельной главе; про экономию на повторяющемся префиксе — [Prompt caching](/learn/caching). <Cite id="api-compaction" /> <Cite id="api-context-editing" />
 
 <CodeTabs>
 
@@ -504,14 +504,6 @@ console.log(count.input_tokens); // the model isn't called; counting is free
 6. Попроси: «use the explore subagent to find where X is defined». Сравни рост токенов с тем, как если бы OpenCode искал сам.
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 

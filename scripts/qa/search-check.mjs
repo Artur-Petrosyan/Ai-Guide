@@ -21,7 +21,7 @@ const QUERIES = [
   ["ru", "инструменты", "tool-use"], ["ru", "эмбеддинги", "rag"], ["ru", "памяти", "memory"],
   ["ru", "температура", "messages-api"], ["ru", "цитаты", "vision-pdf"], ["ru", "кэш", "caching"], ["ru", "хуки", "hooks"],
   ["en", "evaluator-optimizer", "patterns"], ["en", "search_result", "rag-for-agents"], ["en", "output style", "choosing"],
-  ["en", "system reminder", "glossary"], ["en", "prefill", "my-questions"], ["ru", "паттерны", "patterns"], ["ru", "глоссарий", "glossary"],
+  ["en", "system reminder", "glossary"], ["en", "prefill", "questions"], ["ru", "паттерны", "patterns"], ["ru", "глоссарий", "glossary"],
   ["en", "all recipes", "recipes"], ["en", "runnable examples", "examples"], ["en", "all sources", "sources"],
   ["ru", "рецепты", "recipes"], ["ru", "источники", "sources"],
   ["en", "set up a new project", "choosing"], ["ru", "настроить новый проект", "choosing"],

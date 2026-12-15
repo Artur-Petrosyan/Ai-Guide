@@ -38,7 +38,7 @@ async def run(prompt: str, cwd: Path) -> None:
         cwd=str(cwd),
         system_prompt={"type": "preset", "preset": "claude_code"},
         plugins=[{"type": "local", "path": str(PLUGIN)}],  # the plugin folder, as with claude --plugin-dir
-        setting_sources=[],  # nothing from ~/.claude: only the plugin
+        setting_sources=[],  # no user, project or local settings
         allowed_tools=["Read", "Write", "Edit"],
         permission_mode="dontAsk",
         max_turns=4,

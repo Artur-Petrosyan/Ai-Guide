@@ -32,7 +32,7 @@ async function run(prompt, cwd) {
     cwd,
     systemPrompt: { type: "preset", preset: "claude_code" },
     plugins: [{ type: "local", path: PLUGIN }], // the plugin folder, as with claude --plugin-dir
-    settingSources: [], // nothing from ~/.claude: only the plugin
+    settingSources: [], // no user, project or local settings
     allowedTools: ["Read", "Write", "Edit"],
     permissionMode: "dontAsk",
     maxTurns: 4,

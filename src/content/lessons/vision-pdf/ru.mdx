@@ -1,6 +1,5 @@
 ---
 title: "Изображения, PDF, цитаты"
-source: "Claude AI System Guide/agents/source/pages/vision-pdf.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Картинку и PDF кладут в сообщение отдельными блоками рядом с текстом. Claude видит картинку патчами 28×28 пикселей, а каждую страницу PDF получает сразу как картинку и как извлечённый текст. Для документов можно включить цитаты: тогда ответ приходит кусками, и у каждого утверждения есть точная цитата и место в документе. Для агента это три вещи: скриншоты и файлы в результатах инструментов, документы в RAG и ответы, которые можно проверить.
 
-<Pill kind="gen">блоки image и document — Claude API</Pill> <Pill kind="cc">картинки и PDF — и в Claude Code</Pill> <Pill>проверено 10.12.2026</Pill>
+<Pill kind="gen">блоки image и document — Claude API</Pill> <OnlyAgent agent="claude"><Pill kind="cc">картинки и PDF — и в Claude Code</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">картинки и файлы — и в OpenCode</Pill></OnlyAgent> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -222,14 +221,15 @@ output_config={"format": {"type": "json_schema", "schema": schema}}
 Цитаты и structured outputs несовместимы: цитаты перемежаются с текстом, а строгий JSON так не умеет. <Cite id="api-citations" />
 
 </Dont>
-<Do title={"Один запрос цитирует, следующий структурирует"}>
+<Do title={"По строке на поле с цитатами, разбор в своём коде"}>
 
 ```python
-cited = ask_with_citations(pdf, question)          # text + citations
-data = ask_structured(cited_text_of(cited), schema)  # output_config.format, no citations
+# the prompt asks for one line per field, "field: value", each with a citation
+message = ask_with_citations(pdf, prompt)   # no output_config.format
+data = parse_lines(message.content)         # your code: field → value and its citations
 ```
 
-Выбирайте на каждый запрос: проверяемые цитаты или гарантированная схема. Раздел урока «Цитаты и структурированные данные» показывает путь в два шага. <Cite id="api-citations" />
+Выбирайте на каждый запрос: проверяемые цитаты или гарантированная схема. Как разобрать строки, показывает раздел «Цитаты и структурированные данные». <Cite id="api-citations" />
 
 </Do>
 </DoDont>
@@ -278,7 +278,7 @@ Claude видит картинку не пикселями, а патчами 28
 | Уровень | Модели | Длинная сторона | Токенов максимум |
 | --- | --- | --- | --- |
 | high-res | Claude 4.7 и новее (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable…) | 2 576 px | 4 784 |
-| стандарт | остальные, например Claude Haiku 4.5 из курса | 1 568 px | 1 568 |
+| стандарт | остальные, например Claude Haiku 4.5 | 1 568 px | 1 568 |
 
 <Note>
 
@@ -314,7 +314,7 @@ High-res может стоить примерно втрое больше ток
 - **Текст на картинке** должен читаться. Но не обрезайте ради крупного текста важный контекст вокруг.
 - <b>Размер.</b> Учтите, что большую картинку уменьшат и мелкий текст может стать нечитаемым. Лучше самому уменьшить или обрезать до нужной области.
 - <b>Сжатие.</b> Сильное JPEG-сжатие, особенно повторное, портит текст. Посмотрите на картинку, которую на самом деле отправляете.
-- <b>Промпт по шагам.</b> Как в ноутбуке курса: перечислить, что искать и в каком порядке, — работает и для картинок.
+- <b>Промпт по шагам.</b> Перечислить, что искать и в каком порядке, — работает и для картинок.
 
 <Callout>
 
@@ -437,7 +437,7 @@ with no explanation or quotation."
 
 ## Картинки и документы в цикле агента <Pill kind="gen">API</Pill> [#agents]
 
-Результат инструмента — не только строка. В `tool_result.content` можно вернуть список блоков `text`, `image`, `document` и `search_result`. Так инструмент «сделать скриншот» отдаёт картинку, а «прочитать файл» — PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
+Результат инструмента — не только строка. В `tool_result.content` можно вернуть список блоков `text`, `image` и `document` или список из одних `search_result`. Так инструмент «сделать скриншот» отдаёт картинку, а «прочитать файл» — PDF. <Cite id="api-tool-use-handle-tool-calls" /> <Cite id="api-context-editing" />
 
 - Скриншоты из результатов считаются в лимиты картинок запроса.
 - Для computer use и browser use слишком большой скриншот не уменьшается, а отклоняется — уменьшайте его в своём коде.
@@ -472,6 +472,8 @@ with no explanation or quotation."
 
 </CodeTabs>
 
+<OnlyAgent agent="claude">
+
 ## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code сам собирает блоки `image` и `document`. Картинку можно дать тремя способами: <Cite id="cc-common-workflows" />
@@ -487,13 +489,29 @@ Claude Code сам собирает блоки `image` и `document`. Карти
 | PNG, JPEG, GIF, WebP | как картинку. Большую Claude Code сам уменьшает и пересжимает, поэтому мелкие детали могут пропасть: попросите обрезать нужную область (например, ImageMagick) и прочитать обрезок. Картинку больше 128 МБ Read не читает |
 | PDF | короткий — целиком; длиннее 10 страниц — частями по параметру `pages` (например `"1-5"`), до 20 страниц за раз. Для чтения по страницам нужен `pdftoppm` из poppler; в Windows поставьте сборку poppler и добавьте её в `PATH`, иначе ошибка «pdftoppm is not installed» |
 
-## Код курса и сегодняшний API [#course]
+</OnlyAgent>
 
-Ноутбуки `part_6/002_images.ipynb` и `004_pdf.ipynb` собирают блоки так же, как сейчас: картинка в base64 перед промптом, PDF блоком `document` с `title` и включёнными цитатами. Что изменилось вокруг:
+<OnlyAgent agent="opencode">
 
-- Модель курса — Claude Haiku 4.5, стандартный уровень картинок. Снимок `prop7.png` (934×1256) стоит 1 530 токенов на любом уровне, а `prop4.png` (1256×1790) на Haiku 4.5 сжимается до 923×1316 (1 551 токен), на Claude Opus 5.5 — нет (2 880 токенов). Проверьте в калькуляторе выше.
-- Функция `chat()` курса передаёт `temperature`: с версией API `2026-10-21` (SDK Python 2.x, JS 1.x) это ошибка 400 (см. [урок «Thinking и effort»](/learn/thinking#course)).
-- Функция `text_from_message` склеивает текстовые блоки и выбрасывает `citations`. Ответ с цитатами она превратит в обычный текст без источников. Нужны сноски — разбирайте блоки, как в примере ниже.
+## В OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+В OpenCode картинки и файлы прикладывают к промпту. Для картинки нужна модель, принимающая изображения. <Cite id="opencode-docs-attachments" />
+
+- В desktop- и веб-клиенте — Attach file, вставка или перетаскивание. <Cite id="opencode-docs-attachments" />
+- В терминале наберите `@` и выберите файл: `@path` прикладывает его к промпту. <Cite id="opencode-cli-tui" />
+- Из скрипта: `opencode run --file path "…"`; флаг можно повторять. <Cite id="opencode-cli-commands" />
+
+После сжатия вложения в сохранённой части разговора заменяются коротким описанием. <Cite id="opencode-docs-compaction" />
+
+</OnlyAgent>
+
+## Старый код и сегодняшний API [#older-code]
+
+Старый код собирает блоки так же, как сейчас: картинка в base64 перед промптом, PDF блоком `document` с `title` и включёнными цитатами. Что изменилось вокруг:
+
+- Код для Claude Haiku 4.5 работает на стандартном уровне картинок. Картинка 934×1256 стоит 1 530 токенов на любом уровне, а картинка 1256×1790 на Haiku 4.5 сжимается до 923×1316 (1 551 токен), на Claude Opus 5.5 — нет (2 880 токенов). Проверьте в калькуляторе выше.
+- Старый код передаёт `temperature`: с версией API `2026-10-21` (SDK Python 2.x, JS 1.x) это ошибка 400 (см. [урок «Thinking и effort»](/learn/thinking#older-code)).
+- Функция `text_from_message`, которая склеивает текстовые блоки, выбрасывает `citations`. Ответ с цитатами она превратит в обычный текст без источников. Нужны сноски — разбирайте блоки, как в примере ниже.
 
 <CodeTabs>
 
@@ -620,25 +638,17 @@ notes.forEach((c, i) => console.log(`  [${i + 1}] “${c.cited_text.trim()}” �
 
 1. В калькуляторе выше введи размер своего монитора. Сколько стоит один полноэкранный скриншот на Claude Opus 5.5?
 2. Запусти `examples/05-documents` без аргументов. Найди в `sample.txt` символы из сносок — совпадают ли они с цитатой?
-3. Запусти его с `earth.pdf` из курса (`part_6/documents`). На какие страницы ссылаются цитаты? Сравни число токенов с оценкой выше.
-4. Дай скрипту картинку из `part_6/images` с вопросом из ноутбука курса. Есть ли в ответе цитаты?
-5. В Claude Code вставь скриншот ошибки (<kbd>Alt</kbd>+<kbd>V</kbd> в Windows) и спроси, в чём причина.
+3. Запусти его со своим PDF на несколько страниц. На какие страницы ссылаются цитаты? Сравни число токенов с оценкой выше.
+4. Дай скрипту свою картинку и вопрос о ней. Есть ли в ответе цитаты?
+5. <OnlyAgent agent="claude">В Claude Code вставь скриншот ошибки (<kbd>Alt</kbd>+<kbd>V</kbd> в Windows) и спроси, в чём причина.</OnlyAgent><OnlyAgent agent="opencode">В desktop-приложении или веб-клиенте OpenCode вставь скриншот ошибки и спроси, в чём причина.</OnlyAgent>
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 10.12.2026.
+Все открыты и сверены 10.12.2026 (урок сверен с ними ещё раз 15.12.2026)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 12.12.2026</OnlyAgent>.
 
 </Note>
 
@@ -649,4 +659,4 @@ notes.forEach((c, i) => console.log(`  [${i + 1}] “${c.cited_text.trim()}” �
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files) · [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)
 - [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) — очистка старых результатов инструментов
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) — картинки и документы в tool\_result
-- [Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)
+- <OnlyAgent agent="claude">[Claude Code: common workflows](https://code.claude.com/docs/en/common-workflows) (Work with images) · [Tools reference](https://code.claude.com/docs/en/tools-reference) (Read)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Attachments](https://opencode.ai/docs/attachments/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — файлы и картинки в промпте, `--file`</OnlyAgent>

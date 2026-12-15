@@ -1,6 +1,5 @@
 ---
 title: "Subagents"
-source: "Claude AI System Guide/agents/source/pages/subagents.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Subagent — помощник со своим окном контекста, своим system prompt и своими инструментами. Основной разговор поручает ему задачу, subagent читает файлы и запускает команды у себя, а назад возвращает только отчёт. Глава о том, как это устроено в Claude Code, что именно получает модель, как настраивать subagents и когда их не звать, и как сделать то же в своём агенте на Claude API. Форматы проверены на Claude Code 2.1.340 с заглушкой вместо модели; пример 12 — на заглушке и шести версиях SDK.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">свой агент на Claude API</Pill> <Pill>проверено 10.12.2026</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">свой агент на Claude API</Pill> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -57,7 +56,7 @@ Subagent нужен, когда побочная задача завалит о�
 
 <Callout>
 
-<b>Subagent стоит дороже, чем кажется.</b> Он знает только то, что написано в задаче, а вы видите только его отчёт: на обоих стыках теряются детали. Каждый subagent тратит свои токены. Claude Opus 5 поручает работу subagents охотнее прежних моделей, поэтому Anthropic советует прямо написать, когда делегировать: только крупные независимые части, не то, что делается за несколько вызовов, и не перепроверку своей же работы — и поставить жёсткие пределы ([ниже](#run)). <Cite id="cc-sub-agents" />
+<b>Subagent стоит дороже, чем кажется.</b> Он знает только то, что написано в задаче, а вы видите только его отчёт: на обоих стыках теряются детали. Каждый subagent тратит свои токены. Claude Opus 5 поручает работу subagents охотнее прежних моделей, поэтому Anthropic советует прямо написать, когда делегировать: только крупные независимые части, не то, что делается за несколько вызовов, и не перепроверку своей же работы — и поставить жёсткие пределы ([ниже](#run)). <Cite id="api-prompt-engineering-prompting-claude-opus-5" />
 
 </Callout>
 
@@ -177,14 +176,14 @@ tools: Read, Grep, Glob
 ### 5. Модель под задачу [#ex-model]
 
 <DoDont>
-<Dont title={"Самая сильная модель для поиска"}>
+<Dont title={"Дорогая модель для поиска"}>
 
 ```yaml
 name: file-finder
 model: opus
 ```
 
-Поиску и рутине не нужна самая способная модель, а таких запусков набирается много.
+Поиску и рутине не нужна настолько способная модель, а таких запусков набирается много.
 
 </Dont>
 <Do title={"Модель подешевле для рутины"}>
@@ -290,7 +289,7 @@ Report each problem as `path:line — problem — fix`, most severe first. Do no
 - <b>Подпапки можно:</b> `agents/review/`. Имя агента — только поле `name`, путь не важен; у plugin подпапка входит в имя: `my-plugin:review:security`.
 - <b>Правка на ходу:</b> изменения в `.claude/agents/` и `~/.claude/agents/` подхватываются за секунды. Папки из `--add-dir` не отслеживаются — там нужен перезапуск.
 - **Plugin-агентам** поля `hooks`, `mcpServers` и `permissionMode` не действуют — из соображений безопасности.
-- <b>Файл пропущен,</b> если нет `name` или `description`, `---` не в первой строке, YAML не читается, имя начинается с `-`, содержит `:` или длиннее 256 символов. Причина — в `--debug`; заранее — `claude plugin validate .claude/agents`. <Cite id="cc-sub-agents" />
+- <b>Файл пропущен,</b> если нет `name` или `description`, `---` не в первой строке, YAML не читается, имя начинается с `-`, содержит `:` или длиннее 256 символов. Причина — в `--debug`; но файл без `name` или без `---` в первой строке просто считается документацией. `claude plugin validate .claude/agents` заранее находит YAML, который не читается, но не отсутствие `name`. <Cite id="cc-sub-agents" />
 
 ```powershell file="PowerShell: subagent только на эту сессию" notab
 claude --agents @'
@@ -326,7 +325,7 @@ claude --agents @'
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan` ([когда действует](#permissions)) |
 | `maxTurns` | предел ходов; на пределе отчёт помечен как неполный, работу можно продолжить |
 | `skills` | skills, чьё содержимое целиком вставить при старте (первые 32 имени) |
-| `mcpServers` | MCP-серверы только для этого агента: по имени или описанием прямо здесь |
+| `mcpServers` | MCP-серверы вдобавок к унаследованным: по имени (уже настроенный) или описанием прямо здесь (есть только у этого агента) |
 | `hooks` | hooks на время работы агента ([ниже](#hooks)) |
 | `memory` | `user`, `project`, `local` — своя память между сессиями ([ниже](#memory)) |
 | `background` | `true` — всегда в фоне, даже если Claude просит дождаться |
@@ -451,7 +450,7 @@ mcpServers:
 Use the Playwright tools to navigate, screenshot, and interact with pages.
 ```
 
-- <b>`mcpServers` прячет описания инструментов от основного разговора:</b> сервер подключается при старте агента и отключается, когда закончит последний агент, которому он нужен.
+- <b>Сервер, описанный прямо в `mcpServers`, не показывает описания своих инструментов основному разговору:</b> он подключается при старте агента и отключается, когда закончит последний агент, которому он нужен.
 - **Своё описание сервера** из `.claude/agents/` проекта грузится только после доверия к папке (2.1.238+); доверие родительской папки и `-p` не считаются. Из `~/.claude/agents/` и `--agents` — без этой проверки.
 - <b>Кого может звать агент-сессия:</b> при `claude --agent coordinator` поле `tools: Agent(worker, researcher), Read` ограничивает типы. В обычном subagent список в скобках игнорируется — `Agent` лишь разрешает вложенность.
 
@@ -515,9 +514,9 @@ Use the Playwright tools to navigate, screenshot, and interact with pages.
 ## Фон, параллельность и пределы <Pill kind="cc">Claude Code</Pill> [#run]
 
 - **По умолчанию subagent работает в фоне** (кроме web-fetch): вы продолжаете, итог приходит уведомлением. Пока его нет, Claude отвечает «ещё работает» и не придумывает результат. <Cite id="cc-sub-agents" /> <Cite id="cc-agents" />
-- <b>Дождаться результата:</b> в `claude -p` и Agent SDK Claude ждёт сам, когда нужно или когда попросите. В терминале, VS Code и приложении мешает fork mode (включён по умолчанию): выключите `CLAUDE_CODE_FORK_SUBAGENT=0` в `env` настроек, перезапустите и попросите «запусти и дождись». `Ctrl+B` снова уводит в фон. `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` — ждать всегда, фоновых команд тоже нет.
+- <b>Дождаться результата:</b> в `claude -p` и Agent SDK Claude ждёт сам, когда нужно или когда попросите. В терминале, VS Code и приложении мешает fork mode (включён по умолчанию): выключите его, задав `CLAUDE_CODE_FORK_SUBAGENT=0` в `env` настроек, перезапустите и попросите «запусти и дождись». `Ctrl+B` снова уводит в фон. `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` — ждать всегда, фоновых команд тоже нет.
 - <b>Параллельно:</b> «исследуй модули auth, database и API параллельно, отдельными subagents». Каждый отчёт вернётся в основной контекст — много подробных отчётов съедят его тоже.
-- <b>Цепочкой:</b> «найди узкие места subagent code-reviewer, потом исправь их subagent optimizer» — Claude передаёт нужное из одного отчёта в задачу следующего.
+- <b>Цепочкой:</b> «найди проблемы с производительностью с помощью subagent code-reviewer, потом исправь их с помощью subagent optimizer» — Claude передаёт нужное из одного отчёта в задачу следующего.
 
 | Предел | По умолчанию и как менять |
 | --- | --- |
@@ -569,7 +568,7 @@ Your directive: FORK-TASK: summarize what we did.
 - **Остановленный вами** (`x` в `/tasks`, `stop_task` в SDK) сам не продолжится: сообщение от Claude будет отклонено.
 
 - **Стенограммы** — `~\.claude\projects\<проект>\<сессия>\subagents\agent-<agentId>.jsonl`. Компактизация основного разговора их не трогает; удаляются через `cleanupPeriodDays` (30 дней по умолчанию). После перезапуска продолжите ту же сессию — subagents продолжатся тоже. <Cite id="cc-sub-agents" />
-- <b>Своя компактизация:</b> окно subagent сжимается само, когда подходит к пределу; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` действует и на subagents. Раньше — поле `autoCompactWindow`.
+- <b>Своя компактизация:</b> окно subagent сжимается само, когда подходит к пределу; `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` действует и на subagents. Чтобы сжатие начиналось раньше, задайте поле `autoCompactWindow`.
 
 ## Память subagent <Pill kind="cc">Claude Code</Pill> [#memory]
 
@@ -597,7 +596,7 @@ Your directive: FORK-TASK: summarize what we did.
 
 - **В frontmatter агента** — hooks только на время его работы: `PreToolUse`, `PostToolUse`, `Stop` (во время работы превращается в `SubagentStop`). Hooks агента из `.claude/agents/` проекта работают только после доверия к папке, в которой лежит файл; `-p` доверием не считается. До этого агент работает без них. <Cite id="cc-sub-agents" />
 - <b>В `settings.json`</b> — hooks на события всей сессии, они срабатывают и внутри subagents. События `SubagentStart` и `SubagentStop` с matcher по имени агента — подготовить окружение и прибрать за ним.
-- <b>Где нужна точность, а не просьба:</b> «только SELECT» в тексте агента — пожелание, hook на `PreToolUse` с кодом выхода 2 — запрет. В Windows hook пишут на PowerShell с `shell: powershell`. <Cite id="cc-sub-agents" />
+- <b>Где нужен запрет, а не просьба:</b> «только SELECT» в тексте агента — пожелание, hook на `PreToolUse` с кодом выхода 2 — запрет. В Windows hook пишут на PowerShell с `shell: powershell`. <Cite id="cc-sub-agents" />
 
 ```markdown file=".claude/agents/db-reader.md" notab
 ---
@@ -617,7 +616,7 @@ You are a database analyst with read-only access. Execute SELECT queries to answ
 
 <Note>
 
-Пример из документации: скрипт читает JSON вызова из stdin и выходит с кодом 2, если в команде есть INSERT, UPDATE, DELETE и подобное. Сами hooks — [урок «Hooks»](/learn/hooks). <Cite id="cc-sub-agents" />
+Пример из документации: скрипт читает JSON вызова из stdin и выходит с кодом 2, если в команде есть INSERT, UPDATE, DELETE и подобное. Другие способы записи он пропустит, поэтому подключайтесь пользователем базы с правами только на чтение; в macOS и Linux сделайте скрипт исполняемым (`chmod +x`), иначе он ничего не запретит. Сами hooks — [урок «Hooks»](/learn/hooks). <Cite id="cc-sub-agents" />
 
 </Note>
 
@@ -627,8 +626,8 @@ You are a database analyst with read-only access. Execute SELECT queries to answ
 
 <Steps>
 
-1. **Инструмент для поручений** (`delegate`, `Workflow` — имя любое): поля «кому» и «задача», в описании — кто есть и когда кого звать. <Cite id="cc-agent-sdk-subagents" />
-2. <b>Цикл subagent:</b> `messages = [задача]`, свои `system`, `tools` и `model`, предел ходов. Его история не смешивается с основной. <Cite id="cc-agent-sdk-subagents" />
+1. **Инструмент для поручений** (`delegate`, `Workflow` — имя любое): поля «кому» и «задача», в описании — кто есть и когда кого звать. <Cite id="api-mid-conversation-effort-example" />
+2. <b>Цикл subagent:</b> `messages = [задача]`, свои `system`, `tools` и `model`, предел ходов. Его история не смешивается с основной. <Cite id="api-mid-conversation-effort-example" />
 3. <b>Отчёт структурой:</b> инструмент `report_findings` (итог + находки с доказательством) — проще разбирать и сверять, чем прозу.
 4. <b>Независимые поручения — параллельно,</b> с потолком одновременных; сбой одного subagent превращается в строку ошибки, а не роняет весь ответ.
 5. <b>Пределы:</b> ходы subagent, число запусков на вопрос, без инструмента поручений у самих subagents — так нет вложенности.
@@ -828,14 +827,14 @@ You are a helpful assistant.
 </Do>
 </DoDont>
 
-## Курс: где здесь subagents [#course]
+## В проекте: запуск тестов и проверка инструментов [#project]
 
-В курсе subagents нет, но `part_8` — подходящее место для двух. Тесты MCP-сервера (`uv run pytest`) дают длинный вывод, нужный только при ошибке — классический случай «изолировать объёмную операцию». А проверка инструментов по стандарту из `part_8/CLAUDE.md` — работа только на чтение со своим чек-листом.
+Проект-пример `docs-server` ([Claude Code в работе](/learn/claude-code#project)) — подходящее место для двух subagents. Тесты MCP-сервера (`uv run pytest`) дают длинный вывод, нужный только при ошибке — классический случай «изолировать объёмную операцию». А проверка инструментов по стандарту из `docs-server/CLAUDE.md` — работа только на чтение со своим чек-листом.
 
-- **test-runner** — справа: Haiku, Bash для запуска, отчёт только об упавших тестах.
-- **Стандарт инструментов** уже есть в виде skill `register-mcp-tool` из [урока «Skills»](/learn/skills#course). Subagent с `skills: [register-mcp-tool]` и `tools: Read, Grep, Glob` проверит все файлы `tools/` по этому стандарту и вернёт список, не засоряя основной разговор.
+- **test-runner** — ниже: Haiku, Bash для запуска, отчёт только об упавших тестах.
+- **Стандарт инструментов** уже есть в виде skill `register-mcp-tool` из [урока «Skills»](/learn/skills#project). Subagent с `skills: [register-mcp-tool]` и `tools: Read, Grep, Glob` проверит все файлы `tools/` по этому стандарту и вернёт список, не засоряя основной разговор.
 
-```markdown file="part_8/.claude/agents/test-runner.md — предложение" notab
+```markdown file="docs-server/.claude/agents/test-runner.md" notab
 ---
 name: test-runner
 description: Runs the project's pytest suite and reports only the failing tests with their errors. Use after code changes or when asked to run the tests.
@@ -852,7 +851,7 @@ If everything passes, say so in one line. Do not edit files.
 
 <Note>
 
-Это пример, а не правка курса: файлы курса не меняются. Пробуйте в копии `part_8`. Bash технически может менять файлы, поэтому «не редактируй» здесь — просьба; для запрета нужен hook или правило `deny`.
+Это пример: пробуйте в копии проекта. Bash технически может менять файлы, поэтому «не редактируй» здесь — просьба; для запрета нужен hook или правило `deny`.
 
 </Note>
 
@@ -901,19 +900,11 @@ If everything passes, say so in one line. Do not edit files.
 
 </Steps>
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 10.12.2026. Инструмент Agent, список агентов, состав запроса subagent, параллельные вызовы, рамка отчёта, проверка отчёта, фоновый запуск и уведомление, fork, `omitClaudeMd`, `skills`, `memory`, `maxTurns`, `--agents`, запреты и `money-reviewer` проверены на Claude Code 2.1.340 в Windows с заглушкой API, которая записывала запросы. Пример 12 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0. Курс только прочитан.
+Все открыты и сверены 10.12.2026 (урок сверен с ними ещё раз 15.12.2026). Инструмент Agent, список агентов, состав запроса subagent, параллельные вызовы, рамка отчёта, проверка отчёта, фоновый запуск и уведомление, fork, `omitClaudeMd`, `skills`, `memory`, `maxTurns`, `--agents`, запреты и `money-reviewer` проверены на Claude Code 2.1.340 в Windows с заглушкой API, которая записывала запросы. Пример 12 — на заглушке с Python SDK 0.125.0, 2.18.0 и 2.19.0 и JS SDK 0.137.0, 1.18.0 и 1.19.0.
 
 </Note>
 
@@ -923,5 +914,4 @@ If everything passes, say so in one line. Do not edit files.
 - [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example) — subagent как цикл с report\_findings, параллельный запуск, журнал, проверочная волна
 - [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5) — когда делегировать
 - [Models overview](https://platform.claude.com/docs/en/models/overview) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) — id моделей, цены, нет fallback у Haiku 5.5
-- Курс: `part_8` (только чтение)
 - [Building Effective AI Agents](https://claude.com/resources/guides/building-effective-ai-agents) — гайд Anthropic (PDF)

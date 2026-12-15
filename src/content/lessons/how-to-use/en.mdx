@@ -2,7 +2,7 @@
 title: How to use this guide
 ---
 
-AI Handbook explains how Claude, agents and Claude Code work — from a single API request to agents that delegate work to
+AI Handbook explains how Claude, agents and <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> work — from a single API request to agents that delegate work to
 other agents. Every lesson shows the mechanism step by step, then how to build it yourself, and checks every claim
 against the official documentation.
 
@@ -15,12 +15,9 @@ The lessons are grouped into tracks and are meant to be read in order. Each trac
 | Start | The map of the whole system and how to set up a key, an SDK and the free mock API |
 | Claude API basics | Requests, prompt evaluation, prompt engineering, tool use, retrieval (RAG) |
 | Model capabilities | Thinking and effort, images and PDF, prompt caching, code execution |
-| Agents | The agent loop, the context window, MCP, Claude Code, memory, skills, subagents, parallel agents, hooks, plugins, patterns, search for agents, the Agent SDK, Managed Agents |
+| Agents | The agent loop, the context window, MCP, <OnlyAgent agent="claude">Claude Code, memory</OnlyAgent><OnlyAgent agent="opencode">OpenCode, AGENTS.md</OnlyAgent>, skills, subagents, parallel agents, hooks, plugins, patterns, search for agents, the Agent SDK, Managed Agents |
 | Choose and combine | Which mechanism to use when, and what carries over to other agents |
 | Reference | Cheat sheet, best and bad practices, Python ↔ JS pitfalls, glossary, questions and answers, official docs, all recipes, runnable examples, all sources |
-
-The dot next to a lesson in the menu shows its state: green — on the site, amber — being moved from the earlier
-handbook, grey — planned.
 
 ## What a lesson contains
 
@@ -30,15 +27,14 @@ Most lessons follow the same order, so you always know where to look:
 2. **Examples: how to and how not to** — five to seven pairs: the mistake, what it breaks, the fix, each with its source.
 3. **How it works** — a step-by-step animation of what happens inside.
 4. **Build it by hand** — code in Python or JavaScript, commands and settings, with a runnable example.
-5. **Build it with Markdown files** — the file to write (`CLAUDE.md`, `SKILL.md`, `.claude/agents/*.md` and others),
+5. **Build it with Markdown files** — the file to write (<OnlyAgent agent="claude">`CLAUDE.md`, `SKILL.md`, `.claude/agents/*.md`</OnlyAgent><OnlyAgent agent="opencode">`AGENTS.md`, `SKILL.md`, `.opencode/agents/*.md`</OnlyAgent> and others),
    where it lives and a full example.
-6. **Recipe for Claude** — a template you copy, fill in and give to Claude, so it builds the thing for you. All of
-   them on one page: [Checked recipes for Claude](/learn/recipes).
+6. **Recipe for <OnlyAgent agent="claude">Claude</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent>** — a template you copy, fill in and give to <OnlyAgent agent="claude">Claude</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent>, so it builds the thing for you. All of
+   them on one page: <OnlyAgent agent="claude">[Checked recipes for Claude](/learn/recipes)</OnlyAgent><OnlyAgent agent="opencode">[Checked recipes for OpenCode](/learn/recipes)</OnlyAgent>.
 7. **Do and don’t** — the short checklist at the end.
 8. **What the model actually gets** — observations from experiments, where the lesson has them.
 9. **Practice** — small exercises with the result you should see.
-10. **In the course** — how the lesson connects to the course *Building with the Claude API*.
-11. **Sources** — every page the lesson relies on, with the date it was checked. All of them: [All sources](/learn/sources).
+10. **Sources** — every page the lesson relies on, with the date it was checked. All of them: [All sources](/learn/sources).
 
 A lesson skips the parts that don’t apply: prompt caching, for example, has no Markdown files to write.
 
@@ -56,15 +52,8 @@ The switches in the header apply to the whole site and are remembered in your br
 
 ## Where the facts come from
 
-Facts come only from official sources: the Claude Code docs, the Claude Platform docs, Anthropic’s engineering
+Facts come only from official sources: the <OnlyAgent agent="claude">Claude Code</OnlyAgent><OnlyAgent agent="opencode">OpenCode</OnlyAgent> docs, the Claude Platform docs, Anthropic’s engineering
 articles, the Agent Skills and Model Context Protocol standards, and Anthropic’s GitHub repositories; for a tool made
 by someone else, its own documentation. Every source is listed in [All sources](/learn/sources). Code examples are
 run against a local mock of the API before they are published, so you can try them without an API key or cost: see
 [Runnable examples](/learn/examples).
-
-## Lessons by authors [#community]
-
-When the site runs with its own server, the menu has one more item, **Community lessons**: lessons that authors write
-on the site in Markdown. An admin reads each one before it is published; once published, the search in the header
-finds it too, marked *by an author*. Without the server the site works the same,
-just without this item; reading never needs an account.

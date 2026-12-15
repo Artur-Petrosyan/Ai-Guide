@@ -73,7 +73,7 @@ stats = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
 def call(model: str, system: str, prompt: str, tool: dict | None = None, schema: dict | None = None):
     """One request. The answer comes back as data with a tool (forced: Haiku 5.5 accepts that) or a JSON schema
     (structured outputs: for Opus 5.5 and Sonnet 5.5, which reject forced tools), and as text without either."""
-    kwargs = dict(model=model, max_tokens=1000, system=system, messages=[{"role": "user", "content": prompt}])
+    kwargs = dict(model=model, max_tokens=4000, system=system, messages=[{"role": "user", "content": prompt}])
     if tool:
         kwargs.update(tools=[tool], tool_choice={"type": "tool", "name": tool["name"]})
     if schema:
@@ -82,6 +82,8 @@ def call(model: str, system: str, prompt: str, tool: dict | None = None, schema:
     stats["requests"] += 1
     stats["input_tokens"] += r.usage.input_tokens
     stats["output_tokens"] += r.usage.output_tokens
+    if r.stop_reason not in ("end_turn", "tool_use"):  # cut off at max_tokens or refused: no half answers
+        raise RuntimeError(f"The step did not finish: {r.stop_reason}")
     if tool:
         return next(b.input for b in r.content if b.type == "tool_use")
     text = "".join(b.text for b in r.content if b.type == "text").strip()

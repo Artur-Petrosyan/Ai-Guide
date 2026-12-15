@@ -92,7 +92,10 @@ three layers, and `npm run check:layers` enforces their rules:
 
 **Two agents** (the header switch "Claude Code | OpenCode", setting `ag.agent`; `?agent=opencode` in a link)
 - A lesson about a coding agent's own mechanics has an OpenCode version beside it: `en.opencode.mdx` and
-  `ru.opencode.mdx`. Every other lesson is the same for both agents.
+  `ru.opencode.mdx`. Every other lesson is one file for both agents; a part for one agent goes inside
+  `<OnlyAgent agent="claude">…</OnlyAgent>` (or `"opencode"`), around a whole section or inside a line.
+- In OpenCode mode a page doesn't talk about Claude Code. What OpenCode itself does with Claude files stays (the
+  `CLAUDE.md` fallback, `.claude/skills`); comparisons of the two agents belong in the lesson `other-agents`.
 - In `tracks.js`, `opencode: { title, summary }` gives its OpenCode title; `claudeOnly: true` marks a lesson about a
   product only Claude has (it shows a note in OpenCode mode).
 - Keep the section ids of the Claude version where a section has a counterpart, and always the ids other pages link to.
@@ -110,7 +113,11 @@ three layers, and `npm run check:layers` enforces their rules:
   - Python and JS fences inside `<CodeTabs>` become tabs.
 - `${…}` or `{…}` outside backticks is a JavaScript expression in MDX. The build passes, but the page crashes when it
   runs. `scripts/lessons/insert-examples.mjs` refuses such lines.
-- The live reference for every block, with its source, is the lesson **How lessons are built** (`/learn/authoring`).
+- The reference for every block, with its source, is `docs/authoring/en.mdx` (not a page of the site).
+
+**The lessons stand on their own.** Never mention the course the owner studied, its files (`part_N`, notebooks), the
+earlier handbooks or how the site is made. Sample code belongs to the sample project `docs-server` (introduced in
+`claude-code`, section `[#project]`) or to `examples/`.
 
 **Required parts**
 - Topic lessons start with `<InShort>` right after `</Intro>`.

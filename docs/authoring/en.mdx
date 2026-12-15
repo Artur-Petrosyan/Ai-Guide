@@ -77,6 +77,21 @@ import toolLoop from "./figures/tool-loop.json";
 <Figure tree={toolLoop.tree} />
 ```
 
+## Parts for one coding agent [#only-agent]
+
+A shared lesson can have parts for one coding agent. The header’s agent switch shows or hides them, and the search
+follows it. It works around a whole section or inside a line.
+
+```markdown file=en.mdx notab
+<OnlyAgent agent="claude">
+
+## In Claude Code [#in-agent]
+
+</OnlyAgent>
+
+4. <OnlyAgent agent="opencode">In OpenCode, open a session and…</OnlyAgent>
+```
+
 ## Code in Python and JavaScript [#code]
 
 Put a Python and a JavaScript fence inside `<CodeTabs>`: the reader sees the language picked in the header, and the

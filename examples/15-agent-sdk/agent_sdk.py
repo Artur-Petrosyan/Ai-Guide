@@ -6,7 +6,7 @@ What it shows:
 - a custom tool in an in-process MCP server: @tool and create_sdk_mcp_server. Claude sees it as
   mcp__team__get_checklist; it returns the team's money-handling checklist from "your system";
 - permissions: allowed_tools approves what's needed, Bash and the web are taken away, permission_mode "dontAsk"
-  denies anything else without asking; setting_sources=[] keeps your ~/.claude and the project's .claude out;
+  denies any other call that would need approval; setting_sources=[] leaves out user, project and local settings;
 - the system prompt: the claude_code preset plus our role (without it the SDK uses a minimal prompt that leaves out
   the preset's safety instructions);
 - a hook as a Python function: PreToolUse on Write|Edit lets the agent write only REVIEW.md, so it reviews the code
@@ -72,8 +72,8 @@ def options(cwd: Path, resume: str | None = None) -> ClaudeAgentOptions:
         mcp_servers={"team": TEAM},
         allowed_tools=["Glob", "Grep", "Read", "Edit", "Write", "mcp__team__get_checklist"],
         disallowed_tools=["Bash", "WebFetch", "WebSearch"],  # a bare name removes the tool from Claude's context
-        permission_mode="dontAsk",  # anything not allowed is denied without asking
-        setting_sources=[],  # no ~/.claude, no project .claude: only what this script sets
+        permission_mode="dontAsk",  # a call that would need approval is denied without asking
+        setting_sources=[],  # no user, project or local settings
         hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[only_review_md])]},
         max_turns=12,
         max_budget_usd=0.50,

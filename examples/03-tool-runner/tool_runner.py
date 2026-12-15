@@ -8,7 +8,7 @@ keep your own log, or decide whether to run a call at all.
 Run:
     pip install -U anthropic
     ant auth login                 # or the environment variable ANTHROPIC_API_KEY
-    python tool_runner.py "What does this project do?" "../../../../Anthropic course full agent system/part_8"
+    python tool_runner.py "What does this project do?" "path/to/your/project"
 """
 
 import sys

@@ -92,7 +92,7 @@ memory api-memory: api-tool-use-memory-tool
 
 messages-api request-and-response: api-working-with-messages
 messages-api multi-turn-conversation: api-working-with-messages
-messages-api system-prompt-and-temperature: api-working-with-messages
+messages-api system-prompt: api-working-with-messages
 messages-api streaming: api-streaming
 messages-api controlling-the-output-format: api-structured-outputs
 

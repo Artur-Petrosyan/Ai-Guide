@@ -244,7 +244,7 @@
            "class": "blk tu"
           },
           "c": [
-           "Workflow {script: meta + parallel(review ×3) + pipeline(verify)}"
+           "Workflow {script: meta + 3 reviews, each followed by its verify}"
           ]
          }
         ]

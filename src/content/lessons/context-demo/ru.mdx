@@ -4,20 +4,23 @@ title: "Внутри контекстного окна: один запрос о
 
 <Intro title={"Всё, что Claude Code или OpenCode загружает, запускает и добавляет, в том порядке, в каком это происходит"}>
 
-Один запрос в проекте, где есть всё: CLAUDE.md и правила, skill со справочным файлом и скриптом, MCP-сервер, hooks на
-пять событий и subagent. Нажмите «Пуск» или идите по шагам стрелками. Слева — файлы проекта, и у каждого отмечено, чем он
+Один запрос в проекте, где есть всё: <OnlyAgent agent="claude">CLAUDE.md и правила, skill со справочным файлом и скриптом, MCP-сервер, hooks на
+пять событий и subagent</OnlyAgent><OnlyAgent agent="opencode">файлы AGENTS.md, правила в `opencode.json`, skill со справочным файлом и скриптом, MCP-сервер,
+plugin и subagent</OnlyAgent>. Нажмите «Пуск» или идите по шагам стрелками. Слева — файлы проекта, и у каждого отмечено, чем он
 сейчас является для контекста; в середине — что происходит и кто участвует; справа — что этот шаг кладёт в контекстное
 окно. Любой файл или блок открывается кликом (это пример проекта с выдуманным содержимым). Кнопка в правом верхнем углу
 открывает демонстрацию во весь экран.
 
-Переключатель вверху демонстрации — тот же, что переключатель агента в шапке, — показывает тот же запрос в OpenCode — тот же проект, настроенный по-OpenCode: файлы AGENTS.md,
-skill, агент и plugin в `.opencode/`, правила в `opencode.json`. Текст каждого блока — в том виде, в каком его показал
+Переключатель вверху демонстрации — тот же, что переключатель агента в шапке, — показывает тот же запрос в <OnlyAgent agent="claude">OpenCode — тот же проект, настроенный по-OpenCode: файлы AGENTS.md,
+skill, агент и plugin в `.opencode/`, правила в `opencode.json`</OnlyAgent><OnlyAgent agent="opencode">Claude Code — тот же проект, настроенный для него</OnlyAgent>. Текст каждого блока — в том виде, в каком его показал
 настоящий запуск: Claude Code 2.1.340 и OpenCode 2.5.1 работали с локальной заглушкой вместо API модели, а пути заменены
 на условные.
 
 </Intro>
 
 <ContextDemo />
+
+<OnlyAgent agent="claude">
 
 ## Что из этого взять [#takeaways]
 
@@ -26,7 +29,7 @@ skill, агент и plugin в `.opencode/`, правила в `opencode.json`. 
 - **Skill платит по мере использования.** Его описание есть всегда; SKILL.md приходит, когда skill вызван, и
   остаётся; справочный файл ничего не стоит, пока его не прочли; код скрипта в контекст не попадает никогда, только
   вывод. <Cite id="cc-skills" />
-- **Hooks — то, что не зависит от Claude.** Правило deny отклоняет вызов ещё до любого hook; hook PreToolUse
+- **Hooks — то, что не зависит от Claude.** Правило deny блокирует вызов, что бы ни вернул hook; hook PreToolUse
   срабатывает до запроса разрешения и может запретить то, что правила пропустили. В обоих случаях причина доходит до
   Claude. Hook Stop может вернуть Claude к работе. <Cite id="cc-permissions" /> <Cite id="cc-hooks" />
 - **Subagent держит большие чтения вне вашего окна.** Он стартует с нуля — свой промпт, файлы CLAUDE.md и задача, — а
@@ -36,6 +39,8 @@ skill, агент и plugin в `.opencode/`, правила в `opencode.json`. 
   тексты skills возвращаются в пределах лимита; в нашем тестовом прогоне текст этого skill не вернулся.
   <Cite id="cc-context-window" />
 
+</OnlyAgent>
+
 ## В OpenCode [#opencode]
 
 - **Инструкции — это файлы AGENTS.md.** Глобальный AGENTS.md и AGENTS.md проекта грузятся на старте, каждый после
@@ -44,21 +49,34 @@ skill, агент и plugin в `.opencode/`, правила в `opencode.json`. 
 - **Инструменты MCP идут через Code Mode.** Сервер виден как пространство имён со счётчиком инструментов; модель
   находит инструмент через `search` и вызывает его из JavaScript внутри инструмента `execute`.
   <Cite id="opencode-docs-mcp-servers" />
-- **Skills грузятся в те же два этапа.** Одна строка на skill (id, name, description); инструмент `skill` добавляет
-  текст, папку skill и список его файлов. <Cite id="opencode-docs-skills" />
-- **Plugins заменяют hooks.** Сначала решают правила в `opencode.json`, и заданный там deny окончателен. Hook
+- **Skills грузятся в <OnlyAgent agent="claude">те же </OnlyAgent>два этапа.** Одна строка на skill (id, name, description); инструмент `skill` добавляет
+  текст, папку skill и до десяти путей к его файлам. <Cite id="opencode-docs-skills" />
+- **<OnlyAgent agent="claude">Plugins заменяют hooks</OnlyAgent><OnlyAgent agent="opencode">Hooks живут в plugins</OnlyAgent>.** Сначала решают правила в `opencode.json`, и заданный там deny окончателен. Hook
   `permission.hook("evaluate")` у plugin может запретить то, что правила разрешили, а `session.hook("prompt")` — изменить ваше
   сообщение. Hook, который удерживает конец хода, в API plugins нет, поэтому проверку перед завершением здесь задаёт
   AGENTS.md. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-plugins-server" />
-- **Subagents работают в фоне.** Каждый получает дочернюю сессию с чистым контекстом и свой текст вместо промпта;
+- **Subagents работают в фоне.** Каждый получает дочернюю сессию с чистым контекстом и текст своего файла как промпт;
   отчёт возвращается сообщением `<background-result>`. <Cite id="opencode-docs-agents" />
 - **Сжатие оставляет контрольную точку.** Структурированная сводка плюс самый недавний разговор, по умолчанию около
   15 000 токенов; файлы AGENTS.md остаются в системном промпте. <Cite id="opencode-docs-compaction" />
+
+<OnlyAgent agent="claude">
 
 Числа условные, как и в симуляции из документации. Чтобы увидеть свою настоящую сессию, запустите `/context`: он
 раскладывает окно по категориям и показывает, какие файлы CLAUDE.md и памяти загрузились. В документации есть и своя
 интерактивная версия: [Explore the context window](https://code.claude.com/docs/en/context-window).
 <Cite id="cc-context-window" />
+
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+Числа условные. Чтобы увидеть свою настоящую сессию, запустите `opencode api get /api/session/<id>/context`: он вернёт
+сообщения после последнего сжатия, а id сессий покажет `opencode session list`. `"debug": { "turn_tokens": true }` в
+`cli.json` показывает расход токенов по ходам ([урок «Контекстное окно»](/learn/context-window#manage)).
+<Cite id="opencode-build-api" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-cli-config" />
+
+</OnlyAgent>
 
 ## Источники [#sources]
 

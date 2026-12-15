@@ -4,7 +4,7 @@ title: "OpenCode in practice"
 
 <Intro title={"OpenCode in practice: the task, the check, the context"}>
 
-OpenCode is the agent from [The agent loop](/learn/agent-loop), ready to use and open source: the loop, tools for files and the shell, agents, permission rules, context and sessions are in place, and the model comes from a provider you connect. Here that is Claude through the `anthropic` provider. This lesson is about working with OpenCode day to day: stating a task together with its check, choosing an agent and permission rules, planning, keeping the context clean, undoing bad steps, and running OpenCode from scripts. At the end: the course project (`part_8`) under OpenCode, and a documentation check for CI with `opencode run`. Every fact comes from the OpenCode V2 docs. The formats (the JSON events, what the model is sent, what a rule or the Plan agent blocks) were checked on OpenCode 2.5.1 on Windows against a local stand-in for the model API, with no real model and no key.
+OpenCode is the agent from [The agent loop](/learn/agent-loop), ready to use and open source: the loop, tools for files and the shell, agents, permission rules, context and sessions are in place, and the model comes from a provider you connect. Here that is Claude through the `anthropic` provider. This lesson is about working with OpenCode day to day: stating a task together with its check, choosing an agent and permission rules, planning, keeping the context clean, undoing bad steps, and running OpenCode from scripts. At the end: work on a sample project (`docs-server`) under OpenCode, and a documentation check for CI with `opencode run`. Every fact comes from the OpenCode V2 docs. The formats (the JSON events, what the model is sent, what a rule or the Plan agent blocks) were checked on OpenCode 2.5.1 on Windows against a local stand-in for the model API, with no real model and no key.
 
 <Pill kind="oc">OpenCode 2.5.1</Pill> <Pill>checked 2026-12-12</Pill>
 
@@ -78,7 +78,7 @@ The Tools page’s own example: it names the outcome, the value and the check, a
 Refactor the parser and make sure everything still works.
 ```
 
-With nothing to run, “works” is a guess. OpenCode has no hook that holds back the end of a turn until a check passes ([No Stop hook](/learn/hooks#stop)), so the check has to be in the task or in AGENTS.md. <Cite id="cc-best-practices" /> <Cite id="opencode-docs-plugins-server" />
+With nothing to run, “works” is a guess. OpenCode has no hook that holds back the end of a turn until a check passes ([After the turn](/learn/hooks#stop)), so the check has to be in the task or in AGENTS.md. <Cite id="cc-best-practices" /> <Cite id="opencode-docs-plugins-server" />
 
 </Dont>
 <Do title={"A verification line in AGENTS.md"}>
@@ -289,7 +289,7 @@ Give the agent a check it can run itself: tests, a build, a linter, a script. Fi
 - <b>In AGENTS.md:</b> the docs name verification requirements as one of its jobs. It goes into the system prompt of every request; in the run the model followed it ([One pass](#session)).
 - <b>A custom command</b> that runs the check first. A `` !`command` `` block in a command file inserts the command’s output into the prompt before it is sent. These blocks run outside the agent’s permission flow, so use only commands you trust. <Cite id="opencode-docs-commands" />
 - <b>A reviewer that can’t edit:</b> a subagent with `edit` and `shell` denied, which the docs’ Agents page shows as its first example ([In parallel](#parallel)). <Cite id="opencode-docs-agents" />
-- <b>A plugin that checks after the turn.</b> OpenCode has no Stop hook. A server plugin can wait for the `session.execution.succeeded` event, run the check and send one follow-up message with `ctx.session.prompt`. The turn has already ended, the follow-up starts a new one, and the plugin must cap how often it does this ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-build-api" />
+- <b>A plugin that checks after the turn.</b> No hook can hold back the end of a turn. A server plugin can wait for the `session.execution.succeeded` event, run the check and send one follow-up message with `ctx.session.prompt`. The turn has already ended, the follow-up starts a new one, and the plugin must cap how often it does this ([Hooks](/learn/hooks#stop)). <Cite id="opencode-docs-plugins-server" /> <Cite id="opencode-build-api" />
 
 ```markdown file=".opencode/commands/check.md → /check" notab
 ---
@@ -317,7 +317,7 @@ Instructions from: /home/you/shop-prices/AGENTS.md
 
 ## Agents and permission rules <Pill kind="oc">OpenCode</Pill> [#modes]
 
-OpenCode has no permission modes. What runs without asking is decided by the permission rules of the current agent, and you switch agents: `Shift+Tab` cycles them, `Ctrl+X`, `A` or `/agents` lists them, `opencode run --agent plan` picks one for a run. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-agents" />
+The permission rules of the current agent decide what runs without asking. To work under other rules, switch agents: `Shift+Tab` cycles them, `Ctrl+X`, `A` or `/agents` lists them, `opencode run --agent plan` picks one for a run. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-agents" />
 
 | Agent | Mode | Runs without asking, by default |
 | --- | --- | --- |
@@ -357,17 +357,10 @@ OpenCode has no permission modes. What runs without asking is decided by the per
 
 - **Saved approvals never override a configured `deny`.** Review broad ones and remove those you no longer need.
 - <b>`--auto`</b> (on `opencode run`; `opencode --help` lists it for `opencode` too) approves every permission that is not explicitly denied. Tested: an `ask` command ran, the `deny` stayed. <Cite id="opencode-cli-commands" />
-- <b>`"session": { "permissions": "autoaccept" }`</b> in `cli.json` makes the TUI accept every permission request. <Cite id="opencode-cli-config" />
+- <b>`"session": { "permissions": "autoaccept" }`</b> in `cli.json` makes the TUI accept every permission request; `deny` rules and policies still hold. <Cite id="opencode-cli-config" />
 - <b>`opencode run` without `--auto`</b> can’t ask anyone. Tested: an `ask` was rejected, stderr said `! permission requested: shell (npm test); auto-rejecting`, and the model got “This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.” A `deny` reached the model as `Permission denied: shell`. Both came back as tool results with `is_error: true`.
 
-| If you know Claude Code’s… | The nearest in OpenCode |
-| --- | --- |
-| `default` (Manual) | `ask` rules: `shell` and `edit` set to `ask`, with allows for what is safe |
-| `acceptEdits` | `edit` allowed, `shell` asks |
-| `plan` | the Plan agent ([below](#plan)) |
-| `auto` with its classifier | no counterpart: the V2 docs describe no classifier that reviews actions |
-| `dontAsk` | `opencode run` without `--auto`: every `ask` is rejected |
-| `bypassPermissions` | `--auto` or `autoaccept`; `deny` rules and policies still hold |
+The V2 docs describe no classifier that reviews what the agent is about to do: rules, approvals and policies decide. Coming from another agent? See [what carries over](/learn/other-agents#claude-code-opencode).
 
 <Callout>
 
@@ -377,7 +370,7 @@ OpenCode has no permission modes. What runs without asking is decided by the per
 
 ### Rules, not requests: the Zero Trust guide [#zero-trust]
 
-Anthropic’s *Zero Trust for AI Agents* puts it plainly: telling an agent “don’t do this” is not the same as prohibiting the action through permissions.<Cite id="guide-zero-trust">The guide’s implementation workflow: document approved and prohibited actions and enforce them through permissions; escalation triggers via "ask" rules and hooks; validate tool parameters before the call; least agency and deny by default; sandboxing; by default all tool calls require human approval.</Cite> Its checklist, in OpenCode terms:
+Anthropic’s *Zero Trust for AI Agents* puts it plainly: telling an agent “don’t do this” is not the same as prohibiting the action through permissions.<Cite id="guide-zero-trust">The guide’s implementation workflow: document approved and prohibited actions and enforce them through permissions; escalation triggers via "ask" rules and hooks; validate tool parameters before the call; least agency and deny by default; sandboxing.</Cite> Its checklist, in OpenCode terms:
 
 - <b>Approved and prohibited actions</b> written down and enforced: `allow` and `deny` rules in `opencode.json`, per agent under `agents.<id>.permissions`, not lines in AGENTS.md. <Cite id="opencode-docs-agents" />
 - <b>Escalation:</b> what needs a human gets an `ask` rule.
@@ -430,10 +423,10 @@ Tested with `opencode run --agent plan`: `git status --short` ran, and `echo …
 
 ## AGENTS.md in brief <Pill kind="oc">OpenCode</Pill> [#claude-md]
 
-The project instructions file OpenCode puts into the system prompt of every session. A folder without an AGENTS.md has its `CLAUDE.md` read instead, so a repository set up for Claude Code works as it is. In depth in [AGENTS.md and instructions](/learn/memory); here is what you need to get working. <Cite id="opencode-docs-instructions" />
+The project instructions file OpenCode puts into the system prompt of every session. A folder without an AGENTS.md has its `CLAUDE.md` read instead, so a repository that has only a CLAUDE.md works as it is. In depth in [AGENTS.md and instructions](/learn/memory); here is what you need to get working. <Cite id="opencode-docs-instructions" />
 
 - **Where:** `~/.config/opencode/AGENTS.md` for every project; the project’s AGENTS.md files from the working folder up to your home folder (or the project root); a lower folder’s AGENTS.md when the agent reads a file there. The docs’ advice: commit the project file so everyone gets the same guidance.
-- <b>No `/init`:</b> the V2 docs describe no command that drafts AGENTS.md from the code. Ask the agent ([the recipe](/learn/memory#recipe)).
+- <b>The first draft:</b> the V2 docs describe no command that drafts AGENTS.md from the code. Ask the agent ([the recipe](/learn/memory#recipe)).
 - **Write** only what the agent can’t learn from the code: build and test commands, conventions that differ from the usual, pitfalls, verification requirements. Concrete enough to check: “Run `bun typecheck` after changing TypeScript.”
 - <b>No CAPS or IMPORTANT:</b> a line that must always hold goes into a permission rule.
 - **Personal** lines go in a gitignored file listed under `instructions` in `opencode.json`, or in the global AGENTS.md; rules for one folder go into that folder’s AGENTS.md. The docs describe no `@path` imports.
@@ -444,7 +437,7 @@ The project instructions file OpenCode puts into the system prompt of every sess
 - <b>`/new`</b> (`Ctrl+X`, `N`) between unrelated tasks: a separate session with its own history; the earlier ones stay available. If you’ve corrected the same thing twice, a third correction rarely helps: start a new session with one prompt that says what you learned. <Cite id="opencode-cli-tui" /> <Cite id="cc-best-practices" />
 - **Compaction** runs on its own near the model’s limit: a summary of the whole conversation, with about 15,000 recent tokens kept beside it. It is lossy. `Ctrl+X`, `C` compacts now; from a script, `opencode api post /api/session/<id>/compact --data '{}'`. `compaction.keep.tokens` and `compaction.buffer` in `opencode.json` change how much is kept and when it starts ([The context window](/learn/context-window#compact)). <Cite id="opencode-docs-compaction" /> <Cite id="opencode-cli-keybinds" />
 - <b>`/btw question`:</b> a side question answered from the session’s context and model, not added to the conversation. <Cite id="opencode-cli-tui" />
-- <b>What fills the window:</b> the TUI docs describe no view like Claude Code’s `/context`. The API has an experimental `GET /api/experimental/session/<id>/context/usage`; in the lab it returned an estimated total and buckets: the skills list, the Code Mode catalog, the base prompt, AGENTS.md, files read, shell output. It may change without notice. <Cite id="opencode-build-api" />
+- <b>What fills the window:</b> the TUI docs describe no view that shows it. The API has an experimental `GET /api/experimental/session/<id>/context/usage`; in the lab it returned an estimated total and buckets: the skills list, the Code Mode catalog, the base prompt, AGENTS.md, files read, shell output. It may change without notice. <Cite id="opencode-build-api" />
 - <b>Undo.</b> `/undo` (`Ctrl+X`, `U`) reverts the latest message and the work after it, restores the files, and puts the prompt back to edit. `/redo` (`Ctrl+X`, `R`) cancels that; sending a new prompt commits it. To go further back, select an earlier message and choose Revert. <Cite id="opencode-docs-snapshots" />
 - <b>What undo covers:</b> tracked files and untracked ones up to 2 MiB in the session’s directory, if it is in a Git repository. Not ignored files, not other folders, not commits, branches, databases or processes. Snapshots live in a separate Git object store in OpenCode’s data folder: treat it as sensitive. It doesn’t replace git: commit before a risky step. <Cite id="opencode-docs-snapshots" />
 - **Sessions** are saved: `/sessions` (`Ctrl+X`, `L`) to switch, `Ctrl+O` for recent sessions and projects, tabs with `Ctrl+Tab`, `Ctrl+R` to rename. From the shell: `opencode run --continue` (the last one), `--session <id>`, `--fork` (a copy before continuing), and `opencode session list`, `export` (`--sanitize` redacts), `import`, `delete`. They live in the SQLite database in the data folder (`opencode debug paths db`); the docs give no retention period. <Cite id="opencode-cli-tui" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-cli" />
@@ -499,7 +492,7 @@ The defaults. The leader key is `Ctrl+X`: `Ctrl+X`, then `N` means press `Ctrl+X
 <Cite id="opencode-cli-commands" />
 
 - **Your own commands:** a Markdown file in `.opencode/commands/` (or `~/.config/opencode/commands/`) becomes `/name`. `$ARGUMENTS`, `$1`, `$2` take arguments; frontmatter can set `description`, `agent`, `model` and `subagent: true` (run in a background child session). <Cite id="opencode-docs-commands" />
-- **No built-in counterpart** in the V2 docs for Claude Code’s `/init`, `/goal`, `/code-review`, `/verify` or `/usage`. A command fills most of the gap: the Commands page opens with a `/review` one.
+- **What isn’t built in:** the V2 docs describe no command that drafts AGENTS.md, works until a condition holds, reviews the diff, checks the running app or shows usage. Your own command fills most of the gap: the Commands page opens with a `/review` one. For usage there is `opencode stats`.
 
 ```markdown file=".opencode/commands/review.md → /review src/auth.ts" notab
 ---
@@ -529,7 +522,7 @@ Review $ARGUMENTS. Report bugs first.
 
 - **In CI** the docs pass the provider key as a secret and use `--standalone`, so the private server receives it: `opencode run --standalone --model anthropic/claude-sonnet-5-5 "Review this repository…"` with `ANTHROPIC_API_KEY` from the CI secrets. <Cite id="opencode-cli-commands" />
 - <b>Caps:</b> an agent’s `steps` limits model steps; on the last one OpenCode removes the tools and asks for a summary. The V2 docs show no flag that caps spending for a run. <Cite id="opencode-docs-agents" />
-- **No `--json-schema`:** `opencode run` has no structured output. Ask for a fixed first line and parse it, and treat a missing one as a failed check ([the example](#code)).
+- **`opencode run` has no structured output.** Ask for a fixed first line and parse it, and treat a missing one as a failed check ([the example](#code)).
 
 <Callout>
 
@@ -558,7 +551,7 @@ Review $ARGUMENTS. Report bugs first.
 
 ## Example: a documentation check in CI [#code]
 
-A CI or pre-commit script in JS and Python. It runs `opencode run` with a read-only agent that knows the documentation standard and returns a verdict line. Exit code: 0, no findings; 1, findings; 2, the check didn’t run. The standard is the one in the course’s CLAUDE.md, so the same agent checks `part_8/tools`. Tested on OpenCode 2.5.1 with the stand-in for the model: no key, no cost.
+A CI or pre-commit script in JS and Python. It runs `opencode run` with a read-only agent that knows the documentation standard and returns a verdict line. Exit code: 0, no findings; 1, findings; 2, the check didn’t run. The standard is the one in the CLAUDE.md of the sample project [`docs-server`](#project), so the same agent checks its `tools/`. Tested on OpenCode 2.5.1 with the stand-in for the model: no key, no cost.
 
 ```markdown file=".opencode/agents/docs-check.md" notab
 ---
@@ -686,7 +679,7 @@ Review the current changes. List findings in severity order with file and line r
 - <b>Worktrees.</b> In the TUI, `Ctrl+O`, then `Right` on a project lists its worktrees and `Ctrl+N` creates one. From a script, `opencode run --worktree=name` starts the session in a new worktree. The agent can manage them too: `worktree_create`, `worktree_list`, `worktree_remove` through Code Mode; removing uses the `edit` permission. <Cite id="opencode-cli-tui" /> <Cite id="opencode-docs-tools" />
 - <b>Where they go:</b> by default under the data folder, `worktree/<first six characters of the project ID>/<name>`; `"worktree": { "directory": "../worktrees" }` in `opencode.json` puts them elsewhere. Tested: `--worktree=qty-fix` made `…/opencode/worktree/ebc26e/qty-fix` on a detached HEAD, and the session worked there. Write it with `=`: in the test, `--worktree qty-fix` took `qty-fix` as the start of the prompt and the worktree got a generated name. <Cite id="opencode-docs-config" />
 - <b>Cleaning up:</b> ask the agent, or `opencode api worktree.remove` with the project ID and the directory (tested). A worktree OpenCode recorded is removed with the strategy that created it. <Cite id="opencode-build-sdk" /> <Cite id="opencode-build-api" />
-- <b>No `/batch`:</b> the V2 docs describe no command that splits a change across many background agents. A command with `subagent: true` runs one task in a background child session. <Cite id="opencode-docs-commands" />
+- <b>A large change in many parts:</b> the V2 docs describe no command that splits a change across many background agents. A command with `subagent: true` runs one task in a background child session. <Cite id="opencode-docs-commands" />
 - **A second session** is the easiest independent reviewer: one writes, another reviews without having seen it written. Tabs (`Ctrl+Tab`) keep both at hand.
 
 ## Cost and limits <Pill kind="oc">OpenCode</Pill> [#costs]
@@ -707,30 +700,32 @@ Review the current changes. List findings in severity order with file and line r
 - <b>To spend less:</b> `/new` between tasks; Sonnet or Haiku for routine work (`--model`, or `model` on an agent or command); a lower-effort variant when you check every step anyway; Haiku for search-and-read subagents; a short AGENTS.md; MCP servers in Code Mode, the default ([The context window](/learn/context-window#costs)).
 - <b>OpenCode’s own services, if you want them</b> (the docs call both optional): the OpenCode Console, with its own inference, provider connections, usage tracking and budgets, billed from prepaid credits with no seat fees; and OpenCode Go, a $10 per month subscription for open coding models. Neither is needed to use OpenCode with your Anthropic key. <Cite id="opencode-docs-console" /> <Cite id="opencode-console-billing" /> <Cite id="opencode-console-go" />
 
-## The course project: document and register a tool [#course]
+## A sample project: document and register a tool [#project]
 
-Course part 8 is the `part_8` document MCP server (`FastMCP("docs")`, `mcp[cli]==1.8.0`) and a task for a coding agent: bring `binary_document_to_markdown` in `tools/document.py` up to the standard `add` in `tools/math.py` follows, and register it in `main.py`. The project has a CLAUDE.md and no AGENTS.md, so OpenCode reads that CLAUDE.md as it is ([AGENTS.md and instructions](/learn/memory#course)). <Cite id="opencode-docs-instructions" />
+`docs-server` is the sample project of this lesson and several others: a small Python MCP server for documents (`FastMCP("docs")`, `mcp[cli]==1.8.0`) with `main.py`, `tools/math.py`, `tools/document.py`, `tests/` and a 90-line `CLAUDE.md`. `main.py` registers the tools, `add` in `tools/math.py` is the reference for documentation, and `tools/document.py` isn’t registered yet.
+
+The task for the agent: bring `binary_document_to_markdown` in `tools/document.py` up to the standard `add` follows, and register it in `main.py`. The project has a CLAUDE.md and no AGENTS.md, so OpenCode reads that CLAUDE.md as it is ([AGENTS.md and instructions](/learn/memory#project)). <Cite id="opencode-docs-instructions" /> The steps below walk through that work.
 
 <Steps>
 
-1. <b>Environment.</b> `uv venv --python 3.13`, then everything through `uv run`: it installs the versions in `uv.lock`. `uv pip install -e .` ignores the lock file and installs the newest pydantic, and `mcp` 1.8.0 fails to import with it (`ImportError: eval_type_backport`). Python 3.13 because `onnxruntime` (markitdown → magika → onnxruntime) has no Windows builds for 3.15. (Checked for the Claude Code version of this lesson on 2026-12-10.)
-2. <b>Session.</b> `opencode` in the `part_8` folder. No AGENTS.md is needed: ask “List the `Instructions from:` lines you were given” and the CLAUDE.md should be there.
+1. <b>Environment.</b> `uv venv --python 3.13`, then everything through `uv run`: it installs the versions in `uv.lock`. `uv pip install -e .` ignores the lock file and installs the newest pydantic, and `mcp` 1.8.0 fails to import with it (`ImportError: eval_type_backport`). Python 3.13 because `onnxruntime` (markitdown → magika → onnxruntime) has no Windows builds for 3.15. (Checked on 2026-12-10.)
+2. <b>Session.</b> `opencode` in the `docs-server` folder. No AGENTS.md is needed: ask “List the `Instructions from:` lines you were given” and the CLAUDE.md should be there.
 3. <b>Plan.</b> `Shift+Tab` to Plan, then: “Bring binary\_document\_to\_markdown up to the standard in CLAUDE.md, like add in tools/math.py, and register it in main.py. Make the docstring example real and check it with doctest. Done when uv run pytest passes.” Correct the plan in the conversation.
 4. <b>Edits and checks.</b> `Shift+Tab` back to Build: “Implement the plan.” The agent adds `Field(description=…)` to the parameters, writes the docstring (what it does, when to use it and when not, an example), registers `mcp.tool()(binary_document_to_markdown)`, and runs `uv run pytest` and doctest.
 5. <b>Outside check.</b> `git diff`; then the [docs check](#code) on `tools/document.py`, with `docs-check.md` copied into the project’s `.opencode/agents/`: a finding before the change, `VERDICT: ok` after.
-6. <b>Connect the server to OpenCode:</b> `opencode mcp add docs -- uv --directory /full/path/part_8 run main.py` writes it under `mcp.servers` in the project’s `opencode.json`; `opencode mcp list` or `/mcps` shows the connection. Under Code Mode the server is one catalog line: the model finds the tool with `search` and calls `tools.docs.binary_document_to_markdown(…)` inside `execute`. With `"codemode": false` it is a direct tool named `docs_binary_document_to_markdown` ([MCP in OpenCode](/learn/mcp#code-mode)). <Cite id="opencode-docs-mcp-servers" />
+6. <b>Connect the server to OpenCode:</b> `opencode mcp add docs -- uv --directory /full/path/docs-server run main.py` writes it under `mcp.servers` in the project’s `opencode.json`; `opencode mcp list` or `/mcps` shows the connection. Under Code Mode the server is one catalog line: the model finds the tool with `search` and calls `tools.docs.binary_document_to_markdown(…)` inside `execute`. With `"codemode": false` it is a direct tool named `docs_binary_document_to_markdown` ([MCP in OpenCode](/learn/mcp#code-mode)). <Cite id="opencode-docs-mcp-servers" />
 
 </Steps>
 
 <Callout>
 
-<b>A `bytes` parameter doesn’t suit a model.</b> In JSON Schema `binary_data: bytes` is a string (`"type": "string", "format": "binary"`), and pydantic turns the model’s string into bytes as it is: base64 isn’t decoded (checked on `mcp` 1.8.0 and 2.3.0 for the Claude Code version). A model can’t pass a real PDF to such a tool. Better for a model: a file path inside an allowed folder, or a base64 string the function decodes itself (`base64.b64decode`). The course task is about documentation; this is the next improvement.
+<b>A `bytes` parameter doesn’t suit a model.</b> In JSON Schema `binary_data: bytes` is a string (`"type": "string", "format": "binary"`), and pydantic turns the model’s string into bytes as it is: base64 isn’t decoded (checked on `mcp` 1.8.0 and 2.3.0). A model can’t pass a real PDF to such a tool. Better for a model: a file path inside an allowed folder, or a base64 string the function decodes itself (`base64.b64decode`). The task here is about documentation; this is the next improvement.
 
 </Callout>
 
 <CodeTabs>
 
-```python file="tools/document.py — to the course's standard"
+```python file="tools/document.py — to the project's standard"
 from io import BytesIO
 
 from markitdown import MarkItDown, StreamInfo
@@ -768,7 +763,7 @@ def binary_document_to_markdown(
 from tools.document import binary_document_to_markdown
 mcp.tool()(binary_document_to_markdown)
 
-# checked 2026-12-10 on a copy of part_8 (the Claude Code version): doctest passes,
+# checked 2026-12-10 on a copy of the project: doctest passes,
 # uv run pytest: 3 passed
 ```
 
@@ -829,7 +824,7 @@ server.registerTool(
 
 ## Practice [#practice]
 
-About an hour. Work in a copy of `part_8` or your own project. Steps 1–4 and 6 use your provider account; step 5 can run free against a local stand-in for the model API, or cheaply against the real one.
+About an hour. Work in a Python project of your own. Steps 1–4 and 6 use your provider account; step 5 can run free against a local stand-in for the model API, or cheaply against the real one.
 
 <Steps>
 
@@ -842,19 +837,11 @@ About an hour. Work in a copy of `part_8` or your own project. Steps 1–4 and 6
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-12 (OpenCode V2 docs). Tested on OpenCode 2.5.1 on Windows with a local stand-in for the model API that logged every request: the JSON events of `opencode run`, the system prompt and the title request, the Plan agent (a denied edit, a command that ran, the switch back to Build, Plan with its own rules), permission rules with and without `--auto`, a project rule against a global one, a global policy, a repository plugin and `OPENCODE_DISABLE_PROJECT_CONFIG`, `--worktree` and `opencode api` for worktrees and sessions, failure exit codes, and both docs-check scripts. The course was only read; its environment and document.py were checked for the Claude Code version of this lesson.
+All opened and checked on 2026-12-12 (OpenCode V2 docs). Tested on OpenCode 2.5.1 on Windows with a local stand-in for the model API that logged every request: the JSON events of `opencode run`, the system prompt and the title request, the Plan agent (a denied edit, a command that ran, the switch back to Build, Plan with its own rules), permission rules with and without `--auto`, a project rule against a global one, a global policy, a repository plugin and `OPENCODE_DISABLE_PROJECT_CONFIG`, `--worktree` and `opencode api` for worktrees and sessions, failure exit codes, and both docs-check scripts. The sample project’s environment and document.py were checked on 2026-12-10.
 
 </Note>
 
@@ -884,5 +871,4 @@ All opened and checked on 2026-12-12 (OpenCode V2 docs). Tested on OpenCode 2.5.
 - [OpenCode: Console intro](https://opencode.ai/docs/console/) · [OpenCode: Billing](https://opencode.ai/docs/console/billing/) · [OpenCode: Go](https://opencode.ai/docs/console/go/) — OpenCode’s optional services
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) — Claude’s prices per million tokens
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — Anthropic’s advice on tasks, checks and unattended runs, which applies to the same model here
-- The course: `part_8` — `CLAUDE.md`, `main.py`, `tools/`, `tests/`, `pyproject.toml`, `uv.lock` (read only)
 - [Zero Trust for AI Agents](https://claude.com/resources/guides/zero-trust-for-ai-agents) — an Anthropic guide (PDF)

@@ -1,6 +1,5 @@
 ---
 title: "Cheat sheet"
-source: "Claude AI System Guide/source/g07_cheatsheet.html"
 ---
 
 import B from "./blocks.json";
@@ -39,42 +38,39 @@ Everything you keep looking up, on one screen.
 
 </OnlyCode>
 
-### Models and temperature
+### Models
 
 <Html tree={B["python-sdk:html3"]} />
 
 <Note>
 
-Run your eval before switching models: parameter rules change (no prefill on 4.6+, newer API versions treat `temperature` differently). That is why the SDK is pinned `<1.0` here.
+What each model is for comes from the docs’ overview. <Cite id="api-overview" /> Run your eval before switching models: what a model accepts changes too. `temperature`, `top_p`, `top_k` and a prefill are a 400 error on current models; what to use instead is in [In older code](/learn/messages-api#older-code).
 
 </Note>
 
 <OnlyCode code="py">
 
-### Running the Python project
+### Setting up a Python project
 
 ```text notab
 python -m venv .venv
 .venv\Scripts\activate
-pip install "anthropic<1" python-dotenv voyageai ipykernel
-# keys go in .env: ANTHROPIC_API_KEY, VOYAGE_API_KEY
-# then open the .ipynb in VS Code or Jupyter with the .venv kernel
+pip install -U anthropic voyageai
+# sign in: set ANTHROPIC_API_KEY, or ant auth login (on Windows: in WSL, and run the code there too)
+# embeddings: set VOYAGE_API_KEY
 ```
 
 </OnlyCode>
 
 <OnlyCode code="js">
 
-### JS project commands
+### Setting up a JS project
 
 ```text notab
-npm install                      # Node 22.12+
-npm run p1:requests              # any lesson: p1:… p5:…
-npm run p2:evals -- generate     # generate | eval
-npm run p4:tool-streaming -- fine  # fine | forced
-npm run p5:chunking -- section   # char | section | sentence
-npm test                         # parity with Python, no API
-npm run test:mock                # mock API: Python requests = JS
+npm init -y                      # on a supported Node.js LTS
+npm install @anthropic-ai/sdk voyageai
+# sign in: set ANTHROPIC_API_KEY, or ant auth login (on Windows: in WSL, and run the code there too)
+# embeddings: set VOYAGE_API_KEY
 ```
 
 </OnlyCode>

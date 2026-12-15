@@ -6,7 +6,7 @@ title: "Глоссарий"
 
 Слова, которыми пользуется этот гайд, — у каждого короткое значение простыми словами и урок, где оно объяснено. Термины Claude Code и Claude API — в отдельных таблицах, дальше — команды, которые вы будете набирать чаще всего, и старые названия, которые ещё встречаются в блогах.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-11</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">Claude API</Pill> <Pill>проверено 2026-12-15</Pill>
 
 </Intro>
 
@@ -48,7 +48,7 @@ Yesterday I told Claude our naming rules, so it knows them today.
 CLAUDE.md (you write) · auto memory (Claude writes) · the memory tool (your agent)
 ```
 
-CLAUDE.md загружается в начале каждой сессии; auto memory хранит собственные заметки Claude по репозиторию; в API каждый запрос несёт весь разговор. <Cite id="cc-glossary" /> <Cite id="api-working-with-messages" />
+CLAUDE.md загружается в начале каждой сессии; auto memory хранит собственные заметки Claude по репозиторию; в API по умолчанию каждый запрос несёт весь разговор. <Cite id="cc-glossary" /> <Cite id="api-working-with-messages" />
 
 </Do>
 </DoDont>
@@ -141,7 +141,7 @@ assert ask(q, temperature=0) == ask(q, temperature=0)   # can fail
 the same 20 cases → a grader → a score you compare between versions
 ```
 
-Судите об ответах по критериям, а не по точному повтору ([Оценка промптов](/learn/prompt-evals)). С версией API `2026-10-21` `temperature`, `top_p` и `top_k` отклоняются на любой модели; модели Claude 5 отклоняют нестандартные значения и на старых версиях ([Thinking и effort](/learn/thinking)). <Cite id="api-develop-tests" />
+Судите об ответах по критериям, а не по точному повтору ([Оценка промптов](/learn/prompt-evals)). С версией API `2026-10-21` `temperature`, `top_p` и `top_k` отклоняются на любой модели; Claude 4.7 и более новые модели отклоняют нестандартные значения и на старых версиях ([Thinking и effort](/learn/thinking)). <Cite id="api-working-with-messages" /> <Cite id="api-develop-tests" />
 
 </Do>
 </DoDont>
@@ -206,7 +206,7 @@ Claude 4.7 и более новые модели используют новый
 | Auto mode | Режим разрешений, где действия проверяет классификатор вместо вас | [Claude Code в работе](/learn/claude-code) |
 | Bare mode | `--bare`: старт без hooks, skills, MCP-серверов, auto memory и CLAUDE.md; для скриптов и CI | [Claude Code в работе](/learn/claude-code) |
 | Bundled skills | Skills, которые идут с Claude Code, например `/code-review`, `/batch`, `/loop` | [Skills](/learn/skills) |
-| Checkpoint | Точка восстановления на каждый промпт; `/rewind` возвращает файлы, правленные инструментами Claude, но не изменения из Bash | [Claude Code в работе](/learn/claude-code) |
+| Checkpoint | Точка восстановления на каждый промпт; `/rewind` возвращает файлы, которые Claude правил файловыми инструментами; файл, изменённый только из Bash, останется как есть | [Claude Code в работе](/learn/claude-code) |
 | CLAUDE.md | Инструкции, которые пишете вы, загружаются каждую сессию; файл в корне проекта переживает сжатие | [CLAUDE.md и память](/learn/memory) |
 | Compaction (сжатие) | Пересказ разговора, когда он приближается к порогу автосжатия; вручную — `/compact` | [Контекстное окно](/learn/context-window) |
 | Connector | MCP-сервер, добавленный в ваш аккаунт claude.ai; виден в `/mcp` | [MCP](/learn/mcp) |
@@ -224,7 +224,7 @@ Claude 4.7 и более новые модели используют новый
 | Permission rule | Allow, ask или deny для инструмента и шаблона аргументов; проверяются deny → ask → allow | [Claude Code в работе](/learn/claude-code) |
 | Plan mode | Claude читает и предлагает план, прежде чем что-то менять; `/plan` или `Shift+Tab` | [Claude Code в работе](/learn/claude-code) |
 | Plugin | Skills, hooks, субагенты и MCP-серверы одним устанавливаемым пакетом | [Plugins](/learn/plugins) |
-| Project trust | Ваше доверие папке; до него часть содержимого из репозитория не применяется | [Plugins](/learn/plugins) |
+| Workspace trust | Ваше доверие папке; до него часть содержимого из репозитория не применяется | [Plugins](/learn/plugins) |
 | Prompt injection | Враждебные инструкции внутри файла, страницы или результата инструмента | [MCP](/learn/mcp) |
 | Rules | Файлы инструкций в `.claude/rules/`; с `paths` грузятся только для подходящих файлов | [CLAUDE.md и память](/learn/memory) |
 | Sandboxing | Изоляция файлов и сети для команд Bash на уровне ОС; отдельно от правил разрешений | [Claude Code в работе](/learn/claude-code) |
@@ -281,8 +281,8 @@ Claude 4.7 и более новые модели используют новый
 | `/rewind` | Вернуть код и/или разговор к прежней точке |
 | `/resume`, `/branch`, `/fork` | Вернуться к сессии; ответвить разговор; скопировать его в фоновую сессию |
 | `/btw [question]` | Побочный вопрос, который не добавляется в разговор |
-| `/mcp`, `/hooks`, `/skills`, `/plugin` | Смотреть и настраивать MCP-серверы, hooks, skills, plugins |
-| `/tasks`, `/workflows` | Фоновая работа в этой сессии; запущенные и сохранённые workflows |
+| `/mcp`, `/hooks`, `/skills`, `/plugin` | Управлять MCP-серверами, skills и plugins; смотреть hooks (только просмотр) |
+| `/tasks`, `/workflows` | Фоновая работа в этой сессии; запущенные и завершённые workflows |
 | `/diff` | Посмотреть изменения в рабочем дереве |
 | `/code-review`, `/security-review` | Ревью текущих изменений; проверка ветки на уязвимости |
 | `/doctor [prompt-audit]` | Проверить настройку; проверить файлы инструкций |
@@ -299,19 +299,11 @@ Claude 4.7 и более новые модели используют новый
 
 <Cite id="cc-glossary" />
 
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Термин, который вы не нашли, или непонятное значение попадут сюда — со ссылкой на источник.
-
-</Note>
-
 ## Источники [#sources]
 
 <Note>
 
-Всё открыто и проверено 2026-12-11.
+Всё открыто и проверено 2026-12-11 (урок сверен с ними ещё раз 2026-12-15).
 
 </Note>
 

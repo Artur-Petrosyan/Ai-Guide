@@ -1,6 +1,5 @@
 ---
 title: "Prompt caching"
-source: "Claude AI System Guide/agents/source/pages/caching.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Агент на каждом шаге заново отправляет всё: инструменты, system prompt, всю историю. Почти весь запрос совпадает с предыдущим. Prompt caching позволяет API продолжить с уже обработанного начала (префикса): чтение из кеша стоит 10% цены входных токенов (на Claude Opus 5.5 и Sonnet 5.5 — 5%), а ответ начинается быстрее. Запись в кеш дороже обычного ввода на 25%. Кеш срабатывает только при точном совпадении префикса, поэтому главное правило агента — историю только дописывать.
 
-<Pill kind="gen">cache\_control — Claude API</Pill> <Pill kind="cc">Claude Code кеширует сам</Pill> <Pill>проверено 10.12.2026</Pill>
+<Pill kind="gen">cache\_control — Claude API</Pill> <OnlyAgent agent="claude"><Pill kind="cc">Claude Code кеширует сам</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">OpenCode расставляет точки кеша сам</Pill></OnlyAgent> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -17,7 +16,7 @@ import B from "./blocks.json";
 
 **Одним предложением:** кеширование промптов сохраняет неизменное начало запроса — `tools`, потом `system`, потом `messages`, — и следующий запрос с тем же началом читает его по цене 0,1× от входных токенов (у большинства моделей), а не обрабатывает заново. <Cite id="api-prompt-caching" />
 
-**Нужно** везде, где запросы повторяют длинное начало: большой system prompt, документы, описания инструментов, растущий разговор. **Не** сработает для промптов короче минимума модели (512 токенов у моделей Claude 5): они обрабатываются без кеша и без ошибки. <Cite id="api-prompt-caching" />
+**Нужно** везде, где запросы повторяют длинное начало: большой system prompt, документы, описания инструментов, растущий разговор. **Не** сработает для промптов короче минимума модели (512 токенов у большинства моделей Claude 5, 1 024 у Sonnet 5): они обрабатываются без кеша и без ошибки. <Cite id="api-prompt-caching" />
 
 **Самый маленький кеш:** одно поле в начале запроса, потом проверка `usage`.
 
@@ -230,7 +229,7 @@ print(f"read {u.cache_read_input_tokens} of {total}")
 <Dont title={"5 минут для пользователя, который делает паузы"}>
 
 ```text
-request at 10:00 → user reads for 12 minutes → request at 10:12: full price again
+request at 10:00 → user reads for 12 minutes → request at 10:12: a new cache write at 1.25×
 ```
 
 Кеш по умолчанию живёт 5 минут и обновляется при каждом использовании. <Cite id="api-prompt-caching" />
@@ -249,7 +248,7 @@ cache_control={"type": "ephemeral", "ttl": "1h"}
 
 ## Кеш в разговоре, запрос за запросом <Pill kind="gen">API</Pill> [#flow]
 
-Каждая строка — один запрос. Точки кеша ◆ стоят на последнем инструменте, на system prompt и на последнем блоке (автоматический кеш) — как в курсе. Цвет показывает, как API обработал блок. <Cite id="api-prompt-caching" />
+Каждая строка — один запрос. Точки кеша ◆ стоят на последнем инструменте, на system prompt и на последнем блоке (автоматический кеш). Цвет показывает, как API обработал блок. <Cite id="api-prompt-caching" />
 
 <Player spec={B["flow:player1"]} />
 
@@ -257,7 +256,7 @@ cache_control={"type": "ephemeral", "ttl": "1h"}
 
 Множители к цене обычного ввода: запись на 5 минут — ×1,25, запись на 1 час — ×2, чтение — ×0,1. Исключения для чтения: Claude Opus 5.5 и Sonnet 5.5 — ×0,05, Claude Fable 5.2 и 5.1 — ×0,025. Сами точки кеша ничего не стоят. Множители складываются с другими: скидкой Batch API, ценой длинного контекста и т. д. <Cite id="api-prompt-caching" /> <Cite id="pricing" />
 
-Окупаемость: с 5-минутным кешем — со второго запроса (1,25 + 0,1 меньше 2), с часовым — с третьего (2 + 0,1 больше 2, но 2 + 0,2 меньше 3). <Cite id="api-prompt-caching" />
+Окупаемость: с 5-минутным кешем — со второго запроса (1,25 + 0,1 меньше 2), с часовым — с третьего (2 + 0,1 больше 2, но 2 + 0,2 меньше 3). <Cite id="pricing" />
 
 | Модель, $ за 1 млн | Ввод | Запись 5 мин | Запись 1 ч | Чтение |
 | --- | --- | --- | --- | --- |
@@ -265,7 +264,7 @@ cache_control={"type": "ephemeral", "ttl": "1h"}
 | Claude Sonnet 5.5 | 2 | 2,50 | 4 | 0,10 |
 | Claude Haiku 5.5 (до 100 тыс. токенов) | 0,10 | 0,125 | 0,20 | 0,01 |
 | Claude Fable 5.2 | 8 | 10 | 16 | 0,20 |
-| Claude Sonnet 4.6 (курс) | 3 | 3,75 | 6 | 0,30 |
+| Claude Sonnet 4.6 | 3 | 3,75 | 6 | 0,30 |
 
 <Note>
 
@@ -285,7 +284,7 @@ cache_control={"type": "ephemeral", "ttl": "1h"}
 
 <CodeTabs>
 
-```python file="ответ из ноутбука курса (Claude Sonnet 4.6)"
+```python file="записанный ответ, Claude Sonnet 4.6"
 usage=Usage(
     cache_creation=CacheCreation(ephemeral_1h_input_tokens=0,
                                  ephemeral_5m_input_tokens=6325),
@@ -296,7 +295,7 @@ usage=Usage(
 # all input: 1779 + 6325 + 329 = 8433
 ```
 
-```javascript file="ответ из ноутбука курса (Claude Sonnet 4.6)"
+```javascript file="записанный ответ, Claude Sonnet 4.6"
 usage: {
   cache_creation: { ephemeral_1h_input_tokens: 0,
                     ephemeral_5m_input_tokens: 6325 },
@@ -312,7 +311,7 @@ usage: {
 
 <Note>
 
-Инструменты прочитаны, а system записан: в курсе точка стоит и на последнем инструменте, и на system, а запись инструментов осталась от прошлого запуска. Следующий запрос в те же 5 минут прочитал бы 8 104 токена — по ценам Sonnet 4.6 это около $0,0034 вместо $0,025.
+Инструменты прочитаны, а system записан: в этом коде точка стоит и на последнем инструменте, и на system, а запись инструментов осталась от прошлого запуска. Следующий запрос в те же 5 минут прочитал бы 8 104 токена — по ценам Sonnet 4.6 это около $0,0034 вместо $0,025.
 
 </Note>
 
@@ -353,7 +352,7 @@ usage: {
 - новая инструкция посреди разговора — сообщение `{"role": "system"}` в `messages`, а не правка верхнего `system` (Claude Opus 5.5, Opus 5, Opus 4.8, Sonnet 5.5, Haiku 5.5, Fable; на Sonnet 5 — нет); <Cite id="api-prompt-caching" />
 - новый инструмент посреди разговора — блок `tool_addition` в таком сообщении (beta `inline-tools-2026-09-15`), `tools` не трогать;
 - много инструментов — `defer_loading` и tool search: найденные инструменты дописываются в историю, префикс не меняется;
-- другой effort на один ход — per-message effort в сообщении `role: "system"`.
+- другой effort с какого-то хода — per-message effort в сообщении `role: "system"` (beta `mid-conversation-output-config-2026-07-01`); он действует, пока его не сменит более позднее сообщение.
 
 <Html tree={B["invalidate:html1"]} />
 
@@ -394,7 +393,7 @@ usage: {
 
 ## Кеш в своём агенте <Pill kind="gen">API</Pill> [#agents]
 
-- **Автоматический кеш** на верхнем уровне — хороший старт для цикла агента: точка сама едет к последнему блоку. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+- **Автоматический кеш** на верхнем уровне — хороший старт для цикла агента: точка сама едет к последнему блоку. <Cite id="api-prompt-caching" />
 - **System и инструменты** собирайте один раз на разговор (см. три привычки в [уроке «Thinking и effort»](/learn/thinking#preserved)): это бережёт и кеш, и thinking-блоки.
 - **Thinking-блоки** прошлых ходов кешируются вместе с историей и при чтении считаются входными токенами.
 - **Серверные инструменты** (web search, web fetch, code execution): если в запросе есть хоть одна точка кеша, API сам ставит 5-минутную точку на их результаты внутри цикла. <Cite id="api-tool-use-tool-use-with-prompt-caching" />
@@ -403,9 +402,11 @@ usage: {
 
 <Callout>
 
-**Managed Agents** кешируют всегда сами, по умолчанию на 5 минут; чтение и запись видны в usage сессии. Подробнее — в [уроке «Managed Agents»](/learn/managed-agents). <Cite id="api-tool-use-tool-use-with-prompt-caching" />
+**Managed Agents** кешируют всегда сами, по умолчанию на 5 минут; чтение и запись видны в usage сессии. Подробнее — в [уроке «Managed Agents»](/learn/managed-agents). <Cite id="api-prompt-caching" />
 
 </Callout>
+
+<OnlyAgent agent="claude">
 
 ## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
@@ -440,6 +441,24 @@ Claude Code кеширует сам и строит запрос слоями: �
 </Do>
 </DoDont>
 
+</OnlyAgent>
+
+<OnlyAgent agent="opencode">
+
+## В OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+С моделью Anthropic OpenCode сам расставляет точки кеша. В тестовом прогоне они стояли на промпте агента, последнем блоке system, последнем определении инструмента и последнем сообщении пользователя. <Cite id="opencode-docs-models" />
+
+- **Правка AGENTS.md посреди сессии** приходит сообщением; в прогоне system prompt остался точно таким же. <Cite id="opencode-docs-instructions" />
+- **Компактизация** просит сводку с теми же system prompt, инструментами и историей, что и обычный запрос, поэтому этот запрос может использовать кеш. Следующий начинается с заново собранного system prompt и сводки вместо старого разговора. <Cite id="opencode-docs-compaction" />
+- **Subagent** работает в своей дочерней сессии с чистым контекстом и не трогает историю основной: обратно приходит только отчёт. <Cite id="opencode-docs-agents" />
+
+Что заполняет окно и сколько стоит каждая часть — в [уроке «Контекстное окно»](/learn/context-window#costs).
+
+</OnlyAgent>
+
+<OnlyAgent agent="claude">
+
 ## Claude Code: срок кеша и проверка <Pill kind="cc">Claude Code</Pill> [#claude-code-ttl]
 
 По умолчанию основной разговор получает кеш на 1 час только с подпиской Claude, в пределах включённого в план объёма. С ключом API, usage credits и в облаках — 5 минут. Subagents, компактизация и прочие запросы вне основного разговора — 5 минут. <Cite id="cc-prompt-caching" />
@@ -455,20 +474,39 @@ Claude Code кеширует сам и строит запрос слоями: �
 | Какой срок у записи | `claude -p "hello" --output-format json` → `usage.cache_creation` |
 | Выключить (для отладки) | `DISABLE_PROMPT_CACHING=1` |
 
-## Код курса и сегодняшний API [#course]
+</OnlyAgent>
 
-Ноутбук `part_6/003_caching.ipynb` работает с Claude Sonnet 4.6 и ставит две явные точки: на копию последнего инструмента и на system prompt (\~6 тыс. токенов). Это верно и сейчас. Что нового:
+<OnlyAgent agent="opencode">
+
+## OpenCode: срок кеша и проверка <Pill kind="oc">OpenCode</Pill> [#claude-code-ttl]
+
+Без настройки действует срок провайдера по умолчанию: у Anthropic 5 минут. <Cite id="opencode-docs-models" />
+
+| Что сделать | Как |
+| --- | --- |
+| Час вместо 5 минут | `settings.cache.ttl: "1h"` у провайдера; запись на час стоит 2× цены ввода, на пять минут — 1,25× |
+| Держать кеш тёплым, пока вы думаете | `"warming": true`: настоящий запрос, оплаченный токенами, на 90% `cache.ttl` (без него — каждые четыре минуты), в течение 30 минут после вашего последнего запроса; по умолчанию выключено |
+| Посмотреть, что прочитано и записано | `opencode run --format json "hello"`: в каждом событии `step_finish` есть `tokens.cache.read` и `tokens.cache.write` |
+| Посмотреть цену | `cost` в том же событии или `opencode stats --cost` |
+
+<Cite id="opencode-docs-models" /> <Cite id="opencode-docs-warming" /> <Cite id="opencode-cli-commands" />
+
+</OnlyAgent>
+
+## Старый код и сегодняшний API [#older-code]
+
+Старый код для Claude Sonnet 4.6 ставит две явные точки: на копию последнего инструмента и на system prompt (\~6 тыс. токенов). Это верно и сейчас. Что нового:
 
 - **Автоматический кеш** — одно поле `cache_control` на верхнем уровне вместо ручной расстановки для разговора.
 - <b>Минимум ниже:</b> у Sonnet 4.6 — 1 024 токена, у Claude Opus 5.5 и Sonnet 5.5 — 512.
 - <b>Чтение дешевле:</b> на Claude Opus 5.5 и Sonnet 5.5 — 5% цены ввода вместо 10%.
 - **Cache diagnostics** называет причину промаха.
-- `temperature` из `chat()` курса на новой версии API — ошибка 400 ([урок «Thinking и effort»](/learn/thinking#course)).
+- Старый код передаёт `temperature`: на новой версии API это ошибка 400 ([урок «Thinking и effort»](/learn/thinking#older-code)).
 
 <CodeTabs>
 
-```python file="курс → сейчас"
-# course: breakpoints by hand on the last tool and on system
+```python file="было → стало"
+# before: breakpoints by hand on the last tool and on system
 tools_clone = tools.copy()
 last_tool = tools_clone[-1].copy()          # a copy: the original list stays as it is
 last_tool["cache_control"] = {"type": "ephemeral"}
@@ -476,7 +514,7 @@ tools_clone[-1] = last_tool
 system = [{"type": "text", "text": system,
            "cache_control": {"type": "ephemeral"}}]
 
-# now: the same + automatic caching for the growing conversation
+# after: the same + automatic caching for the growing conversation
 client.messages.create(
     model="claude-opus-5-5", max_tokens=4000,
     tools=tools_clone, system=system, messages=messages,
@@ -484,8 +522,8 @@ client.messages.create(
 )
 ```
 
-```javascript file="курс → сейчас"
-// course: breakpoints by hand on the last tool and on system
+```javascript file="было → стало"
+// before: breakpoints by hand on the last tool and on system
 const toolsClone = [...tools];
 toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays as it is
   ...tools[tools.length - 1],
@@ -494,7 +532,7 @@ toolsClone[toolsClone.length - 1] = {        // a copy: the original list stays 
 const systemBlocks = [{ type: "text", text: system,
                         cache_control: { type: "ephemeral" } }];
 
-// now: the same + automatic caching for the growing conversation
+// after: the same + automatic caching for the growing conversation
 await client.messages.create({
   model: "claude-opus-5-5", max_tokens: 4000,
   tools: toolsClone, system: systemBlocks, messages,
@@ -578,36 +616,28 @@ if (reason) console.log("diagnostics:", reason.type);       // for example syste
 
 ## Практика [#practice]
 
-Минут на 15. Шаги 2–3 платные (доли цента). Код можно сначала проверить бесплатно на заглушке API — она считает кеш по тем же правилам; см. [examples/README.md](/examples/README.md).
+Минут на 15. Шаги 2–<OnlyAgent agent="claude">3</OnlyAgent><OnlyAgent agent="opencode">4</OnlyAgent> платные (доли цента). Код можно сначала проверить бесплатно на заглушке API — она считает кеш по тем же правилам; см. [examples/README.md](/examples/README.md).
 
 <Steps>
 
 1. В калькуляторе выше посчитай свой агент: размер system + инструментов и число запросов за задачу. С какого запроса окупается кеш на 1 час?
 2. Запусти `examples/06-caching`. Сложи три поля usage во втором запросе и сравни цену с ценой без кеша.
 3. Запусти его с файлом меньше 512 токенов (например, `05-documents/sample.txt`). Что показывают поля кеша?
-4. В Claude Code открой `/usage` и найди строку `Prompt cache (main)`. Смени модель через `/model` и посмотри снова.
+4. <OnlyAgent agent="claude">В Claude Code открой `/usage` и найди строку `Prompt cache (main)`. Смени модель через `/model` и посмотри снова.</OnlyAgent><OnlyAgent agent="opencode">Запусти `opencode run --format json "hello"`, потом то же с `--continue`. Сравни `tokens.cache` в событиях `step_finish`.</OnlyAgent>
 5. Найди в своём агенте всё, что меняется в system или tools между запросами.
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 10.12.2026.
+Все открыты и сверены 10.12.2026 (урок сверен с ними ещё раз 15.12.2026)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 12.12.2026; тестовые прогоны — на OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — механизм, цены, минимумы, что сбрасывает, TTL, прогрев
 - [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics)
 - [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) — инструменты, defer\_loading, серверные инструменты
-- [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+- <OnlyAgent agent="claude">[How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Warming](https://opencode.ai/docs/warming/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — точки и срок кеша, как держать его тёплым, события прогона</OnlyAgent>
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)

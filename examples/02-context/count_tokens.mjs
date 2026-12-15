@@ -6,7 +6,7 @@
 // Run:
 //   npm install @anthropic-ai/sdk
 //   ant auth login                 (or the environment variable ANTHROPIC_API_KEY)
-//   node count_tokens.mjs "../../../../Anthropic course full agent system/part_8/CLAUDE.md"
+//   node count_tokens.mjs "path/to/your/project/CLAUDE.md"
 
 import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";

@@ -1,6 +1,5 @@
 ---
 title: "Карта системы"
-source: "Claude AI System Guide/agents/source/pages/index.html"
 ---
 
 import B from "./blocks.json";
@@ -9,7 +8,7 @@ import B from "./blocks.json";
 
 Модель Claude сама по себе только превращает текст в текст. Агентом её делает программа вокруг: она даёт модели инструменты, выполняет их вызовы и возвращает результаты, пока задача не решена. Anthropic сейчас определяет агента просто: модель, которая сама использует инструменты в цикле. Всё остальное — CLAUDE.md, skills, subagents, hooks, MCP, plugins — способы решить, что именно попадёт в контекст модели и что произойдёт вокруг цикла.
 
-<Pill kind="gen">общее для всех агентов</Pill> <Pill kind="cc">только в Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+<Pill kind="gen">общее для всех агентов</Pill> <Pill kind="cc">только в Claude Code</Pill> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -21,7 +20,7 @@ import B from "./blocks.json";
 
 ## Как читать урок [#read]
 
-Каждая глава устроена одинаково, поэтому её удобно открывать по одному вопросу:
+Все уроки устроены одинаково, поэтому урок удобно открывать по одному вопросу:
 
 - **Суть** — абзац в начале главы.
 - **Коротко** — одно предложение, когда нужно и когда нет, самый маленький пример.
@@ -30,8 +29,7 @@ import B from "./blocks.json";
 - **Анатомия** — файлы, поля, параметры.
 - **Пример** — код Python или JS (переключатель вверху) и готовые файлы в папке `examples/`.
 - **Так и не так** — хорошие и плохие практики.
-- **Практика** — что сделать руками за 10–15 минут.
-- **Мои вопросы** — ответы на ваши вопросы по теме.
+- **Практика** — что сделать руками: от 15 минут до часа.
 - **Источники** — откуда факты и когда проверены.
 
 <Callout>
@@ -71,18 +69,18 @@ import B from "./blocks.json";
 | Уровень | Что |
 | --- | --- |
 | <Pill kind="gen">открытый стандарт</Pill> | **Agent Skills** — формат `SKILL.md`; на agentskills.io/clients перечислено 46 продуктов, среди них ChatGPT и Codex, Gemini CLI, GitHub Copilot, Cursor. **MCP** — протокол; MCP-сервер не привязан к Claude. |
-| <Pill>идея общая, формат свой</Pill> | Файл инструкций проекта (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`), subagents, hooks. Файл из `.claude/agents/` в другом агенте без переделки не заработает. |
-| <Pill kind="cc">только Claude Code</Pill> | `settings.json`, формат hooks, plugins, команды `/init` и `/agents`, Claude Agent SDK. |
+| <Pill>идея общая, формат свой</Pill> | Файл инструкций проекта (`CLAUDE.md`, `GEMINI.md`; общий — `AGENTS.md`, его могут читать Codex, Cursor, Gemini CLI и Claude Code), subagents, hooks, plugins, команды вроде `/init`. Некоторые инструменты читают и файлы Claude Code: например, [GitHub Copilot CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) загружает `.claude/agents/` и выполняет [hooks из `.claude/settings.json`](https://docs.github.com/en/copilot/reference/hooks-reference). |
+| <Pill kind="cc">только Claude Code</Pill> | Ключи `settings.json`, например `claudeMdExcludes` и `autoMemoryEnabled`, Claude Agent SDK. |
 
 ## Все уроки [#roadmap]
 
-Уроки добавляются по одному. Готовые открываются, у остальных указан статус. Метка «часть курса» показывает, какую часть курса *Building with the Claude API* покрывает урок.
+Все уроки сайта по трекам, в порядке чтения.
 
 <LessonMap />
 
 ## Что читать в оригинале [#sources]
 
-Документация Claude Code есть на русском: замените `/en/` на `/ru/` в адресе. Статьи Anthropic — на английском. Все ссылки открыты и проверены 09.12.2026.
+Документация Claude Code есть на русском: замените `/en/` на `/ru/` в адресе. Статьи Anthropic — на английском. Все ссылки открыты и проверены 09.12.2026 (урок сверен с ними ещё раз 15.12.2026).
 
 #### Как устроен Claude Code
 

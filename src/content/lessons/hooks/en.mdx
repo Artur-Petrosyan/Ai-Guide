@@ -8,7 +8,7 @@ import B from "./blocks.json";
 
 A hook is your command that Claude Code runs at a fixed point of its loop: before a tool call, after it, when Claude wants to finish, when a session starts. CLAUDE.md asks; a hook makes it happen every time. This lesson covers events, matchers and handlers, what a hook receives and how it answers, what exactly the model sees, safety, and how to do the same in your own agent on the Claude API. Formats were tested on Claude Code 2.1.340 on Windows with a mock in place of the model; example 13 on the mock.
 
-<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-10</Pill>
+<Pill kind="cc">Claude Code v2.1.340</Pill> <Pill kind="gen">your own agent on the Claude API</Pill> <Pill>checked 2026-12-15</Pill>
 
 </Intro>
 
@@ -220,7 +220,7 @@ Claude Code has more than 30 events. They come at three rhythms: once per sessio
 | `PostToolUse` | after a tool succeeds | no, the tool already ran; it can object and add context | format, lint, check |
 | `PostToolUseFailure` | after a tool fails | no | log, give a hint |
 | `Notification` | Claude Code needs you | no | a desktop notification |
-| `SubagentStart` / `SubagentStop` | a subagent starts / finishes | `SubagentStop`: yes | set up and clean up, check the report |
+| `SubagentStart` / `SubagentStop` | a subagent starts / finishes | `SubagentStop`: yes | set up and clean up, check the work |
 | `Stop` | Claude finishes a reply | yes, sends Claude back to work | checks before “done” |
 | `PreCompact` / `PostCompact` | before / after compaction | `PreCompact`: yes | save state |
 | `SessionEnd` | the session ends | no | cleanup, a log |
@@ -242,7 +242,7 @@ Hooks live in JSON settings files. The place sets the scope: <Cite id="cc-hooks"
 | `.claude/settings.local.json` | one project | no |
 | managed policy settings | the organization | yes, set by admins |
 | a plugin’s `hooks/hooks.json` | while the plugin is on | yes |
-| skill or subagent frontmatter | while the skill or subagent is active | yes |
+| skill or subagent frontmatter | a subagent: while it runs; a skill: from its first use until you leave the conversation | yes |
 
 Inside, there are three levels: an **event**, then a **matcher group** that filters when it fires, then one or more **handlers** to run. This is the project file from example 13: <Cite id="cc-hooks" />
 
@@ -292,7 +292,7 @@ Inside, there are three levels: an **event**, then a **matcher group** that filt
 
 | `type` | What runs | Default timeout |
 | --- | --- | --- |
-| `command` | a program: the event’s JSON on stdin, the answer through the exit code and stdout | 600 s (30 s on `UserPromptSubmit`) |
+| `command` | a program: the event’s JSON on stdin, the answer through the exit code and stdout | 600 s (30 s on `UserPromptSubmit`; `SessionEnd` hooks of every type share 1.5 s) |
 | `http` | a POST of the same JSON to a URL; the answer in the response body | 600 s |
 | `mcp_tool` | a tool of a connected MCP server | 600 s |
 | `prompt` | one request to a Claude model, which answers `ok` or not | 30 s |
@@ -347,7 +347,7 @@ The exit code decides first: <Cite id="cc-hooks" />
 
 <Callout>
 
-<b>To enforce a policy, exit with 2 or deny in JSON.</b> Exit 1 is only a warning. A guard that crashes or can’t start lets everything through too, unless you set `"onFailure": "block"` (Claude Code 2.1.295 or later). In the experiment a missing script with `onFailure: "block"` blocked the call with “failed; blocking because onFailure is "block"”. <Cite id="cc-hooks" />
+<b>To enforce a policy, exit with 2 or deny in JSON.</b> Exit 1 is only a warning. A guard that crashes or can’t start lets everything through too, unless you set `"onFailure": "block"` (Claude Code 2.1.295 or later; it has no effect on `Stop`, `SubagentStop` and async hooks). In the experiment a missing script with `onFailure: "block"` blocked the call with “failed; blocking because onFailure is "block"”. <Cite id="cc-hooks" />
 
 </Callout>
 
@@ -355,8 +355,8 @@ For more than “block” or “no decision”, exit with 0 and print **one JSON
 
 | Where | Fields | What they do |
 | --- | --- | --- |
-| any event | `continue: false`, `stopReason` | stop Claude entirely; the reason is shown to you |
-| any event | `systemMessage` | a warning shown to you, not to Claude |
+| most events | `continue: false`, `stopReason` | end Claude’s turn; the reason is shown to you. It doesn’t block a `PreToolUse` call: return `deny` for that |
+| most events | `systemMessage` | a warning shown to you, not to Claude |
 | `PreToolUse` | `hookSpecificOutput.permissionDecision`: `allow`, `deny`, `ask`, `defer`; `permissionDecisionReason`; `updatedInput`; `additionalContext` | decide on the call, rewrite its input, add context |
 | `PostToolUse`, `Stop`, `UserPromptSubmit` and others | top-level `decision: "block"`, `reason` | object to the action; on `Stop`, send Claude back to work |
 | `PostToolUse` | `hookSpecificOutput.updatedToolOutput` | replace what Claude sees from the tool (the tool already ran) |
@@ -421,7 +421,7 @@ An **agent hook** starts a subagent that can read files, search and run tools fo
 
 ## Background hooks [#async]
 
-By default Claude waits for a hook. `"async": true` on a command hook runs it in the background: it can’t block or decide anything, and its `additionalContext` and `systemMessage` arrive on the next turn. `"asyncRewake": true` runs in the background too, but wakes Claude when the hook exits with 2. In `-p` mode, async hooks still running at the end are killed. The guide’s example is a test suite that starts after every write and reports when it’s done. <Cite id="cc-hooks" />
+By default Claude waits for a hook. `"async": true` on a command hook runs it in the background: it can’t block or decide anything, and its `additionalContext` and `systemMessage` arrive on the next turn. `"asyncRewake": true` runs in the background too, but wakes Claude when the hook exits with 2. In `-p` mode, async hooks still running at the end are killed. The reference’s example is a test suite that starts after every write and reports when it’s done. <Cite id="cc-hooks" />
 
 ## Safety [#security]
 
@@ -476,13 +476,13 @@ The Messages API has no hooks: tools run in your code, so a hook is simply your 
 
 1. **Before a tool runs:** `PreToolUse` gets the name and input. On a deny, the tool doesn’t run and the reason goes back as a `tool_result` with `is_error`.
 2. **After it runs:** `PostToolUse` gets the result too. It can’t undo the call; it adds its reason next to the result.
-3. **When the model ends its turn** (`stop_reason` is not `tool_use`): `Stop` runs the checks. On a block, the reason goes back as a user message and the loop goes on, with a cap.
+3. **When the model ends its turn** (`stop_reason` is `end_turn`): `Stop` runs the checks. On a block, the reason goes back as a user message and the loop goes on, with a cap.
 4. **Matchers** are a table of event → tool names → functions, laid out like `hooks` in `settings.json`.
 5. **A guard that throws denies** the call rather than letting it through: the same idea as `onFailure: "block"`.
 
 </Steps>
 
-**The Agent SDK** has this built in: the `hooks` option of `query()` or `ClaudeSDKClient` takes callbacks per event, with matchers that follow the settings rules. A callback gets the input, the tool use ID and a context, and returns the same output as a command hook: `permissionDecision`, `updatedInput`, `additionalContext`, `systemMessage`. Hooks from settings files also run when you load them with `settingSources`. Python has fewer events than TypeScript. Details in [Agent SDK](/learn/agent-sdk). <Cite id="cc-agent-sdk-hooks" />
+**The Agent SDK** has this built in: the `hooks` option of `query()` or `ClaudeSDKClient` takes callbacks per event, with matchers that follow the settings rules. A callback gets the input, the tool use ID and a context, and returns the same output as a command hook: `permissionDecision`, `updatedInput`, `additionalContext`, `systemMessage`. Hooks from settings files also run: by default the SDK loads user, project and local settings, and `settingSources` limits that. Python has fewer events than TypeScript. Details in [Agent SDK](/learn/agent-sdk). <Cite id="cc-agent-sdk-hooks" />
 
 ## Example: hooks in your own agent <Pill kind="gen">API</Pill> [#code]
 
@@ -696,11 +696,11 @@ The requirements come from the docs: exec form for path placeholders, exit 2 or 
 </Do>
 </DoDont>
 
-## The course: where hooks fit [#course]
+## In a project: where hooks fit [#project]
 
-The course has no hooks, but `part_8` is a natural place for two. Its `CLAUDE.md` says there is no linter or formatter, and that the tests run with `uv run pytest`. A Stop hook that runs the tests before Claude finishes turns “run the tests” from a request into a rule. And `tests/fixtures/` holds binary DOCX and PDF files the tests depend on: a PreToolUse guard keeps them from being rewritten.
+The sample project `docs-server` ([Claude Code in action](/learn/claude-code#project)) is a natural place for two hooks. Its `CLAUDE.md` says there is no linter or formatter, and that the tests run with `uv run pytest`. A Stop hook that runs the tests before Claude finishes turns “run the tests” from a request into a rule. And `tests/fixtures/` holds binary DOCX and PDF files the tests depend on: a PreToolUse guard keeps them from being rewritten.
 
-```json file="part_8/.claude/settings.json — a proposal" notab
+```json file="docs-server/.claude/settings.json" notab
 {
   "hooks": {
     "Stop": [
@@ -720,7 +720,7 @@ The course has no hooks, but `part_8` is a natural place for two. Its `CLAUDE.md
 }
 ```
 
-```python file="part_8/.claude/hooks/tests_before_stop.py — a proposal" notab
+```python file="docs-server/.claude/hooks/tests_before_stop.py" notab
 # Stop hook: Claude may finish only when the tests pass. One retry, then a warning.
 import json
 import subprocess
@@ -738,7 +738,7 @@ if r.returncode != 0:
 
 <Note>
 
-This is a proposal, not an edit to the course: the course files stay as they are. Try it in a copy of `part_8`. `Stop` fires after every reply, a plain question included, so the tests would run every time; for a large suite, skip the run when no `.py` file changed (for example, check `git status --porcelain` first).
+`Stop` fires after every reply, a plain question included, so the tests would run every time; for a large suite, skip the run when no `.py` file changed (for example, check `git status --porcelain` first).
 
 </Note>
 
@@ -787,19 +787,11 @@ About an hour. Steps 1–5 in Claude Code on your subscription; step 6 is free (
 
 </Steps>
 
-## Questions [#questions]
-
-<Note>
-
-Empty for now. Answers to your questions on this lesson go here, each with a source.
-
-</Note>
-
 ## Sources [#sources]
 
 <Note>
 
-All opened and checked on 2026-12-10. The hook input, exit codes 0, 1 and 2, JSON `deny`, `updatedInput`, `additionalContext`, PostToolUse and Stop `decision: "block"`, `stop_hook_active`, `systemMessage`, `onFailure: "block"`, a PowerShell hook, a prompt Stop hook and the hooks of example 13 were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 13 ran on the mock in Python and JS. The course was only read.
+All opened and checked on 2026-12-10 (the lesson was checked against them again on 2026-12-15). The hook input, exit codes 0, 1 and 2, JSON `deny`, `updatedInput`, `additionalContext`, PostToolUse and Stop `decision: "block"`, `stop_hook_active`, `systemMessage`, `onFailure: "block"`, a PowerShell hook, a prompt Stop hook and the hooks of example 13 were tested on Claude Code 2.1.340 on Windows with a mock API that logged requests. Example 13 ran on the mock in Python and JS.
 
 </Note>
 
@@ -808,5 +800,4 @@ All opened and checked on 2026-12-10. The hook input, exit codes 0, 1 and 2, JSO
 - [Hooks in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hooks) — callbacks, matchers, outputs, events per SDK
 - [Configure permissions](https://code.claude.com/docs/en/permissions) · [Sandboxing](https://code.claude.com/docs/en/sandboxing) · [All settings](https://code.claude.com/docs/en/settings-reference)
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — hooks in a subagent’s frontmatter
-- The course: `part_8` (read only)
 - [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) — deny rules and the sandbox for hard limits

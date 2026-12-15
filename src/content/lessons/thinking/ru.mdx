@@ -1,15 +1,14 @@
 ---
 title: "Thinking и effort"
-source: "Claude AI System Guide/agents/source/pages/thinking.html"
 ---
 
 import B from "./blocks.json";
 
 <Intro title={"Thinking: модель рассуждает перед ответом, effort задаёт глубину"}>
 
-С thinking Claude сначала разбирает задачу своими словами: пересказывает вопрос, пробует подходы, проверяет промежуточные результаты, бросает то, что не сходится. Это рассуждение приходит отдельными блоками `thinking` перед ответом. В курсе (часть 6) это называлось extended thinking и задавалось бюджетом `budget_tokens`. Сейчас бюджет — устаревший режим: модели 4.7 и новее отвечают на него ошибкой 400. Текущий способ — adaptive thinking: модель сама решает, думать ли и сколько, а вы задаёте уровень `effort`.
+С thinking Claude сначала разбирает задачу своими словами: пересказывает вопрос, пробует подходы, проверяет промежуточные результаты, бросает то, что не сходится. Это рассуждение приходит отдельными блоками `thinking` перед ответом. Раньше это называлось extended thinking и задавалось бюджетом `budget_tokens`. Сейчас бюджет — устаревший режим: модели 4.7 и новее отвечают на него ошибкой 400. Текущий способ — adaptive thinking: модель сама решает, думать ли и сколько, а вы задаёте уровень `effort`.
 
-<Pill kind="gen">thinking и effort — Claude API</Pill> <Pill kind="cc">/effort и ultrathink — Claude Code</Pill> <Pill>проверено 09.12.2026</Pill>
+<Pill kind="gen">thinking и effort — Claude API</Pill> <OnlyAgent agent="claude"><Pill kind="cc">/effort и ultrathink — Claude Code</Pill></OnlyAgent><OnlyAgent agent="opencode"><Pill kind="oc">варианты модели — OpenCode</Pill></OnlyAgent> <Pill>проверено 15.12.2026</Pill>
 
 </Intro>
 
@@ -220,7 +219,7 @@ Best practices из документации: задавайте effort явно
 
 ## Режимы по моделям <Pill kind="gen">API</Pill> [#modes]
 
-Параметр `thinking` принимает четыре значения. Что модель делает с каждым — по таблице из документации (выбраны текущие модели и модель курса). «400» — API отклоняет запрос. <Cite id="api-thinking" />
+Параметр `thinking` принимает четыре значения. Что модель делает с каждым — по таблице из документации (выбраны текущие модели и Claude Haiku 4.5). «400» — API отклоняет запрос. <Cite id="api-thinking" />
 
 - `{"type": "adaptive"}` — модель сама решает, думать ли и сколько. Текущий режим.
 - `{"type": "enabled", "budget_tokens": N}` — ручной бюджет (extended thinking). Устарел.
@@ -233,7 +232,7 @@ Best practices из документации: задавайте effort явно
 
 `thinking` решает, думает ли модель в thinking-блоках. `effort` решает, сколько работы модель вкладывает во весь ответ: в рассуждение, текст и вызовы инструментов. Задаётся в `output_config.effort`, а не внутри `thinking`. `adaptive` — режим thinking, не уровень effort. <Cite id="api-effort" />
 
-По умолчанию — `high`; у Claude Opus 5.5 и Claude Haiku 5.5 — `medium`. Явно передать уровень по умолчанию — то же самое, что не передавать ничего. Ни один уровень не гарантирует thinking-блок на каждом запросе: в цикле с инструментами модель обычно думает больше всего на первом запросе после нового сообщения пользователя. <Cite id="api-effort" />
+По умолчанию — `high`; у Claude Opus 5.5 и Claude Haiku 5.5 — `medium`. Явно передать уровень по умолчанию — то же самое, что не передавать ничего. Ни один уровень не гарантирует thinking-блок на каждом запросе: в цикле с инструментами модель обычно думает больше всего на первом запросе после нового сообщения пользователя. <Cite id="api-effort" /> <Cite id="api-thinking-steering-and-cost" />
 
 Чем ниже effort, тем меньше и короче вызовы инструментов и меньше вступлений. Чем выше — тем больше вызовов, планов перед действием и подробных итогов.
 
@@ -313,12 +312,12 @@ that require multistep reasoning. When in doubt, respond directly."
 - <b>Одна настройка thinking на ход.</b> Цикл с инструментами — один ход ассистента. Если переключить thinking посреди хода, API не выдаст ошибку, а молча выключит thinking для этого запроса.
 - **Interleaved thinking** (рассуждение между вызовами) в режиме adaptive включён сам, заголовок не нужен.
 - **Принудительный вызов** (`tool_choice` `any` или конкретный инструмент) на Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и 5.1, Mythos 5.2 и 5.1 даёт ошибку 400. Вместо него — `auto` и указание в промпте, когда звать инструмент; для точных аргументов — strict tool use. <Cite id="api-thinking-tool-workflows" />
-- <b>Заметки о ходе работы.</b> Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и другие могут писать между вызовами короткую заметку для человека: что нашли и что делают дальше. Она приходит отдельным thinking-блоком прямо перед `tool_use`. <Cite id="api-thinking-tool-workflows" />
+- <b>Заметки о ходе работы.</b> Claude Opus 5.5, Sonnet 5.5, Fable 5.2 и другие могут писать между вызовами короткую заметку для человека: что нашли и что делают дальше. Она приходит отдельным thinking-блоком прямо перед `tool_use`. <Cite id="api-thinking" />
 - <b>Смена модели.</b> Продолжайте отправлять всю историю. Блоки, которые новая модель прочитать не может, API отбросит сам и не возьмёт за них плату. Не вырезайте их.
 
 <Callout>
 
-<b>Код курса делает это правильно.</b> Функция `add_messages` в ноутбуке курса добавляет `message.content` целиком. Ошибка — собирать сообщение ассистента заново только из `text` и `tool_use`: thinking-блоки потеряются.
+<b>Добавляйте ответ целиком.</b> Функция `add_messages` делает это правильно, если добавляет `message.content` целиком. Ошибка — собирать сообщение ассистента заново только из `text` и `tool_use`: thinking-блоки потеряются.
 
 </Callout>
 
@@ -334,7 +333,7 @@ that require multistep reasoning. When in doubt, respond directly."
 
 <Note>
 
-Пример из документации: приложение пишет сегодняшнюю дату в system prompt. В полночь дата меняется — меняется и префикс всех прошлых рассуждений. Правильно: оставить system prompt прежним, а новую дату сообщить сообщением в конце. Claude Code, Managed Agents и Agent SDK (при неизменном system prompt) ведут историю так сами.
+Пример из документации: приложение пишет сегодняшнюю дату в system prompt. В полночь дата меняется — меняется и префикс всех прошлых рассуждений. Правильно: оставить system prompt прежним, а новую дату сообщить сообщением в конце. <OnlyAgent agent="claude">Claude Code, Managed Agents и Agent SDK (при неизменном system prompt) ведут историю так сами.</OnlyAgent><OnlyAgent agent="opencode">Managed Agents и Agent SDK (при неизменном system prompt) ведут историю так сами. В OpenCode правка AGENTS.md посреди сессии тоже приходит сообщением; в тестовом прогоне system prompt остался прежним. <Cite id="opencode-docs-instructions" /></OnlyAgent>
 
 </Note>
 
@@ -342,7 +341,7 @@ that require multistep reasoning. When in doubt, respond directly."
 
 ## Цена, окно и кеш <Pill kind="gen">API</Pill> [#cost]
 
-За thinking платят трижды: <Cite id="api-thinking-steering-and-cost" />
+Оплата с thinking складывается из трёх частей: <Cite id="api-thinking-steering-and-cost" />
 
 - рассуждение текущего ответа — как выходные токены (всё, а не изложение);
 - thinking-блоки прошлых ходов, оставшиеся в контексте, — как входные (на новых моделях остаются все);
@@ -352,6 +351,8 @@ that require multistep reasoning. When in doubt, respond directly."
 
 <Html tree={B["cost:html1"]} />
 
+<OnlyAgent agent="claude">
+
 ## В Claude Code <Pill kind="cc">Claude Code</Pill> [#claude-code]
 
 Claude Code сам отправляет thinking и effort. На Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 и моделях Fable выключить thinking нельзя: модель на каждом шаге решает, сколько думать, по уровню effort. По умолчанию в Claude Code effort `medium` на Fable 5.2, Opus 5.5, Sonnet 5.5 и Haiku 5.5, `xhigh` на Opus 4.7 и `high` на остальных. <Cite id="cc-model-config" />
@@ -360,9 +361,28 @@ Claude Code сам отправляет thinking и effort. На Claude Opus 5.5
 
 <Html tree={B["claude-code:html1"]} />
 
-## Код курса и сегодняшний API [#course]
+</OnlyAgent>
 
-Ноутбук `part_6/001_thinking.ipynb` работает с `claude-haiku-4-5` и передаёт `thinking={"type": "enabled", "budget_tokens": 1024}` и `temperature`. Что с этим сейчас:
+<OnlyAgent agent="opencode">
+
+## В OpenCode <Pill kind="oc">OpenCode</Pill> [#claude-code]
+
+OpenCode сам отправляет настройки thinking: в тестовом прогоне запрос к Claude Opus 5.5 нёс `thinking: {"type": "adaptive"}` и `max_tokens: 128000`. Глубина — это **вариант** (variant) модели: именованные настройки одной модели, часто уровень effort или бюджет токенов. Имена берутся из записи модели в каталоге; неизвестное имя — ошибка. «Думай шаг за шагом» в промпте — обычный текст. <Cite id="opencode-docs-models" />
+
+| Что сделать | Как |
+| --- | --- |
+| Переключить на следующий вариант | <kbd>Ctrl</kbd>+<kbd>T</kbd> |
+| Вариант на один прогон | `opencode run --model anthropic/claude-sonnet-5-5#high "…"` |
+| Свой вариант у subagent | `model: anthropic/claude-sonnet-5-5#high` в файле агента — см. [Subagents](/learn/subagents) |
+| Увидеть рассуждение в прогоне | `opencode run --thinking "…"` (флаг есть в `--help`) |
+
+<Cite id="opencode-docs-models" /> <Cite id="opencode-cli-keybinds" /> <Cite id="opencode-cli-commands" /> <Cite id="opencode-docs-agents" />
+
+</OnlyAgent>
+
+## Старый код и сегодняшний API [#older-code]
+
+Старый код для `claude-haiku-4-5` передаёт `thinking={"type": "enabled", "budget_tokens": 1024}` и `temperature`. Что с этим сейчас:
 
 - Claude Haiku 4.5 знает только ручной бюджет: `adaptive` на нём — ошибка 400. Бюджет — от 1 024 токенов и меньше `max_tokens`; это цель, а не строгий предел.
 - С версией API `2026-10-21` (SDK Python 2.x, JS 1.x) любой `temperature`, `top_p` или `top_k` — ошибка 400 на всех моделях. Модели Claude 5, Opus 4.8 и 4.7 отклоняют значения не по умолчанию и на старых версиях API.
@@ -371,7 +391,7 @@ Claude Code сам отправляет thinking и effort. На Claude Opus 5.5
 <CodeTabs>
 
 ```python file="было → стало"
-# before (the course, Claude Haiku 4.5)
+# before (Claude Haiku 4.5)
 client.messages.create(
     model="claude-haiku-4-5",
     max_tokens=4000,
@@ -391,7 +411,7 @@ client.messages.create(
 ```
 
 ```javascript file="было → стало"
-// before (the course, Claude Haiku 4.5)
+// before (Claude Haiku 4.5)
 await client.messages.create({
   model: "claude-haiku-4-5",
   max_tokens: 4000,
@@ -496,24 +516,16 @@ for (const effort of EFFORTS) {                        // for example ["low", "h
 1. Запусти `examples/04-thinking` с простым вопросом на `low,high`. Был ли thinking-блок на `low`?
 2. Задай трудную задачу (например, головоломку на логику) на `low,medium,high,xhigh`. Сравни строку «на рассуждение» и качество ответа.
 3. Убери `"display": "summarized"` и запусти снова: блок останется, но текст станет пустым, а оплата — прежней.
-4. В Claude Code набери `/effort` и посмотри уровни своей модели. Дай задачу со словом `ultrathink` и открой рассуждение по <kbd>Ctrl</kbd>+<kbd>O</kbd>.
+4. <OnlyAgent agent="claude">В Claude Code набери `/effort` и посмотри уровни своей модели. Дай задачу со словом `ultrathink` и открой рассуждение по <kbd>Ctrl</kbd>+<kbd>O</kbd>.</OnlyAgent><OnlyAgent agent="opencode">В OpenCode нажми <kbd>Ctrl</kbd>+<kbd>T</kbd> и посмотри варианты своей модели. Дай одну и ту же задачу двум из них и сравни ответы.</OnlyAgent>
 5. Найди в своём агенте место, где собирается `system`. Есть ли там дата, время или что-то, что меняется по ходу разговора?
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадают ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 
 <Note>
 
-Все открыты и сверены 09.12.2026.
+Все открыты и сверены 09.12.2026 (урок сверен с ними ещё раз 15.12.2026)<OnlyAgent agent="opencode">, страницы OpenCode (документация V2) — 12.12.2026; тестовый прогон — на OpenCode 2.5.1</OnlyAgent>.
 
 </Note>
 
@@ -522,5 +534,5 @@ for (const effort of EFFORTS) {                        // for example ["low", "h
 - [Thinking in tool and multi-turn workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows) · [Troubleshooting thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting)
 - [Preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) · [Prefix checks on thinking blocks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks)
 - [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) — budget\_tokens и переход на adaptive
-- [Claude Code: model configuration](https://code.claude.com/docs/en/model-config) — effort, ultrathink, отображение thinking
+- <OnlyAgent agent="claude">[Claude Code: model configuration](https://code.claude.com/docs/en/model-config) — effort, ultrathink, отображение thinking</OnlyAgent><OnlyAgent agent="opencode">[OpenCode: Models](https://opencode.ai/docs/models/) · [OpenCode: Keybinds](https://opencode.ai/docs/cli/keybinds/) · [OpenCode: CLI commands](https://opencode.ai/docs/cli/commands/) — варианты, клавиша для переключения, `opencode run`</OnlyAgent>
 - [Errors](https://platform.claude.com/docs/en/api/errors) — длинные запросы и таймауты: стриминг

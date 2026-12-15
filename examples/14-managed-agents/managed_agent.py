@@ -180,7 +180,7 @@ def run(question: str) -> None:
     finally:
         s = client.beta.sessions.retrieve(session.id)
         u = s.usage
-        cost = u.list_cost.amount if u.list_cost else "?"
+        cost = f"{int(u.list_cost.amount) / 100:.2f}" if u.list_cost else "?"  # the API gives whole cents
         print(f"Usage: {u.input_tokens} input and {u.output_tokens} output tokens, "
               f"{u.active_seconds or 0:.1f} s of runtime; list cost ${cost}")
         if s.status == "running":  # a running session can't be deleted

@@ -16,7 +16,7 @@ export default function useLessonPage() {
   const articleRef = useRef(null);
   const lesson = lessonBySlug(slug);
   const loaded = lesson && lesson.status === "ready" ? lessonComponent(slug, lang, agent) : null;
-  const version = `${slug}:${loaded?.variant || "claude"}:${lang}`;
+  const version = `${slug}:${agent}:${lang}`; // a shared lesson can have parts for one agent (<OnlyAgent>)
   const headings = useHeadings(articleRef, version);
   const { hash } = useLocation();
 
@@ -38,9 +38,7 @@ export default function useLessonPage() {
     t,
     title: lessonTitle(lesson, lang, agent),
     trackTitle: lesson.track.title[lang],
-    course: lesson.course || null,
     status: lesson.status,
-    from: lesson.from || null,
     Body: loaded?.Component || null,
     fallback: Boolean(loaded && loaded.lang !== lang),
     // in OpenCode mode, a lesson about a product only Claude has says so

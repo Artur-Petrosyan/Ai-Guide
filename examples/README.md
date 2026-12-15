@@ -62,8 +62,8 @@ These SDK versions work with API version `2026-10-21`. The examples were tested 
 where the tool runner sends the whole history because those versions have no server-side threads yet. `08-mcp` was
 tested on 2026-12-10 on `mcp` 2.3.0 and `@modelcontextprotocol/server`, `@modelcontextprotocol/client` 2.5.0 together
 with `anthropic` 2.18.0, 2.19.0, 0.125.0 and `@anthropic-ai/sdk` 1.18.0, 1.19.0, 0.137.0. `09-claude-p` was tested on
-2026-12-10 on Claude Code 2.1.340 on Windows with the mock in place of the model, on `sample/tools.py` and on the
-course's `part_8/tools`. `10-memory` was tested on 2026-12-10 on `anthropic` 0.125.0, 2.18.0, 2.19.0 and
+2026-12-10 on Claude Code 2.1.340 on Windows with the mock in place of the model, on `sample/tools.py` and on
+the tools of a small MCP server project. `10-memory` was tested on 2026-12-10 on `anthropic` 0.125.0, 2.18.0, 2.19.0 and
 `@anthropic-ai/sdk` 0.137.0, 1.18.0, 1.19.0, including each memory command and each attempt to leave the folder.
 `11-skills` was tested on 2026-12-10 on the same SDK versions: upload, a new version, run, list, delete, and the mock's
 refusals by the rules of the docs. The `csv-insights` skill was also tested in Claude Code 2.1.340.
@@ -121,8 +121,8 @@ The MCP example starts the server itself (`python mcp_agent.py`), takes the comm
 The documentation check takes a path to a Python file; with no argument it checks `sample/tools.py`:
 
 ```powershell
-python examples\09-claude-p\check_docs.py "C:\path\to\part_8\tools\document.py"
-node examples\09-claude-p\check_docs.mjs "C:\path\to\part_8\tools\document.py"
+python examples\09-claude-p\check_docs.py "C:\path\to\your\project\tools.py"
+node examples\09-claude-p\check_docs.mjs "C:\path\to\your\project\tools.py"
 ```
 
 The `--no-bare` flag runs Claude Code without `--bare` (see "What you need").
@@ -319,7 +319,7 @@ $env:CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
 python examples\09-claude-p\check_docs.py
 ```
 
-Expected result: `tools.py:29: slugify: …` and exit code 1; on the course's `part_8\tools\math.py`, "no issues" and
+Expected result: `tools.py:29: slugify: …` and exit code 1; on a file that meets the standard, "no issues" and
 exit code 0.
 
 ```powershell

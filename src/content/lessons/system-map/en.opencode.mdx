@@ -61,7 +61,7 @@ The next requests added the rest as the model used it: <Cite id="opencode-docs-s
 
 <Note>
 
-OpenCode has no hooks in its settings and no hook that holds back the end of a turn, like Claude Code’s Stop hook: what must happen every time is a permission rule or a plugin hook. [Hooks in OpenCode](/learn/hooks#stop) shows what to use instead. <Cite id="opencode-docs-plugins-server" />
+OpenCode has no hooks in its settings and no hook that holds back the end of a turn: what must happen every time is a permission rule or a plugin hook. [Hooks in OpenCode](/learn/hooks#stop) shows what to use instead. <Cite id="opencode-docs-plugins-server" />
 
 </Note>
 
@@ -76,15 +76,14 @@ Every lesson has the same parts, so you can open it for a single question:
 - **Anatomy** — files, fields, parameters.
 - **Example** — Python or JS code (switch at the top) and ready files in `examples/`.
 - **Do and don’t** — good and bad practice.
-- **Practice** — something to do by hand in 10–15 minutes.
-- **My questions** — answers to your questions on the topic.
+- **Practice** — something to do by hand, from 15 minutes to an hour.
 - **Sources** — where the facts come from and when they were checked.
 
 <Callout>
 
-<b>Two agents.</b> The switch in the header picks Claude Code or OpenCode. A lesson about a coding agent’s own mechanics then opens in that agent’s version; lessons about the API are the same for both. The OpenCode versions take their facts from OpenCode’s docs and their formats from real OpenCode runs.
+<b>OpenCode versions.</b> With OpenCode chosen in the header, a lesson about a coding agent’s own mechanics opens in its OpenCode version; lessons about the API are the same for every agent. The OpenCode versions take their facts from OpenCode’s docs and their formats from real OpenCode runs.
 
-<b>Labels.</b> <Pill kind="gen">common to all agents</Pill> — an idea or standard that also works in other tools (Claude Code, Cursor, Codex, Gemini CLI and so on). <Pill kind="oc">OpenCode</Pill> — OpenCode’s own paths, commands and settings.
+<b>Labels.</b> <Pill kind="gen">common to all agents</Pill> — an idea or standard that also works in other tools (Cursor, Codex, Gemini CLI and so on). <Pill kind="oc">OpenCode</Pill> — OpenCode’s own paths, commands and settings.
 
 </Callout>
 
@@ -131,7 +130,7 @@ More in [What carries over to other agents](/learn/other-agents).
 
 ## All lessons [#roadmap]
 
-Lessons are added one at a time. Finished ones open; the others show their status. With OpenCode chosen, a lesson about the agent’s own mechanics opens in its OpenCode version, and one about a product only Claude has carries a note. The “course part” tag says which part of the course *Building with the Claude API* a lesson covers.
+Every lesson of the site, by track, in reading order. With OpenCode chosen, a lesson about the agent’s own mechanics opens in its OpenCode version, and one about a product only Claude has carries a note.
 
 <LessonMap />
 

@@ -7,7 +7,7 @@
 // Run:
 //   npm install @anthropic-ai/sdk
 //   ant auth login                 (or the environment variable ANTHROPIC_API_KEY)
-//   node agent_loop.mjs "What does this project do?" "../../../../Anthropic course full agent system/part_8"
+//   node agent_loop.mjs "What does this project do?" "path/to/your/project"
 
 import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";

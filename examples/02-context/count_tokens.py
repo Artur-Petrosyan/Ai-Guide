@@ -6,7 +6,7 @@ The file from the argument goes in as the system prompt: that is how CLAUDE.md g
 Run:
     pip install -U anthropic
     ant auth login                 # or the environment variable ANTHROPIC_API_KEY
-    python count_tokens.py "../../../../Anthropic course full agent system/part_8/CLAUDE.md"
+    python count_tokens.py "path/to/your/project/CLAUDE.md"
 """
 
 import sys

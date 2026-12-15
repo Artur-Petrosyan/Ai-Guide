@@ -8,7 +8,7 @@
 // Run:
 //   npm install @anthropic-ai/sdk
 //   ant auth login                 (or the environment variable ANTHROPIC_API_KEY)
-//   node tool_runner.mjs "What does this project do?" "../../../../Anthropic course full agent system/part_8"
+//   node tool_runner.mjs "What does this project do?" "path/to/your/project"
 
 import Anthropic from "@anthropic-ai/sdk";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";

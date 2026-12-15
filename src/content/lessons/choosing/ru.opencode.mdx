@@ -121,7 +121,8 @@ OpenCode форматирует файлы после того, как их из
 # .opencode/skills/deploy/SKILL.md
 ---
 name: Deploy
-description: Deploys to staging, then production, with the team's checks. Use when asked to deploy or release.
+description: Deploys to staging, then production, with the team's checks.
+disable-model-invocation: true
 ---
 - [ ] …
 ```
@@ -150,7 +151,7 @@ description: Deploys to staging, then production, with the team's checks. Use wh
 All API handlers must validate input with Zod before processing.
 ```
 
-Файлы AGENTS.md ниже рабочей папки загружаются по мере того, как агент исследует проект: чтение файла или просмотр папки загружает те, что лежат между целью и рабочей папкой. Фильтра по путям, как `paths` в Claude Code, документация instructions не описывает; область действия — папка. В тестовом прогоне чтение `src/billing/refund.js` добавило AGENTS.md из billing отдельным сообщением. <Cite id="opencode-docs-instructions" />
+Файлы AGENTS.md ниже рабочей папки загружаются по мере того, как агент исследует проект: чтение файла или просмотр папки загружает те, что лежат между целью и рабочей папкой. Фильтра по путям документация instructions не описывает; область действия — папка. В тестовом прогоне чтение `src/billing/refund.js` добавило AGENTS.md из billing отдельным сообщением. <Cite id="opencode-docs-instructions" />
 
 </Do>
 </DoDont>
@@ -311,7 +312,7 @@ Skill с `disable-model-invocation: true` не попадает в список,
 - <b>Правила разрешений:</b> сначала конфигурация с меньшим приоритетом, затем глобальные правила, затем правила агента; побеждает последнее подходящее правило. <Cite id="opencode-docs-permissions" />
 - <b>Организация:</b> policies в глобальной или управляемой из Console конфигурации важнее проекта — так организация запрещает команду, которую репозиторий разрешил бы. <Cite id="opencode-docs-permissions" /> <Cite id="opencode-docs-policies" />
 
-Личные предпочтения — в `~/.config/opencode/AGENTS.md`, а не в AGENTS.md проекта. Личного файла только для одного проекта, как `CLAUDE.local.md` в Claude Code, документация не описывает. <Cite id="opencode-docs-instructions" />
+Личные предпочтения — в `~/.config/opencode/AGENTS.md`, а не в AGENTS.md проекта. Личного файла только для одного проекта документация не описывает. <Cite id="opencode-docs-instructions" />
 
 ## Сочетайте [#combine]
 
@@ -529,14 +530,6 @@ agents и покажи правила разрешений каждого аге
 4. Запустите аудит из рецепта и сравните его таблицу со своей раскладкой.
 
 </Steps>
-
-## Вопросы [#questions]
-
-<Note>
-
-Пока пусто. Сюда попадут ответы на ваши вопросы по этому уроку, каждый со ссылкой на источник.
-
-</Note>
 
 ## Источники [#sources]
 

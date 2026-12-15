@@ -7,7 +7,7 @@ and never leave the given folder.
 Run:
     pip install -U anthropic
     ant auth login                 # or the environment variable ANTHROPIC_API_KEY
-    python agent_loop.py "What does this project do?" "../../../../Anthropic course full agent system/part_8"
+    python agent_loop.py "What does this project do?" "path/to/your/project"
 """
 
 import json

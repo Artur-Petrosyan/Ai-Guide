@@ -73,6 +73,9 @@
 /* long section names wrap instead of ending in "…" */
 .ag-toc .ant-anchor .ant-anchor-link .ant-anchor-link-title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
 .ag-prevnext { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 48px 0 8px; padding-top: 20px; border-top: 1px solid var(--ag-border); }
+/* a long lesson title wraps instead of making the button wider than a phone */
+.ag-prevnext a { max-width: 100%; }
+.ag-prevnext .ant-btn { max-width: 100%; height: auto; min-height: 32px; white-space: normal; text-align: start; }
 
 /* ---------- home ---------- */
 .ag-home { max-width: 1200px; margin: 0 auto; }

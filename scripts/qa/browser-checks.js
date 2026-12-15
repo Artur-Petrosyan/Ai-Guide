@@ -11,7 +11,7 @@
   const SLUGS = [
     "how-to-use", "system-map", "api-map", "messages-api", "prompt-evals", "prompt-engineering", "tool-use", "rag",
     "thinking", "vision-pdf", "caching", "code-execution", "agent-loop", "context-window", "mcp", "claude-code",
-    "memory", "skills", "subagents", "other-agents", "cheat-sheet", "best-practices", "python-js", "authoring",
+    "memory", "skills", "subagents", "other-agents", "cheat-sheet", "best-practices", "python-js",
   ];
   const KEYS = ["ag.lang", "ag.code", "ag.mode"];
 
