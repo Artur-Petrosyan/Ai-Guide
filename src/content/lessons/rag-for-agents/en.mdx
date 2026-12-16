@@ -398,7 +398,9 @@ Requirements:
 1. One tool, search_docs(query, max_results): returns at most [10] results
    as search_result blocks with citations enabled, one text block per paragraph.
    The tool_result holds only search_result blocks: mixing in other block
-   types is a validation error.
+   types is a validation error. If the tool is strict, its schema has no
+   minimum, maximum or length limits (the API rejects them): check the range
+   in code.
 2. Nothing found → a text block "No results found. Try fewer or different
    keywords." — never an exception.
 3. Ranking: BM25 over the text plus its title line. Keep the index build

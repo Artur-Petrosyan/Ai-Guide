@@ -219,7 +219,7 @@ The docs: use streaming for long requests and avoid a large `max_tokens` without
 
 By default, the API stores nothing. To make Claude “remember”, your code keeps the `messages` list, appends the assistant’s reply (its whole `content`, unchanged) and the next question, and sends the whole list again. <Cite id="api-working-with-messages" />
 
-Consequence: each turn costs more than the last, because input grows. Roles alternate: `user`, `assistant`, `user`…
+Consequence: each turn costs more than the last, because input grows. Roles alternate: `user`, `assistant`, `user`… The API also accepts several messages of one role in a row; on current models the last one must be from `user`.
 
 <Note>
 
