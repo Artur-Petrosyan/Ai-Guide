@@ -59,7 +59,7 @@ export const RECIPE_CHECKS = {
     },
   },
   "skills-recipe": {
-    hash: "b434489bdd17",
+    hash: "cdb48d603392",
     checked: "2026-12-16",
     en: {
       how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; then 8 refund requests in new sessions; on a React admin project also 3 requests for list pages.",
@@ -163,7 +163,7 @@ export const RECIPE_CHECKS = {
     },
   },
   "rag-for-agents-recipe": {
-    hash: "018a8a01897c",
+    hash: "18b52cf2ddc9",
     checked: "2026-12-16",
     en: {
       how: "Run with Claude Opus 5.5 in Claude Code, the Russian text and the English one; the retrieval check run, then the Russian run’s agent asked two questions on the real Claude API.",
@@ -369,7 +369,7 @@ export const RECIPE_CHECKS = {
     },
   },
   "opencode-memory-recipe": {
-    hash: "d8a486d8b93a",
+    hash: "b41e2d331f4a",
     checked: "2026-12-16",
     en: {
       how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; the files read and their commands run.",
@@ -397,7 +397,7 @@ export const RECIPE_CHECKS = {
     },
   },
   "opencode-skills-recipe": {
-    hash: "82afbb948a61",
+    hash: "3bd8bf3491e4",
     checked: "2026-12-16",
     en: {
       how: "The Russian text run with Claude Opus 5.5 in OpenCode 2.5.1; on the lab shop and on a React admin project, then a real request to each skill in a new session.",

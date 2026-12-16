@@ -13,6 +13,11 @@ buildRecipesIndex();
 const recipes = JSON.parse(readFileSync(join(ROOT, "src", "generated", "recipes.json"), "utf8")).filter((r) => r.lang === "en");
 
 const problems = [];
+// The fields to fill in ("Input: [...]") each start a line of their own, or the reader can't find them.
+for (const r of JSON.parse(readFileSync(join(ROOT, "src", "generated", "recipes.json"), "utf8"))) {
+  const glued = r.text.match(/\][.)]? +\p{Lu}[^\n[\]]{2,60}: ?\[/u);
+  if (glued) problems.push(`${r.lang} ${r.key}: "${glued[0].slice(2)}" must start its own line`);
+}
 const keys = new Set();
 for (const r of recipes) {
   const key = r.key;
